@@ -15,7 +15,7 @@ See [HowToBuild.md](HowToBuild.md) for per-platform build details and [Modules.m
 The main Windows Editor + Player solution is `Ares.sln` (.NET Framework 4.x WinForms, mostly C#). Build with Visual Studio or MSBuild:
 
 ```
-"C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Ares.sln /t:Build /p:Configuration=Debug /p:TargetFrameworkVersion=v4.8 /p:TargetFrameworkProfile= /v:m /nologo "/flp:LogFile=tmp\build.log;Verbosity=normal"
+"C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Ares.sln /restore /t:Build /p:Configuration=Debug /p:TargetFrameworkVersion=v4.8 /p:TargetFrameworkProfile= /v:m /nologo "/flp:LogFile=tmp\build.log;Verbosity=normal"
 ```
 
 - The projects target .NET 4.0 / 4.0 Client Profile / 4.5. VS 2022 has no reference assemblies for those (error MSB3644), and Microsoft no longer offers the developer packs. The `/p:TargetFrameworkVersion=v4.8 /p:TargetFrameworkProfile=` override builds everything against the installed 4.8 pack without changing any project file. Verified 2026-12-19 on `bugfix/editor-bugs`: 0 warnings, 0 errors.
@@ -34,13 +34,21 @@ The main Windows Editor + Player solution is `Ares.sln` (.NET Framework 4.x WinF
 
 Historically there is no unit-test framework. `Ares_Test.sln` holds console programs (`Ares.TagsImportTest`, `Ares.GlobalDbImportTest`, `Ares.GlobalDbUploadTest`) that exercise tag import / the online DB; `Ares.AudioSource.Test` is a sample `IAudioSource` plugin, not a test suite.
 
-**Unit tests (to be set up with the first fix):** one MSTest project `Ares.Tests` in `Ares.sln`, SDK-style, targeting `net48` (matches the build override above). Test the non-GUI layers directly: `Ares.Data`, `Ares.Editor.Actions` (actions, undo/redo, `Actions`), `Ares.TagsImport` (`FileOperations`), `Ares.ModelChecks` (import/export). File-system tests work in a fresh temp directory per test and delete it afterwards. Run with Visual Studio's bundled runner:
+**Unit tests:** MSTest project `Ares.Tests` in `Ares.sln`. It is SDK-style, targets `net48`, and uses MSTest 2.2.7 and Microsoft.NET.Test.Sdk 16.11.0, both in the local NuGet cache.
+- It is built only in the **Debug** solution configuration. Release, and with it `Build_Setup_Windows.ps1`, skips it and needs no NuGet restore. That is why the Debug build command above has `/restore`.
+- Its output goes to `Ares.Tests\bin\Debug\net48\`, not the shared `bin\`, so test assemblies never end up in the installer.
+- Folders mirror the code under test, e.g. `Ares.Tests\Editor\Actions\` for `Ares.Editor.Actions`. Add a `ProjectReference` when a test needs another assembly; currently only `Ares.Data` and `Ares.Editor.Actions` are referenced.
+- `Actions.Instance` is a singleton: call `Actions.Instance.Clear()` in `[TestInitialize]`.
+- Test the non-GUI layers directly: `Ares.Data`, `Ares.Editor.Actions` (actions, undo/redo, `Actions`), `Ares.TagsImport` (`FileOperations`), and `Ares.ModelChecks` (import/export).
+- File-system tests work in a fresh temp directory per test and delete it afterwards.
+
+Run with Visual Studio's bundled runner. Add `/Tests:<name>` to run a single test.
 
 ```
-"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\Extensions\TestPlatform\vstest.console.exe" bin\Debug\Ares.Tests.dll
+"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\Extensions\TestPlatform\vstest.console.exe" Ares.Tests\bin\Debug\net48\Ares.Tests.dll
 ```
 
-(Adjust the DLL path to wherever the test project's output lands; update this section once the project exists.)
+For a quick test-only rebuild, use `MSBuild.exe Ares.Tests\Ares.Tests.csproj /t:Build /p:Configuration=Debug /p:TargetFrameworkVersion=v4.8 /p:TargetFrameworkProfile=`. The gate still needs the full solution build.
 ## Architecture
 
 Layering (Windows): `Ares.Data` (model + XML persistence) → `Ares.Playing` (playback via Un4Seen Bass) → `Ares.Players` (Controller TCP protocol, web server) → `Ares.Player` (WinForms GUI). The Editor uses `Ares.Data` + `Ares.Playing` (to preview) + `Ares.Editor.Actions` (all editing logic as command-pattern actions providing undo/redo) + `Ares.Editor.Controls` + `Ares.Editor` (DockPanel Suite GUI). `Ares.Settings` holds the app settings (XML), `Ares.ModelChecks` (assembly name `Ares.ModelInfo`) validates projects for the Editor error window / Player messages.
