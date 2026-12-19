@@ -50,8 +50,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [S2](issues/S2.md) | Cancelling an export leaves a partial package that looks complete. | Sort, export, import | Checked |
 | [S3](issues/S3.md) | Cancelling or failing an import leaves truncated audio files in the library. | Sort, export, import | Checked |
 | [S5](issues/S5.md) | Package entries with `..` are extracted outside the library (zip slip). | Sort, export, import | Checked |
+| [U5](issues/U5.md) | OK in an effect dialog during preview can silently revert the change (race with the "playback finished" callback). | Undo/redo | Checked; **fixed, not verified in the app** |
 | [V2](issues/V2.md) | Changing a time field's unit can silently truncate the stored value. | Effects controls | Reported |
-| [U5](issues/U5.md) | OK in an effect dialog during preview can silently revert the change. | Undo/redo | Reported |
 | [X8](issues/X8.md) | Renaming a current-language translation overwrites another language's name in the tags DB. | Explorers, dialogs | Plausible |
 
 **Medium**: crashes in rarer edge cases, UI out of sync with the model, wrong behaviour with a workaround.

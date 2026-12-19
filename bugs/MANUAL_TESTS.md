@@ -193,7 +193,7 @@ Use a project with a sequential list, a parallel list, a random playlist and a m
 3. In the random playlist editor, click B's chance cell so it is the current cell, then double-click the Chance column header: no error, and B's chance does not go into edit mode. Double-click the Name header: no error, nothing opens.
 4. Double-click a row in each of the four editors: the element editor (macro: the command dialog) opens as before; in the random playlist, double-clicking a chance cell still edits the chance.
 
-## T4: setting a key keeps the trigger's stop/fade settings (`2a32807`, follow-up uncommitted)
+## T4: setting a key keeps the trigger's stop/fade settings (`2a32807`, `f051e47`)
 
 Use a mode with a mode element E (e.g. a random playlist) and a second mode element G without a key that plays music (e.g. a music playlist).
 
@@ -204,3 +204,13 @@ Use a mode with a mode element E (e.g. a random playlist) and a second mode elem
 5. Press F3 on E and press Delete in the key dialog (removes the key): E's trigger editor shows no key, and the stop/fade settings are still those from step 1.
 6. Open G's trigger editor (G has no key): choose "Crossfading" with 3000 ms and click the "apply to all" button right of the music fading time (this also sets crossfading 3000 ms on E). Close the editor. Press F3 on G and choose F8: G's trigger editor shows key F8 and still "Crossfading" with 3000 ms (before the fix: "No fading").
 7. Save, close and reopen the project: G has key F8 with "Crossfading" 3000 ms, E has no key and "Crossfading" 3000 ms.
+
+## U5: OK in an effect dialog during preview keeps the change (uncommitted)
+
+Use a sequential list with a file A (volume 100, pitch off), and with a second, short sound file B (1–2 s).
+
+1. Right-click A > Effects > Volume, set 50, click Play: A plays quieter. Click Stop, then Cancel: A's volume is still 100.
+2. Open the Volume dialog again, set 50, click Play, and click OK while A is still playing: playback stops, A's volume is 50. Wait a few seconds: it stays 50. Ctrl+Z: 100. Ctrl+Y: 50.
+3. Open the Volume dialog again, set 30, click Play, and click Cancel while A is playing: playback stops, A's volume stays 50.
+4. Repeat step 2 with Pitch, Balance, Volume (dB), Tempo, Reverb and Speakers: OK during preview keeps the new value, and Cancel during preview keeps the old one.
+5. Open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.

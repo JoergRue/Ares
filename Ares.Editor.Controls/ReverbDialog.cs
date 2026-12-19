@@ -58,17 +58,18 @@ namespace Ares.Editor.Controls
         }
 
         private bool m_InPlay = false;
+        private readonly EffectPreview m_Preview = new EffectPreview();
 
         private void playButton_Click(object sender, EventArgs e)
         {
             m_InPlay = true;
             UpdateAction();
             UpdateControls();
-            Action.Do(m_Project);
+            m_Preview.Apply(Action, m_Project);
             Actions.Playing.Instance.PlayElement(m_Element, this, () =>
             {
                 m_InPlay = false;
-                Action.Undo(m_Project);
+                m_Preview.Revert();
                 UpdateControls();
             }
             );
@@ -85,6 +86,8 @@ namespace Ares.Editor.Controls
             {
                 Actions.Playing.Instance.StopElement(m_Element);
             }
+            // don't rely on the "playback finished" callback, it may arrive after the caller committed the change
+            m_Preview.Revert();
         }
     }
 }
