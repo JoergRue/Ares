@@ -45,7 +45,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [T4](issues/T4.md) | Setting a key with F3 / "Set key" resets the trigger's stop/fade settings. | Project Explorer | Checked; **fixed, not verified in the app** |
 | [T7](issues/T7.md) | A container that links to itself crashes or hangs the Player when played. | Project Explorer, Player | Checked |
 | [W1](issues/W1.md) | Export packs the last saved project file, not the current unsaved state. | Main window, tags, search | Checked |
-| [V1](issues/V1.md) | "Apply tempo to all" uses the pitch checkbox, disabling tempo for every file. | Effects controls | Checked |
+| [V1](issues/V1.md) | "Apply tempo to all" uses the pitch checkbox, disabling tempo for every file. | Effects controls | Checked; **fixed** (control hosted in a test, handler covered) |
 | [W2](issues/W2.md) | Failed online downloads leave empty or partial files in the library. | Main window, tags, search | Checked |
 | [S2](issues/S2.md) | Cancelling an export leaves a partial package that looks complete. | Sort, export, import | Checked |
 | [S3](issues/S3.md) | Cancelling or failing an import leaves truncated audio files in the library. | Sort, export, import | Checked |

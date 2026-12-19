@@ -193,7 +193,7 @@ Use a project with a sequential list, a parallel list, a random playlist and a m
 3. In the random playlist editor, click B's chance cell so it is the current cell, then double-click the Chance column header: no error, and B's chance does not go into edit mode. Double-click the Name header: no error, nothing opens.
 4. Double-click a row in each of the four editors: the element editor (macro: the command dialog) opens as before; in the random playlist, double-clicking a chance cell still edits the chance.
 
-## T4: setting a key keeps the trigger's stop/fade settings (uncommitted)
+## T4: setting a key keeps the trigger's stop/fade settings (`2a32807`)
 
 Use a mode with a mode element E (e.g. a random playlist) and a second mode element G without a key that plays music (e.g. a music playlist; "Set fading for all triggers" only changes elements that stop or start music).
 
