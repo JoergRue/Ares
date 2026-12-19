@@ -157,7 +157,7 @@ Use a random playlist `[A, B, C, D]` whose editor is tall enough to show empty s
 7. Open a second random playlist `[X]` and drag X from its editor into the empty space below the last row of the first playlist: X is appended at the end of the first playlist (and removed from the second, since it was a move), as before.
 8. Repeat steps 1 and 2 in a sequential list, a parallel list and a macro.
 
-## E4 + E5: chance and delay edits in element lists are saved (uncommitted)
+## E4 + E5: chance and delay edits in element lists are saved (`ac583c7`, `9bf23cc`)
 
 Use a project with a random playlist `[A, B]`, a random list (the plain random container, not the playlist) with two elements, a background sounds element with a choice containing two sounds, a sequential list `[X, Y]` and a sequential playlist `[P, Q]` (music files). Save it, so the title shows no `*`.
 
@@ -173,3 +173,13 @@ Delays are edited without a double-click (that opens the element editor): click 
 8. Repeat step 6 in the sequential playlist, once with the artist and album columns shown and once with both hidden.
 9. Save. Start editing a chance cell, then press Esc; then start editing it again and press Enter without changing the number: the title shows no `*`, and Undo stays as it was. Same for a delay cell.
 10. In the random playlist `[A, B]`, delete A (Delete key), then double-click B's chance cell, type 55 but don't press Enter, and click the Undo toolbar button (or press Ctrl+Z): A is back, both chances keep their old values (no 55 anywhere), and Ctrl+Y deletes A again. Same in the sequential list with a delay.
+
+## X2: Move Up/Down after undoing an add don't crash (uncommitted)
+
+Use a mode with at least two elements.
+
+1. Select the mode and add a random list (context menu): it is selected and Move Up is enabled. Press Esc to skip the rename, press Ctrl+Z, then click Move Up: no error, nothing moves. Click Move Down: no error, nothing moves.
+2. Click the last element of the mode and click Move Up once. Then right-click the mode, add a new element, press Esc, and press Ctrl+Z twice (the add, then the move): no error; the moved element is back at its old position.
+3. Ctrl+Y twice: the move and the add are redone, no error.
+4. Click any element of the mode: Move Up/Down are enabled or disabled as before (Up disabled on the first element, Down on the last) and still move the element.
+5. Undo an "add mode" with Ctrl+Z, then click Move Up and Move Down: no error.

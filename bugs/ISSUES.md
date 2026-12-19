@@ -39,7 +39,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [E3](issues/E3.md) | Dropping rows below the last grid row crashes. | Element editor lists | Checked; **fixed, not verified in the app** |
 | [E4](issues/E4.md) | Chance edits in random playlists and background-sound choices are not saved. | Element editor lists | Checked; **fixed, not verified in the app** |
 | [E5](issues/E5.md) | Delay edits in sequential containers are not saved. | Element editor lists | Checked; **fixed, not verified in the app** |
-| [X2](issues/X2.md) | After undoing an add, Move Up/Down crash on the detached selected node. | Explorers, dialogs | Checked |
+| [X2](issues/X2.md) | After undoing an add, Move Up/Down crash on the detached selected node. | Explorers, dialogs | Checked; **fixed, not verified in the app** |
 | [E6](issues/E6.md) | Double-clicking a grid column header crashes. | Element editor lists | Checked |
 | [E2](issues/E2.md) | Undo of a non-contiguous delete restores elements in the wrong order. | Element editor lists | Checked |
 | [T4](issues/T4.md) | Setting a key with F3 / "Set key" resets the trigger's stop/fade settings. | Project Explorer | Checked |
@@ -74,6 +74,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [E7](issues/E7.md) | After sorting a grid by column header, updates hit the wrong row. | Element editor lists | Reported |
 | [E8](issues/E8.md) | Background Artist/Album refresh task can run twice after drop/paste. | Element editor lists | Reported |
 | [T5](issues/T5.md) | "Paste as link" can link to an element deleted elsewhere. | Project Explorer | Plausible |
+| [X11](issues/X11.md) | After undoing an add, the removed node stays selected; Paste, Play, Set key act on it. | Project Explorer | Plausible |
 | [P1](issues/P1.md) | "Playing" state can get stuck, disabling Undo/Redo and Settings. | Playback, threading | Plausible |
 | [P2](issues/P2.md) | Model checks run on the file-watcher thread, racing the UI thread. | Playback, threading | Plausible |
 
