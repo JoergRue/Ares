@@ -709,12 +709,13 @@ namespace Ares.Editor.Actions
     
     public class RemoveContainerElementsAction : ContainerElementsAction
     {
-        public RemoveContainerElementsAction(IContainerDisplay display, IGeneralElementContainer container, IList<IElement> elements, int index)
+        public RemoveContainerElementsAction(IContainerDisplay display, IGeneralElementContainer container, IList<IElement> elements)
             : base(display)
         {
             m_Container = container;
-            m_Elements = elements;
-            m_Index = index;
+            List<int> ids = container.GetGeneralElements().Select(element => element.Id).ToList();
+            m_Elements = elements.OrderBy(element => ids.IndexOf(element.Id)).ToList();
+            m_Indices = m_Elements.Select(element => ids.IndexOf(element.Id)).ToList();
         }
 
         public override void Do(Ares.Data.IProject project)
@@ -734,13 +735,13 @@ namespace Ares.Editor.Actions
         public override void Undo(Ares.Data.IProject project)
         {
             bool val = mDisplay != null ? mDisplay.BeginMassAction() : false;
-            int index = m_Index;
-            foreach (IElement element in m_Elements)
+            // ascending, so each element goes back to its original position
+            for (int i = 0; i < m_Elements.Count; ++i)
             {
-                m_Container.InsertGeneralElement(index, element);
+                IElement element = m_Elements[i];
+                m_Container.InsertGeneralElement(m_Indices[i], element);
                 Data.DataModule.ElementRepository.AddElement(element);
                 ElementRemoval.NotifyUndo(element);
-                ++index;
             }
             if (mDisplay != null) mDisplay.EndMassAction(val);
             ElementChanges.Instance.ElementChanged(m_Container.Id);
@@ -749,7 +750,7 @@ namespace Ares.Editor.Actions
 
         private IGeneralElementContainer m_Container;
         private IList<IElement> m_Elements;
-        private int m_Index;
+        private IList<int> m_Indices;
     }
 
     public class ReorderContainerElementsAction : Action

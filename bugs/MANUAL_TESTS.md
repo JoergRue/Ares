@@ -184,7 +184,7 @@ Use a mode with at least two elements.
 4. Click any element of the mode: Move Up/Down are enabled or disabled as before (Up disabled on the first element, Down on the last) and still move the element.
 5. Undo an "add mode" with Ctrl+Z, then click Move Up and Move Down: no error.
 
-## E6: Double-clicking a column header in an element list doesn't crash (uncommitted)
+## E6: Double-clicking a column header in an element list doesn't crash (`c65c65f`)
 
 Use a project with a sequential list, a parallel list, a random playlist and a macro, each with at least two entries.
 

@@ -535,7 +535,7 @@ namespace Ares.Editor.Controls
                 elements.Add(containerElements[GetElementIndex(row)]);
                 rows.Add(row);
             }
-            Actions.Actions.Instance.AddNew(new Actions.RemoveContainerElementsAction(mMassOperationControl, ElementsContainer, elements, minIndex), m_Project);
+            Actions.Actions.Instance.AddNew(new Actions.RemoveContainerElementsAction(mMassOperationControl, ElementsContainer, elements), m_Project);
             RefillGrid();
             SelectRowAfterRemoval(minIndex);
             listen = oldListen;

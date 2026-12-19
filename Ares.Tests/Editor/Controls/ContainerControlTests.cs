@@ -135,6 +135,31 @@ namespace Ares.Tests.Editor.Controls
         }
 
         [TestMethod]
+        public void UndoOfANonContiguousDelete_RestoresTheOriginalOrder()
+        {
+            SelectRows(1, 3); // B and D
+            PressDelete();
+
+            Ares.Editor.Actions.Actions.Instance.Undo(null);
+
+            CollectionAssert.AreEqual(m_Files, ListContent());
+        }
+
+        [TestMethod]
+        public void RedoOfANonContiguousDelete_RemovesTheSameElementsAgain()
+        {
+            SelectRows(1, 3); // B and D
+            PressDelete();
+            Ares.Editor.Actions.Actions.Instance.Undo(null);
+
+            Ares.Editor.Actions.Actions.Instance.Redo(null);
+            CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[2] }, ListContent());
+
+            Ares.Editor.Actions.Actions.Instance.Undo(null);
+            CollectionAssert.AreEqual(m_Files, ListContent());
+        }
+
+        [TestMethod]
         public void DropBelowTheLastRow_MovesTheDraggedElementToTheEnd()
         {
             SelectRows(1);
