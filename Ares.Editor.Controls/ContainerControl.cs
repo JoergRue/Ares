@@ -149,7 +149,9 @@ namespace Ares.Editor.Controls
             Grid.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Grid_MouseDown);
             Grid.MouseMove += new System.Windows.Forms.MouseEventHandler(this.Grid_MouseMove);
             Grid.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Grid_MouseUp);
-            Grid.RowsRemoved += new System.Windows.Forms.DataGridViewRowsRemovedEventHandler(this.Grid_RowsRemoved);
+            // The grid's own row deletion runs before we can map rows to elements; handle the Delete key ourselves.
+            Grid.AllowUserToDeleteRows = false;
+            Grid.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Grid_KeyDown);
             //Grid.ContextMenuStrip = gridContextMenu;
             Grid.CellMouseClick += Grid_CellMouseClick;
         }
@@ -246,22 +248,12 @@ namespace Ares.Editor.Controls
             }
         }
 
-        private void Grid_RowsRemoved(object sender, DataGridViewRowsRemovedEventArgs e)
+        private void Grid_KeyDown(object sender, KeyEventArgs e)
         {
-            if (!listen)
+            if (e.KeyCode != System.Windows.Forms.Keys.Delete || e.Modifiers != System.Windows.Forms.Keys.None || Grid.IsCurrentCellInEditMode)
                 return;
-            bool c = CancelRefillTask();
-            listen = false;
-            List<IElement> elements = new List<IElement>();
-            IList<IContainerElement> containerElements = ElementsContainer.GetGeneralElements();
-            for (int i = 0; i < e.RowCount; ++i)
-            {
-                elements.Add(containerElements[GetElementIndex(Grid.Rows[e.RowIndex]) + i]);
-            }
-            Actions.Actions.Instance.AddNew(new Actions.RemoveContainerElementsAction(mMassOperationControl, ElementsContainer, elements, 
-                GetElementIndex(Grid.Rows[e.RowIndex])), m_Project);
-            listen = true;
-            if (c) StartRefillTask();
+            RemoveSelectedRows();
+            e.Handled = true;
         }
 
 
@@ -537,7 +529,19 @@ namespace Ares.Editor.Controls
             }
             Actions.Actions.Instance.AddNew(new Actions.RemoveContainerElementsAction(mMassOperationControl, ElementsContainer, elements, minIndex), m_Project);
             RefillGrid();
+            SelectRowAfterRemoval(minIndex);
             listen = oldListen;
+        }
+
+        private void SelectRowAfterRemoval(int removedIndex)
+        {
+            DataGridViewColumn firstVisibleColumn = Grid.Columns.GetFirstColumn(DataGridViewElementStates.Visible);
+            if (Grid.Rows.Count == 0 || firstVisibleColumn == null)
+                return;
+            int row = Math.Min(removedIndex, Grid.Rows.Count - 1);
+            Grid.ClearSelection();
+            Grid.CurrentCell = Grid.Rows[row].Cells[firstVisibleColumn.Index];
+            Grid.Rows[row].Selected = true;
         }
 
         private void MoveRows(List<int> rows, int targetIndex)

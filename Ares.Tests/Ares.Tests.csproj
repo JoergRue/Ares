@@ -17,6 +17,11 @@
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />
     <ProjectReference Include="..\Ares.Editor.Actions\Ares.Editor.Actions.csproj" />
     <ProjectReference Include="..\Ares.TagsImport\Ares.TagsImport.csproj" />
+    <ProjectReference Include="..\Ares.Editor.Controls\Ares.Editor.Controls.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
   </ItemGroup>
 
 </Project>

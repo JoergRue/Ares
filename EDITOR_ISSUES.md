@@ -14,7 +14,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | ID | Summary | Area | Status |
 |----|---------|------|--------|
 | F1 | Root-node Delete wipes the whole library; also disable drag & drop inside the explorers. | File Explorer | Checked; **fixed, not verified in the app** |
-| E1 | Delete key in a container grid removes the wrong element from the model. | Element editor lists | Checked |
+| E1 | Delete key in a container grid removes the wrong element from the model. | Element editor lists | Checked; **fixed, not verified in the app** |
 | U1 | Edits after Undo bypass the undo stack and unsaved flag, so changes get lost. | Undo/redo | Checked |
 | U2 | After undo plus a new edit, the editor may report no unsaved changes. | Undo/redo | Checked |
 | T1 | A short drag of a node onto itself deletes the element. | Project Explorer | Checked |
@@ -90,6 +90,15 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Repro:** list `[A, B, C, D]`, select B, press Delete. The grid shows `[A, C, D]` but the model is `[A, B, D]`. Selecting the last row and pressing Delete throws.
 - **Note:** master commit `cc303a0` fixed the wrong-element and last-row parts but not the missing rebuild. Multi-row Delete and any later Delete/Edit still act on wrong indices there.
 - **Fix:** set `AllowUserToDeleteRows = false`, handle the Delete key with `RemoveSelectedRows()` (the context-menu path, which rebuilds the grid and creates one undo step), and remove `Grid_RowsRemoved`.
+- **Fixed (not verified in the running Editor):** done as described above, in `ContainerControl.AttachGridEvents`, so it applies to all four list editors. Covered by `ContainerControlTests`, which hosts a random-playlist control in a form and sends Delete through the grid's `OnKeyDown`. The red reproduced all three symptoms.
+  - **Manual check:**
+    1. Create a random playlist `[A, B, C, D]`, select B, press Delete: the list shows `[A, C, D]`. Save, close and reopen the project: still `[A, C, D]`.
+    2. Select the last row, press Delete: no error, and it's removed.
+    3. Select B in `[A, B, C, D]` and press Delete twice: B, then C are removed. After each Delete, the row that moved into place is selected (also after context-menu Delete and Cut).
+    3a. Hide the name column via the column header's right-click menu, then delete a row: no error.
+    4. Ctrl+Z: the element comes back.
+    5. Repeat step 1 in a sequential list, a parallel list and a macro.
+    6. Double-click into the chance column of a random playlist and press Delete while editing: it only edits the text, no row is removed.
 
 ### E2. Undo of a non-contiguous delete restores the wrong order (Checked)
 - **Where:** `Ares.Editor.Actions/ElementEditorActions.cs:734-748` (`RemoveContainerElementsAction.Undo`)

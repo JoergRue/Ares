@@ -37,7 +37,8 @@ Historically there is no unit-test framework. `Ares_Test.sln` holds console prog
 **Unit tests:** MSTest project `Ares.Tests` in `Ares.sln`. It is SDK-style, targets `net48`, and uses MSTest 2.2.7 and Microsoft.NET.Test.Sdk 16.11.0, both in the local NuGet cache.
 - It is built only in the **Debug** solution configuration. Release, and with it `Build_Setup_Windows.ps1`, skips it and needs no NuGet restore. That is why the Debug build command above has `/restore`.
 - Its output goes to `Ares.Tests\bin\Debug\net48\`, not the shared `bin\`, so test assemblies never end up in the installer.
-- Folders mirror the code under test, e.g. `Ares.Tests\Editor\Actions\` for `Ares.Editor.Actions`. Add a `ProjectReference` when a test needs another assembly; currently only `Ares.Data` and `Ares.Editor.Actions` are referenced.
+- Folders mirror the code under test, e.g. `Ares.Tests\Editor\Actions\` for `Ares.Editor.Actions`. Add a `ProjectReference` when a test needs another assembly. Currently referenced: `Ares.Data`, `Ares.Editor.Actions`, `Ares.TagsImport` and `Ares.Editor.Controls`. Don't reference the x86 `Ares.Editor` exe: it causes a platform-mismatch warning. Move testable logic into an AnyCPU assembly instead.
+- WinForms controls from `Ares.Editor.Controls` can be tested by hosting them in a `Form` (`CreateControl()`, no `Show()`). See `Editor\Controls\ContainerControlTests.cs`, which sends keys through the protected `OnKeyDown` via reflection.
 - `Actions.Instance` is a singleton: call `Actions.Instance.Clear()` in `[TestInitialize]`.
 - Test the non-GUI layers directly: `Ares.Data`, `Ares.Editor.Actions` (actions, undo/redo, `Actions`), `Ares.TagsImport` (`FileOperations`), and `Ares.ModelChecks` (import/export).
 - File-system tests work in a fresh temp directory per test and delete it afterwards.

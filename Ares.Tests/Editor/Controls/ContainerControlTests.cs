@@ -1,0 +1,169 @@
+﻿/*
+ Copyright (c) 2026  [Norbert Langermann]
+ Ares is (c) Joerg Ruedenauer, tests added by Norbert Langermann
+
+ This file is part of Ares.
+
+ Ares is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+
+ Ares is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with Ares; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+ */
+using System.Linq;
+using System.Reflection;
+using System.Windows.Forms;
+using Ares.Data;
+using Ares.Editor.ElementEditorControls;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Ares.Tests.Editor.Controls
+{
+    /// <summary>
+    /// Drives a real element-editor list (random playlist) hosted in a form.
+    /// </summary>
+    [TestClass]
+    public class ContainerControlTests
+    {
+        private Form m_Form;
+        private ChoiceContainerControl m_Control;
+        private DataGridView m_Grid;
+        private IRandomBackgroundMusicList m_List;
+        private IFileElement[] m_Files;
+
+        [TestInitialize]
+        public void CreateListWithFourEntries()
+        {
+            Ares.Editor.Actions.Actions.Instance.Clear();
+            IProject project = DataModule.ProjectManager.CreateProject("Test");
+            m_List = DataModule.ElementFactory.CreateRandomBackgroundMusicList("List");
+            m_Files = new[] { "A", "B", "C", "D" }
+                .Select(name => DataModule.ElementFactory.CreateFileElement(name + ".mp3", SoundFileType.Music))
+                .ToArray();
+            foreach (IFileElement file in m_Files)
+                m_List.AddElement(file);
+
+            m_Form = new Form();
+            m_Control = new ChoiceContainerControl();
+            m_Form.Controls.Add(m_Control);
+            m_Form.CreateControl();
+            m_Control.SetContainer(m_List, project, false);
+            m_Grid = FindGrid(m_Control);
+        }
+
+        [TestCleanup]
+        public void DisposeForm()
+        {
+            m_Form.Dispose();
+        }
+
+        [TestMethod]
+        public void DeleteKey_RemovesTheSelectedElement()
+        {
+            SelectRows(1);
+
+            PressDelete();
+
+            CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[2], m_Files[3] }, ListContent());
+            Assert.AreEqual(3, m_Grid.Rows.Count);
+        }
+
+        [TestMethod]
+        public void DeleteKey_OnLastRow_RemovesTheLastElement()
+        {
+            SelectRows(3);
+
+            PressDelete();
+
+            CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[1], m_Files[2] }, ListContent());
+        }
+
+        [TestMethod]
+        public void DeleteKey_TwiceInARow_RemovesBothSelectedElements()
+        {
+            SelectRows(1);
+            PressDelete();
+            SelectRows(1); // now C
+
+            PressDelete();
+
+            CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[3] }, ListContent());
+        }
+
+        [TestMethod]
+        public void DeleteKey_PressedTwice_RemovesTheFollowingElementNext()
+        {
+            SelectRows(1);
+
+            PressDelete();
+            PressDelete();
+
+            CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[3] }, ListContent());
+        }
+
+        [TestMethod]
+        public void DeleteKey_WithNameColumnHidden_RemovesTheSelectedElement()
+        {
+            m_Grid.Columns[0].Visible = false; // the user can hide it via the column header menu
+            SelectRows(1);
+
+            PressDelete();
+
+            CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[2], m_Files[3] }, ListContent());
+        }
+
+        [TestMethod]
+        public void DeleteKey_IsOneUndoStep()
+        {
+            SelectRows(1);
+            PressDelete();
+
+            Ares.Editor.Actions.Actions.Instance.Undo(null);
+
+            CollectionAssert.AreEqual(m_Files, ListContent());
+        }
+
+        private IElement[] ListContent()
+        {
+            return m_List.GetGeneralElements().Select(element => element.InnerElement).ToArray();
+        }
+
+        private void SelectRows(params int[] rows)
+        {
+            m_Grid.ClearSelection();
+            int firstVisibleColumn = m_Grid.Columns.GetFirstColumn(DataGridViewElementStates.Visible).Index;
+            m_Grid.CurrentCell = m_Grid.Rows[rows[0]].Cells[firstVisibleColumn];
+            foreach (int row in rows)
+                m_Grid.Rows[row].Selected = true;
+        }
+
+        private void PressDelete()
+        {
+            // Enters where a real key press ends up (skipping the window-message routing):
+            // OnKeyDown raises KeyDown, then the grid's own key handling runs.
+            MethodInfo onKeyDown = typeof(DataGridView).GetMethod("OnKeyDown", BindingFlags.Instance | BindingFlags.NonPublic);
+            onKeyDown.Invoke(m_Grid, new object[] { new KeyEventArgs(System.Windows.Forms.Keys.Delete) });
+        }
+
+        private static DataGridView FindGrid(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                if (child is DataGridView)
+                    return (DataGridView)child;
+                DataGridView grid = FindGrid(child);
+                if (grid != null)
+                    return grid;
+            }
+            return null;
+        }
+    }
+}
