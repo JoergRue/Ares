@@ -86,7 +86,8 @@ Adding a new element type (as done for `ILightEffects`) touches many places:
   - **Green minimally.** Write the least code that turns the test green, run it, confirm it.
   - **Refactor green.** Restructure only with the suite passing. A refactor changes structure, never behavior.
   - **Delegated work must show its reds.** An implementing subagent's report MUST contain the actual RED output for each test it wrote and the GREEN output afterwards, verbatim, not summarized. A report without them is rejected and the work redone.
-  - **GUI-only behavior** (WinForms event handlers, context-menu state, drag & drop) often can't be unit-tested without a UI harness. First try to move the decision into a testable method (e.g. "may this node be deleted?") and test that. What remains GUI-only gets written manual repro/verification steps in the issue entry, and the fix is reported as "built, not verified in the running app" until the user has checked it.
+  - **GUI-only behavior** (WinForms event handlers, context-menu state, drag & drop) often can't be unit-tested without a UI harness. First try to move the decision into a testable method (e.g. "may this node be deleted?") and test that. What remains GUI-only gets manual verification steps in `MANUAL_TESTS.md`, and the fix is reported as "built, not verified in the running app" until the user has checked it.
+  - **`MANUAL_TESTS.md` holds only open checks, no history.** Each fix gets one section: the issue ID, a title, the commit, and numbered steps. When the user reports an entry as passed, delete the section, set the issue's status in `EDITOR_ISSUES.md` to "fixed, verified", and commit both. If a step fails, it stays, the failure is noted under it, and the issue is reopened.
 - **Minimal, focused changes.** This is legacy upstream code. Fix the issue at hand, no drive-by refactoring or reformatting, so diffs stay reviewable and portable between `master` and the upstream-based bugfix branches.
 - **Human-readable code.** Intention-revealing names, small single-purpose methods, early returns over deep nesting.
 - **English** for code, identifiers, comments and commit messages. User-visible strings go into `StringResources.resx` **and** `StringResources.de.resx`.
@@ -125,4 +126,4 @@ Review process:
 1. Build: the MSBuild command from "Building" (with the v4.8 override) succeeds with 0 errors and no new warnings (baseline: 0 warnings).
 2. Tests: all `Ares.Tests` tests pass (command in "Tests" above).
 3. If a touched file is also listed in a `*_Mono.csproj`/`*_Android.csproj`, or a new file belongs there, the matching project file is updated.
-4. For GUI-affecting fixes: manual verification steps are written down, and the result is reported as unverified until the user confirms them in the running Editor.
+4. For GUI-affecting fixes: manual verification steps are added to `MANUAL_TESTS.md` in the same commit, and the result is reported as unverified until the user confirms them in the running Editor.

@@ -91,14 +91,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Note:** master commit `cc303a0` fixed the wrong-element and last-row parts but not the missing rebuild. Multi-row Delete and any later Delete/Edit still act on wrong indices there.
 - **Fix:** set `AllowUserToDeleteRows = false`, handle the Delete key with `RemoveSelectedRows()` (the context-menu path, which rebuilds the grid and creates one undo step), and remove `Grid_RowsRemoved`.
 - **Fixed (not verified in the running Editor):** done as described above, in `ContainerControl.AttachGridEvents`, so it applies to all four list editors. Covered by `ContainerControlTests`, which hosts a random-playlist control in a form and sends Delete through the grid's `OnKeyDown`. The red reproduced all three symptoms.
-  - **Manual check:**
-    1. Create a random playlist `[A, B, C, D]`, select B, press Delete: the list shows `[A, C, D]`. Save, close and reopen the project: still `[A, C, D]`.
-    2. Select the last row, press Delete: no error, and it's removed.
-    3. Select B in `[A, B, C, D]` and press Delete twice: B, then C are removed. After each Delete, the row that moved into place is selected (also after context-menu Delete and Cut).
-    3a. Hide the name column via the column header's right-click menu, then delete a row: no error.
-    4. Ctrl+Z: the element comes back.
-    5. Repeat step 1 in a sequential list, a parallel list and a macro.
-    6. Double-click into the chance column of a random playlist and press Delete while editing: it only edits the text, no row is removed.
+  - After a deletion, the row that moved into place is selected, so repeated Delete removes the following elements.
+  - **Manual check:** see `MANUAL_TESTS.md`.
 
 ### E2. Undo of a non-contiguous delete restores the wrong order (Checked)
 - **Where:** `Ares.Editor.Actions/ElementEditorActions.cs:734-748` (`RemoveContainerElementsAction.Undo`)
@@ -226,15 +220,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
   - `DropFiles` refuses to move a library root, for example when the library folder is dropped in from Windows Explorer or pasted. Error nodes (no `Tag`) are skipped when collecting the selected paths.
   - Recycle Bin deletion is not part of this fix.
   - Known limits: only exact root paths are caught. A folder that contains the other library's root (Sounds nested inside Music) can still be deleted or moved, and so can a path with mixed `/` and `\` separators.
-  - **Manual check:** use a test music directory, not the real library.
-    1. Right-click "Music": Delete and Cut are greyed out.
-    2. Select "Music" and press Ctrl+X, then right-click a subfolder > Paste: nothing is moved.
-    3. Ctrl+click a file and the root, right-click: Delete and Cut are greyed out. With only the file selected, they are enabled.
-    4. Drag a file onto another folder in the same explorer: the cursor shows "not allowed", and nothing moves on drop. Same from the Music explorer into the Sounds explorer.
-    5. Drag a file into an element editor (e.g. a random playlist): the file is still added. (The Project Explorer never accepted file drops.)
-    6. Drag a file from Windows Explorer into a folder of the File Explorer: it is still copied or moved in.
-    7. Right-click a normal file > Delete: it still asks and deletes.
-    8. Drag the test music folder itself from Windows Explorer onto the Sounds explorer: nothing is moved.
+  - The Project Explorer never accepted file drops; only element editors do.
+  - **Manual check:** see `MANUAL_TESTS.md`.
 
 ### F2. Copying files silently overwrites files with the same name (Checked) — data loss
 - **Where:** `Ares.TagsImport/FileOperations.cs:97` (`File.Copy(..., true)`) and `:221` (`CopyDirectory`)
