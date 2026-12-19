@@ -1,4 +1,4 @@
-# CLAUDE.md
+﻿# CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -87,13 +87,13 @@ Adding a new element type (as done for `ILightEffects`) touches many places:
   - **Green minimally.** Write the least code that turns the test green, run it, confirm it.
   - **Refactor green.** Restructure only with the suite passing. A refactor changes structure, never behavior.
   - **Delegated work must show its reds.** An implementing subagent's report MUST contain the actual RED output for each test it wrote and the GREEN output afterwards, verbatim, not summarized. A report without them is rejected and the work redone.
-  - **GUI-only behavior** (WinForms event handlers, context-menu state, drag & drop) often can't be unit-tested without a UI harness. First try to move the decision into a testable method (e.g. "may this node be deleted?") and test that. What remains GUI-only gets manual verification steps in `MANUAL_TESTS.md`, and the fix is reported as "built, not verified in the running app" until the user has checked it.
-  - **`MANUAL_TESTS.md` holds only open checks, no history.** Each fix gets one section: the issue ID, a title, the commit, and numbered steps. When the user reports an entry as passed, delete the section, set the issue's status in `EDITOR_ISSUES.md` to "fixed, verified", and commit both. If a step fails, it stays, the failure is noted under it, and the issue is reopened.
+  - **GUI-only behavior** (WinForms event handlers, context-menu state, drag & drop) often can't be unit-tested without a UI harness. First try to move the decision into a testable method (e.g. "may this node be deleted?") and test that. What remains GUI-only gets manual verification steps in `bugs/MANUAL_TESTS.md`, and the fix is reported as "built, not verified in the running app" until the user has checked it.
+  - **`bugs/MANUAL_TESTS.md` holds only open checks, no history.** Each fix gets one section: the issue ID, a title, the commit, and numbered steps. When the user reports an entry as passed, delete the section, set the issue's status to "fixed, verified" in its `bugs/ISSUES.md` row and in `bugs/issues/<ID>.md`, and commit all of them. If a step fails, it stays, the failure is noted under it, and the issue is reopened.
 - **Minimal, focused changes.** This is legacy upstream code. Fix the issue at hand, no drive-by refactoring or reformatting, so diffs stay reviewable and portable between `master` and the upstream-based bugfix branches.
 - **Human-readable code.** Intention-revealing names, small single-purpose methods, early returns over deep nesting.
 - **English** for code, identifiers, comments and commit messages. User-visible strings go into `StringResources.resx` **and** `StringResources.de.resx`.
 - **YAGNI / KISS.** Build what is needed now.
-- **Branches.** Fork features live on `master`. Editor fixes live on `bugfix/editor-bugs`, which is based on upstream's last commit `34cf3a2` so the fixes stay independent of the fork work. **All fixes go sequentially onto this one branch. Never create a branch per fix.** One commit per fixed issue, referencing its ID from `EDITOR_ISSUES.md` (e.g. "Fix F1: ..."), made only after the gate passes. Never push without being asked.
+- **Branches.** Fork features live on `master`. Editor fixes live on `bugfix/editor-bugs`, which is based on upstream's last commit `34cf3a2` so the fixes stay independent of the fork work. **All fixes go sequentially onto this one branch. Never create a branch per fix.** One commit per fixed issue, referencing its ID from `bugs/ISSUES.md` (e.g. "Fix F1: ..."), made only after the gate passes. Never push without being asked.
 
 ## Reviews and severity
 
@@ -105,7 +105,10 @@ Ares is a **desktop application** used **live during game sessions**. Rate findi
 - **Rate DOWN:** Editor crashes in rare edge cases with no data loss, cosmetic glitches.
 
 Review process:
-- **Findings live in `EDITOR_ISSUES.md`**: ID, title, status (**Checked** = traced in code, **Plausible** = not fully confirmed, **Reported** = from a reviewer, not re-verified), then *Where* (`file:line`), *Problem*, *Repro*, *Fix*. Keep the "Overview by severity" tables and the "Not reviewed yet" list current.
+- **Findings live in `bugs/`, one file per issue.** `bugs/issues/<ID>.md` holds the details: heading `# <ID>: <title>`, status (**Checked** = traced in code, **Plausible** = not fully confirmed, **Reported** = from a reviewer, not re-verified), severity and area, then *Where* (`file:line`), *Problem*, *Repro*, *Fix*, later *Fixed* notes. Each issue also has one row, its ID linked to the file, in the matching tier table of the index `bugs/ISSUES.md`. Keep those tables and the index's "Not reviewed yet" list current.
+  - **Never read all issue files.** Read `bugs/ISSUES.md` and only the issue files you need.
+  - A status or severity change updates both the row in `bugs/ISSUES.md` and the issue file.
+  - A new ID is the next free number of its area prefix (E, U, T, F, W, X, S, P, V, R, M); check with Glob on `bugs/issues/<prefix>*.md`.
 - **Verify before reporting.** A reviewer's finding is a claim until traced in the code. Report it with its status, never upgraded silently.
 - **Independent review of each fix:** after a fix is green, hand the diff (not your conclusions) to one review agent. Look for regressions, missed call sites and missing tests.
 - **Agents:** at most one at a time, narrow explicit scope, a short report (≈150 words), detailed results written to files rather than into the chat. Include the **Command hygiene** section below in every agent prompt.
@@ -127,4 +130,4 @@ Review process:
 1. Build: the MSBuild command from "Building" (with the v4.8 override) succeeds with 0 errors and no new warnings (baseline: 0 warnings).
 2. Tests: all `Ares.Tests` tests pass (command in "Tests" above).
 3. If a touched file is also listed in a `*_Mono.csproj`/`*_Android.csproj`, or a new file belongs there, the matching project file is updated.
-4. For GUI-affecting fixes: manual verification steps are added to `MANUAL_TESTS.md` in the same commit, and the result is reported as unverified until the user confirms them in the running Editor.
+4. For GUI-affecting fixes: manual verification steps are added to `bugs/MANUAL_TESTS.md` in the same commit, and the result is reported as unverified until the user confirms them in the running Editor.

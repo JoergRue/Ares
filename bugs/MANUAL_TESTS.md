@@ -6,7 +6,7 @@ Work on test data only: a copy of a project and a test music/sounds directory se
 
 File Explorer checks (F*) change files on disk and the tags database. Before any of them, set **both** the music and the sounds directory in the Editor's settings to empty test folders (e.g. `C:\AresTest\Music` and `C:\AresTest\Sounds`). The tags database is the file `Ares.sqlite` in the music directory; the Editor switches to (and creates) `C:\AresTest\Music\Ares.sqlite` as soon as the setting changes, so your real tags database is not touched. Set the directories back afterwards.
 
-When an entry passes, tell Claude; the entry is then deleted (the issue stays documented in `EDITOR_ISSUES.md` and the commit). If a step fails, note what happened under the step.
+When an entry passes, tell Claude; the entry is then deleted (the issue stays documented in its file under [issues/](issues/), e.g. `issues/F1.md`, and in the commit). If a step fails, note what happened under the step.
 
 ## F1: library root protected, no drag & drop inside the File Explorer (`b2ee394`)
 
