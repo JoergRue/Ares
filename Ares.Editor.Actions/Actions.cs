@@ -38,7 +38,9 @@ namespace Ares.Editor.Actions
         {
             get
             {
-                return m_Actions.Count > 0 ? m_Actions[m_Actions.Count - 1] : null;
+                // An undone action must not be merged into; after an undo the next edit must be a new action.
+                bool hasUndoneActions = m_Index < m_Actions.Count;
+                return (m_Index > 0 && !hasUndoneActions) ? m_Actions[m_Index - 1] : null;
             }
         }
 
@@ -46,6 +48,11 @@ namespace Ares.Editor.Actions
         {
             if (m_Actions.Count > m_Index)
             {
+                if (m_NoChangeIndex > m_Index)
+                {
+                    // the saved state is among the discarded actions and can't be reached again
+                    m_NoChangeIndex = -1;
+                }
                 m_Actions.RemoveRange(m_Index, m_Actions.Count - m_Index);
             }
             m_Actions.Add(action);

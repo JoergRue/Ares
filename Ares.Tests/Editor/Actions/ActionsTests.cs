@@ -67,5 +67,93 @@ namespace Ares.Tests.Editor.Actions
             Assert.IsFalse(m_Actions.IsChanged);
             Assert.IsTrue(m_Actions.CanRedo);
         }
+
+        [TestMethod]
+        public void LastAction_WithoutUndo_ReturnsTheLastAction()
+        {
+            var first = new CountingAction();
+            var second = new CountingAction();
+            m_Actions.AddNew(first, null);
+            m_Actions.AddNew(second, null);
+
+            Assert.AreSame(second, m_Actions.LastAction);
+        }
+
+        [TestMethod]
+        public void LastAction_AfterUndo_IsNotTheUndoneAction()
+        {
+            var action = new CountingAction();
+            m_Actions.AddNew(action, null);
+
+            m_Actions.Undo(null);
+
+            Assert.IsNull(m_Actions.LastAction);
+        }
+
+        [TestMethod]
+        public void LastAction_AfterUndoWithEarlierAction_IsNullSoTheNextEditDiscardsRedo()
+        {
+            var first = new CountingAction();
+            var second = new CountingAction();
+            m_Actions.AddNew(first, null);
+            m_Actions.AddNew(second, null);
+
+            m_Actions.Undo(null);
+
+            Assert.IsNull(m_Actions.LastAction);
+        }
+
+        [TestMethod]
+        public void LastAction_AfterUndoAndNewEdit_IsTheNewAction()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.Undo(null);
+            var newAction = new CountingAction();
+
+            m_Actions.AddNew(newAction, null);
+
+            Assert.AreSame(newAction, m_Actions.LastAction);
+            Assert.IsTrue(m_Actions.CanUndo);
+            Assert.IsFalse(m_Actions.CanRedo);
+        }
+
+        [TestMethod]
+        public void IsChanged_EditSavedUndoneAndEditedAgain_IsTrue()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.SetCurrentAsNoChange();
+            m_Actions.Undo(null);
+
+            m_Actions.AddNew(new CountingAction(), null);
+
+            Assert.IsTrue(m_Actions.IsChanged);
+        }
+
+        [TestMethod]
+        public void IsChanged_ThreeEditsSavedOneUndoneAndOtherEdit_IsTrue()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.SetCurrentAsNoChange();
+            m_Actions.Undo(null);
+
+            m_Actions.AddNew(new CountingAction(), null);
+
+            Assert.IsTrue(m_Actions.IsChanged);
+        }
+
+        [TestMethod]
+        public void IsChanged_DiscardedSavedStateThenUndoneToStart_IsTrue()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.SetCurrentAsNoChange();
+            m_Actions.Undo(null);
+            m_Actions.AddNew(new CountingAction(), null);
+
+            m_Actions.Undo(null);
+
+            Assert.IsTrue(m_Actions.IsChanged);
+        }
     }
 }

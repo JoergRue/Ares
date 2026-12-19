@@ -15,8 +15,9 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 |----|---------|------|--------|
 | F1 | Root-node Delete wipes the whole library; also disable drag & drop inside the explorers. | File Explorer | Checked; **fixed, not verified in the app** |
 | E1 | Delete key in a container grid removes the wrong element from the model. | Element editor lists | Checked; **fixed, not verified in the app** |
-| U1 | Edits after Undo bypass the undo stack and unsaved flag, so changes get lost. | Undo/redo | Checked |
-| U2 | After undo plus a new edit, the editor may report no unsaved changes. | Undo/redo | Checked |
+| U1 | Edits after Undo bypass the undo stack and unsaved flag, so changes get lost. | Undo/redo | Checked; **fixed, not verified in the app** |
+| U2 | After undo plus a new edit, the editor may report no unsaved changes. | Undo/redo | Checked; **fixed, not verified in the app** |
+| U8 | A slider/text edit right after saving merges into the saved action, so there is no save prompt. | Undo/redo | Checked |
 | T1 | A short drag of a node onto itself deletes the element. | Project Explorer | Checked |
 | X1 | Undoing a tree delete inside a container restores the wrong element. | Explorers, dialogs | Checked |
 | U3 | Editing one file's volume can overwrite the values of other files. | Undo/redo | Checked |
@@ -63,8 +64,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | X6 | Selecting an error node in the File Explorer crashes. | Explorers, dialogs | Checked |
 | X5 | Dropping a mode onto the project node throws and leaves a broken undo entry. | Explorers, dialogs | Checked |
 | M2 | Light-effects source files are missing from Mono/Android project files. | master only | Checked |
+| U4 | Undoing a URL change leaves the old text in the web radio editor; the next keystroke brings the undone URL back. | Undo/redo | Checked |
 | E7 | After sorting a grid by column header, updates hit the wrong row. | Element editor lists | Reported |
-| U4 | Undoing a URL change leaves the old text in the web radio editor. | Undo/redo | Reported |
 | E8 | Background Artist/Album refresh task can run twice after drop/paste. | Element editor lists | Reported |
 | T5 | "Paste as link" can link to an element deleted elsewhere. | Project Explorer | Plausible |
 | P1 | "Playing" state can get stuck, disabling Undo/Redo and Settings. | Playback, threading | Plausible |
@@ -138,12 +139,23 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Affected:** `VolumeControl`, `DelayableControl`, `RepeatableControl`, `FileVolumeControl`, `CutControl`, `WebRadioEditor`, `FileElementEditor`.
 - **Repro:** save, move a volume slider, Ctrl+Z, move it again. Undo is disabled, Redo is enabled, and closing gives no save prompt, so the change is lost.
 - **Fix:** return `m_Index > 0 ? m_Actions[m_Index - 1] : null`.
+- **Fixed (not verified in the running Editor):** `LastAction` now returns `null` whenever there are undone actions (`m_Index < m_Actions.Count`), not only the topmost done action. This is stricter than the fix above: merging into `m_Actions[m_Index - 1]` would keep stale redo entries and leave Redo enabled after a new edit. Now the next edit after an Undo always goes through `AddNew`, which discards the redo entries and moves the index. Covered by the `LastAction_*` tests in `ActionsTests`. The controls themselves are unchanged.
+  - Fixed together with U2: without it, this fix makes U2 reachable with a single slider (move, save, Ctrl+Z, move again gave no save prompt).
+  - **Manual check:** see `MANUAL_TESTS.md` (U1 + U2).
+
+### U8. Edit right after saving merges into the saved action (Checked)
+- **Where:** `Ares.Editor.Actions/Actions.cs:37` (`LastAction`), `:65` (`SetCurrentAsNoChange`); same controls as U1.
+- **Problem:** after a save, `m_NoChangeIndex == m_Index`. The merging controls (U1's list) merge the next edit into `LastAction`, the action that was just saved, without calling `AddNew`, so `m_Index` doesn't move and `IsChanged` stays false.
+- **Repro:** move a volume slider, save, move the same slider again, close: no save prompt, the second change is lost. Ctrl+Z also reverts past the saved state.
+- **Fix:** `LastAction` also returns `null` when `m_Index == m_NoChangeIndex`, so the first edit after a save is a new action.
 
 ### U2. Unsaved-changes flag can be wrong after undo + new edit (Checked)
 - **Where:** `Ares.Editor.Actions/Actions.cs:45` (`AddNew`), `:65` (`SetCurrentAsNoChange`)
 - **Problem:** "changed" is `m_Index != m_NoChangeIndex`. When `AddNew` discards redo entries that include the saved position, a later index can coincide with the old saved index.
 - **Repro:** make 3 changes, save, Ctrl+Z once, make a different change. The editor reports no unsaved changes, and closing doesn't prompt.
 - **Fix:** in `AddNew`, if `m_NoChangeIndex > m_Index` before truncating, set `m_NoChangeIndex = -1`.
+- **Fixed (not verified in the running Editor):** done as described above, together with U1. Covered by the `IsChanged_*` tests in `ActionsTests` (the repro above, and the single-edit sequence move, save, Ctrl+Z, move).
+  - **Manual check:** see `MANUAL_TESTS.md` (U1 + U2).
 
 ### U3. Editing one file's volume can overwrite other files (Checked)
 - **Where:** `Ares.Editor.Controls/FileVolumeControl.cs:116`
@@ -151,8 +163,11 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Repro:** select rows A and B, Effects > Volume, OK. Open A's file editor and move fade-in. B gets A's values.
 - **Fix:** only merge if the action has exactly one element and it is `m_Element`.
 
-### U4. Undoing a URL change leaves the old text in the web radio editor (Reported)
-- **Where:** `Ares.Editor/ElementEditors/WebRadioEditor.cs:60` (`Update` ignores `ChangeType.Changed`)
+### U4. Undoing a URL change leaves the old text in the web radio editor (Checked)
+- **Where:** `Ares.Editor/ElementEditors/WebRadioEditor.cs:60-86` (`Update` handles only Renamed/Removed/Played/Stopped), `Ares.Editor.Actions/ElementEditorActions.cs:418-422` (`WebRadioElementUrlChangeAction.Undo` fires `ElementChanged`, i.e. `ChangeType.Changed`)
+- **Problem:** after Undo/Redo of a URL edit the model has the restored URL, but `urlBox` keeps showing the text from before the Undo. The next keystroke in the box commits the stale text plus the keystroke, so the undone change silently comes back. Saving without typing stores a URL different from the one shown.
+- **Repro:** web radio with URL `a`, type `b` (URL `ab`), Ctrl+Z: the box still shows `ab` while the model has `a`. Type `c`: the URL becomes `abc`.
+- **Fix:** handle `ChangeType.Changed` in `Update`: set `urlBox.Text = m_Element.Url` with `listen = false`.
 
 ### U5. Clicking OK in an effect dialog during preview may revert the change (Reported, timing-dependent)
 - **Where:** `FileVolumeDialog.cs:88-101` and the same preview code in Pitch/Balance/VolumeDB/Tempo/Reverb/Speakers dialogs
