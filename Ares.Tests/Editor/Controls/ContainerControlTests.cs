@@ -220,7 +220,42 @@ namespace Ares.Tests.Editor.Controls
             Assert.IsFalse(editorOpened);
         }
 
+        [TestMethod]
+        public void UndoWhileEditingAChance_KeepsTheChancesAndTheRedoStep()
+        {
+            int[] oldChances = Chances();
+            SelectRows(1);
+            PressDelete(); // [A, C, D]
+            StartEditingCell(2, ChanceColumn, 30); // D's chance, not committed yet
+
+            Ares.Editor.Actions.Actions.Instance.Undo(null); // [A, B, C, D]: refilling the grid ends the edit
+
+            CollectionAssert.AreEqual(oldChances, Chances());
+            Assert.IsTrue(Ares.Editor.Actions.Actions.Instance.CanRedo, "the undone delete can't be redone");
+        }
+
+        [TestMethod]
+        public void ChanceEditWithoutChange_AddsNoUndoStep()
+        {
+            EditCell(1, ChanceColumn, m_List.GetElements()[1].RandomChance);
+
+            Assert.IsFalse(Ares.Editor.Actions.Actions.Instance.CanUndo);
+        }
+
         private const int ChanceColumn = 3; // after Name, Artist, Album
+
+        private int[] Chances()
+        {
+            return m_List.GetElements().Select(element => element.RandomChance).ToArray();
+        }
+
+        private void StartEditingCell(int row, int column, decimal value)
+        {
+            ShowFormOffScreen(); // the grid only edits when it is visible
+            m_Grid.CurrentCell = m_Grid.Rows[row].Cells[column];
+            Assert.IsTrue(m_Grid.BeginEdit(false), "cell edit not started");
+            ((NumericUpDown)m_Grid.EditingControl).Value = value;
+        }
 
         private void EditCell(int row, int column, object value)
         {
@@ -250,7 +285,15 @@ namespace Ares.Tests.Editor.Controls
 
         private Rectangle DisplayedRow(int row)
         {
-            // the grid only lays out its rows when it is visible: show the form off-screen
+            // the grid only lays out its rows when it is visible
+            ShowFormOffScreen();
+            Rectangle bounds = m_Grid.GetRowDisplayRectangle(row, false);
+            Assert.IsFalse(bounds.IsEmpty, "row " + row + " has no display bounds; grid " + m_Grid.Bounds + ", visible " + m_Grid.Visible + ", displayed rows " + m_Grid.DisplayedRowCount(true));
+            return bounds;
+        }
+
+        private void ShowFormOffScreen()
+        {
             if (!m_Form.Visible)
             {
                 m_Form.StartPosition = FormStartPosition.Manual;
@@ -260,9 +303,6 @@ namespace Ares.Tests.Editor.Controls
                 m_Control.Dock = DockStyle.Fill;
                 m_Form.Show();
             }
-            Rectangle bounds = m_Grid.GetRowDisplayRectangle(row, false);
-            Assert.IsFalse(bounds.IsEmpty, "row " + row + " has no display bounds; grid " + m_Grid.Bounds + ", visible " + m_Grid.Visible + ", displayed rows " + m_Grid.DisplayedRowCount(true));
-            return bounds;
         }
 
         /// <returns>the client point in screen coordinates, after checking what the grid sees there</returns>

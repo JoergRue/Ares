@@ -57,15 +57,17 @@ namespace Ares.Editor.ElementEditorControls
 
         private void elementsGrid_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
-            bool oldListen = listen;
+            if (!listen)
+                return; // the grid is being refilled: the rows no longer match the container
+            if (e.ColumnIndex != ChanceColumn.Index)
+                return;
+            int chance = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[e.ColumnIndex].Value);
+            IChoiceElement element = m_Container.GetElements()[GetElementIndex(elementsGrid.Rows[e.RowIndex])];
+            if (chance == element.RandomChance)
+                return;
             listen = false;
-            if (e.ColumnIndex == ChanceColumn.Index)
-            {
-                int chance = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[e.ColumnIndex].Value);
-                Actions.Actions.Instance.AddNew(new Actions.ChoiceElementChangeAction(
-                    m_Container.GetElements()[GetElementIndex(elementsGrid.Rows[e.RowIndex])], chance), m_Project);
-            }
-            listen = oldListen;
+            Actions.Actions.Instance.AddNew(new Actions.ChoiceElementChangeAction(element, chance), m_Project);
+            listen = true;
         }
 
         protected override DataGridView Grid

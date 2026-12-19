@@ -93,6 +93,53 @@ namespace Ares.Tests.Editor.Controls
             Assert.AreEqual(oldDelay, m_Container.GetElements()[1].FixedStartDelay);
         }
 
+        [TestMethod]
+        public void UndoWhileEditingADelay_KeepsTheDelaysAndTheRedoStep()
+        {
+            SelectRow(0);
+            PressDelete(); // [B]
+            StartEditingCell(0, FixedDelayColumn, 1500); // B's delay, not committed yet
+
+            Ares.Editor.Actions.Actions.Instance.Undo(null); // [A, B]: refilling the grid ends the edit
+
+            CollectionAssert.AreEqual(new[] { TimeSpan.Zero, TimeSpan.Zero }, m_Container.GetElements().Select(element => element.FixedStartDelay).ToArray());
+            Assert.IsTrue(Ares.Editor.Actions.Actions.Instance.CanRedo, "the undone delete can't be redone");
+        }
+
+        [TestMethod]
+        public void DelayEditWithoutChange_AddsNoUndoStep()
+        {
+            EditCell(1, FixedDelayColumn, 0);
+
+            Assert.IsFalse(Ares.Editor.Actions.Actions.Instance.CanUndo);
+        }
+
+        private void SelectRow(int row)
+        {
+            m_Grid.ClearSelection();
+            m_Grid.CurrentCell = m_Grid.Rows[row].Cells[0];
+            m_Grid.Rows[row].Selected = true;
+        }
+
+        private void PressDelete()
+        {
+            // Enters where a real key press ends up: OnKeyDown raises KeyDown, then the grid's own key handling runs.
+            MethodInfo onKeyDown = typeof(DataGridView).GetMethod("OnKeyDown", BindingFlags.Instance | BindingFlags.NonPublic);
+            onKeyDown.Invoke(m_Grid, new object[] { new KeyEventArgs(System.Windows.Forms.Keys.Delete) });
+        }
+
+        private void StartEditingCell(int row, int column, decimal value)
+        {
+            // the grid only edits when it is visible: show the form off-screen
+            m_Form.StartPosition = FormStartPosition.Manual;
+            m_Form.Location = new System.Drawing.Point(-10000, -10000);
+            m_Form.ShowInTaskbar = false;
+            m_Form.Show();
+            m_Grid.CurrentCell = m_Grid.Rows[row].Cells[column];
+            Assert.IsTrue(m_Grid.BeginEdit(false), "cell edit not started");
+            ((NumericUpDown)m_Grid.EditingControl).Value = value;
+        }
+
         private void EditCell(int row, int column, object value)
         {
             // Mirrors what the grid does when the user finishes editing a cell: the new value, then CellEndEdit.

@@ -159,12 +159,17 @@ Use a random playlist `[A, B, C, D]` whose editor is tall enough to show empty s
 
 ## E4 + E5: chance and delay edits in element lists are saved (uncommitted)
 
-Use a project with a random playlist `[A, B]`, a background sounds element with a choice containing two sounds, and a sequential list `[X, Y]`. Save it, so the title shows no `*`.
+Use a project with a random playlist `[A, B]`, a random list (the plain random container, not the playlist) with two elements, a background sounds element with a choice containing two sounds, a sequential list `[X, Y]` and a sequential playlist `[P, Q]` (music files). Save it, so the title shows no `*`.
+
+Delays are edited without a double-click (that opens the element editor): click the delay cell to select it, then press F2 or click into it once more (or just start typing). Delay values are shown with a thousands separator: `1,500` in the English UI, `1.500` in the German one.
 
 1. In the random playlist editor, double-click B's chance cell: it starts editing the number (B's file editor does not open). Set 30 and press Enter: the title shows `*`.
 2. Double-click B's name cell: B's file editor opens, as before.
 3. Ctrl+Z: B's chance shows its previous value. Ctrl+Y: 30 again. Save, close and reopen the project: B's chance is 30.
 4. Hide the artist and album columns via the column header's right-click menu, then repeat step 1 with another value: it is saved too.
-5. In the background-sound choice's editor, change a sound's chance the same way: `*`, Ctrl+Z/Ctrl+Y work, and after save/close/reopen the value is kept.
-6. In the sequential list editor, set Y's fixed delay to 1500 and press Enter: the title shows `*`. Set Y's random delay to 2500 and press Enter. Ctrl+Z: the random delay goes back, the fixed delay stays 1500. Ctrl+Y, save, close, reopen: Y has 1500 / 2500.
+5. In the random list's editor and in the background-sound choice's editor, change an element's chance the same way: `*`, Ctrl+Z/Ctrl+Y work, and after save/close/reopen the value is kept.
+6. In the sequential list editor, start editing Y's fixed delay (see above), type 1500 and press Enter: the cell shows `1,500` and the title shows `*`. Do the same with Y's random delay and 2500. Ctrl+Z: the random delay goes back, the fixed delay stays `1,500`. Ctrl+Y, save, close, reopen: Y has `1,500` / `2,500`.
 7. Double-click a row in the sequential list: its element editor opens, as before.
+8. Repeat step 6 in the sequential playlist, once with the artist and album columns shown and once with both hidden.
+9. Save. Start editing a chance cell, then press Esc; then start editing it again and press Enter without changing the number: the title shows no `*`, and Undo stays as it was. Same for a delay cell.
+10. In the random playlist `[A, B]`, delete A (Delete key), then double-click B's chance cell, type 55 but don't press Enter, and click the Undo toolbar button (or press Ctrl+Z): A is back, both chances keep their old values (no 55 anywhere), and Ctrl+Y deletes A again. Same in the sequential list with a delay.
