@@ -143,3 +143,14 @@ First switch to the test music/sounds directories as described at the top (the t
 8. Create an empty folder `AlbumB` in the test music directory. Drag `a.mp3` (now in the music root) from Windows Explorer onto `AlbumB` in the Music File Explorer without Ctrl: it is moved into `AlbumB` and keeps its tag; Windows Explorer (F5) shows it only in `AlbumB`, and no error appears.
 9. Drag `AlbumB\a.mp3` from Windows Explorer onto `AlbumB` in the Music File Explorer without Ctrl (its own folder): nothing happens, and after F5 in Windows Explorer the file is still in `AlbumB`.
 10. Drag the folder `AlbumB` from Windows Explorer onto itself in the Music File Explorer without Ctrl, and onto a subfolder of it (create one first): nothing is moved (for the subfolder, the "parent into child" message), and after F5 the folder and its files are still there.
+
+## E3: dropping rows below the last row of an element list (uncommitted)
+
+Use a random playlist `[A, B, C, D]` whose editor is tall enough to show empty space below the last row.
+
+1. Drag row B into the empty space below D and release: no error, the list shows `[A, C, D, B]`. Save, close and reopen the project: still `[A, C, D, B]`.
+2. Ctrl+Z: the list is `[A, B, C, D]` again.
+3. Select A and C, drag both below the last row: `[B, D, A, C]`.
+4. Drag D onto row A: it is moved before A, as before (`[D, A, B, C]` when starting from `[A, B, C, D]`).
+5. Open a second random playlist `[X]` and drag X from its editor into the empty space below the last row of the first playlist: X is appended at the end of the first playlist (and removed from the second, since it was a move), as before.
+6. Repeat step 1 in a sequential list, a parallel list and a macro.

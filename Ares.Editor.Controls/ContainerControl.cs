@@ -461,7 +461,7 @@ namespace Ares.Editor.Controls
                 if (e.Effect == DragDropEffects.Move)
                 {
                     bool c = CancelRefillTask();
-                    MoveRows(((GridDataExchangeData)e.Data.GetData(typeof(GridDataExchangeData))).SelectedRows, GetElementIndex(Grid.Rows[targetRow]));
+                    MoveRows(((GridDataExchangeData)e.Data.GetData(typeof(GridDataExchangeData))).SelectedRows, GetTargetElementIndex(targetRow));
                     dragStoppedHere = true;
                     if (c) StartRefillTask();
                     return true;
@@ -479,6 +479,14 @@ namespace Ares.Editor.Controls
                 StartRefillTask();
                 return true;
             }
+        }
+
+        private int GetTargetElementIndex(int targetRow)
+        {
+            // a drop below the last row appends
+            if (targetRow >= Grid.RowCount)
+                return ElementsContainer.GetGeneralElements().Count;
+            return GetElementIndex(Grid.Rows[targetRow]);
         }
 
         protected String SerializeSelectedRows()

@@ -18,6 +18,9 @@
  along with Ares; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
+using System;
+using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
@@ -129,6 +132,36 @@ namespace Ares.Tests.Editor.Controls
             Ares.Editor.Actions.Actions.Instance.Undo(null);
 
             CollectionAssert.AreEqual(m_Files, ListContent());
+        }
+
+        [TestMethod]
+        public void DropBelowTheLastRow_MovesTheDraggedElementToTheEnd()
+        {
+            SelectRows(1);
+            Rectangle lastRow = m_Grid.GetRowDisplayRectangle(m_Grid.Rows.Count - 1, false);
+            Point belowLastRow = m_Grid.PointToScreen(new Point(lastRow.Left + 5, lastRow.Bottom + 10));
+            DragEventArgs drop = StartMoveDragHere(new List<int> { 1 }, belowLastRow);
+
+            int row;
+            bool dropped = m_Control.PerformDrop(drop, out row);
+
+            Assert.IsTrue(dropped);
+            CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[2], m_Files[3], m_Files[1] }, ListContent());
+        }
+
+        private DragEventArgs StartMoveDragHere(List<int> draggedRows, Point screenPoint)
+        {
+            // Mirrors Grid_MouseMove: the drag data, then the flag that marks the drag as started in this grid.
+            Type dataType = typeof(Ares.Editor.Controls.ContainerControl).Assembly.GetType("Ares.Editor.Controls.GridDataExchangeData", true);
+            object data = Activator.CreateInstance(dataType);
+            dataType.GetProperty("SelectedRows").SetValue(data, draggedRows);
+            dataType.GetProperty("SerializedData").SetValue(data, String.Empty);
+            DataObject dataObject = new DataObject(data);
+            typeof(Ares.Editor.Controls.ContainerControl).GetField("dragStartedHere", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(m_Control, true);
+
+            DragEventArgs dragEnter = new DragEventArgs(dataObject, 0, screenPoint.X, screenPoint.Y, DragDropEffects.Copy | DragDropEffects.Move, DragDropEffects.None);
+            Assert.IsTrue(m_Control.PerformDragEnter(dragEnter), "drag enter not accepted");
+            return new DragEventArgs(dataObject, 0, screenPoint.X, screenPoint.Y, DragDropEffects.Copy | DragDropEffects.Move, DragDropEffects.Move);
         }
 
         private IElement[] ListContent()
