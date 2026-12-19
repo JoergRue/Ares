@@ -4,6 +4,8 @@ Open checks for fixes that unit tests can't fully cover. Build first: Debug outp
 
 Work on test data only: a copy of a project and a test music/sounds directory set in the Editor's settings, never the real library.
 
+File Explorer checks (F*) change files on disk and the tags database. Before any of them, set **both** the music and the sounds directory in the Editor's settings to empty test folders (e.g. `C:\AresTest\Music` and `C:\AresTest\Sounds`). The tags database is the file `Ares.sqlite` in the music directory; the Editor switches to (and creates) `C:\AresTest\Music\Ares.sqlite` as soon as the setting changes, so your real tags database is not touched. Set the directories back afterwards.
+
 When an entry passes, tell Claude; the entry is then deleted (the issue stays documented in `EDITOR_ISSUES.md` and the commit). If a step fails, note what happened under the step.
 
 ## F1: library root protected, no drag & drop inside the File Explorer (`b2ee394`)
@@ -70,10 +72,22 @@ Use a mode with a sequential list L. Open L's editor and add a music file F, the
 4. Ctrl+Y (redo): S2 is removed again, L shows `[S1, F]`. Ctrl+Z: `[S1, F, S2]`.
 5. Delete a list in a container without file elements, Ctrl+Z: it comes back at its old position, as before.
 
-## U3: editing one file's volume doesn't change other files (uncommitted)
+## U3: editing one file's volume doesn't change other files (`016e477`)
 
 Use a random playlist with music files A and B, both with fade-in 0 and volume 100.
 
 1. Select rows A and B, Effects > Volume, set volume 70, OK. Double-click A to open its file editor and change the fade-in time: B's fade-in stays 0 (open B's editor to check), and A and B both keep volume 70.
 2. Ctrl+Z once: only A's fade-in goes back to 0, both files keep volume 70. Ctrl+Z again: both go back to volume 100.
 3. In A's file editor, change the fade-in several times in a row, then Ctrl+Z once: all fade-in changes are undone together, as before.
+
+## F2: copying never overwrites same-named files (uncommitted)
+
+First switch to the test music/sounds directories as described at the top (the tags database must be `C:\AresTest\Music\Ares.sqlite`). In the test music directory, create folders `AlbumA` and `AlbumB`, each with a different file named `01 Intro.mp3` (copies of two different short songs). Give the two files different tags in the Editor's tag editor.
+
+1. In the Music File Explorer, right-click `AlbumA\01 Intro.mp3` > Copy, right-click `AlbumB` > Paste: `AlbumB` now shows `01 Intro.mp3` and `01 Intro (2).mp3`. Play both: `01 Intro.mp3` is still AlbumB's song, `01 Intro (2).mp3` is AlbumA's song.
+2. Paste again into `AlbumB`: `01 Intro (3).mp3` appears, the others are unchanged.
+3. The tags of `AlbumB\01 Intro.mp3` are unchanged. `01 Intro (2).mp3` has AlbumA's tags.
+4. Create `AlbumA\Battle` and `AlbumB\Battle`, each with a different `Drums.mp3`. Copy `AlbumA\Battle` and paste it into `AlbumB`: a folder `Battle (2)` with AlbumA's `Drums.mp3` appears, and `AlbumB\Battle\Drums.mp3` is unchanged.
+5. Drag `01 Intro.mp3` from `AlbumA` in Windows Explorer onto `AlbumB` in the Music File Explorer and hold Ctrl while releasing (copy): `01 Intro (4).mp3` appears, nothing is replaced.
+6. Copy `AlbumA\01 Intro.mp3` and paste it into `AlbumA` itself: nothing happens, as before.
+7. Cut `AlbumA\01 Intro.mp3` and paste it into `AlbumB`: the move still fails with an error and nothing is overwritten (moves are not renamed; see F3).

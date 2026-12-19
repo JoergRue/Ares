@@ -21,7 +21,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | T1 | A short drag of a node onto itself deletes the element. | Project Explorer | Checked; **fixed, not verified in the app** |
 | X1 | Undoing a tree delete inside a container restores the wrong element. | Explorers, dialogs | Checked; **fixed, not verified in the app** |
 | U3 | Editing one file's volume can overwrite the values of other files. | Undo/redo | Checked; **fixed, not verified in the app** |
-| F2 | Copying or pasting files silently overwrites same-named files on disk. | File Explorer | Checked |
+| F2 | Copying or pasting files silently overwrites same-named files on disk. | File Explorer | Checked; **fixed, not verified in the app** |
 | U7 | Undoing a file-tag change removes tags the files already had in the database. | Undo/redo | Checked |
 | M1 | Light-effects editor merges edits into another element's undo action, changing the wrong element. | master only | Checked |
 | T2 | Drag-move deletes source elements that could not be dropped at the target. | Project Explorer | Checked |
@@ -260,10 +260,12 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
   - **Manual check:** see `MANUAL_TESTS.md`.
 
 ### F2. Copying files silently overwrites files with the same name (Checked) — data loss
-- **Where:** `Ares.TagsImport/FileOperations.cs:97` (`File.Copy(..., true)`) and `:221` (`CopyDirectory`)
+- **Where:** `Ares.TagsImport/FileOperations.cs:120` (`File.Copy(..., true)`) and `:253` (`CopyDirectory`); fix at `:95` / `:140` (`GetFreeCopyTargetPath`)
 - **Problem:** copy or paste into a folder that already contains a file with the same name overwrites it without asking. Copying a folder onto a same-named folder merges and overwrites.
 - **Repro:** copy `AlbumA/01 Intro.mp3` into `AlbumB/`, which has its own `01 Intro.mp3`. AlbumB's file is replaced.
 - **Fix:** detect conflicts first and ask (overwrite / skip / rename).
+- **Correction:** a folder copied onto a same-named folder did not merge or overwrite. `CopyDirectory` silently skipped it, but the source files' tags were still added to the existing files with the same names in the tags DB. The same happened for overwritten files.
+- **Fixed (not verified in the running Editor):** a copy never overwrites. If the name is taken by a file or folder, the copy gets the next free name `name (2).ext`, `name (3).ext`, ..., like Windows Explorer's "keep both files". Folder names are numbered as a whole (`Vol. 2 (2)`). Tags are copied to the new name. No prompt, no new strings. Moves are unchanged: they still fail on a name conflict (see F3). Copying into the item's own folder is still a no-op. Unit tests: `FileOperationsCopyTests`. **Manual check:** see `MANUAL_TESTS.md`.
 
 ### F3. A failed or cancelled move leaves project references and tags pointing to old paths (Checked)
 - **Where:** `Ares.TagsImport/FileOperations.cs:64-108`
