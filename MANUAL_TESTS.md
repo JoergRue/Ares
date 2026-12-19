@@ -60,7 +60,7 @@ Use a mode with two sequential lists A and B, where A contains a random playlist
 5. Drag a mode element onto another mode: it is moved as before.
 6. Click A, start the drag without Ctrl, then press Ctrl while hovering over A: the copy cursor shows. Release the mouse: a copy of A appears inside A, and A stays.
 
-## X1: undoing a tree delete inside a container restores the right element (uncommitted)
+## X1: undoing a tree delete inside a container restores the right element (`47d3a54`)
 
 Use a mode with a sequential list L. Open L's editor and add a music file F, then add a sequential list S to L (e.g. via the Project Explorer's context menu on L), so L contains `[F, S]`.
 
@@ -69,3 +69,11 @@ Use a mode with a sequential list L. Open L's editor and add a music file F, the
 3. Make L contain `[S1, F, S2]`: start with an empty L, add a sequential list S1 via the context menu on L in the Project Explorer, drag a music file F from the File Explorer into L's editor below S1, then add a sequential list S2 via the context menu on L (it is appended at the end). Delete S2 in the tree, Ctrl+Z: L's editor shows `[S1, F, S2]` and the tree shows S1 and S2 under L.
 4. Ctrl+Y (redo): S2 is removed again, L shows `[S1, F]`. Ctrl+Z: `[S1, F, S2]`.
 5. Delete a list in a container without file elements, Ctrl+Z: it comes back at its old position, as before.
+
+## U3: editing one file's volume doesn't change other files (uncommitted)
+
+Use a random playlist with music files A and B, both with fade-in 0 and volume 100.
+
+1. Select rows A and B, Effects > Volume, set volume 70, OK. Double-click A to open its file editor and change the fade-in time: B's fade-in stays 0 (open B's editor to check), and A and B both keep volume 70.
+2. Ctrl+Z once: only A's fade-in goes back to 0, both files keep volume 70. Ctrl+Z again: both go back to volume 100.
+3. In A's file editor, change the fade-in several times in a row, then Ctrl+Z once: all fade-in changes are undone together, as before.

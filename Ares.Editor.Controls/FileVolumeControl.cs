@@ -113,7 +113,8 @@ namespace Ares.Editor.Controls
             if (action != null && action is Actions.ElementVolumeEffectsChangeAction)
             {
                 Actions.ElementVolumeEffectsChangeAction eeca = action as Actions.ElementVolumeEffectsChangeAction;
-                if (eeca.Elements[0] == m_Element)
+                // an action for several files (Effects > Volume dialog) must not be merged into, it would apply this file's values to all of them
+                if (eeca.Elements.Count == 1 && eeca.Elements[0] == m_Element)
                 {
                     eeca.SetData(
                         randomButton.Checked,

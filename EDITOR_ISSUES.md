@@ -20,7 +20,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | U8 | A slider/text edit right after saving merges into the saved action, so there is no save prompt. | Undo/redo | Checked; **fixed, not verified in the app** |
 | T1 | A short drag of a node onto itself deletes the element. | Project Explorer | Checked; **fixed, not verified in the app** |
 | X1 | Undoing a tree delete inside a container restores the wrong element. | Explorers, dialogs | Checked; **fixed, not verified in the app** |
-| U3 | Editing one file's volume can overwrite the values of other files. | Undo/redo | Checked |
+| U3 | Editing one file's volume can overwrite the values of other files. | Undo/redo | Checked; **fixed, not verified in the app** |
 | F2 | Copying or pasting files silently overwrites same-named files on disk. | File Explorer | Checked |
 | U7 | Undoing a file-tag change removes tags the files already had in the database. | Undo/redo | Checked |
 | M1 | Light-effects editor merges edits into another element's undo action, changing the wrong element. | master only | Checked |
@@ -166,6 +166,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Problem:** the merge check only compares `Elements[0]`. If the last action came from the multi-row Effects > Volume dialog, the merged edit is applied to every file in it.
 - **Repro:** select rows A and B, Effects > Volume, OK. Open A's file editor and move fade-in. B gets A's values.
 - **Fix:** only merge if the action has exactly one element and it is `m_Element`.
+- **Fixed (not verified in the running Editor):** done as described above in `FileVolumeControl.Commit`. Covered by `FileVolumeControlTests`, which hosts the control in a form and changes the fade-in after a two-file `ElementVolumeEffectsChangeAction`. The red showed B getting A's fade-in, and Undo of the fade-in edit also reverting the dialog's volume. `CutControl` has the same `Elements[0]` check, but its cue actions are only ever created for one element, so it is not affected.
+  - **Manual check:** see `MANUAL_TESTS.md`.
 
 ### U4. Undoing a URL change leaves the old text in the web radio editor (Checked)
 - **Where:** `Ares.Editor/ElementEditors/WebRadioEditor.cs:60-86` (`Update` handles only Renamed/Removed/Played/Stopped), `Ares.Editor.Actions/ElementEditorActions.cs:418-422` (`WebRadioElementUrlChangeAction.Undo` fires `ElementChanged`, i.e. `ChangeType.Changed`)
