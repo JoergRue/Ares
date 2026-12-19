@@ -222,7 +222,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
     2. Select "Music" and press Ctrl+X, then right-click a subfolder > Paste: nothing is moved.
     3. Ctrl+click a file and the root, right-click: Delete and Cut are greyed out. With only the file selected, they are enabled.
     4. Drag a file onto another folder in the same explorer: the cursor shows "not allowed", and nothing moves on drop. Same from the Music explorer into the Sounds explorer.
-    5. Drag a file into the Project Explorer or an element editor (e.g. a random playlist): the file is still added.
+    5. Drag a file into an element editor (e.g. a random playlist): the file is still added. (The Project Explorer never accepted file drops.)
     6. Drag a file from Windows Explorer into a folder of the File Explorer: it is still copied or moved in.
     7. Right-click a normal file > Delete: it still asks and deletes.
     8. Drag the test music folder itself from Windows Explorer onto the Sounds explorer: nothing is moved.
