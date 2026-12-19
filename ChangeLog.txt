@@ -1,3 +1,34 @@
+Version 3.4.2
+----------------------------------------------------------------------------------
+- Editor: New scenarios contain a random music list instead of music by tags
+- Editor/Player: About box credits the modifications by Norbert Langermann
+
+Version 3.4.1
+----------------------------------------------------------------------------------
+- Editor: Library root folders in the File Explorer can't be deleted or cut
+  any more; drag & drop inside the File Explorer is disabled
+- Editor: Bugfix: copying files never overwrites existing files of the same name
+- Editor: Bugfix: a failed or cancelled move keeps the tags and project paths of
+  the files already moved; a move marks the project as changed
+- Editor: Moving files between the music and the sound directory is refused
+- Editor: Bugfix: Delete key in element lists removes the selected element
+- Editor: Bugfix: dropping rows below the last row of an element list works
+- Editor: Bugfix: chance and delay edits in element lists are saved
+- Editor: Bugfix: double-clicking a column header in an element list no longer
+  crashes
+- Editor: Bugfix: dragging an element onto itself no longer deletes it; a
+  drag-move only removes elements that could be dropped
+- Editor: Bugfix: Move Up/Down no longer crash after undoing an add
+- Editor: Bugfix: setting or removing a key keeps the trigger's stop and fade
+  settings
+- Editor: Bugfix: "apply tempo to all" uses the tempo checkbox
+- Editor: Bugfixes for undo/redo: edits after an undo or a save start a new
+  undo step and mark the project as changed; undoing a delete restores the
+  right element in the right order; undoing a tag change keeps existing tags;
+  undoing "apply to all" restores the random range; editing one file's volume
+  or fading no longer changes other files; OK in an effect dialog during
+  preview keeps the change
+
 Version 3.4.0
 ----------------------------------------------------------------------------------
 - General: Added support for FLAC audio format
