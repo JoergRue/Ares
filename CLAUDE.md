@@ -42,6 +42,7 @@ Historically there is no unit-test framework. `Ares_Test.sln` holds console prog
 - `Actions.Instance` is a singleton: call `Actions.Instance.Clear()` in `[TestInitialize]`.
 - Test the non-GUI layers directly: `Ares.Data`, `Ares.Editor.Actions` (actions, undo/redo, `Actions`), `Ares.TagsImport` (`FileOperations`), and `Ares.ModelChecks` (import/export).
 - File-system tests work in a fresh temp directory per test and delete it afterwards.
+- `Ares.Tests` is built as x86 and copies `Libraries\SQLite.Interop.dll` (native, x86 only) to its output, so tag tests can run on a fresh tags DB in a temp directory (see `ChangeFileTagsActionTests`).
 
 Run with Visual Studio's bundled runner. Add `/Tests:<name>` to run a single test.
 

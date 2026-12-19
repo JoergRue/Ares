@@ -5,6 +5,8 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>Ares.Tests</RootNamespace>
     <AssemblyName>Ares.Tests</AssemblyName>
+    <!-- x86 because the native SQLite.Interop.dll in Libraries is x86 -->
+    <PlatformTarget>x86</PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +24,11 @@
 
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- native part of System.Data.SQLite, for tests on a temp tags database -->
+    <None Include="..\Libraries\SQLite.Interop.dll" Link="SQLite.Interop.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

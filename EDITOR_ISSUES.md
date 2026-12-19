@@ -22,7 +22,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | X1 | Undoing a tree delete inside a container restores the wrong element. | Explorers, dialogs | Checked; **fixed, not verified in the app** |
 | U3 | Editing one file's volume can overwrite the values of other files. | Undo/redo | Checked; **fixed, not verified in the app** |
 | F2 | Copying or pasting files silently overwrites same-named files on disk. | File Explorer | Checked; **fixed, not verified in the app** |
-| U7 | Undoing a file-tag change removes tags the files already had in the database. | Undo/redo | Checked |
+| U7 | Undoing a file-tag change removes tags the files already had in the database. | Undo/redo | Checked; **fixed** (unit tests on a temp tags DB, no GUI change) |
 | M1 | Light-effects editor merges edits into another element's undo action, changing the wrong element. | master only | Checked |
 | T2 | Drag-move deletes source elements that could not be dropped at the target. | Project Explorer | Checked |
 | U6 | Undoing "apply to all" for pitch/tempo/balance/volume-dB corrupts random ranges. | Undo/redo | Checked |
@@ -191,6 +191,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Repro:** select files X (has tag T) and Y (doesn't). T shows as indeterminate. Check it, OK, then Ctrl+Z. T is removed from X too. The same happens with a single file if you uncheck and recheck a tag.
 - **Impact:** the tags database is shared and not part of the project file, so closing without saving doesn't bring the tags back.
 - **Fix:** at construction, compute per file which tags are really added (not present before) and really removed (present before), and undo only those.
+- **Fixed:** the `ChangeFileTagsAction` constructor looks up, per tag and language-independently (`GetAllFilesWithAllTags`), which files have it, and stores per file the tags to remove/re-add on Undo. `Do` is unchanged. Covered by `ChangeFileTagsActionTests`, which run on a fresh tags DB in a temp directory (`Ares.Tests` now copies the x86 `SQLite.Interop.dll` into its output). No GUI change, so no manual test.
+- **Not fixed here (minor, pre-existing):** `RemoveFileTags` writes a "removed tag" (downvote) record, so undoing an added tag leaves such a record, and undoing a removal never deletes the downvote records that `Do` wrote for files which didn't have the tag. These only affect what is uploaded to the global tags DB.
 
 ## Project Explorer (tree)
 

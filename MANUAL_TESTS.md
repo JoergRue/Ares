@@ -80,7 +80,7 @@ Use a random playlist with music files A and B, both with fade-in 0 and volume 1
 2. Ctrl+Z once: only A's fade-in goes back to 0, both files keep volume 70. Ctrl+Z again: both go back to volume 100.
 3. In A's file editor, change the fade-in several times in a row, then Ctrl+Z once: all fade-in changes are undone together, as before.
 
-## F2: copying never overwrites same-named files (uncommitted)
+## F2: copying never overwrites same-named files (`b35ceec`)
 
 First switch to the test music/sounds directories as described at the top (the tags database must be `C:\AresTest\Music\Ares.sqlite`). In the test music directory, create folders `AlbumA` and `AlbumB`, each with a different file named `01 Intro.mp3` (copies of two different short songs). Give the two files different tags in the Editor's tag editor.
 
