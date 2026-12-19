@@ -174,7 +174,7 @@ Delays are edited without a double-click (that opens the element editor): click 
 9. Save. Start editing a chance cell, then press Esc; then start editing it again and press Enter without changing the number: the title shows no `*`, and Undo stays as it was. Same for a delay cell.
 10. In the random playlist `[A, B]`, delete A (Delete key), then double-click B's chance cell, type 55 but don't press Enter, and click the Undo toolbar button (or press Ctrl+Z): A is back, both chances keep their old values (no 55 anywhere), and Ctrl+Y deletes A again. Same in the sequential list with a delay.
 
-## X2: Move Up/Down after undoing an add don't crash (uncommitted)
+## X2: Move Up/Down after undoing an add don't crash (`9c717e5`)
 
 Use a mode with at least two elements.
 
@@ -183,3 +183,12 @@ Use a mode with at least two elements.
 3. Ctrl+Y twice: the move and the add are redone, no error.
 4. Click any element of the mode: Move Up/Down are enabled or disabled as before (Up disabled on the first element, Down on the last) and still move the element.
 5. Undo an "add mode" with Ctrl+Z, then click Move Up and Move Down: no error.
+
+## E6: Double-clicking a column header in an element list doesn't crash (uncommitted)
+
+Use a project with a sequential list, a parallel list, a random playlist and a macro, each with at least two entries.
+
+1. Open the sequential list's editor and double-click each column header (Name, the delay columns): no error, no element editor opens.
+2. Do the same in the parallel list's editor and the macro's editor: no error, nothing opens.
+3. In the random playlist editor, click B's chance cell so it is the current cell, then double-click the Chance column header: no error, and B's chance does not go into edit mode. Double-click the Name header: no error, nothing opens.
+4. Double-click a row in each of the four editors: the element editor (macro: the command dialog) opens as before; in the random playlist, double-clicking a chance cell still edits the chance.

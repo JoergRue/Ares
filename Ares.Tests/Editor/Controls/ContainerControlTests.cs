@@ -221,6 +221,18 @@ namespace Ares.Tests.Editor.Controls
         }
 
         [TestMethod]
+        public void DoubleClickOnTheChanceHeader_DoesNotEditTheCurrentChance()
+        {
+            ShowFormOffScreen(); // the grid only edits when it is visible
+            m_Grid.CurrentCell = m_Grid.Rows[1].Cells[ChanceColumn];
+
+            MethodInfo onCellDoubleClick = typeof(DataGridView).GetMethod("OnCellDoubleClick", BindingFlags.Instance | BindingFlags.NonPublic);
+            onCellDoubleClick.Invoke(m_Grid, new object[] { new DataGridViewCellEventArgs(ChanceColumn, -1) }); // -1: column header
+
+            Assert.IsFalse(m_Grid.IsCurrentCellInEditMode);
+        }
+
+        [TestMethod]
         public void UndoWhileEditingAChance_KeepsTheChancesAndTheRedoStep()
         {
             int[] oldChances = Chances();

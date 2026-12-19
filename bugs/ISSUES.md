@@ -40,7 +40,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [E4](issues/E4.md) | Chance edits in random playlists and background-sound choices are not saved. | Element editor lists | Checked; **fixed, not verified in the app** |
 | [E5](issues/E5.md) | Delay edits in sequential containers are not saved. | Element editor lists | Checked; **fixed, not verified in the app** |
 | [X2](issues/X2.md) | After undoing an add, Move Up/Down crash on the detached selected node. | Explorers, dialogs | Checked; **fixed, not verified in the app** |
-| [E6](issues/E6.md) | Double-clicking a grid column header crashes. | Element editor lists | Checked |
+| [E6](issues/E6.md) | Double-clicking a grid column header crashes. | Element editor lists | Checked; **fixed, not verified in the app** |
 | [E2](issues/E2.md) | Undo of a non-contiguous delete restores elements in the wrong order. | Element editor lists | Checked |
 | [T4](issues/T4.md) | Setting a key with F3 / "Set key" resets the trigger's stop/fade settings. | Project Explorer | Checked |
 | [T7](issues/T7.md) | A container that links to itself crashes or hangs the Player when played. | Project Explorer, Player | Checked |
@@ -67,6 +67,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [X3](issues/X3.md) | Macro wait times over 1000 s crash the macro command dialog. | Explorers, dialogs | Checked |
 | [S1](issues/S1.md) | Projects whose file name starts with "Music" or "Sounds" can't be imported. | Sort, export, import | Checked |
 | [X6](issues/X6.md) | Selecting an error node in the File Explorer crashes. | Explorers, dialogs | Checked |
+| [X12](issues/X12.md) | Double-clicking a column header in the error window crashes. | Explorers, dialogs | Checked |
 | [X5](issues/X5.md) | Dropping a mode onto the project node throws and leaves a broken undo entry. | Explorers, dialogs | Checked |
 | [M2](issues/M2.md) | Light-effects source files are missing from Mono/Android project files. | master only | Checked |
 | [U4](issues/U4.md) | Undoing a URL change leaves the old text in the web radio editor; the next keystroke brings the undone URL back. | Undo/redo | Checked |
