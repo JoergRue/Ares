@@ -42,7 +42,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [X2](issues/X2.md) | After undoing an add, Move Up/Down crash on the detached selected node. | Explorers, dialogs | Checked; **fixed, not verified in the app** |
 | [E6](issues/E6.md) | Double-clicking a grid column header crashes. | Element editor lists | Checked; **fixed, not verified in the app** |
 | [E2](issues/E2.md) | Undo of a non-contiguous delete restores elements in the wrong order. | Element editor lists | Checked; **fixed** |
-| [T4](issues/T4.md) | Setting a key with F3 / "Set key" resets the trigger's stop/fade settings. | Project Explorer | Checked |
+| [T4](issues/T4.md) | Setting a key with F3 / "Set key" resets the trigger's stop/fade settings. | Project Explorer | Checked; **fixed, not verified in the app** |
 | [T7](issues/T7.md) | A container that links to itself crashes or hangs the Player when played. | Project Explorer, Player | Checked |
 | [W1](issues/W1.md) | Export packs the last saved project file, not the current unsaved state. | Main window, tags, search | Checked |
 | [V1](issues/V1.md) | "Apply tempo to all" uses the pitch checkbox, disabling tempo for every file. | Effects controls | Checked |

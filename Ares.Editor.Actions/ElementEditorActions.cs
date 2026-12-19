@@ -863,6 +863,26 @@ namespace Ares.Editor.Actions
         private ITrigger m_NewTrigger;
     }
 
+    public static class TriggerSettings
+    {
+        /// <summary>
+        /// Copies the stop and fade settings of a mode element's current trigger
+        /// to the trigger which replaces it, e.g. when a key is set or removed.
+        /// </summary>
+        public static void CopyStopAndFadeSettings(ITrigger oldTrigger, ITrigger newTrigger)
+        {
+            if (oldTrigger == null)
+                return;
+            newTrigger.StopMusic = oldTrigger.StopMusic;
+            newTrigger.StopSounds = oldTrigger.StopSounds;
+            newTrigger.CrossFadeMusic = oldTrigger.CrossFadeMusic;
+            newTrigger.FadeMusic = oldTrigger.FadeMusic;
+            newTrigger.FadeMusicTime = oldTrigger.FadeMusicTime;
+            newTrigger.FadeSounds = oldTrigger.FadeSounds;
+            newTrigger.FadeSoundTime = oldTrigger.FadeSoundTime;
+        }
+    }
+
     public class SetAllTriggerMusicFadingAction : Action
     {
         public SetAllTriggerMusicFadingAction(bool fade, bool crossFade, int fadeTime, Ares.Data.IProject project)

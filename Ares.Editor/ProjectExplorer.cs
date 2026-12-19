@@ -937,16 +937,7 @@ namespace Ares.Editor
                     keyTrigger.KeyCode = keyCode;
                     trigger = keyTrigger;
                 }
-                if (modeElement.Trigger != null && modeElement.Trigger.TriggerType == TriggerType.Key)
-                {
-                    IKeyTrigger oldTrigger = modeElement.Trigger as IKeyTrigger;
-                    trigger.StopSounds = oldTrigger.StopSounds;
-                    trigger.StopMusic = oldTrigger.StopMusic;
-                }
-                else
-                {
-                    trigger.StopMusic = trigger.StopSounds = false;
-                }
+                Actions.TriggerSettings.CopyStopAndFadeSettings(modeElement.Trigger, trigger);
                 Actions.Actions.Instance.AddNew(new Actions.SetModeElementTriggerAction(modeElement, trigger), m_Project);
             }
         }
