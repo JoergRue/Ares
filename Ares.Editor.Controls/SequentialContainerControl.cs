@@ -118,10 +118,10 @@ namespace Ares.Editor.Controls
         {
             bool oldListen = listen;
             listen = false;
-            if (e.ColumnIndex == 1 || e.ColumnIndex == 2)
+            if (e.ColumnIndex == fixedDelayCol.Index || e.ColumnIndex == randomDelayCol.Index)
             {
-                int fixedDelay = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[1].Value);
-                int randomDelay = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[2].Value);
+                int fixedDelay = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[fixedDelayCol.Index].Value);
+                int randomDelay = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[randomDelayCol.Index].Value);
                 Actions.Actions.Instance.AddNew(new Actions.SequentialElementChangeAction(
                     m_Container.GetElements()[GetElementIndex(elementsGrid.Rows[e.RowIndex])], fixedDelay, randomDelay), m_Project);
             }

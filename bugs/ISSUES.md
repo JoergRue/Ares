@@ -37,8 +37,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [F5](issues/F5.md) | Moving files breaks references in all projects except the open one. | File Explorer | Checked |
 | [F8](issues/F8.md) | With one library nested two levels inside the other, deleting or moving its parent folder deletes or moves the whole library (rare setup, so High). | File Explorer | Checked |
 | [E3](issues/E3.md) | Dropping rows below the last grid row crashes. | Element editor lists | Checked; **fixed, not verified in the app** |
-| [E4](issues/E4.md) | Chance edits in random playlists and background-sound choices are not saved. | Element editor lists | Checked |
-| [E5](issues/E5.md) | Delay edits in sequential containers are not saved. | Element editor lists | Checked |
+| [E4](issues/E4.md) | Chance edits in random playlists and background-sound choices are not saved. | Element editor lists | Checked; **fixed, not verified in the app** |
+| [E5](issues/E5.md) | Delay edits in sequential containers are not saved. | Element editor lists | Checked; **fixed, not verified in the app** |
 | [X2](issues/X2.md) | After undoing an add, Move Up/Down crash on the detached selected node. | Explorers, dialogs | Checked |
 | [E6](issues/E6.md) | Double-clicking a grid column header crashes. | Element editor lists | Checked |
 | [E2](issues/E2.md) | Undo of a non-contiguous delete restores elements in the wrong order. | Element editor lists | Checked |

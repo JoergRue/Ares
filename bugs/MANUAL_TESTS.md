@@ -129,7 +129,7 @@ First switch to the test music/sounds directories as described at the top (the t
 
 Known limit: an open file editor for a moved file (double-click its playlist row) still shows the old path until it is reopened.
 
-## F7: files can't be moved between the music and the sounds directory (uncommitted)
+## F7: files can't be moved between the music and the sounds directory (`0c6b81d`)
 
 First switch to the test music/sounds directories as described at the top (the tags database must be `C:\AresTest\Music\Ares.sqlite`). In the test music directory, create a folder `AlbumA` with `a.mp3` (a copy of a short song) and give it a tag in the Editor's tag editor. In the test sounds directory, create a folder `Doors` with `door.wav` (any short sound). Open a test project with a random playlist that contains `AlbumA\a.mp3` and a random playlist that contains `Doors\door.wav`, and save it, so the title shows no `*`.
 
@@ -144,7 +144,7 @@ First switch to the test music/sounds directories as described at the top (the t
 9. Drag `AlbumB\a.mp3` from Windows Explorer onto `AlbumB` in the Music File Explorer without Ctrl (its own folder): nothing happens, and after F5 in Windows Explorer the file is still in `AlbumB`.
 10. Drag the folder `AlbumB` from Windows Explorer onto itself in the Music File Explorer without Ctrl, and onto a subfolder of it (create one first): nothing is moved (for the subfolder, the "parent into child" message), and after F5 the folder and its files are still there.
 
-## E3: dropping rows below the last row of an element list (uncommitted)
+## E3: dropping rows below the last row of an element list (`0e83eb5`)
 
 Use a random playlist `[A, B, C, D]` whose editor is tall enough to show empty space below the last row.
 
@@ -154,3 +154,15 @@ Use a random playlist `[A, B, C, D]` whose editor is tall enough to show empty s
 4. Drag D onto row A: it is moved before A, as before (`[D, A, B, C]` when starting from `[A, B, C, D]`).
 5. Open a second random playlist `[X]` and drag X from its editor into the empty space below the last row of the first playlist: X is appended at the end of the first playlist (and removed from the second, since it was a move), as before.
 6. Repeat step 1 in a sequential list, a parallel list and a macro.
+
+## E4 + E5: chance and delay edits in element lists are saved (uncommitted)
+
+Use a project with a random playlist `[A, B]`, a background sounds element with a choice containing two sounds, and a sequential list `[X, Y]`. Save it, so the title shows no `*`.
+
+1. In the random playlist editor, double-click B's chance cell: it starts editing the number (B's file editor does not open). Set 30 and press Enter: the title shows `*`.
+2. Double-click B's name cell: B's file editor opens, as before.
+3. Ctrl+Z: B's chance shows its previous value. Ctrl+Y: 30 again. Save, close and reopen the project: B's chance is 30.
+4. Hide the artist and album columns via the column header's right-click menu, then repeat step 1 with another value: it is saved too.
+5. In the background-sound choice's editor, change a sound's chance the same way: `*`, Ctrl+Z/Ctrl+Y work, and after save/close/reopen the value is kept.
+6. In the sequential list editor, set Y's fixed delay to 1500 and press Enter: the title shows `*`. Set Y's random delay to 2500 and press Enter. Ctrl+Z: the random delay goes back, the fixed delay stays 1500. Ctrl+Y, save, close, reopen: Y has 1500 / 2500.
+7. Double-click a row in the sequential list: its element editor opens, as before.

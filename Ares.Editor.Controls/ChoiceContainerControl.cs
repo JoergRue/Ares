@@ -59,7 +59,7 @@ namespace Ares.Editor.ElementEditorControls
         {
             bool oldListen = listen;
             listen = false;
-            if (e.ColumnIndex == 1)
+            if (e.ColumnIndex == ChanceColumn.Index)
             {
                 int chance = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[e.ColumnIndex].Value);
                 Actions.Actions.Instance.AddNew(new Actions.ChoiceElementChangeAction(
@@ -129,7 +129,7 @@ namespace Ares.Editor.ElementEditorControls
         private void elementsGrid_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             WaitForRefillTask();
-            if (e.ColumnIndex != 1)
+            if (e.ColumnIndex != ChanceColumn.Index)
             {
                 FireElementDoubleClick(m_Container.GetElements()[GetElementIndex(elementsGrid.Rows[e.RowIndex])]);
             }

@@ -149,6 +149,49 @@ namespace Ares.Tests.Editor.Controls
             CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[2], m_Files[3], m_Files[1] }, ListContent());
         }
 
+        [TestMethod]
+        public void ChanceEdit_ChangesTheElementsChance()
+        {
+            EditCell(1, ChanceColumn, 7);
+
+            Assert.AreEqual(7, m_List.GetElements()[1].RandomChance);
+        }
+
+        [TestMethod]
+        public void ChanceEdit_CanBeUndone()
+        {
+            int oldChance = m_List.GetElements()[1].RandomChance;
+            EditCell(1, ChanceColumn, 7);
+            Assert.IsTrue(Ares.Editor.Actions.Actions.Instance.CanUndo, "chance edit is not an undoable action");
+
+            Ares.Editor.Actions.Actions.Instance.Undo(null);
+
+            Assert.AreEqual(oldChance, m_List.GetElements()[1].RandomChance);
+        }
+
+        [TestMethod]
+        public void DoubleClickOnChance_DoesNotOpenTheElementEditor()
+        {
+            bool editorOpened = false;
+            m_Control.ElementDoubleClick += (sender, args) => editorOpened = true;
+            m_Grid.CurrentCell = m_Grid.Rows[1].Cells[ChanceColumn];
+
+            MethodInfo onCellDoubleClick = typeof(DataGridView).GetMethod("OnCellDoubleClick", BindingFlags.Instance | BindingFlags.NonPublic);
+            onCellDoubleClick.Invoke(m_Grid, new object[] { new DataGridViewCellEventArgs(ChanceColumn, 1) });
+
+            Assert.IsFalse(editorOpened);
+        }
+
+        private const int ChanceColumn = 3; // after Name, Artist, Album
+
+        private void EditCell(int row, int column, object value)
+        {
+            // Mirrors what the grid does when the user finishes editing a cell: the new value, then CellEndEdit.
+            m_Grid.Rows[row].Cells[column].Value = value;
+            MethodInfo onCellEndEdit = typeof(DataGridView).GetMethod("OnCellEndEdit", BindingFlags.Instance | BindingFlags.NonPublic);
+            onCellEndEdit.Invoke(m_Grid, new object[] { new DataGridViewCellEventArgs(column, row) });
+        }
+
         private DragEventArgs StartMoveDragHere(List<int> draggedRows, Point screenPoint)
         {
             // Mirrors Grid_MouseMove: the drag data, then the flag that marks the drag as started in this grid.
