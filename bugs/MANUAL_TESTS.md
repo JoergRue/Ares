@@ -205,7 +205,7 @@ Use a mode with a mode element E (e.g. a random playlist) and a second mode elem
 6. Open G's trigger editor (G has no key): choose "Crossfading" with 3000 ms and click the "apply to all" button right of the music fading time (this also sets crossfading 3000 ms on E). Close the editor. Press F3 on G and choose F8: G's trigger editor shows key F8 and still "Crossfading" with 3000 ms (before the fix: "No fading").
 7. Save, close and reopen the project: G has key F8 with "Crossfading" 3000 ms, E has no key and "Crossfading" 3000 ms.
 
-## U5: OK in an effect dialog during preview keeps the change (uncommitted)
+## U5: OK in an effect dialog during preview keeps the change (`299aecc`)
 
 Use a sequential list with a file A (volume 100, pitch off), and with a second, short sound file B (1–2 s).
 
@@ -213,4 +213,4 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 2. Open the Volume dialog again, set 50, click Play, and click OK while A is still playing: playback stops, A's volume is 50. Wait a few seconds: it stays 50. Ctrl+Z: 100. Ctrl+Y: 50.
 3. Open the Volume dialog again, set 30, click Play, and click Cancel while A is playing: playback stops, A's volume stays 50.
 4. Repeat step 2 with Pitch, Balance, Volume (dB), Tempo, Reverb and Speakers: OK during preview keeps the new value, and Cancel during preview keeps the old one.
-5. Open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.
+5. Best effort, the timing is hard to hit by hand, so a pass doesn't prove the race was reached: open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.
