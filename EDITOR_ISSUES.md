@@ -24,7 +24,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | F2 | Copying or pasting files silently overwrites same-named files on disk. | File Explorer | Checked; **fixed, not verified in the app** |
 | U7 | Undoing a file-tag change removes tags the files already had in the database. | Undo/redo | Checked; **fixed** (unit tests on a temp tags DB, no GUI change) |
 | M1 | Light-effects editor merges edits into another element's undo action, changing the wrong element. | master only | Checked |
-| T2 | Drag-move deletes source elements that could not be dropped at the target. | Project Explorer | Checked |
+| T2 | Drag-move deletes source elements that could not be dropped at the target. | Project Explorer | Checked; **fixed, not verified in the app** |
 | U6 | Undoing "apply to all" for pitch/tempo/balance/volume-dB corrupts random ranges. | Undo/redo | Checked |
 | F3 | A failed or cancelled move loses tags and breaks project paths of moved files. | File Explorer | Checked |
 
@@ -209,6 +209,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Problem:** after a Move, every dragged node is deleted, even the ones `IsImportPossible` rejected at the target.
 - **Repro:** select mode A and a mode element from mode B, drag them onto mode C. Only the mode element is copied to C, but mode A is deleted too.
 - **Fix:** have the drop report which elements were imported, and only delete those. Or refuse the Move if not all of them can be imported.
+- **Fixed (not verified in the running Editor):** `projectTree_DragDrop` records, per dragged element, whether its copy was added at the target (`m_AddedAtDropTarget`). After a Move, `projectTree_MouseMove` deletes only the nodes `TreeDropRules.NodesToRemoveAfterMove` returns: those that were added. If the drop result is missing or doesn't match the dragged nodes, nothing is deleted. So a drag into a second Editor process now acts as a copy: the source stays. Undo is unchanged (one step per added and per deleted element, as before). Covered by `TreeDropRulesTests`.
 
 ### T3. Keyboard shortcuts bypass the "not while playing" guard (Checked; consequences not verified)
 - **Where:** `ProjectExplorer.cs:1430-1484` (`projectTree_KeyDown`)

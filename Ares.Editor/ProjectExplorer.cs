@@ -2119,6 +2119,8 @@ namespace Ares.Editor
         private bool m_DragStartedHere = false;
         private List<IXmlWritable> m_ExportItems = null;
         private List<TreeNode> m_DragNodes = null;
+        // set by projectTree_DragDrop: per dragged node, whether its copy was added at the target
+        private List<bool> m_AddedAtDropTarget = null;
 
         private void projectTree_MouseMove(object sender, MouseEventArgs e)
         {
@@ -2142,12 +2144,15 @@ namespace Ares.Editor
                 ClipboardElements cpElements = new ClipboardElements() { SerializedForm = serializedForm.ToString() };
                 m_DragStartedHere = true;
                 m_DragNodes = exportNodes;
+                m_AddedAtDropTarget = null;
                 DragDropEffects effects = DoDragDrop(cpElements, DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
                 m_DragNodes = null;
                 m_DragStartedHere = false;
+                List<bool> addedAtDropTarget = m_AddedAtDropTarget;
+                m_AddedAtDropTarget = null;
                 if (effects == DragDropEffects.Move)
                 {
-                    foreach (TreeNode rootNode in exportNodes)
+                    foreach (TreeNode rootNode in Ares.Editor.Controls.TreeDropRules.NodesToRemoveAfterMove(exportNodes, addedAtDropTarget))
                     {
                         if (rootNode.Tag is IMode)
                             DeleteMode(rootNode);
@@ -2265,15 +2270,19 @@ namespace Ares.Editor
                 }
                 else
                 {
+                    List<bool> addedAtDropTarget = new List<bool>();
                     foreach (IXmlWritable element in elements)
                     {
                         bool enabled = IsImportPossible(parentNode.Tag, element);
+                        addedAtDropTarget.Add(enabled);
                         if (enabled)
                         {
                             hasEnabledElements = true;
                             AddImportedElement(parentNode, parentNode.Tag, element);
                         }
                     }
+                    if (m_DragStartedHere)
+                        m_AddedAtDropTarget = addedAtDropTarget;
                 }
                 if (!hasEnabledElements)
                 {

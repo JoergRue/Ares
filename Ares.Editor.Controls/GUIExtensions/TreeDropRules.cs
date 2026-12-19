@@ -41,6 +41,24 @@ namespace Ares.Editor.Controls
             return effect;
         }
 
+        /// <summary>
+        /// After a Move, returns the dragged nodes that may be removed from their old place.
+        /// addedAtTarget[i] tells whether a copy of draggedNodes[i] was added at the target.
+        /// </summary>
+        public static List<TreeNode> NodesToRemoveAfterMove(IList<TreeNode> draggedNodes, IList<bool> addedAtTarget)
+        {
+            List<TreeNode> result = new List<TreeNode>();
+            // Without a matching drop result, removing anything could lose elements.
+            if (addedAtTarget == null || addedAtTarget.Count != draggedNodes.Count)
+                return result;
+            for (int i = 0; i < draggedNodes.Count; ++i)
+            {
+                if (addedAtTarget[i])
+                    result.Add(draggedNodes[i]);
+            }
+            return result;
+        }
+
         private static bool IsInsideAny(TreeNode target, IEnumerable<TreeNode> draggedNodes)
         {
             if (draggedNodes == null)

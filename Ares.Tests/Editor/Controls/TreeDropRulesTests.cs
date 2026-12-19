@@ -95,5 +95,32 @@ namespace Ares.Tests.Editor.Controls
             // Self-links are a separate problem (T7), not decided here.
             Assert.AreEqual(DragDropEffects.Link, TreeDropRules.AllowedEffect(DragDropEffects.Link, m_Dragged, new[] { m_Dragged }));
         }
+
+        [TestMethod]
+        public void AfterMove_OnlyNodesAddedAtTheTarget_AreRemoved()
+        {
+            // T2: e.g. a mode and a mode element dragged onto a mode; only the mode element is added there.
+            CollectionAssert.AreEqual(new[] { m_Sibling },
+                TreeDropRules.NodesToRemoveAfterMove(new[] { m_Dragged, m_Sibling }, new[] { false, true }));
+        }
+
+        [TestMethod]
+        public void AfterMove_AllNodesAddedAtTheTarget_AreAllRemoved()
+        {
+            CollectionAssert.AreEqual(new[] { m_Dragged, m_Sibling },
+                TreeDropRules.NodesToRemoveAfterMove(new[] { m_Dragged, m_Sibling }, new[] { true, true }));
+        }
+
+        [TestMethod]
+        public void AfterMove_WithoutKnownDropResult_NothingIsRemoved()
+        {
+            Assert.AreEqual(0, TreeDropRules.NodesToRemoveAfterMove(new[] { m_Dragged }, null).Count);
+        }
+
+        [TestMethod]
+        public void AfterMove_WithDropResultForOtherNodes_NothingIsRemoved()
+        {
+            Assert.AreEqual(0, TreeDropRules.NodesToRemoveAfterMove(new[] { m_Dragged, m_Sibling }, new[] { true }).Count);
+        }
     }
 }

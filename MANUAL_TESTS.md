@@ -62,6 +62,16 @@ Use a mode with two sequential lists A and B, where A contains a random playlist
 5. Drag a mode element onto another mode: it is moved as before.
 6. Click A, start the drag without Ctrl, then press Ctrl while hovering over A: the copy cursor shows. Release the mouse: a copy of A appears inside A, and A stays.
 
+## T2: drag-move keeps elements that couldn't be dropped (uncommitted)
+
+Use three modes A, B and C, where B contains a mode element E (e.g. a sequential list).
+
+1. In the Project Explorer, click mode A, Ctrl+click E under B, release Ctrl, then drag both onto mode C: E is moved to C (gone from B, appears under C), and mode A is still there with its content.
+2. Ctrl+Z until E is back under B and gone from C: mode A was never affected.
+3. Drag mode A alone onto mode C: the "no droppable elements" message shows, and A stays.
+4. Drag E onto mode C: it is moved as before.
+5. Ctrl+Z until E is back under B and gone from C (a move is two undo steps). Add a second mode element F to B. Select E and F, drag both onto mode C: both are moved as before. (Don't drop modes onto the project node: that is X5.)
+
 ## X1: undoing a tree delete inside a container restores the right element (`47d3a54`)
 
 Use a mode with a sequential list L. Open L's editor and add a music file F, then add a sequential list S to L (e.g. via the Project Explorer's context menu on L), so L contains `[F, S]`.
