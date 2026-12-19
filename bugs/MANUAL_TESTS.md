@@ -193,14 +193,14 @@ Use a project with a sequential list, a parallel list, a random playlist and a m
 3. In the random playlist editor, click B's chance cell so it is the current cell, then double-click the Chance column header: no error, and B's chance does not go into edit mode. Double-click the Name header: no error, nothing opens.
 4. Double-click a row in each of the four editors: the element editor (macro: the command dialog) opens as before; in the random playlist, double-clicking a chance cell still edits the chance.
 
-## T4: setting a key keeps the trigger's stop/fade settings (`2a32807`)
+## T4: setting a key keeps the trigger's stop/fade settings (`2a32807`, follow-up uncommitted)
 
-Use a mode with a mode element E (e.g. a random playlist) and a second mode element G without a key that plays music (e.g. a music playlist; "Set fading for all triggers" only changes elements that stop or start music).
+Use a mode with a mode element E (e.g. a random playlist) and a second mode element G without a key that plays music (e.g. a music playlist).
 
-1. Open E's trigger editor: set key F5, tick "Stop music" and "Stop sounds", choose cross-fading with 2000 ms, tick fading out sounds with 1500 ms. Close the editor.
+1. Open E's trigger editor: set key F5, tick "Stop music" and "Stop sounds", choose "Fade out, then in" with 2000 ms, tick "Fade out looped sounds" with 1500 ms. Close the editor.
 2. Select E in the Project Explorer, press F3 and choose F6: reopen E's trigger editor, it shows key F6 and still all settings from step 1.
 3. Ctrl+Z: E's trigger editor shows key F5 with all settings from step 1. Ctrl+Y: F6 again, settings unchanged.
 4. Right-click E > "Set key", choose F7: same as step 2, with F7.
 5. Press F3 on E and press Delete in the key dialog (removes the key): E's trigger editor shows no key, and the stop/fade settings are still those from step 1.
-6. Use "Set fading for all triggers" (music cross-fade 3000 ms) so that G gets fade settings without a key. Press F3 on G and choose F8: G's trigger editor shows key F8, "Stop music" ticked and cross-fading 3000 ms.
-7. Save, close and reopen the project: E and G keep their keys and settings.
+6. Open G's trigger editor (G has no key): choose "Crossfading" with 3000 ms and click the "apply to all" button right of the music fading time (this also sets crossfading 3000 ms on E). Close the editor. Press F3 on G and choose F8: G's trigger editor shows key F8 and still "Crossfading" with 3000 ms (before the fix: "No fading").
+7. Save, close and reopen the project: G has key F8 with "Crossfading" 3000 ms, E has no key and "Crossfading" 3000 ms.

@@ -87,25 +87,52 @@ namespace Ares.Tests.Editor.Actions
             AssertHasNonDefaultSettings(oldTrigger);
         }
 
+        [TestMethod]
+        public void SetKey_ElementWithoutTrigger_CreatesKeyTriggerWithDefaultSettings()
+        {
+            IModeElement modeElement = CreateModeElement(null);
+
+            SetKey(modeElement, NewKey);
+
+            Assert.AreEqual(NewKey, ((IKeyTrigger)modeElement.Trigger).KeyCode);
+            Assert.AreEqual(modeElement.StartElement.Id, modeElement.Trigger.TargetElementId);
+            Assert.IsFalse(modeElement.Trigger.StopMusic, "StopMusic");
+            Assert.IsFalse(modeElement.Trigger.StopSounds, "StopSounds");
+            Assert.IsFalse(modeElement.Trigger.CrossFadeMusic, "CrossFadeMusic");
+            Assert.IsFalse(modeElement.Trigger.FadeMusic, "FadeMusic");
+            Assert.AreEqual(0, modeElement.Trigger.FadeMusicTime, "FadeMusicTime");
+            Assert.IsFalse(modeElement.Trigger.FadeSounds, "FadeSounds");
+            Assert.AreEqual(0, modeElement.Trigger.FadeSoundTime, "FadeSoundTime");
+        }
+
+        [TestMethod]
+        public void Redo_SetKey_SetsTheNewKeyWithTheOldSettingsAgain()
+        {
+            IModeElement modeElement = CreateModeElement(WithNonDefaultSettings(CreateKeyTrigger(OldKey)));
+            SetKey(modeElement, NewKey);
+            Ares.Editor.Actions.Actions.Instance.Undo(null);
+
+            Ares.Editor.Actions.Actions.Instance.Redo(null);
+
+            Assert.AreEqual(NewKey, ((IKeyTrigger)modeElement.Trigger).KeyCode);
+            AssertHasNonDefaultSettings(modeElement.Trigger);
+        }
+
         /// <summary>
         /// What ProjectExplorer.SelectModeElementKey does after the key dialog.
         /// </summary>
         private static void SetKey(IModeElement modeElement, int keyCode)
         {
-            IKeyTrigger keyTrigger = CreateKeyTrigger(keyCode);
-            keyTrigger.TargetElementId = modeElement.Id;
-            ReplaceTrigger(modeElement, keyTrigger);
+            ITrigger newTrigger = ModeElementTriggers.CreateForKey(modeElement, keyCode);
+            Ares.Editor.Actions.Actions.Instance.AddNew(new SetModeElementTriggerAction(modeElement, newTrigger), null);
         }
 
+        /// <summary>
+        /// The key dialog returns Delete when the user removes the key.
+        /// </summary>
         private static void RemoveKey(IModeElement modeElement)
         {
-            ReplaceTrigger(modeElement, DataModule.ElementFactory.CreateNoTrigger());
-        }
-
-        private static void ReplaceTrigger(IModeElement modeElement, ITrigger newTrigger)
-        {
-            TriggerSettings.CopyStopAndFadeSettings(modeElement.Trigger, newTrigger);
-            Ares.Editor.Actions.Actions.Instance.AddNew(new SetModeElementTriggerAction(modeElement, newTrigger), null);
+            SetKey(modeElement, (int)Keys.Delete);
         }
 
         private static IModeElement CreateModeElement(ITrigger trigger)

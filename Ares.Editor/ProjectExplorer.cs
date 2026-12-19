@@ -925,19 +925,7 @@ namespace Ares.Editor
             if (result != DialogResult.Cancel)
             {
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
-                ITrigger trigger = null;
-                if ((System.Windows.Forms.Keys)keyCode == System.Windows.Forms.Keys.Delete)
-                {
-                    trigger = Data.DataModule.ElementFactory.CreateNoTrigger();
-                }
-                else
-                {
-                    IKeyTrigger keyTrigger = Data.DataModule.ElementFactory.CreateKeyTrigger();
-                    keyTrigger.TargetElementId = modeElement.Id;
-                    keyTrigger.KeyCode = keyCode;
-                    trigger = keyTrigger;
-                }
-                Actions.TriggerSettings.CopyStopAndFadeSettings(modeElement.Trigger, trigger);
+                ITrigger trigger = Actions.ModeElementTriggers.CreateForKey(modeElement, keyCode);
                 Actions.Actions.Instance.AddNew(new Actions.SetModeElementTriggerAction(modeElement, trigger), m_Project);
             }
         }

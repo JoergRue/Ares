@@ -863,13 +863,36 @@ namespace Ares.Editor.Actions
         private ITrigger m_NewTrigger;
     }
 
-    public static class TriggerSettings
+    public static class ModeElementTriggers
     {
         /// <summary>
-        /// Copies the stop and fade settings of a mode element's current trigger
-        /// to the trigger which replaces it, e.g. when a key is set or removed.
+        /// Creates the trigger which replaces the mode element's trigger when the
+        /// user chooses a key in the key dialog: a key trigger, or no trigger if the
+        /// key is Delete (key removed). The old trigger's stop and fade settings are kept.
         /// </summary>
-        public static void CopyStopAndFadeSettings(ITrigger oldTrigger, ITrigger newTrigger)
+        public static ITrigger CreateForKey(IModeElement modeElement, int keyCode)
+        {
+            ITrigger trigger;
+            if (keyCode == (int)Ares.Data.Keys.Delete)
+            {
+                trigger = Ares.Data.DataModule.ElementFactory.CreateNoTrigger();
+            }
+            else
+            {
+                IKeyTrigger keyTrigger = Ares.Data.DataModule.ElementFactory.CreateKeyTrigger();
+                keyTrigger.TargetElementId = modeElement.Id;
+                keyTrigger.KeyCode = keyCode;
+                trigger = keyTrigger;
+            }
+            CopyStopAndFadeSettings(modeElement.Trigger, trigger);
+            return trigger;
+        }
+
+        /// <summary>
+        /// Copies the stop and fade settings of a mode element's current trigger
+        /// to the trigger which replaces it.
+        /// </summary>
+        private static void CopyStopAndFadeSettings(ITrigger oldTrigger, ITrigger newTrigger)
         {
             if (oldTrigger == null)
                 return;
