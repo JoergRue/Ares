@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ares (Aural RPG Experience System) plays music and sounds during pen & paper RPG sessions: an **Editor** defines projects (modes, elements, triggers), a **Player** plays them, and **Controllers** (Java Swing, Android, .NET plugins) remote-control the Player.
 
-This repository is a **fork** (`origin` = garin1000/Ares) of the original project (`upstream` = JoergRue/Ares). The fork's purpose is adding **light effects**: remote control of the Jinx! LED software (http://www.live-leds.de/) via tpm2.net UDP packets. Upstream `master` has been inactive since 2017-10; everything after commit `34cf3a2` is fork work.
+This repository is a **fork** (`origin` = garin1000/Ares) of the original project (`upstream` = JoergRue/Ares). The fork fixes Editor bugs and adds features: **light effects** (remote control of the Jinx! LED software, http://www.live-leds.de/, via tpm2.net UDP packets) and **image display**. Upstream `master` has been inactive since 2017-10; everything after commit `34cf3a2` is fork work. See "Branches" under Engineering conventions for where each part lives.
 
 See [HowToBuild.md](HowToBuild.md) for per-platform build details and [Modules.md](Modules.md) for a description of every assembly.
 
@@ -68,7 +68,7 @@ Adding a new element type (as done for `ILightEffects`) touches many places:
 
 `Ares.Data`, `Ares.Playing`, `Ares.Editor.Actions`, etc. have separate `*_Mono.csproj` / `*_Android.csproj` files with their own explicit `<Compile Include>` lists. New source files added to the main `.csproj` are **not** picked up automatically there; the light-effects files (e.g. `Ares.Data/LightEffects.cs`, `Ares.Playing/LightEffectsPlayer.cs`) are currently only in the Windows project files.
 
-### Light effects (fork-specific)
+### Light effects (fork-specific, branch `feature/light-effects`)
 
 - Model: `Ares.Data/LightEffects.cs` — each property (master brightness, left/right mix, left scene, right scene) has a `Sets*` flag; only flagged values are applied when played.
 - Playback: `Ares.Playing/LightEffectsPlayer.cs` is a singleton held by `PlayingModule` (`Playing.cs`). It keeps the current light state and sends tpm2.net "Jinx! remote control" packets synchronously over UDP (fire-and-forget, errors swallowed). Each change is sent, followed 50 ms later by a state packet without scene changes. Played via `StartElementPlayer.PlayLightEffects`; `MusicPlayer`/`MacroPlayer` throw `NotImplementedException` for light effects.
@@ -77,7 +77,7 @@ Adding a new element type (as done for `ILightEffects`) touches many places:
 ## Conventions
 
 - Visual Studio designer files (`*.Designer.cs`, `*.resx`) often get large churn diffs when regenerated; keep that in mind when reviewing or diffing. Edit them minimally by hand; never let a designer regeneration ride along with a fix.
-- Source files carry a GPL license header; new fork files use the Norbert Langermann / Joerg Ruedenauer header seen in `Ares.Data/LightEffects.cs`.
+- Source files carry a GPL license header; new fork files use the Norbert Langermann / Joerg Ruedenauer header seen in `Ares.Data/LightEffects.cs` (on `feature/light-effects`).
 - Source files are UTF-8 **with BOM** and **CRLF** line endings. Keep both when editing and use them for new files.
 
 ## Engineering conventions
@@ -93,7 +93,7 @@ Adding a new element type (as done for `ILightEffects`) touches many places:
 - **Human-readable code.** Intention-revealing names, small single-purpose methods, early returns over deep nesting.
 - **English** for code, identifiers, comments and commit messages. User-visible strings go into `StringResources.resx` **and** `StringResources.de.resx`.
 - **YAGNI / KISS.** Build what is needed now.
-- **Branches.** Fork features live on `master`. Editor fixes live on `bugfix/editor-bugs`, which is based on upstream's last commit `34cf3a2` so the fixes stay independent of the fork work. **All fixes go sequentially onto this one branch. Never create a branch per fix.** One commit per fixed issue, referencing its ID from `bugs/ISSUES.md` (e.g. "Fix F1: ..."), made only after the gate passes. Never push without being asked.
+- **Branches.** `master` is upstream's last commit `34cf3a2` plus the Editor fixes (formerly branch `bugfix/editor-bugs`). Features live on their own branches off `master`: `feature/light-effects`, `feature/image-display`. Merge `master` into a feature branch to pick up fixes; a feature reaches `master` only when the user decides so. **All fixes go sequentially onto `master`. Never create a branch per fix.** One commit per fixed issue, referencing its ID from `bugs/ISSUES.md` (e.g. "Fix F1: ..."), made only after the gate passes. Never push without being asked.
 
 ## Reviews and severity
 
