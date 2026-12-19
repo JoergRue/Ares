@@ -17,7 +17,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | E1 | Delete key in a container grid removes the wrong element from the model. | Element editor lists | Checked; **fixed, not verified in the app** |
 | U1 | Edits after Undo bypass the undo stack and unsaved flag, so changes get lost. | Undo/redo | Checked; **fixed, not verified in the app** |
 | U2 | After undo plus a new edit, the editor may report no unsaved changes. | Undo/redo | Checked; **fixed, not verified in the app** |
-| U8 | A slider/text edit right after saving merges into the saved action, so there is no save prompt. | Undo/redo | Checked |
+| U8 | A slider/text edit right after saving merges into the saved action, so there is no save prompt. | Undo/redo | Checked; **fixed, not verified in the app** |
 | T1 | A short drag of a node onto itself deletes the element. | Project Explorer | Checked |
 | X1 | Undoing a tree delete inside a container restores the wrong element. | Explorers, dialogs | Checked |
 | U3 | Editing one file's volume can overwrite the values of other files. | Undo/redo | Checked |
@@ -148,6 +148,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Problem:** after a save, `m_NoChangeIndex == m_Index`. The merging controls (U1's list) merge the next edit into `LastAction`, the action that was just saved, without calling `AddNew`, so `m_Index` doesn't move and `IsChanged` stays false.
 - **Repro:** move a volume slider, save, move the same slider again, close: no save prompt, the second change is lost. Ctrl+Z also reverts past the saved state.
 - **Fix:** `LastAction` also returns `null` when `m_Index == m_NoChangeIndex`, so the first edit after a save is a new action.
+- **Fixed (not verified in the running Editor):** done as described above. All `LastAction` callers (the U1 list) treat `null` as "create a new action via `AddNew`", so the first edit after a save moves the index and sets the unsaved flag; later edits merge into that new action as before. `SetCurrentAsNoChange` is only called by `MainForm.SaveProject`. Covered by `LastAction_RightAfterSave_IsNullSoTheNextEditIsANewAction` and `LastAction_AfterSaveAndNewEdit_IsTheNewAction` in `ActionsTests`.
+  - **Manual check:** see `MANUAL_TESTS.md`.
 
 ### U2. Unsaved-changes flag can be wrong after undo + new edit (Checked)
 - **Where:** `Ares.Editor.Actions/Actions.cs:45` (`AddNew`), `:65` (`SetCurrentAsNoChange`)

@@ -38,9 +38,10 @@ namespace Ares.Editor.Actions
         {
             get
             {
-                // An undone action must not be merged into; after an undo the next edit must be a new action.
+                // An undone or saved action must not be merged into; after an undo or a save the next edit must be a new action.
                 bool hasUndoneActions = m_Index < m_Actions.Count;
-                return (m_Index > 0 && !hasUndoneActions) ? m_Actions[m_Index - 1] : null;
+                bool isSaved = m_Index == m_NoChangeIndex;
+                return (m_Index > 0 && !hasUndoneActions && !isSaved) ? m_Actions[m_Index - 1] : null;
             }
         }
 

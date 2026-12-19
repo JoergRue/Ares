@@ -27,11 +27,11 @@ When an entry passes, tell Claude; the entry is then deleted (the issue stays do
 6. Repeat step 1 in a sequential list, a parallel list and a macro.
 7. Double-click into the chance column of a random playlist and press Delete while editing: it only edits the text, no row is removed.
 
-## U1 + U2: edits after Undo are new undo steps, unsaved flag stays correct (uncommitted)
+## U1 + U2: edits after Undo are new undo steps, unsaved flag stays correct (`49ecde7`)
 
 Use a random playlist editor: it has the volume sliders ("Sets global music volume", disabled until that box is ticked), the delay and the repeat controls.
 
-Not covered here, still open as U8: saving right after a slider/text edit and then editing the same control again gives no `*`. The steps below avoid that sequence.
+Saving right after a slider/text edit and then editing the same control again is checked in the U8 section below.
 
 1. Open a project. In the random playlist editor tick "Sets global music volume", then change the fixed delay value, then save. Move the music volume slider, press Ctrl+Z, move the slider again: Undo is enabled, Redo is disabled, the title shows `*`, and closing the project asks to save.
 2. Ctrl+Z: the slider goes back to the value before the second move.
@@ -39,3 +39,12 @@ Not covered here, still open as U8: saving right after a slider/text edit and th
 4. Make three changes (e.g. slider, delay, repeat count), save, press Ctrl+Z once, make a different change: the title shows `*` and closing asks to save.
 5. Repeat step 1 with the fixed delay value, the repeat count, and in a file editor (double-click a file in the playlist) with the fade-in time, the cue-in time and renaming the file element. Each time: make some other change and save, then change the control, Ctrl+Z, change it again, and check Undo/Redo and the save prompt as in step 1.
 6. Change the fixed delay value, then move the volume slider several times in a row, then press Ctrl+Z once: all the slider moves are undone together, as before, and the delay keeps its new value.
+
+## U8: first edit after saving is a new undo step (uncommitted)
+
+Use the random playlist editor as in U1 + U2, with "Sets global music volume" ticked.
+
+1. Move the music volume slider, save (no `*`), move the same slider again: the title shows `*` and closing the project asks to save. Save, close, reopen: the project has the last slider value.
+2. Move the slider, save, move it again, press Ctrl+Z once: the slider goes back to the saved value (not further), and the title shows no `*`.
+3. Repeat step 1 with the fixed delay value, the repeat count, and in a file editor (double-click a file in the playlist) with the fade-in time, the cue-in time and renaming the file element.
+4. After a save, move the slider several times in a row, then press Ctrl+Z once: all moves since the save are undone together.

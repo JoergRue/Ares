@@ -118,6 +118,29 @@ namespace Ares.Tests.Editor.Actions
         }
 
         [TestMethod]
+        public void LastAction_RightAfterSave_IsNullSoTheNextEditIsANewAction()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+
+            m_Actions.SetCurrentAsNoChange();
+
+            Assert.IsNull(m_Actions.LastAction);
+        }
+
+        [TestMethod]
+        public void LastAction_AfterSaveAndNewEdit_IsTheNewAction()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.SetCurrentAsNoChange();
+            var newAction = new CountingAction();
+
+            m_Actions.AddNew(newAction, null);
+
+            Assert.AreSame(newAction, m_Actions.LastAction);
+            Assert.IsTrue(m_Actions.IsChanged);
+        }
+
+        [TestMethod]
         public void IsChanged_EditSavedUndoneAndEditedAgain_IsTrue()
         {
             m_Actions.AddNew(new CountingAction(), null);
