@@ -705,7 +705,7 @@ namespace Ares.Editor
                 }
                 else if ((e.AllowedEffect & DragDropEffects.Move) == DragDropEffects.Move)
                 {
-                    e.Effect = DragDropEffects.Move;
+                    e.Effect = IsRefusedFileDropMove(e) ? DragDropEffects.None : DragDropEffects.Move;
                 }
                 else if (e.Data.GetDataPresent(typeof(FileDragInfo)) && ((FileDragInfo)e.Data.GetData(typeof(FileDragInfo))).Source == FileSource.Online && ((e.AllowedEffect & DragDropEffects.Copy) == DragDropEffects.Copy))
                 {
@@ -722,6 +722,56 @@ namespace Ares.Editor
             }
         }
 
+        /// <summary>
+        /// A move from Windows Explorer that DropFiles would refuse; shows "not allowed" already while dragging.
+        /// </summary>
+        private bool IsRefusedFileDropMove(DragEventArgs e)
+        {
+            if (!e.Data.GetDataPresent(DataFormats.FileDrop))
+                return false;
+            List<String> files = GetFileDropList(e);
+            String targetPath = GetDropTargetPath(GetDropTargetNode(e));
+            return targetPath == null || ContainsLibraryRoot(files) || IsMoveAcrossLibraries(files, targetPath);
+        }
+
+        private static List<String> GetFileDropList(DragEventArgs e)
+        {
+            List<String> files = new List<String>();
+            Array a = (Array)e.Data.GetData(DataFormats.FileDrop);
+            if (a != null)
+            {
+                for (int i = 0; i < a.Length; ++i)
+                    files.Add(a.GetValue(i).ToString());
+            }
+            return files;
+        }
+
+        private TreeNode GetDropTargetNode(DragEventArgs e)
+        {
+            TreeNode node = treeView1.GetNodeAt(treeView1.PointToClient(new Point(e.X, e.Y)));
+            return node ?? m_Root;
+        }
+
+        /// <summary>
+        /// The existing directory that files dropped on the node go to, or null.
+        /// </summary>
+        private String GetDropTargetPath(TreeNode targetNode)
+        {
+            if (targetNode == null || !(targetNode.Tag is DraggedItem))
+                return null;
+            String targetDir = m_FileType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+            String targetPath = System.IO.Path.Combine(targetDir, ((DraggedItem)targetNode.Tag).RelativePath);
+            if (!System.IO.Directory.Exists(targetPath))
+            {
+                targetPath = System.IO.Directory.GetParent(targetPath).FullName;
+            }
+            if (!System.IO.Directory.Exists(targetPath))
+            {
+                return null;
+            }
+            return targetPath;
+        }
+
         private void treeView1_DragOver(object sender, DragEventArgs e)
         {
             CheckAllowedDrop(e);
@@ -733,8 +783,12 @@ namespace Ares.Editor
 
         private void treeView1_DragDrop(object sender, DragEventArgs e)
         {
+            // Every drop that moves nothing must report None: for a move, Windows Explorer would delete the source.
             if (IsDragFromFileExplorer(e))
+            {
+                e.Effect = DragDropEffects.None;
                 return;
+            }
             bool move = false;
             if (((e.KeyState & 8) == 8) && ((e.AllowedEffect & DragDropEffects.Copy) == DragDropEffects.Copy))
             {
@@ -750,6 +804,7 @@ namespace Ares.Editor
             }
             else
             {
+                e.Effect = DragDropEffects.None;
                 return;
             }
 
@@ -758,12 +813,7 @@ namespace Ares.Editor
             List<String> files = new List<String>();
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
             {
-                Array a = (Array)e.Data.GetData(DataFormats.FileDrop);
-                if (a != null)
-                {
-                    for (int i = 0; i < a.Length; ++i)
-                        files.Add(a.GetValue(i).ToString());
-                }
+                files = GetFileDropList(e);
             }
             else if (e.Data.GetDataPresent(typeof(FileDragInfo)))
             {
@@ -787,11 +837,12 @@ namespace Ares.Editor
                 }
             }
             else
+            {
+                e.Effect = DragDropEffects.None;
                 return;
+            }
 
-            TreeNode node = treeView1.GetNodeAt(treeView1.PointToClient(new Point(e.X, e.Y)));
-            if (node == null)
-                node = m_Root;
+            TreeNode node = GetDropTargetNode(e);
             if (onlineSource)
             {
                 if (Ares.AudioSource.TargetDirectoryProvider.Current == null)
@@ -812,26 +863,33 @@ namespace Ares.Editor
             }
             else
             {
-                this.Invoke(new Action(() => DropFiles(files, move, node)));
+                bool started = (bool)this.Invoke(new Func<bool>(() => DropFiles(files, move, node)));
+                // Ares moves the files itself (an "optimized move"), and may skip some (e.g. into their own folder).
+                if (!started || move)
+                    e.Effect = DragDropEffects.None;
                 this.Activate();
             }
         }
 
-        private void DropFiles(List<String> files, bool move, TreeNode targetNode)
+        /// <summary>
+        /// Starts the copy or move; false if it was refused or there is nothing to do.
+        /// </summary>
+        private bool DropFiles(List<String> files, bool move, TreeNode targetNode)
         {
-            String targetDir = m_FileType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
-            String targetPath = System.IO.Path.Combine(targetDir, ((DraggedItem)targetNode.Tag).RelativePath);
-            if (!System.IO.Directory.Exists(targetPath))
+            String targetPath = GetDropTargetPath(targetNode);
+            if (targetPath == null)
             {
-                targetPath = System.IO.Directory.GetParent(targetPath).FullName;
-            }
-            if (!System.IO.Directory.Exists(targetPath))
-            {
-                return;
+                return false;
             }
 
             if (move && ContainsLibraryRoot(files))
-                return;
+                return false;
+
+            if (move && IsMoveAcrossLibraries(files, targetPath))
+            {
+                MessageBox.Show(this, StringResources.MoveAcrossLibraries, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
 
             Dictionary<String, object> uniqueElements = GetUniqueParents(files);
 
@@ -841,12 +899,12 @@ namespace Ares.Editor
                 if (targetPath.Equals(file, StringComparison.InvariantCultureIgnoreCase))
                 {
                     // special case didn't really move (source == target)
-                    return;
+                    return false;
                 }
                 if (targetPath.StartsWith(file, StringComparison.InvariantCultureIgnoreCase))
                 {
                     MessageBox.Show(this, StringResources.CopyOrMoveParentIntoChild, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
+                    return false;
                 }
             }
 
@@ -873,6 +931,7 @@ namespace Ares.Editor
                     ReFillTree();
                 }
             }, System.Threading.CancellationToken.None, System.Threading.Tasks.TaskContinuationOptions.None, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+            return true;
         }
 
         /// <summary>
@@ -1025,6 +1084,12 @@ namespace Ares.Editor
         {
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             return Ares.TagsImport.FileOperations.ContainsLibraryRoot(files, settings.MusicDirectory, settings.SoundDirectory);
+        }
+
+        private static bool IsMoveAcrossLibraries(List<String> files, String targetPath)
+        {
+            Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+            return Ares.TagsImport.FileOperations.IsMoveAcrossLibraries(files, targetPath, settings.MusicDirectory, settings.SoundDirectory);
         }
 
         private List<String> GetFilesForClipboard()

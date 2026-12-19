@@ -30,6 +30,40 @@ namespace Ares.TagsImport
                 .Any(path => roots.Contains(path, StringComparer.OrdinalIgnoreCase));
         }
 
+        /// <summary>
+        /// True if one of the paths lies in the music directory and the target in the sounds
+        /// directory, or vice versa. Such a move can't be adapted: element paths are relative
+        /// to the library of their file type, and only music files have tags.
+        /// </summary>
+        public static bool IsMoveAcrossLibraries(IEnumerable<String> paths, String targetPath, String musicDir, String soundsDir)
+        {
+            String targetLibrary = GetLibraryRoot(targetPath, musicDir, soundsDir);
+            if (targetLibrary == null)
+                return false;
+            return paths.Select(path => GetLibraryRoot(path, musicDir, soundsDir))
+                .Any(library => library != null && library != targetLibrary);
+        }
+
+        /// <summary>
+        /// The library directory (music or sounds) that contains the path, or null.
+        /// If one library lies inside the other, the inner one wins.
+        /// </summary>
+        private static String GetLibraryRoot(String path, String musicDir, String soundsDir)
+        {
+            return new String[] { musicDir, soundsDir }
+                .Where(root => !String.IsNullOrEmpty(root))
+                .Select(TrimTrailingSeparators)
+                .Where(root => IsInDirectory(TrimTrailingSeparators(path), root))
+                .OrderByDescending(root => root.Length)
+                .FirstOrDefault();
+        }
+
+        private static bool IsInDirectory(String path, String directory)
+        {
+            return path.Equals(directory, StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith(directory + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        }
+
         private static String TrimTrailingSeparators(String path)
         {
             return path.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);

@@ -485,6 +485,15 @@ namespace Ares.Editor {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Files can&apos;t be moved between the music and the sounds directory: their tags and their use in projects would be lost. Copy them instead..
+        /// </summary>
+        internal static string MoveAcrossLibraries {
+            get {
+                return ResourceManager.GetString("MoveAcrossLibraries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Moving ....
         /// </summary>
         internal static string Moving {

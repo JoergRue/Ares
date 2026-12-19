@@ -17,7 +17,7 @@ When an entry passes, tell Claude; the entry is then deleted (the issue stays do
 5. Drag a file into an element editor (e.g. a random playlist): the file is still added.
 6. Drag a file from Windows Explorer into a folder of the File Explorer: it is still copied or moved in.
 7. Right-click a normal file > Delete: it still asks and deletes.
-8. Drag the test music folder itself from Windows Explorer onto the Sounds explorer: nothing is moved.
+8. Drag the test music folder itself from Windows Explorer onto the Sounds explorer: the cursor shows "not allowed" and nothing is moved. After the drag, press F5 in Windows Explorer: the music folder and its files are still there.
 
 ## E1: Delete key in element lists (`f52a6c1`)
 
@@ -113,7 +113,7 @@ First switch to the test music/sounds directories as described at the top (the t
 
 Cancelling a move via the progress dialog is covered by a unit test only: moves within one drive are instant renames, so there is no time to press Cancel.
 
-## F6: a File Explorer move marks the project as changed (uncommitted)
+## F6: a File Explorer move marks the project as changed (`e32acd9`)
 
 First switch to the test music/sounds directories as described at the top (the tags database must be `C:\AresTest\Music\Ares.sqlite`). In the test music directory, create folders `AlbumA` with `a.mp3`, `b.mp3` and `c.mp3` (copies of short songs) and an empty `AlbumB`. Open a test project with a random playlist that contains `AlbumA\a.mp3` and `AlbumA\b.mp3` (not `c.mp3`), and save it, so the title shows no `*`.
 
@@ -128,3 +128,18 @@ First switch to the test music/sounds directories as described at the top (the t
 9. In the first playlist editor tick "Sets global music volume", move the music volume slider and save. Cut `AlbumA\a.mp3` and paste it into `AlbumB`, then move the slider again and press Ctrl+Z once: the slider goes back to the saved value (not further), and the title still shows `*`.
 
 Known limit: an open file editor for a moved file (double-click its playlist row) still shows the old path until it is reopened.
+
+## F7: files can't be moved between the music and the sounds directory (uncommitted)
+
+First switch to the test music/sounds directories as described at the top (the tags database must be `C:\AresTest\Music\Ares.sqlite`). In the test music directory, create a folder `AlbumA` with `a.mp3` (a copy of a short song) and give it a tag in the Editor's tag editor. In the test sounds directory, create a folder `Doors` with `door.wav` (any short sound). Open a test project with a random playlist that contains `AlbumA\a.mp3` and a random playlist that contains `Doors\door.wav`, and save it, so the title shows no `*`.
+
+1. In the Music File Explorer, cut `AlbumA\a.mp3`. In the Sounds File Explorer, right-click the root > Paste: an error message says files can't be moved between the music and the sounds directory. `a.mp3` is still in `AlbumA`, its tag is unchanged, the playlist entry still plays, and the title shows no `*`.
+2. In the Sounds File Explorer, cut `Doors` (the folder), in the Music File Explorer paste it into `AlbumA`: same message, nothing is moved.
+3. Drag `AlbumA\a.mp3` from Windows Explorer onto the Sounds File Explorer without holding Ctrl (a move): the cursor shows "not allowed" over the Sounds File Explorer. Release the mouse: nothing happens. Press F5 in Windows Explorer: `a.mp3` is still in `AlbumA`, with its tag, and the playlist entry still plays.
+4. Repeat step 3, but hold Ctrl while releasing (a copy): `a.mp3` is copied into the sounds directory, the original keeps its tag, and the playlist entry still plays.
+5. Copy `AlbumA\a.mp3` in the Music File Explorer and paste it into a folder of the Sounds File Explorer: it is copied, as before.
+6. Switch the Editor to German, repeat step 1: the message is in German.
+7. Cut `AlbumA\a.mp3` and paste it into the root of the Music File Explorer: it is still moved, keeps its tag, the title shows `*`, and the playlist entry plays (see F6).
+8. Create an empty folder `AlbumB` in the test music directory. Drag `a.mp3` (now in the music root) from Windows Explorer onto `AlbumB` in the Music File Explorer without Ctrl: it is moved into `AlbumB` and keeps its tag; Windows Explorer (F5) shows it only in `AlbumB`, and no error appears.
+9. Drag `AlbumB\a.mp3` from Windows Explorer onto `AlbumB` in the Music File Explorer without Ctrl (its own folder): nothing happens, and after F5 in Windows Explorer the file is still in `AlbumB`.
+10. Drag the folder `AlbumB` from Windows Explorer onto itself in the Music File Explorer without Ctrl, and onto a subfolder of it (create one first): nothing is moved (for the subfolder, the "parent into child" message), and after F5 the folder and its files are still there.

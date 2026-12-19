@@ -67,6 +67,64 @@ namespace Ares.Tests.TagsImport
         {
             Assert.IsFalse(FileOperations.ContainsLibraryRoot(new[] { @"C:\Lib\Music\Rock" }, MusicDir, string.Empty));
         }
+
+        [TestMethod]
+        public void IsMoveAcrossLibraries_MusicFileIntoSoundsRoot_IsTrue()
+        {
+            Assert.IsTrue(FileOperations.IsMoveAcrossLibraries(new[] { @"C:\Lib\Music\AlbumA\a.mp3" }, SoundDir, MusicDir, SoundDir));
+        }
+
+        [TestMethod]
+        public void IsMoveAcrossLibraries_SoundFolderIntoMusicSubfolder_IsTrue()
+        {
+            Assert.IsTrue(FileOperations.IsMoveAcrossLibraries(new[] { @"C:\Lib\Sounds\Doors" }, @"C:\Lib\Music\AlbumA", MusicDir, SoundDir));
+        }
+
+        [TestMethod]
+        public void IsMoveAcrossLibraries_OneOfSeveralFilesFromTheOtherLibrary_IsTrue()
+        {
+            var paths = new[] { @"C:\Lib\Sounds\Door.wav", @"C:\Lib\Music\AlbumA\a.mp3" };
+            Assert.IsTrue(FileOperations.IsMoveAcrossLibraries(paths, @"C:\Lib\Sounds\Doors", MusicDir, SoundDir));
+        }
+
+        [TestMethod]
+        public void IsMoveAcrossLibraries_SettingWithTrailingSeparatorAndOtherCase_IsTrue()
+        {
+            Assert.IsTrue(FileOperations.IsMoveAcrossLibraries(new[] { @"c:\lib\music\a.mp3" }, @"c:\lib\sounds", @"C:\Lib\Music\", @"C:\Lib\Sounds\"));
+        }
+
+        [TestMethod]
+        public void IsMoveAcrossLibraries_WithinMusic_IsFalse()
+        {
+            Assert.IsFalse(FileOperations.IsMoveAcrossLibraries(new[] { @"C:\Lib\Music\AlbumA\a.mp3" }, @"C:\Lib\Music\AlbumB", MusicDir, SoundDir));
+        }
+
+        [TestMethod]
+        public void IsMoveAcrossLibraries_FromOutsideTheLibraries_IsFalse()
+        {
+            var paths = new[] { @"C:\Downloads\a.mp3", @"C:\Lib\Music2\b.mp3" };
+            Assert.IsFalse(FileOperations.IsMoveAcrossLibraries(paths, SoundDir, MusicDir, SoundDir));
+        }
+
+        [TestMethod]
+        public void IsMoveAcrossLibraries_SoundsInsideMusicDirectory_MusicFileIntoSoundsIsTrue()
+        {
+            const string nestedSoundDir = @"C:\Lib\Music\Sounds";
+            Assert.IsTrue(FileOperations.IsMoveAcrossLibraries(new[] { @"C:\Lib\Music\a.mp3" }, nestedSoundDir, MusicDir, nestedSoundDir));
+        }
+
+        [TestMethod]
+        public void IsMoveAcrossLibraries_SoundsInsideMusicDirectory_WithinSoundsIsFalse()
+        {
+            const string nestedSoundDir = @"C:\Lib\Music\Sounds";
+            Assert.IsFalse(FileOperations.IsMoveAcrossLibraries(new[] { @"C:\Lib\Music\Sounds\Door.wav" }, @"C:\Lib\Music\Sounds\Doors", MusicDir, nestedSoundDir));
+        }
+
+        [TestMethod]
+        public void IsMoveAcrossLibraries_UnsetSoundDirectory_IsFalse()
+        {
+            Assert.IsFalse(FileOperations.IsMoveAcrossLibraries(new[] { @"C:\Other\a.mp3" }, @"C:\Lib\Music\AlbumA", MusicDir, string.Empty));
+        }
     }
 
     [TestClass]

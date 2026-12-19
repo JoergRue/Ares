@@ -28,13 +28,14 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | U6 | Undoing "apply to all" for pitch/tempo/balance/volume-dB corrupts random ranges. | Undo/redo | Checked; **fixed** (unit tests, no GUI change) |
 | F3 | A failed or cancelled move loses tags and breaks project paths of moved files. | File Explorer | Checked; **fixed, not verified in the app** |
 | F6 | After a File Explorer move, the project is not marked as changed, so the adapted paths are lost. | File Explorer | Checked; **fixed, not verified in the app** |
-| F7 | A move between the music and the sounds directory breaks element paths and drops tags. | File Explorer | Checked |
+| F7 | A move between the music and the sounds directory breaks element paths and drops tags. | File Explorer | Checked; **fixed, not verified in the app** |
 
 **High**: crashes in common workflows, wrong data saved that the user can notice, security issues.
 
 | ID | Summary | Area | Status |
 |----|---------|------|--------|
 | F5 | Moving files breaks references in all projects except the open one. | File Explorer | Checked |
+| F8 | With one library nested two levels inside the other, deleting or moving its parent folder deletes or moves the whole library (rare setup, so High). | File Explorer | Checked |
 | E3 | Dropping rows below the last grid row crashes. | Element editor lists | Checked |
 | E4 | Chance edits in random playlists and background-sound choices are not saved. | Element editor lists | Checked |
 | E5 | Delay edits in sequential containers are not saved. | Element editor lists | Checked |
@@ -58,6 +59,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | ID | Summary | Area | Status |
 |----|---------|------|--------|
 | X7 | File Explorer project filter goes stale, and refills reset the selection. | Explorers, dialogs | Checked |
+| F9 | Copies/moves write tags to wrong paths if a directory name starts with the music directory's name. | File Explorer | Checked |
 | T3 | Delete/Cut/Rename/Set-key shortcuts bypass the "not while playing" guard. | Project Explorer | Checked |
 | S6 | Grid column sorting misplaces drops and Artist/Album values, misleads Up/Down. | Sort, export, import | Checked |
 | S4 | File watcher is re-enabled before the import has run. | Sort, export, import | Checked |
@@ -308,6 +310,20 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Problem:** the cut list holds full paths (`GetFilesForClipboard`, `:1024`), so a cut in the Music File Explorer can be pasted into the Sounds File Explorer (and vice versa), and a file from the music directory can be dropped from Windows Explorer onto the Sounds explorer. The file is moved. `AdaptElementPaths` skips every element whose new path is outside its own library (`SoundFileType` is not changed), so these elements keep the old, now missing path. No element is adapted, so F6's fix doesn't mark the project as changed and nothing is shown. `AdaptTags` removes the moved files' tags from the shared tags database (the target is outside the music directory), and moving the file back doesn't restore them.
 - **Repro:** a playlist uses `Music\AlbumA\a.mp3`, which has a tag. In the Music File Explorer cut `a.mp3`, in the Sounds File Explorer paste it into the root. The file is in the sounds directory, the playlist entry is missing (no `*`), and the tag is gone, also after cutting the file back.
 - **Fix (options):** refuse moves across libraries in `DropFiles` (copy only, with a message), or adapt `SoundFileType` and the path. Rare, since it takes a deliberate cross-library cut/paste.
+- **Fixed (not verified in the running Editor):** `DropFiles` refuses a move (cut/paste or a move-drop from Windows Explorer) if any source lies in the music directory and the target in the sounds directory, or vice versa, and shows the new message `MoveAcrossLibraries` (English and German). Nothing is moved, so tags and element paths stay valid. Copies across the libraries are still allowed, as are moves from outside both libraries. Adapting the move was rejected: only music files have tags (keyed by the path relative to the music directory), so tags can't follow a file into the sounds directory, and changing an element's `SoundFileType` would silently change how it plays (volume channel, music list behaviour) and still break other projects (F5). The decision is `FileOperations.IsMoveAcrossLibraries` (if one library lies inside the other, the inner one counts). Unit tests: `FileOperationsTests.IsMoveAcrossLibraries_*`. **Manual check:** see `MANUAL_TESTS.md`.
+  - Known limit: `FileOperations.CopyOrMoveAsync` itself still removes tags on a move out of the music directory; only `DropFiles` guards it.
+  - Also fixed (found in review): a drop from Windows Explorer always reported `DragDropEffects.Move` back to Explorer, also when `DropFiles` refused it (F7, F1's library-root guard, parent into child, missing target) or skipped files (a file dropped into its own folder). For a move, Explorer may then delete the source itself, so a refused move could lose the file. Now `DragDrop` reports `None` for every drop that starts nothing, and for every move, because Ares moves the files itself (shell "optimized move"). `DragOver` already shows "not allowed" for moves the F1/F7 guards refuse, and error nodes (no tag) are refused instead of crashing. GUI-only, built on the tested `ContainsLibraryRoot`/`IsMoveAcrossLibraries`; manual steps in `MANUAL_TESTS.md` (F7 step 3, F1 step 8).
+
+### F8. Deleting or moving a folder that contains the other library deletes or moves that whole library (Checked) — data loss, nested libraries only
+- **Where:** `Ares.TagsImport/FileOperations.cs` `ContainsLibraryRoot` (only exact matches of a root), used by `Ares.Editor/FileExplorer.cs` `DeleteFiles` (`Directory.Delete(file, true)`), `CutFiles`, the context-menu state and `DropFiles`; `IsMoveAcrossLibraries` sees such a folder as part of the outer library.
+- **Problem:** if one library lies at least two levels inside the other (e.g. music `D:\RPG`, sounds `D:\RPG\Audio\Sounds`), the outer File Explorer shows `Audio` as an ordinary folder. Delete is enabled and permanently deletes `Audio` including the whole sounds library (no recycle bin). Cut/Paste moves `Audio` with the sounds library into another music folder: the sounds setting now points to a missing directory, and the sound elements are not adapted (their new path is outside the configured sounds directory). F1's guard only protects the roots themselves; a root one level deep is the root node itself and is protected.
+- **Repro:** set music `C:\AresTest\Music`, sounds `C:\AresTest\Music\Audio\Sounds`. In the Music File Explorer, right-click `Audio` > Delete, confirm: the sounds library is gone.
+- **Fix:** let `ContainsLibraryRoot` also match ancestors of a root (a path that is a root or contains one), so Delete/Cut are disabled and drops are refused.
+
+### F9. Tags are copied or moved to wrong paths when a directory's name starts with the music directory's name (Checked)
+- **Where:** `Ares.TagsImport/FileOperations.cs` `AdaptTags` (`entry.Key/Value.StartsWith(basePath)` without a separator, then `Substring(basePath.Length + 1)`).
+- **Problem:** a path in a sibling folder whose name starts with the music directory's name counts as inside the music directory, and its relative key loses the folder name's rest. With music `D:\Audio` and sounds `D:\Audio Sounds`, copying `D:\Audio\x.mp3` into the sounds root copies its tags to the key `Sounds\x.mp3`, i.e. to the music file `D:\Audio\Sounds\x.mp3` (wrong tags if it exists, otherwise an orphan entry that a later file inherits). A copy back from sounds copies the tags of `D:\Audio\Sounds\...` to the new file. A move dropped from Windows Explorer out of `D:\Audio Backup\Rock\a.mp3` moves the tags of `D:\Audio\Backup\Rock\a.mp3`. Needs such directory names and a matching relative path, so rare. The trailing-separator variant (setting ends with `\`) is listed in F4.
+- **Fix:** compare with the root plus a separator (as `IsMoveAcrossLibraries` does) and trim trailing separators from the setting.
 
 ## Main window, tag editors, online audio search
 
