@@ -166,6 +166,15 @@ namespace Ares.Tests.TagsImport
         }
 
         [TestMethod]
+        public void CopyOrMoveAsync_WithoutAdaptedElementsCollection_Throws()
+        {
+            var elements = new Dictionary<string, object>();
+
+            Assert.ThrowsException<ArgumentNullException>(() =>
+                FileOperations.CopyOrMoveAsync(new NullProgressMonitor(), null, m_MusicDir, m_MusicDir, elements, true, m_AlbumB, CancellationToken.None, null));
+        }
+
+        [TestMethod]
         public void Copy_FileIntoItsOwnFolder_DoesNothing()
         {
             string source = CreateFile(m_AlbumA, "01 Intro.mp3", "from A");
@@ -186,7 +195,7 @@ namespace Ares.Tests.TagsImport
         private void Copy(string targetPath, string source)
         {
             var elements = new Dictionary<string, object> { { source, null } };
-            Task task = FileOperations.CopyOrMoveAsync(new NullProgressMonitor(), null, m_MusicDir, m_MusicDir, elements, false, targetPath, CancellationToken.None);
+            Task task = FileOperations.CopyOrMoveAsync(new NullProgressMonitor(), null, m_MusicDir, m_MusicDir, elements, false, targetPath, CancellationToken.None, new List<IFileElement>());
             try
             {
                 task.Wait();
@@ -301,6 +310,59 @@ namespace Ares.Tests.TagsImport
         }
 
         [TestMethod]
+        public void Move_AllFilesSucceed_ReportsAllAdaptedElements()
+        {
+            IFileElement elementA = DataModule.ElementFactory.CreateFileElement(Relative(m_FileA), SoundFileType.Music);
+            IFileElement elementB = DataModule.ElementFactory.CreateFileElement(Relative(m_FileB), SoundFileType.Music);
+            IProject project = CreateProject(elementA, elementB);
+
+            List<IFileElement> adaptedElements = Move(new NullProgressMonitor(), CancellationToken.None, project, m_FileA, m_FileB);
+
+            CollectionAssert.AreEquivalent(new[] { elementA, elementB }, adaptedElements);
+        }
+
+        [TestMethod]
+        public void Move_SecondFileLocked_ReportsOnlyTheAdaptedElement()
+        {
+            IFileElement elementA = DataModule.ElementFactory.CreateFileElement(Relative(m_FileA), SoundFileType.Music);
+            IFileElement elementB = DataModule.ElementFactory.CreateFileElement(Relative(m_FileB), SoundFileType.Music);
+            IProject project = CreateProject(elementA, elementB);
+
+            List<IFileElement> adaptedElements;
+            using (new FileStream(m_FileB, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                adaptedElements = Move(new NullProgressMonitor(), CancellationToken.None, project, m_FileA, m_FileB);
+            }
+
+            CollectionAssert.AreEquivalent(new[] { elementA }, adaptedElements);
+        }
+
+        [TestMethod]
+        public void Move_TwoElementsUseTheSameFile_AdaptsAndReportsBoth()
+        {
+            IFileElement first = DataModule.ElementFactory.CreateFileElement(Relative(m_FileA), SoundFileType.Music);
+            IFileElement second = DataModule.ElementFactory.CreateFileElement(Relative(m_FileA), SoundFileType.Music);
+            IProject project = CreateProject(first, second);
+
+            List<IFileElement> adaptedElements = Move(new NullProgressMonitor(), CancellationToken.None, project, m_FileA);
+
+            Assert.AreEqual(Path.Combine("AlbumB", "a.mp3"), first.FilePath);
+            Assert.AreEqual(Path.Combine("AlbumB", "a.mp3"), second.FilePath);
+            CollectionAssert.AreEquivalent(new[] { first, second }, adaptedElements);
+        }
+
+        [TestMethod]
+        public void Move_FileNotUsedInProject_ReportsNoAdaptedElement()
+        {
+            IFileElement elementB = DataModule.ElementFactory.CreateFileElement(Relative(m_FileB), SoundFileType.Music);
+            IProject project = CreateProject(elementB);
+
+            List<IFileElement> adaptedElements = Move(new NullProgressMonitor(), CancellationToken.None, project, m_FileA);
+
+            Assert.AreEqual(0, adaptedElements.Count);
+        }
+
+        [TestMethod]
         public void Move_CancelledAfterFirstFile_OnlyMovedFileHasTagsAtNewPath()
         {
             using (CancellationTokenSource tokenSource = new CancellationTokenSource())
@@ -339,12 +401,14 @@ namespace Ares.Tests.TagsImport
             Move(monitor, token, null, sources);
         }
 
-        private void Move(IProgressMonitor monitor, CancellationToken token, IProject project, params string[] sources)
+        /// <returns>the project elements whose paths were reported as adapted</returns>
+        private List<IFileElement> Move(IProgressMonitor monitor, CancellationToken token, IProject project, params string[] sources)
         {
             var elements = new Dictionary<string, object>();
             foreach (string source in sources)
                 elements.Add(source, null);
-            Task task = FileOperations.CopyOrMoveAsync(monitor, project, m_MusicDir, m_SoundsDir, elements, true, m_AlbumB, token);
+            var adaptedElements = new List<IFileElement>();
+            Task task = FileOperations.CopyOrMoveAsync(monitor, project, m_MusicDir, m_SoundsDir, elements, true, m_AlbumB, token, adaptedElements);
             try
             {
                 task.Wait();
@@ -353,6 +417,7 @@ namespace Ares.Tests.TagsImport
             {
                 // expected: the move stops part-way
             }
+            return adaptedElements;
         }
 
         private void AssertFilesWithTag(params string[] expectedFiles)

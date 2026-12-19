@@ -102,7 +102,7 @@ First switch to the test music/sounds directories as described at the top (the t
 6. Copy `AlbumA\01 Intro.mp3` and paste it into `AlbumA` itself: nothing happens, as before.
 7. Cut `AlbumA\01 Intro.mp3` and paste it into `AlbumB`: the move still fails with an error and nothing is overwritten (moves are not renamed; see F3).
 
-## F3: a move that fails part-way keeps tags and project paths of the moved files (uncommitted)
+## F3: a move that fails part-way keeps tags and project paths of the moved files (`146aa1b`)
 
 First switch to the test music/sounds directories as described at the top (the tags database must be `C:\AresTest\Music\Ares.sqlite`). In the test music directory, create folders `AlbumA` with `a.mp3` and `b.mp3` (copies of two short songs) and `AlbumB` with a different `b.mp3`. Give `AlbumA\a.mp3` and `AlbumA\b.mp3` a tag each in the Editor's tag editor. Open a test project with a random playlist that contains `AlbumA\a.mp3` and `AlbumA\b.mp3`.
 
@@ -112,3 +112,19 @@ First switch to the test music/sounds directories as described at the top (the t
 4. Cutting and pasting a single file into a folder without a conflict still moves it and adapts its tags and the playlist entry, as before.
 
 Cancelling a move via the progress dialog is covered by a unit test only: moves within one drive are instant renames, so there is no time to press Cancel.
+
+## F6: a File Explorer move marks the project as changed (uncommitted)
+
+First switch to the test music/sounds directories as described at the top (the tags database must be `C:\AresTest\Music\Ares.sqlite`). In the test music directory, create folders `AlbumA` with `a.mp3`, `b.mp3` and `c.mp3` (copies of short songs) and an empty `AlbumB`. Open a test project with a random playlist that contains `AlbumA\a.mp3` and `AlbumA\b.mp3` (not `c.mp3`), and save it, so the title shows no `*`.
+
+1. In the Music File Explorer, cut `AlbumA\a.mp3` and paste it into `AlbumB`: the title now shows `*`. In the playlist editor, hovering over the `a.mp3` row shows the tooltip `AlbumB\a.mp3`.
+2. Close the project: it asks to save. Choose Yes, reopen the project: `a.mp3` plays and the error window doesn't list it as missing.
+3. Make some other change (e.g. move the playlist's delay value), save, then cut `AlbumB\a.mp3` and paste it back into `AlbumA`: `*`. Press Ctrl+Z (the delay change is undone), then Ctrl+Y: the title still shows `*`, and closing still asks to save.
+4. Save. Cut `AlbumA\c.mp3` (not used in the project) and paste it into `AlbumB`: the title shows no `*`.
+5. Save. Copy `AlbumA\b.mp3` and paste it into `AlbumB`: no `*` (a copy changes no element paths).
+6. Save. `AlbumB` now contains a `b.mp3` (the copy from step 5). Click `AlbumA\a.mp3` first, then Ctrl+click `AlbumA\b.mp3`, Cut, paste into `AlbumB`: the move fails with an error, but `a.mp3` was moved, so the title shows `*` and closing asks to save.
+7. Save. Delete `AlbumB\b.mp3`, then drag `AlbumA\b.mp3` from Windows Explorer onto `AlbumB` in the Music File Explorer, without holding Ctrl (a move): the title shows `*`.
+8. Create a second random playlist and drag `AlbumB\a.mp3` from the File Explorer into it, so both playlists use the same file. Save. Cut `AlbumB\a.mp3` and paste it into `AlbumA`: `*`, and in both playlist editors the `a.mp3` row's tooltip shows `AlbumA\a.mp3`. Save, close, reopen: `a.mp3` plays in both playlists and the error window lists nothing as missing.
+9. In the first playlist editor tick "Sets global music volume", move the music volume slider and save. Cut `AlbumA\a.mp3` and paste it into `AlbumB`, then move the slider again and press Ctrl+Z once: the slider goes back to the saved value (not further), and the title still shows `*`.
+
+Known limit: an open file editor for a moved file (double-click its playlist row) still shows the old path until it is reopened.

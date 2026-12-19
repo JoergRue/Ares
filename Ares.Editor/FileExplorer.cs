@@ -854,17 +854,39 @@ namespace Ares.Editor
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             System.Threading.CancellationTokenSource tokenSource = new System.Threading.CancellationTokenSource();
             Ares.CommonGUI.ProgressMonitorBase monitor = new TaskProgressMonitor(this, move ? StringResources.Moving : StringResources.Copying, tokenSource);
-            var task = Ares.TagsImport.FileOperations.CopyOrMoveAsync(monitor, m_Project, settings.MusicDirectory, settings.SoundDirectory, uniqueElements, move, targetPath, tokenSource.Token);
+            List<Ares.Data.IFileElement> adaptedElements = new List<Ares.Data.IFileElement>();
+            var task = Ares.TagsImport.FileOperations.CopyOrMoveAsync(monitor, m_Project, settings.MusicDirectory, settings.SoundDirectory, uniqueElements, move, targetPath, tokenSource.Token, adaptedElements);
             task.ContinueWith( (task2) =>
             {
                 monitor.Close();
-                if (task.Exception != null)
+                try
                 {
-                    TaskHelpers.HandleTaskException(this, task.Exception, StringResources.FileOpError);
+                    NotifyAdaptedElements(adaptedElements);
+                    if (task.Exception != null)
+                    {
+                        TaskHelpers.HandleTaskException(this, task.Exception, StringResources.FileOpError);
+                    }
                 }
-                m_TreeLocked = false;
-                ReFillTree();
+                finally
+                {
+                    m_TreeLocked = false;
+                    ReFillTree();
+                }
             }, System.Threading.CancellationToken.None, System.Threading.Tasks.TaskContinuationOptions.None, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        /// <summary>
+        /// A move changed element paths outside the undo history: the project must be saved.
+        /// </summary>
+        private void NotifyAdaptedElements(List<Ares.Data.IFileElement> adaptedElements)
+        {
+            if (adaptedElements.Count == 0)
+                return;
+            Actions.Actions.Instance.SetChangedNotUndoable();
+            foreach (Ares.Data.IFileElement element in adaptedElements)
+            {
+                Actions.ElementChanges.Instance.ElementChanged(element.Id);
+            }
         }
 
         private Dictionary<String, object> GetUniqueParents(List<String> files)
