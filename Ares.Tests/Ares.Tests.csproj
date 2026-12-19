@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />
     <ProjectReference Include="..\Ares.Editor.Actions\Ares.Editor.Actions.csproj" />
+    <ProjectReference Include="..\Ares.TagsImport\Ares.TagsImport.csproj" />
   </ItemGroup>
 
 </Project>

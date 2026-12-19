@@ -16,6 +16,25 @@ namespace Ares.TagsImport
         private IProgressMonitor m_Monitor;
         private CancellationToken m_Token;
 
+        /// <summary>
+        /// True if one of the paths is the music or sounds directory itself.
+        /// The library roots must never be deleted, cut or moved.
+        /// </summary>
+        public static bool ContainsLibraryRoot(IEnumerable<String> paths, String musicDir, String soundsDir)
+        {
+            String[] roots = new String[] { musicDir, soundsDir }
+                .Where(root => !String.IsNullOrEmpty(root))
+                .Select(TrimTrailingSeparators)
+                .ToArray();
+            return paths.Select(TrimTrailingSeparators)
+                .Any(path => roots.Contains(path, StringComparer.OrdinalIgnoreCase));
+        }
+
+        private static String TrimTrailingSeparators(String path)
+        {
+            return path.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+        }
+
         public static Task CopyOrMoveAsync(IProgressMonitor monitor, Ares.Data.IProject project, String musicDir, String soundsDir, System.Collections.Generic.Dictionary<String, object> uniqueElements, 
             bool move, String targetPath, CancellationToken token)
         {

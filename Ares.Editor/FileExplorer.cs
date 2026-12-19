@@ -554,6 +554,9 @@ namespace Ares.Editor
             editToolStripMenuItem.Enabled = m_Parent != null && treeView1.SelectedNode != null && treeView1.SelectedNode.Tag != null &&
                 treeView1.SelectedNode.Tag is DraggedItem && ((DraggedItem)treeView1.SelectedNode.Tag).NodeType == DraggedItemType.File;
             pasteToolStripMenuItem.Enabled = Clipboard.ContainsFileDropList() || Clipboard.ContainsData(DataFormats.GetFormat("AresFilesList").Name);
+            bool rootSelected = SelectionContainsLibraryRoot();
+            deleteToolStripMenuItem.Enabled = !rootSelected;
+            copyToolStripMenuItem.Enabled = !rootSelected; // "Cut"
             editTagsMenuItem.Visible = m_FileType == FileType.Music;
             editTagsMenuItem.Enabled = m_FileType == FileType.Music && treeView1.SelectedNodes.Count > 0;
             if (editTagsMenuItem.Enabled)
@@ -682,9 +685,19 @@ namespace Ares.Editor
             CheckAllowedDrop(e);
         }
 
+        private static bool IsDragFromFileExplorer(DragEventArgs e)
+        {
+            // Moving files by drag & drop inside the explorers happened too easily by accident; use Cut / Paste instead.
+            return e.Data.GetDataPresent(typeof(FileDragInfo)) && ((FileDragInfo)e.Data.GetData(typeof(FileDragInfo))).Source == FileSource.LocalFileSystem;
+        }
+
         private void CheckAllowedDrop(DragEventArgs e)
         {
-            if (e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(typeof(FileDragInfo)))
+            if (IsDragFromFileExplorer(e))
+            {
+                e.Effect = DragDropEffects.None;
+            }
+            else if (e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(typeof(FileDragInfo)))
             {
                 if (((e.KeyState & 8) == 8) && ((e.AllowedEffect & DragDropEffects.Copy) == DragDropEffects.Copy))
                 {
@@ -720,6 +733,8 @@ namespace Ares.Editor
 
         private void treeView1_DragDrop(object sender, DragEventArgs e)
         {
+            if (IsDragFromFileExplorer(e))
+                return;
             bool move = false;
             if (((e.KeyState & 8) == 8) && ((e.AllowedEffect & DragDropEffects.Copy) == DragDropEffects.Copy))
             {
@@ -815,6 +830,9 @@ namespace Ares.Editor
                 return;
             }
 
+            if (move && ContainsLibraryRoot(files))
+                return;
+
             Dictionary<String, object> uniqueElements = GetUniqueParents(files);
 
             // check whether move is possible (no move of parent into child)
@@ -903,6 +921,8 @@ namespace Ares.Editor
         private void DeleteFiles()
         {
             List<String> files = GetFilesForClipboard();
+            if (ContainsLibraryRoot(files))
+                return;
             if (MessageBox.Show(this, StringResources.ReallyDelete, StringResources.Ares, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == System.Windows.Forms.DialogResult.Yes)
             {
                 Dictionary<String, object> uniqueParents = GetUniqueParents(files);
@@ -955,6 +975,8 @@ namespace Ares.Editor
         {
             ClipboardFilesList filesList = new ClipboardFilesList();
             filesList.Files = GetFilesForClipboard();
+            if (ContainsLibraryRoot(filesList.Files))
+                return;
             filesList.FilesAreCut = true;
             Clipboard.SetData(DataFormats.GetFormat("AresFilesList").Name, filesList);
         }
@@ -972,11 +994,26 @@ namespace Ares.Editor
             Clipboard.SetData(DataFormats.GetFormat("AresFilesList").Name, filesList);
         }
 
+        private bool SelectionContainsLibraryRoot()
+        {
+            return ContainsLibraryRoot(GetFilesForClipboard());
+        }
+
+        private static bool ContainsLibraryRoot(List<String> files)
+        {
+            Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+            return Ares.TagsImport.FileOperations.ContainsLibraryRoot(files, settings.MusicDirectory, settings.SoundDirectory);
+        }
+
         private List<String> GetFilesForClipboard()
         {
             List<String> items = new List<String>();
             String basePath = m_FileType == FileType.Sound ? Ares.Settings.Settings.Instance.SoundDirectory : Ares.Settings.Settings.Instance.MusicDirectory;
-            treeView1.SelectedNodes.ForEach(node => items.Add(System.IO.Path.Combine(basePath, ((DraggedItem)node.Tag).RelativePath)));
+            treeView1.SelectedNodes.ForEach(node =>
+            {
+                if (node.Tag is DraggedItem) // error nodes have no tag
+                    items.Add(System.IO.Path.Combine(basePath, ((DraggedItem)node.Tag).RelativePath));
+            });
             return items;
         }
 

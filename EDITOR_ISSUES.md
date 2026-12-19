@@ -13,7 +13,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 
 | ID | Summary | Area | Status |
 |----|---------|------|--------|
-| F1 | Root-node Delete wipes the whole library; also disable drag & drop inside the explorers. | File Explorer | Checked |
+| F1 | Root-node Delete wipes the whole library; also disable drag & drop inside the explorers. | File Explorer | Checked; **fixed, not verified in the app** |
 | E1 | Delete key in a container grid removes the wrong element from the model. | Element editor lists | Checked |
 | U1 | Edits after Undo bypass the undo stack and unsaved flag, so changes get lost. | Undo/redo | Checked |
 | U2 | After undo plus a new edit, the editor may report no unsaved changes. | Undo/redo | Checked |
@@ -31,6 +31,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 
 | ID | Summary | Area | Status |
 |----|---------|------|--------|
+| F5 | Moving files breaks references in all projects except the open one. | File Explorer | Checked |
 | E3 | Dropping rows below the last grid row crashes. | Element editor lists | Checked |
 | E4 | Chance edits in random playlists and background-sound choices are not saved. | Element editor lists | Checked |
 | E5 | Delay edits in sequential containers are not saved. | Element editor lists | Checked |
@@ -208,7 +209,23 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Problem:** the root node ("Music"/"Sounds") has the same context menu as files and folders, and Delete is never disabled. Its relative path is empty, so the path becomes the library folder itself, and `Directory.Delete(MusicDirectory, true)` runs after one "Really delete?" prompt. The deletion is permanent (no Recycle Bin). The tags database lives in the music folder, so the delete probably fails part-way on that locked file, after many files are already gone. The root is also selected by default after every refresh, and a multi-selection containing it collapses to it.
 - **Repro:** right-click "Music" > Delete > Yes. Don't try this on a real library.
 - **Fix:** disable Delete/Cut for the root node, and refuse in `DeleteFiles` if any path equals the library root. Consider deleting to the Recycle Bin (`Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(..., RecycleOption.SendToRecycleBin)`).
-- **Also (user request): disable drag & drop within the Music and Sounds explorers.** A slightly-moved click easily drags a file or folder onto another folder, which moves it on disk (with the F2/F3 overwrite and stale-path problems). This is extremely annoying in practice. Make the File Explorer tree reject drops from itself (`DragOver`/`DragDrop` in `FileExplorer.cs`, `DropFiles` at `:828`). Keep dragging *out* of the File Explorer into the Project Explorer and element editors, since that's how files are added to the project. Moving files stays possible via Cut/Paste.
+- **Also (user request): disable drag & drop within the Music and Sounds explorers.** A slightly-moved click easily drags a file or folder onto another folder, which moves it on disk. That breaks the references in the `.ares` project files (see F5), and it also brings the F2/F3 overwrite and stale-path problems. This is extremely annoying in practice. Make the File Explorer tree reject drops from itself (`DragOver`/`DragDrop` in `FileExplorer.cs`, `DropFiles` at `:828`). Keep dragging *out* of the File Explorer into the Project Explorer and element editors, since that's how files are added to the project. Moving files stays possible via Cut/Paste.
+- **Fixed (not verified in the running Editor):**
+  - `FileOperations.ContainsLibraryRoot` is unit-tested.
+  - Delete and Cut are disabled in the context menu when the selection contains a library root. `DeleteFiles` and `CutFiles` (also reached via Ctrl+X) refuse such a selection.
+  - The File Explorer rejects drops whose data comes from a File Explorer (`FileSource.LocalFileSystem`). That covers drops within one explorer and between the Music and Sounds explorers.
+  - `DropFiles` refuses to move a library root, for example when the library folder is dropped in from Windows Explorer or pasted. Error nodes (no `Tag`) are skipped when collecting the selected paths.
+  - Recycle Bin deletion is not part of this fix.
+  - Known limits: only exact root paths are caught. A folder that contains the other library's root (Sounds nested inside Music) can still be deleted or moved, and so can a path with mixed `/` and `\` separators.
+  - **Manual check:** use a test music directory, not the real library.
+    1. Right-click "Music": Delete and Cut are greyed out.
+    2. Select "Music" and press Ctrl+X, then right-click a subfolder > Paste: nothing is moved.
+    3. Ctrl+click a file and the root, right-click: Delete and Cut are greyed out. With only the file selected, they are enabled.
+    4. Drag a file onto another folder in the same explorer: the cursor shows "not allowed", and nothing moves on drop. Same from the Music explorer into the Sounds explorer.
+    5. Drag a file into the Project Explorer or an element editor (e.g. a random playlist): the file is still added.
+    6. Drag a file from Windows Explorer into a folder of the File Explorer: it is still copied or moved in.
+    7. Right-click a normal file > Delete: it still asks and deletes.
+    8. Drag the test music folder itself from Windows Explorer onto the Sounds explorer: nothing is moved.
 
 ### F2. Copying files silently overwrites files with the same name (Checked) — data loss
 - **Where:** `Ares.TagsImport/FileOperations.cs:97` (`File.Copy(..., true)`) and `:221` (`CopyDirectory`)
@@ -227,6 +244,12 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - `DeleteFiles` updates the tags database only after all deletions succeed. If one fails, tags for the files already deleted stay in the database.
 - Paths are cut with `Substring(basePath.Length + 1)` (`FileExplorer.cs:930`, `FileOperations.cs` `AdaptTags`). If the music directory setting ends with a backslash, the first character of each relative path is dropped, and tag updates miss.
 - After a cut-and-paste, the clipboard still holds the "cut" list, so a second paste tries to move files that no longer exist.
+
+### F5. Moving files breaks references in every project except the open one (Checked)
+- **Where:** `Ares.TagsImport/FileOperations.cs:126` (`AdaptElementPaths`, `:169-175`)
+- **Problem:** after a move, element paths are adapted only in the project currently open in the Editor. If no project is open, nothing is adapted. All other `.ares` files that use the moved files or folders keep the old paths and show them as missing, with no warning. Tags are adapted, since the tags DB is global. This was the main damage of the accidental drag & drop moves (see F1). Cut/Paste still causes it on purpose.
+- **Repro:** projects A and B both use `Music\Rock\01.mp3`. With A open, cut `Rock` and paste it into `Music\Old`. A is adapted, but B now references a missing file.
+- **Fix (options):** warn before a move that other projects aren't updated. Or let the user pick project files or a folder of `.ares` files to adapt as well. At minimum, the File Explorer's "missing files" check in the error window helps afterwards.
 
 ## Main window, tag editors, online audio search
 
