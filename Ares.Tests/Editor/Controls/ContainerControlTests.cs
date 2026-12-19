@@ -138,15 +138,53 @@ namespace Ares.Tests.Editor.Controls
         public void DropBelowTheLastRow_MovesTheDraggedElementToTheEnd()
         {
             SelectRows(1);
-            Rectangle lastRow = m_Grid.GetRowDisplayRectangle(m_Grid.Rows.Count - 1, false);
-            Point belowLastRow = m_Grid.PointToScreen(new Point(lastRow.Left + 5, lastRow.Bottom + 10));
-            DragEventArgs drop = StartMoveDragHere(new List<int> { 1 }, belowLastRow);
+            DragEventArgs drop = StartMoveDragHere(new List<int> { 1 }, PointBelowTheLastRow());
 
             int row;
             bool dropped = m_Control.PerformDrop(drop, out row);
 
             Assert.IsTrue(dropped);
             CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[2], m_Files[3], m_Files[1] }, ListContent());
+        }
+
+        [TestMethod]
+        public void DropBelowTheLastRow_IsOneUndoStep()
+        {
+            SelectRows(1);
+            DragEventArgs drop = StartMoveDragHere(new List<int> { 1 }, PointBelowTheLastRow());
+            int row;
+            m_Control.PerformDrop(drop, out row);
+
+            Ares.Editor.Actions.Actions.Instance.Undo(null);
+
+            CollectionAssert.AreEqual(m_Files, ListContent());
+        }
+
+        [TestMethod]
+        public void DropOnTheColumnHeader_MovesTheDraggedElementToTheEnd()
+        {
+            // like a drop from another editor's list onto the header, which appends too
+            SelectRows(1);
+            DragEventArgs drop = StartMoveDragHere(new List<int> { 1 }, PointInTheColumnHeader());
+
+            int row;
+            bool dropped = m_Control.PerformDrop(drop, out row);
+
+            Assert.IsTrue(dropped);
+            CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[2], m_Files[3], m_Files[1] }, ListContent());
+        }
+
+        [TestMethod]
+        public void DropOnARow_MovesTheDraggedElementBeforeThatRow()
+        {
+            SelectRows(1);
+            DragEventArgs drop = StartMoveDragHere(new List<int> { 1 }, PointInRow(3));
+
+            int row;
+            bool dropped = m_Control.PerformDrop(drop, out row);
+
+            Assert.IsTrue(dropped);
+            CollectionAssert.AreEqual(new IElement[] { m_Files[0], m_Files[2], m_Files[1], m_Files[3] }, ListContent());
         }
 
         [TestMethod]
@@ -190,6 +228,49 @@ namespace Ares.Tests.Editor.Controls
             m_Grid.Rows[row].Cells[column].Value = value;
             MethodInfo onCellEndEdit = typeof(DataGridView).GetMethod("OnCellEndEdit", BindingFlags.Instance | BindingFlags.NonPublic);
             onCellEndEdit.Invoke(m_Grid, new object[] { new DataGridViewCellEventArgs(column, row) });
+        }
+
+        private Point PointBelowTheLastRow()
+        {
+            Rectangle lastRow = DisplayedRow(m_Grid.Rows.Count - 1);
+            return GridPointOfType(new Point(lastRow.Left + 5, lastRow.Bottom + 10), DataGridViewHitTestType.None);
+        }
+
+        private Point PointInRow(int row)
+        {
+            Rectangle rowBounds = DisplayedRow(row);
+            return GridPointOfType(new Point(rowBounds.Left + 5, rowBounds.Top + rowBounds.Height / 2), DataGridViewHitTestType.Cell);
+        }
+
+        private Point PointInTheColumnHeader()
+        {
+            Rectangle firstRow = DisplayedRow(0);
+            return GridPointOfType(new Point(firstRow.Left + 5, firstRow.Top - m_Grid.ColumnHeadersHeight / 2), DataGridViewHitTestType.ColumnHeader);
+        }
+
+        private Rectangle DisplayedRow(int row)
+        {
+            // the grid only lays out its rows when it is visible: show the form off-screen
+            if (!m_Form.Visible)
+            {
+                m_Form.StartPosition = FormStartPosition.Manual;
+                m_Form.Location = new Point(-10000, -10000);
+                m_Form.ShowInTaskbar = false;
+                m_Form.ClientSize = new Size(800, 600);
+                m_Control.Dock = DockStyle.Fill;
+                m_Form.Show();
+            }
+            Rectangle bounds = m_Grid.GetRowDisplayRectangle(row, false);
+            Assert.IsFalse(bounds.IsEmpty, "row " + row + " has no display bounds; grid " + m_Grid.Bounds + ", visible " + m_Grid.Visible + ", displayed rows " + m_Grid.DisplayedRowCount(true));
+            return bounds;
+        }
+
+        /// <returns>the client point in screen coordinates, after checking what the grid sees there</returns>
+        private Point GridPointOfType(Point clientPoint, DataGridViewHitTestType expectedType)
+        {
+            Assert.IsTrue(m_Grid.ClientRectangle.Contains(clientPoint), "point " + clientPoint + " is outside the grid " + m_Grid.ClientRectangle);
+            Assert.AreEqual(expectedType, m_Grid.HitTest(clientPoint.X, clientPoint.Y).Type, "wrong drop point " + clientPoint);
+            return m_Grid.PointToScreen(clientPoint);
         }
 
         private DragEventArgs StartMoveDragHere(List<int> draggedRows, Point screenPoint)
