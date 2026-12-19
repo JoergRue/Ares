@@ -25,7 +25,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | U7 | Undoing a file-tag change removes tags the files already had in the database. | Undo/redo | Checked; **fixed** (unit tests on a temp tags DB, no GUI change) |
 | M1 | Light-effects editor merges edits into another element's undo action, changing the wrong element. | master only | Checked |
 | T2 | Drag-move deletes source elements that could not be dropped at the target. | Project Explorer | Checked; **fixed, not verified in the app** |
-| U6 | Undoing "apply to all" for pitch/tempo/balance/volume-dB corrupts random ranges. | Undo/redo | Checked |
+| U6 | Undoing "apply to all" for pitch/tempo/balance/volume-dB corrupts random ranges. | Undo/redo | Checked; **fixed** (unit tests, no GUI change) |
 | F3 | A failed or cancelled move loses tags and breaks project paths of moved files. | File Explorer | Checked |
 
 **High**: crashes in common workflows, wrong data saved that the user can notice, security issues.
@@ -184,6 +184,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Problem:** copy-paste error. The second line assigns `MinRandomValue = m_OldMaxRandoms[i]`, so the min gets the old max and the max is never restored.
 - **Repro:** files with random pitch 10..50. Click "all" next to pitch with other values, then Ctrl+Z. Every file now has min 50 and keeps the new max.
 - **Fix:** `effect.MaxRandomValue = m_OldMaxRandoms[i];`
+- **Fixed:** as proposed. All four subclasses share this `Undo`; covered by `AllFileElementsIntEffectChangeActionTests` (pitch, tempo, balance, volume dB). No GUI change, so no manual test.
 
 ### U7. Undoing a file-tag change removes tags the files already had (Checked)
 - **Where:** `Ares.Editor.Actions/TagActions.cs:83` (`ChangeFileTagsAction.Undo`), with `Ares.Editor/Dialogs/FileTagsDialog.cs:229-246`

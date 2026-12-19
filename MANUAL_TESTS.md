@@ -62,7 +62,7 @@ Use a mode with two sequential lists A and B, where A contains a random playlist
 5. Drag a mode element onto another mode: it is moved as before.
 6. Click A, start the drag without Ctrl, then press Ctrl while hovering over A: the copy cursor shows. Release the mouse: a copy of A appears inside A, and A stays.
 
-## T2: drag-move keeps elements that couldn't be dropped (uncommitted)
+## T2: drag-move keeps elements that couldn't be dropped (`2c23e8b`)
 
 Use three modes A, B and C, where B contains a mode element E (e.g. a sequential list).
 
