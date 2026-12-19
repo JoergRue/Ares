@@ -214,10 +214,3 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 3. Open the Volume dialog again, set 30, click Play, and click Cancel while A is playing: playback stops, A's volume stays 50.
 4. Repeat step 2 with Pitch, Balance, Volume (dB), Tempo, Reverb and Speakers: OK during preview keeps the new value, and Cancel during preview keeps the old one.
 5. Best effort, the timing is hard to hit by hand, so a pass doesn't prove the race was reached: open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.
-
-## Scenario template: music is a random playlist (`4667864`)
-
-1. Right-click a mode > "Add Scenario ...": the new scenario contains an element "Music" with the random playlist icon (not the music-by-tags icon), plus "Sounds" with a sound choice, as before.
-2. Double-click "Music": the random playlist editor opens. Drag two music files from the File Explorer into it; start the scenario: one of them plays.
-3. Ctrl+Z until the scenario is gone: no error. Ctrl+Y: it comes back with the random playlist.
-4. Save, close and reopen the project: "Music" is still a random playlist with its files.
