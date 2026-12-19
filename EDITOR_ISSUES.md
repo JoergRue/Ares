@@ -26,7 +26,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | M1 | Light-effects editor merges edits into another element's undo action, changing the wrong element. | master only | Checked |
 | T2 | Drag-move deletes source elements that could not be dropped at the target. | Project Explorer | Checked; **fixed, not verified in the app** |
 | U6 | Undoing "apply to all" for pitch/tempo/balance/volume-dB corrupts random ranges. | Undo/redo | Checked; **fixed** (unit tests, no GUI change) |
-| F3 | A failed or cancelled move loses tags and breaks project paths of moved files. | File Explorer | Checked |
+| F3 | A failed or cancelled move loses tags and breaks project paths of moved files. | File Explorer | Checked; **fixed, not verified in the app** |
+| F6 | After a File Explorer move, the project is not marked as changed, so the adapted paths are lost. | File Explorer | Checked |
 
 **High**: crashes in common workflows, wrong data saved that the user can notice, security issues.
 
@@ -272,10 +273,13 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Fixed (not verified in the running Editor):** a copy never overwrites. If the name is taken by a file or folder, the copy gets the next free name `name (2).ext`, `name (3).ext`, ..., like Windows Explorer's "keep both files". Folder names are numbered as a whole (`Vol. 2 (2)`). Tags are copied to the new name. No prompt, no new strings. Moves are unchanged: they still fail on a name conflict (see F3). Copying into the item's own folder is still a no-op. Unit tests: `FileOperationsCopyTests`. **Manual check:** see `MANUAL_TESTS.md`.
 
 ### F3. A failed or cancelled move leaves project references and tags pointing to old paths (Checked)
-- **Where:** `Ares.TagsImport/FileOperations.cs:64-108`
+- **Where:** `Ares.TagsImport/FileOperations.cs:68-143` (`DoCopyOrMove`), called from `Ares.Editor/FileExplorer.cs:857` (`DropFiles`)
 - **Problem:** project paths and tag-database paths are adapted only after the whole loop. If a move fails part-way (`File.Move` throws when the target exists, or a file is locked) or the user cancels, the files already moved are never adapted. Their project elements show as missing, and their tags are lost, because tags are keyed by path.
 - **Repro:** move folder X, which contains `a.mp3` and `b.mp3`, into a folder that already contains `b.mp3`. `a.mp3` moves, then the move of `b.mp3` throws. Elements using `a.mp3` now point to the old path.
 - **Fix:** adapt paths in a `finally` block for the files that were actually moved, or pre-check conflicts before moving anything.
+- **Correction:** moving a single folder can't fail part-way: `Directory.Move` moves it as a whole or not at all. A move fails part-way when several files or folders are selected, e.g. `a.mp3` and `b.mp3` cut together and pasted into a folder that already has a `b.mp3`.
+- **Fixed (not verified in the running Editor):** a file or folder is recorded as moved only after `File.Move`/`Directory.Move` (or the copy) succeeded. Project paths (open project only, see F5; the project isn't marked as changed, see F6) and tags are adapted in a `finally` block for exactly the recorded files, so after an error or a cancel, the moved files keep their tags and project paths, and the others are unchanged. Copies also get their tags in the `finally` block; a folder copy that was cancelled half-way gets no tags. Unit tests: `FileOperationsMoveTests` (temp folders and a temp tags DB). **Manual check:** see `MANUAL_TESTS.md`.
+  - Known limit: if adapting the tags itself fails (tags DB error) after a failed move, its error replaces the move's error message.
 
 ### F4. Minor (Checked)
 - `DropFiles` (`FileExplorer.cs:828`) uses a plain `StartsWith` to detect "parent into child". Moving folder `Rock` into `Rock2` is wrongly refused. Compare with a trailing separator.
@@ -288,6 +292,12 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Problem:** after a move, element paths are adapted only in the project currently open in the Editor. If no project is open, nothing is adapted. All other `.ares` files that use the moved files or folders keep the old paths and show them as missing, with no warning. Tags are adapted, since the tags DB is global. This was the main damage of the accidental drag & drop moves (see F1). Cut/Paste still causes it on purpose.
 - **Repro:** projects A and B both use `Music\Rock\01.mp3`. With A open, cut `Rock` and paste it into `Music\Old`. A is adapted, but B now references a missing file.
 - **Fix (options):** warn before a move that other projects aren't updated. Or let the user pick project files or a folder of `.ares` files to adapt as well. At minimum, the File Explorer's "missing files" check in the error window helps afterwards.
+
+### F6. After a File Explorer move, the project is not marked as changed, so the adapted paths are lost (Checked) — silent project corruption
+- **Where:** `Ares.TagsImport/FileOperations.cs:213-233` (`AdaptElementPaths`, sets `element.FilePath` at `:229`), called from the task started in `Ares.Editor/FileExplorer.cs:857` (`DropFiles`, continuation `:858-867`); unsaved guard `Ares.Editor/MainForm.cs:513` (`SaveCurrentProject`), title `*` at `:471`.
+- **Problem:** after a move (cut/paste or a drop from Windows Explorer), `AdaptElementPaths` changes the open project's file elements directly on the worker thread. It adds no action (`Actions.Instance.AddNew`) and fires no `ElementChanges`. The unsaved guard and the title `*` only check `Actions.Instance.IsChanged`, and the continuation only refreshes the file tree. So the project is not shown as changed and closing it doesn't ask to save. The `.ares` file keeps the old paths, and after reopening, the moved files are missing (in a live session, they silently don't play). This happens on every successful move and predates F3, which only extends it to partial moves. Also: open element editors and the Project Explorer can show stale paths, and the project is changed from a background thread while the UI or model checks may read it. Not the same as F5 (other projects).
+- **Repro:** open a saved project with no other edits whose playlist uses `AlbumA\a.mp3`. Cut `a.mp3`, paste it into `AlbumB`: no `*` in the title. Close the project: no save prompt. Reopen: the element points to `AlbumA\a.mp3`, which is missing.
+- **Fix (options):** in the continuation on the UI thread, mark the project as changed (e.g. a marker action via `AddNew`, or set `m_Project.Changed` and let the guard check it as W1 proposes). Better: let the worker only collect the moved pairs, and apply the path changes on the UI thread as one undoable action that fires `ElementChanges`.
 
 ## Main window, tag editors, online audio search
 

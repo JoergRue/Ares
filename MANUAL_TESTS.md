@@ -101,3 +101,14 @@ First switch to the test music/sounds directories as described at the top (the t
 5. Drag `01 Intro.mp3` from `AlbumA` in Windows Explorer onto `AlbumB` in the Music File Explorer and hold Ctrl while releasing (copy): `01 Intro (4).mp3` appears, nothing is replaced.
 6. Copy `AlbumA\01 Intro.mp3` and paste it into `AlbumA` itself: nothing happens, as before.
 7. Cut `AlbumA\01 Intro.mp3` and paste it into `AlbumB`: the move still fails with an error and nothing is overwritten (moves are not renamed; see F3).
+
+## F3: a move that fails part-way keeps tags and project paths of the moved files (uncommitted)
+
+First switch to the test music/sounds directories as described at the top (the tags database must be `C:\AresTest\Music\Ares.sqlite`). In the test music directory, create folders `AlbumA` with `a.mp3` and `b.mp3` (copies of two short songs) and `AlbumB` with a different `b.mp3`. Give `AlbumA\a.mp3` and `AlbumA\b.mp3` a tag each in the Editor's tag editor. Open a test project with a random playlist that contains `AlbumA\a.mp3` and `AlbumA\b.mp3`.
+
+1. In the Music File Explorer, click `AlbumA\a.mp3` first, then Ctrl+click `AlbumA\b.mp3` (the selection keeps the click order, and `a.mp3` must be moved first), Cut, right-click `AlbumB` > Paste: an error is shown because `AlbumB\b.mp3` exists. `a.mp3` is now in `AlbumB`, `b.mp3` is still in `AlbumA`, and `AlbumB\b.mp3` is unchanged.
+2. The tag editor shows `a.mp3`'s tag on `AlbumB\a.mp3`, and `b.mp3`'s tag still on `AlbumA\b.mp3`. `AlbumB\b.mp3`'s tags are unchanged.
+3. In the playlist, `a.mp3` plays (it now points to `AlbumB\a.mp3`) and so does `b.mp3`. The error window lists neither as missing. Save, close and reopen the project: both still play.
+4. Cutting and pasting a single file into a folder without a conflict still moves it and adapts its tags and the playlist entry, as before.
+
+Cancelling a move via the progress dialog is covered by a unit test only: moves within one drive are instant renames, so there is no time to press Cancel.

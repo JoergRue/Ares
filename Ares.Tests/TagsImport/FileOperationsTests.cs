@@ -24,6 +24,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Ares.Data;
 using Ares.ModelInfo;
 using Ares.Tags;
 using Ares.TagsImport;
@@ -203,6 +204,195 @@ namespace Ares.Tests.TagsImport
             public void IncreaseProgress(double percent, string text) { }
             public void SetProgress(int percent, string text) { }
             public void SetIndeterminate(string text) { }
+        }
+    }
+
+    /// <summary>
+    /// Moves that stop part-way. Works on temp folders and a fresh tags database
+    /// in a temp directory, never on the user's library or tags database.
+    /// </summary>
+    [TestClass]
+    public class FileOperationsMoveTests
+    {
+        private string m_Root;
+        private string m_MusicDir;
+        private string m_SoundsDir;
+        private string m_AlbumA;
+        private string m_AlbumB;
+        private string m_FileA;
+        private string m_FileB;
+        private int m_TagId;
+
+        [TestInitialize]
+        public void SetUp()
+        {
+            m_Root = Path.Combine(Path.GetTempPath(), "AresTests_" + Guid.NewGuid().ToString("N"));
+            m_MusicDir = Path.Combine(m_Root, "Music");
+            m_SoundsDir = Path.Combine(m_Root, "Sounds");
+            m_AlbumA = Path.Combine(m_MusicDir, "AlbumA");
+            m_AlbumB = Path.Combine(m_MusicDir, "AlbumB");
+            Directory.CreateDirectory(m_AlbumA);
+            Directory.CreateDirectory(m_AlbumB);
+            Directory.CreateDirectory(m_SoundsDir);
+            m_FileA = CreateFile(m_AlbumA, "a.mp3", "a");
+            m_FileB = CreateFile(m_AlbumA, "b.mp3", "b");
+
+            ITagsDB db = TagsModule.GetTagsDB();
+            db.FilesInterface.OpenOrCreateDatabase(Path.Combine(m_Root, "Test.sqlite"));
+            ITagsDBWriteByLanguage write = db.GetWriteInterfaceByLanguage(db.TranslationsInterface.GetIdOfLanguage("en"));
+            m_TagId = write.AddTag(write.AddCategory("Category"), "Tag");
+            db.WriteInterface.AddFileTags(new List<string> { Relative(m_FileA), Relative(m_FileB) },
+                new List<IList<int>> { new List<int> { m_TagId }, new List<int> { m_TagId } });
+        }
+
+        [TestCleanup]
+        public void TearDown()
+        {
+            TagsModule.GetTagsDB().FilesInterface.CloseDatabase();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            if (Directory.Exists(m_Root))
+                Directory.Delete(m_Root, true);
+        }
+
+        [TestMethod]
+        public void Move_SecondTargetExists_OnlyMovedFileHasTagsAtNewPath()
+        {
+            CreateFile(m_AlbumB, "b.mp3", "existing");
+
+            Move(new NullProgressMonitor(), CancellationToken.None, m_FileA, m_FileB);
+
+            Assert.IsTrue(File.Exists(Path.Combine(m_AlbumB, "a.mp3")), "a.mp3 should have been moved");
+            AssertFilesWithTag(Path.Combine("AlbumB", "a.mp3"), Path.Combine("AlbumA", "b.mp3"));
+        }
+
+        [TestMethod]
+        public void Move_SecondFileLocked_OnlyMovedFileHasProjectPathAdapted()
+        {
+            IFileElement elementA = DataModule.ElementFactory.CreateFileElement(Relative(m_FileA), SoundFileType.Music);
+            IFileElement elementB = DataModule.ElementFactory.CreateFileElement(Relative(m_FileB), SoundFileType.Music);
+            IProject project = CreateProject(elementA, elementB);
+
+            using (new FileStream(m_FileB, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                Move(new NullProgressMonitor(), CancellationToken.None, project, m_FileA, m_FileB);
+            }
+
+            Assert.IsTrue(File.Exists(Path.Combine(m_AlbumB, "a.mp3")), "a.mp3 should have been moved");
+            Assert.IsTrue(File.Exists(m_FileB), "b.mp3 should not have been moved");
+            Assert.AreEqual(Path.Combine("AlbumB", "a.mp3"), elementA.FilePath);
+            Assert.AreEqual(Path.Combine("AlbumA", "b.mp3"), elementB.FilePath);
+        }
+
+        [TestMethod]
+        public void Move_AllFilesSucceed_AllTagsAndProjectPathsAdapted()
+        {
+            IFileElement elementA = DataModule.ElementFactory.CreateFileElement(Relative(m_FileA), SoundFileType.Music);
+            IFileElement elementB = DataModule.ElementFactory.CreateFileElement(Relative(m_FileB), SoundFileType.Music);
+            IProject project = CreateProject(elementA, elementB);
+
+            Move(new NullProgressMonitor(), CancellationToken.None, project, m_FileA, m_FileB);
+
+            Assert.IsTrue(File.Exists(Path.Combine(m_AlbumB, "a.mp3")), "a.mp3 should have been moved");
+            Assert.IsTrue(File.Exists(Path.Combine(m_AlbumB, "b.mp3")), "b.mp3 should have been moved");
+            AssertFilesWithTag(Path.Combine("AlbumB", "a.mp3"), Path.Combine("AlbumB", "b.mp3"));
+            Assert.AreEqual(Path.Combine("AlbumB", "a.mp3"), elementA.FilePath);
+            Assert.AreEqual(Path.Combine("AlbumB", "b.mp3"), elementB.FilePath);
+        }
+
+        [TestMethod]
+        public void Move_CancelledAfterFirstFile_OnlyMovedFileHasTagsAtNewPath()
+        {
+            using (CancellationTokenSource tokenSource = new CancellationTokenSource())
+            {
+                Move(new CancelOnFirstFileProgressMonitor(tokenSource), tokenSource.Token, m_FileA, m_FileB);
+            }
+
+            Assert.IsTrue(File.Exists(Path.Combine(m_AlbumB, "a.mp3")), "a.mp3 should have been moved");
+            Assert.IsTrue(File.Exists(m_FileB), "b.mp3 should not have been moved");
+            AssertFilesWithTag(Path.Combine("AlbumB", "a.mp3"), Path.Combine("AlbumA", "b.mp3"));
+        }
+
+        private string Relative(string path)
+        {
+            return path.Substring(m_MusicDir.Length + 1);
+        }
+
+        private static string CreateFile(string folder, string name, string content)
+        {
+            string path = Path.Combine(folder, name);
+            File.WriteAllText(path, content);
+            return path;
+        }
+
+        private static IProject CreateProject(params IFileElement[] files)
+        {
+            IProject project = DataModule.ProjectManager.CreateProject("Test");
+            IMode mode = project.AddMode("Mode");
+            foreach (IFileElement file in files)
+                mode.AddElement(DataModule.ElementFactory.CreateModeElement(file.Title, file));
+            return project;
+        }
+
+        private void Move(IProgressMonitor monitor, CancellationToken token, params string[] sources)
+        {
+            Move(monitor, token, null, sources);
+        }
+
+        private void Move(IProgressMonitor monitor, CancellationToken token, IProject project, params string[] sources)
+        {
+            var elements = new Dictionary<string, object>();
+            foreach (string source in sources)
+                elements.Add(source, null);
+            Task task = FileOperations.CopyOrMoveAsync(monitor, project, m_MusicDir, m_SoundsDir, elements, true, m_AlbumB, token);
+            try
+            {
+                task.Wait();
+            }
+            catch (AggregateException)
+            {
+                // expected: the move stops part-way
+            }
+        }
+
+        private void AssertFilesWithTag(params string[] expectedFiles)
+        {
+            IList<string> actualFiles = TagsModule.GetTagsDB().ReadInterface.GetAllFilesWithAllTags(new HashSet<int> { m_TagId });
+            CollectionAssert.AreEquivalent(expectedFiles, new List<string>(actualFiles),
+                "Files with tag: [" + string.Join(", ", actualFiles) + "]");
+        }
+
+        private class NullProgressMonitor : IProgressMonitor
+        {
+            public bool Canceled { get { return false; } }
+            public void IncreaseProgress(double percent) { }
+            public void IncreaseProgress(double percent, string text) { }
+            public void SetProgress(int percent, string text) { }
+            public void SetIndeterminate(string text) { }
+        }
+
+        /// <summary>
+        /// Cancels like the progress dialog's Cancel button, as soon as the first file is reported done.
+        /// </summary>
+        private class CancelOnFirstFileProgressMonitor : IProgressMonitor
+        {
+            private readonly CancellationTokenSource m_TokenSource;
+
+            public CancelOnFirstFileProgressMonitor(CancellationTokenSource tokenSource)
+            {
+                m_TokenSource = tokenSource;
+            }
+
+            public bool Canceled { get { return m_TokenSource.IsCancellationRequested; } }
+            public void IncreaseProgress(double percent) { }
+            public void IncreaseProgress(double percent, string text) { }
+            public void SetIndeterminate(string text) { }
+
+            public void SetProgress(int percent, string text)
+            {
+                if (!string.IsNullOrEmpty(text))
+                    m_TokenSource.Cancel();
+            }
         }
     }
 }

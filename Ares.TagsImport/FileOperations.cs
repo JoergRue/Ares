@@ -76,60 +76,78 @@ namespace Ares.TagsImport
                 allBytes += GetBytes(file);
             }
 
+            // Only files that were really moved / copied are recorded, so that
+            // a failed or cancelled operation adapts exactly those (see finally).
             System.Collections.Generic.Dictionary<String, String> filesMoved = new Dictionary<String, String>();
 
             long currentBytes = 0;
             int lastPercent = 0;
-            foreach (String file in data.UniqueElements.Keys)
+            try
             {
-                String nameOnly = System.IO.Path.GetFileName(file);
-                String fileTargetPath = System.IO.Path.Combine(data.TargetPath, nameOnly);
-                if (file.Equals(fileTargetPath, StringComparison.InvariantCultureIgnoreCase))
+                foreach (String file in data.UniqueElements.Keys)
                 {
-                    currentBytes += GetBytes(fileTargetPath);
-                    ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
-                    continue;
-                }
-                if (!data.Move)
-                {
-                    fileTargetPath = GetFreeCopyTargetPath(data.TargetPath, nameOnly, System.IO.Directory.Exists(file));
-                }
-                if (System.IO.Directory.Exists(file))
-                {
-                    AddMovedFiles(file, fileTargetPath, filesMoved);
-                    if (data.Move)
+                    String nameOnly = System.IO.Path.GetFileName(file);
+                    String fileTargetPath = System.IO.Path.Combine(data.TargetPath, nameOnly);
+                    if (file.Equals(fileTargetPath, StringComparison.InvariantCultureIgnoreCase))
                     {
-                        System.IO.Directory.Move(file, fileTargetPath);
+                        currentBytes += GetBytes(fileTargetPath);
+                        ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
+                        continue;
+                    }
+                    if (!data.Move)
+                    {
+                        fileTargetPath = GetFreeCopyTargetPath(data.TargetPath, nameOnly, System.IO.Directory.Exists(file));
+                    }
+                    if (System.IO.Directory.Exists(file))
+                    {
+                        Dictionary<String, String> filesInDirectory = new Dictionary<String, String>();
+                        AddMovedFiles(file, fileTargetPath, filesInDirectory);
+                        if (data.Move)
+                        {
+                            System.IO.Directory.Move(file, fileTargetPath);
+                            AddRange(filesMoved, filesInDirectory);
+                            currentBytes += GetBytes(fileTargetPath);
+                            ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
+                        }
+                        else
+                        {
+                            CopyDirectory(file, fileTargetPath, ref currentBytes, allBytes, ref lastPercent);
+                            AddRange(filesMoved, filesInDirectory);
+                        }
+                    }
+                    else if (System.IO.File.Exists(file))
+                    {
+                        if (data.Move)
+                        {
+                            System.IO.File.Move(file, fileTargetPath);
+                        }
+                        else
+                        {
+                            System.IO.File.Copy(file, fileTargetPath, true);
+                        }
+                        filesMoved[file] = fileTargetPath;
                         currentBytes += GetBytes(fileTargetPath);
                         ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
                     }
-                    else
-                    {
-                        CopyDirectory(file, fileTargetPath, ref currentBytes, allBytes, ref lastPercent);
-                    }
+                    m_Token.ThrowIfCancellationRequested();
                 }
-                else if (System.IO.File.Exists(file))
-                {
-                    filesMoved[file] = fileTargetPath;
-                    if (data.Move)
-                    {
-                        System.IO.File.Move(file, fileTargetPath);
-                    }
-                    else
-                    {
-                        System.IO.File.Copy(file, fileTargetPath, true);
-                    }
-                    currentBytes += GetBytes(fileTargetPath);
-                    ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
-                }
-                m_Token.ThrowIfCancellationRequested();
             }
-
-            if (data.Move)
+            finally
             {
-                AdaptElementPaths(filesMoved, data.MusicDirectory, data.SoundsDirectory, data.Project);
+                if (data.Move)
+                {
+                    AdaptElementPaths(filesMoved, data.MusicDirectory, data.SoundsDirectory, data.Project);
+                }
+                AdaptTags(filesMoved, data.MusicDirectory, data.Move);
             }
-            AdaptTags(filesMoved, data.MusicDirectory, data.Move);
+        }
+
+        private static void AddRange(Dictionary<String, String> target, Dictionary<String, String> source)
+        {
+            foreach (var entry in source)
+            {
+                target[entry.Key] = entry.Value;
+            }
         }
 
         /// <summary>
