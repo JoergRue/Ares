@@ -3,7 +3,7 @@
 
 #define MyAppName "Ares"
 #ifndef MyAppVersion
-#define MyAppVersion "3.4.1"
+#define MyAppVersion "3.4.2"
 #endif
 #define MyAppPublisher "Joerg Ruedenauer"
 #define MyAppURL "http://aresrpg.sourceforge.net/"
