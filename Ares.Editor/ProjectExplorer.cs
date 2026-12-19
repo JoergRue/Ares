@@ -2118,6 +2118,7 @@ namespace Ares.Editor
 
         private bool m_DragStartedHere = false;
         private List<IXmlWritable> m_ExportItems = null;
+        private List<TreeNode> m_DragNodes = null;
 
         private void projectTree_MouseMove(object sender, MouseEventArgs e)
         {
@@ -2140,7 +2141,9 @@ namespace Ares.Editor
                 Data.DataModule.ProjectManager.ExportElements(m_ExportItems, serializedForm);
                 ClipboardElements cpElements = new ClipboardElements() { SerializedForm = serializedForm.ToString() };
                 m_DragStartedHere = true;
+                m_DragNodes = exportNodes;
                 DragDropEffects effects = DoDragDrop(cpElements, DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
+                m_DragNodes = null;
                 m_DragStartedHere = false;
                 if (effects == DragDropEffects.Move)
                 {
@@ -2194,6 +2197,7 @@ namespace Ares.Editor
                 {
                     e.Effect = DragDropEffects.None;
                 }
+                e.Effect = Ares.Editor.Controls.TreeDropRules.AllowedEffect(e.Effect, node, m_DragNodes);
             }
             else
             {
@@ -2210,6 +2214,12 @@ namespace Ares.Editor
         {
                 TreeNode node = projectTree.GetNodeAt(projectTree.PointToClient(new Point(e.X, e.Y)));
                 if (node == null || node.Tag is IBackgroundSoundChoice)
+                {
+                    e.Effect = DragDropEffects.None;
+                    return;
+                }
+
+                if (Ares.Editor.Controls.TreeDropRules.AllowedEffect(e.Effect, node, m_DragNodes) != e.Effect)
                 {
                     e.Effect = DragDropEffects.None;
                     return;

@@ -18,7 +18,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | U1 | Edits after Undo bypass the undo stack and unsaved flag, so changes get lost. | Undo/redo | Checked; **fixed, not verified in the app** |
 | U2 | After undo plus a new edit, the editor may report no unsaved changes. | Undo/redo | Checked; **fixed, not verified in the app** |
 | U8 | A slider/text edit right after saving merges into the saved action, so there is no save prompt. | Undo/redo | Checked; **fixed, not verified in the app** |
-| T1 | A short drag of a node onto itself deletes the element. | Project Explorer | Checked |
+| T1 | A short drag of a node onto itself deletes the element. | Project Explorer | Checked; **fixed, not verified in the app** |
 | X1 | Undoing a tree delete inside a container restores the wrong element. | Explorers, dialogs | Checked |
 | U3 | Editing one file's volume can overwrite the values of other files. | Undo/redo | Checked |
 | F2 | Copying or pasting files silently overwrites same-named files on disk. | File Explorer | Checked |
@@ -40,6 +40,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | E6 | Double-clicking a grid column header crashes. | Element editor lists | Checked |
 | E2 | Undo of a non-contiguous delete restores elements in the wrong order. | Element editor lists | Checked |
 | T4 | Setting a key with F3 / "Set key" resets the trigger's stop/fade settings. | Project Explorer | Checked |
+| T7 | A container that links to itself crashes or hangs the Player when played. | Project Explorer, Player | Checked |
 | W1 | Export packs the last saved project file, not the current unsaved state. | Main window, tags, search | Checked |
 | V1 | "Apply tempo to all" uses the pitch checkbox, disabling tempo for every file. | Effects controls | Checked |
 | W2 | Failed online downloads leave empty or partial files in the library. | Main window, tags, search | Checked |
@@ -195,6 +196,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Problem:** nothing prevents dropping an element onto itself or onto one of its own descendants. The drop imports a copy *into* the dragged element, then the Move deletes the original, which takes the new copy with it.
 - **Repro:** click a container (e.g. a sequential list), move the mouse a few pixels so a drag starts, and release over the same node. The element vanishes from the tree. Two Ctrl+Z steps bring it back.
 - **Fix:** in `CheckAllowedDrop` and `projectTree_DragDrop`, reject targets that are a dragged node or a descendant of one.
+- **Fixed (not verified in the running Editor):** only for Move, the effect that deletes. The decision is in `TreeDropRules.AllowedEffect` (`Ares.Editor.Controls/GUIExtensions/TreeDropRules.cs`). `projectTree_MouseMove` keeps the dragged nodes in `m_DragNodes` during `DoDragDrop`. `CheckAllowedDrop` turns Move into None there, and `projectTree_DragDrop` refuses such a drop, so `DoDragDrop` doesn't return Move and nothing is deleted. Copy into the dragged node stays allowed, as does Link (but see the note on links below). Covered by `TreeDropRulesTests`.
+- **Not fixed here:** Link-dropping a container onto itself or a descendant still creates a reference to itself. See T7.
 
 ### T2. Drag-move deletes elements that could not be dropped (Checked)
 - **Where:** `ProjectExplorer.cs:2145-2153`
@@ -221,6 +224,19 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 
 ### T6. Minor (Checked)
 - Deleting several selected tree nodes creates one undo step per node (`DeleteElements`, `:881`).
+
+### T7. A self-linking container crashes or hangs the Player (Checked)
+- **Where:** `Ares.Playing/Player.cs:233-240` (`ElementPlayerBase.VisitReference`, follows references without a cycle guard), with `:578` (`VisitSequentialContainer`) and `:589` (`VisitParallelContainer`). Created in the Editor by "Paste as link" (`Ares.Editor/ProjectExplorer.cs:1637-1656`, `PasteElementsAsLink`) and by a Link drag (Ctrl+Shift) onto the node itself or a descendant (`projectTree_DragDrop`, Link branch at `:2243`). `IsImportPossible` (`:1728`) and `AddLink` (`:1772`) have no cycle check.
+- **Problem:** a container can contain a reference to itself (directly, or indirectly: A links B, B links A). The Editor's own traversals and the model checks are cycle-guarded, so the Editor doesn't crash, but no model check warns either. The Player (and the Editor's preview) follows the reference:
+  - Sequential list A = [link to A], or only empty/zero-delay non-playable elements before the link: `Next` → `VisitReference` → `VisitSequentialContainer` → `Next` … recurses synchronously until a `StackOverflowException` kills the process. It can't be caught.
+  - Parallel container A = [file, link to A]: every level starts another sub-player on the thread pool. The number of players and streams grows without limit, so CPU and memory run away and the Player effectively hangs.
+  - Sequential A = [file, link to A] only plays forever (like an endless repeat), without a crash.
+- **Repro:** create a sequential list A in a mode, copy A in the Project Explorer, right-click A > Paste as link. Save, open the project in the Player and trigger A: the Player terminates. With a parallel container containing a file and a link to itself, the Player hangs.
+- **Impact:** the Player dies or hangs during a session, from a project the Editor accepts without a warning.
+- **Fix options:**
+  - Editor: refuse links whose referenced element (following references) contains the target container, or is the target itself, in `IsImportPossible` / `AddLink`. That covers paste and drag.
+  - `Ares.ModelChecks`: a warning or error for reference cycles, so existing projects are flagged.
+  - Player: a recursion guard in `VisitReference` (skip a reference whose element is already on the current playing path).
 
 ## File Explorer (files on disk)
 

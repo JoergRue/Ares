@@ -40,7 +40,7 @@ Saving right after a slider/text edit and then editing the same control again is
 5. Repeat step 1 with the fixed delay value, the repeat count, and in a file editor (double-click a file in the playlist) with the fade-in time, the cue-in time and renaming the file element. Each time: make some other change and save, then change the control, Ctrl+Z, change it again, and check Undo/Redo and the save prompt as in step 1.
 6. Change the fixed delay value, then move the volume slider several times in a row, then press Ctrl+Z once: all the slider moves are undone together, as before, and the delay keeps its new value.
 
-## U8: first edit after saving is a new undo step (uncommitted)
+## U8: first edit after saving is a new undo step (`e1e1013`)
 
 Use the random playlist editor as in U1 + U2, with "Sets global music volume" ticked.
 
@@ -48,3 +48,14 @@ Use the random playlist editor as in U1 + U2, with "Sets global music volume" ti
 2. Move the slider, save, move it again, press Ctrl+Z once: the slider goes back to the saved value (not further), and the title shows no `*`.
 3. Repeat step 1 with the fixed delay value, the repeat count, and in a file editor (double-click a file in the playlist) with the fade-in time, the cue-in time and renaming the file element.
 4. After a save, move the slider several times in a row, then press Ctrl+Z once: all moves since the save are undone together.
+
+## T1: dragging an element onto itself doesn't delete it (uncommitted)
+
+Use a mode with two sequential lists A and B, where A contains a random playlist C.
+
+1. In the Project Explorer, click A, move the mouse a few pixels so a drag starts, and release over A: the cursor shows "not allowed", A and its content stay, and the title shows no new `*`.
+2. Expand A and drag A onto C: "not allowed", nothing changes.
+3. Click B, Ctrl+click A, release Ctrl before dragging, then drag both onto C: "not allowed", nothing changes.
+4. Drag A onto B: A is moved into B as before (gone from the mode, appears under B).
+5. Drag a mode element onto another mode: it is moved as before.
+6. Click A, start the drag without Ctrl, then press Ctrl while hovering over A: the copy cursor shows. Release the mouse: a copy of A appears inside A, and A stays.

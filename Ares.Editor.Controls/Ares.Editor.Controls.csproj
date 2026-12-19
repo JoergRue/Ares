@@ -119,6 +119,7 @@
     <Compile Include="GUIExtensions\MultiSelectTreeview.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="GUIExtensions\TreeDropRules.cs" />
     <Compile Include="BalanceDialog.cs">
       <SubType>Form</SubType>
     </Compile>
