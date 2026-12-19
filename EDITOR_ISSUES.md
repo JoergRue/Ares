@@ -19,7 +19,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | U2 | After undo plus a new edit, the editor may report no unsaved changes. | Undo/redo | Checked; **fixed, not verified in the app** |
 | U8 | A slider/text edit right after saving merges into the saved action, so there is no save prompt. | Undo/redo | Checked; **fixed, not verified in the app** |
 | T1 | A short drag of a node onto itself deletes the element. | Project Explorer | Checked; **fixed, not verified in the app** |
-| X1 | Undoing a tree delete inside a container restores the wrong element. | Explorers, dialogs | Checked |
+| X1 | Undoing a tree delete inside a container restores the wrong element. | Explorers, dialogs | Checked; **fixed, not verified in the app** |
 | U3 | Editing one file's volume can overwrite the values of other files. | Undo/redo | Checked |
 | F2 | Copying or pasting files silently overwrites same-named files on disk. | File Explorer | Checked |
 | U7 | Undoing a file-tag change removes tags the files already had in the database. | Undo/redo | Checked |
@@ -66,6 +66,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | X5 | Dropping a mode onto the project node throws and leaves a broken undo entry. | Explorers, dialogs | Checked |
 | M2 | Light-effects source files are missing from Mono/Android project files. | master only | Checked |
 | U4 | Undoing a URL change leaves the old text in the web radio editor; the next keystroke brings the undone URL back. | Undo/redo | Checked |
+| X10 | Adding via an element editor or undoing a tree delete leaves the `ElementRepository` with the wrapper and without the sub-elements, breaking links. | Explorers, dialogs | Checked (sub-elements); Plausible (wrapper links) |
 | E7 | After sorting a grid by column header, updates hit the wrong row. | Element editor lists | Reported |
 | E8 | Background Artist/Album refresh task can run twice after drop/paste. | Element editor lists | Reported |
 | T5 | "Paste as link" can link to an element deleted elsewhere. | Project Explorer | Plausible |
@@ -307,6 +308,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - **Problem:** `m_Index` is the node's index in the tree, but the tree does not show file elements (`ProjectExplorer.cs:261`). The constructor uses it as a model index (`GetGeneralElements()[m_Index]`), so it stores the wrong element if file elements come before the deleted one. `Do` removes the correct element (by Id). `Undo` re-inserts the wrong one at the wrong index. Then `ElementChanged` rebuilds the node from the model, so the tree shows the broken state too.
 - **Repro:** a sequential list L containing `[file F, list S]`. Delete S in the tree, then Ctrl+Z. L now contains F twice (the same wrapper object), S is gone, and the tree shows nothing under L.
 - **Fix:** store the model element and its model index (look it up by `(node.Tag as IElement).Id`). Keep the tree index separately for the node.
+- **Fixed:** `DeleteElementAction` looks up the model index by the node element's Id (`m_ElementIndex`) and uses it for the stored element and for `InsertGeneralElement` in `Undo`; `m_Index` stays the tree index. Tests: `Ares.Tests/Editor/Actions/DeleteElementActionTests.cs`. The tree refresh after undo is GUI-only: see `MANUAL_TESTS.md`.
 
 ### X2. After undoing an "add", the removed node stays selected and Move Up/Down crash (Checked)
 - **Where:** `ProjectExplorer.cs:805-812` (`AddModeElement` selects the new node), `MultiSelectTreeview` keeps its own `m_SelectedNode`. Crashes at `ProjectExplorer.cs:2333`/`:2372` (`MoveUp`/`MoveDown`) and `:2451`/`:2418` (`CanMoveUp`/`CanMoveDown`)
@@ -366,6 +368,13 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 - With only the project filter active, folders with no remaining files are still shown (`FileExplorer.cs:203` hides empty folders only for the tag filter).
 - Clicking OK in the tag filter dialog sets `m_Project.TagLanguageId` (`FileExplorer.cs:1158`) directly. If it was -1, the project silently gets the UI language, without being marked as changed (as in W3).
 - `FileExplorer.Search` (`:623-669`) recurses once per sibling. A folder with many thousands of files could overflow the stack (Plausible).
+
+### X10. Re-adding a container element puts the wrapper, not the element, into the `ElementRepository` (sub-elements: Checked; wrapper links: Plausible)
+- **Where:** `Ares.Editor.Actions/ElementActions.cs` (`DeleteElementAction.Undo`, `ElementRepository.AddElement(m_Element)`). Also `ElementEditorActions.cs:603-633` (`AddContainerElementsAction`: the constructor calls `DeleteElement(newElement.Id)` at `:616`, `Do` re-adds the wrapper at `:627`), the same in `AddImportedContainerElementsAction` (`:665-682`) and at `:741`. `Ares.Data/ElementRepository.cs:57-106`
+- **Problem:** `DeleteElement(id)` removes the inner element and, for containers, all its sub-elements recursively. `AddElement` is then called with the container wrapper (`IContainerElement`, `ISequentialElement`, ...), which is not an `IGeneralElementContainer` (`Interfaces.cs:433-461`), so it doesn't recurse. The repository maps the Id to the wrapper instead of the element, and the sub-elements of the container are not registered again. `ElementRemoval.NotifyUndo` likewise sends no `ElementChanged` for the sub-elements. Found while fixing X1, confirmed by the X1 review (traced statically, not run).
+- **Wider than undo:** every element added through an element editor (`AddContainerElementsAction`) goes through this path, even without any undo.
+- **Effect (until the project is reloaded):** links (`IReferenceElement`) to sub-elements of such a container resolve to null: model checks report missing references, playing the link does nothing (Checked). Links to the element itself resolve to the wrapper; the wrapper's `Visit` delegates to the inner element (`Containers.cs:90-92`), so visitor-based use mostly still works, but code that casts the result (e.g. `as IGeneralElementContainer`) gets nothing (Plausible).
+- **Fix:** register `(element as IContainerElement).InnerElement` instead of the wrapper in these actions.
 
 ## Sorting, export and import (agent review)
 

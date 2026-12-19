@@ -49,7 +49,7 @@ Use the random playlist editor as in U1 + U2, with "Sets global music volume" ti
 3. Repeat step 1 with the fixed delay value, the repeat count, and in a file editor (double-click a file in the playlist) with the fade-in time, the cue-in time and renaming the file element.
 4. After a save, move the slider several times in a row, then press Ctrl+Z once: all moves since the save are undone together.
 
-## T1: dragging an element onto itself doesn't delete it (uncommitted)
+## T1: dragging an element onto itself doesn't delete it (`2a0016c`)
 
 Use a mode with two sequential lists A and B, where A contains a random playlist C.
 
@@ -59,3 +59,13 @@ Use a mode with two sequential lists A and B, where A contains a random playlist
 4. Drag A onto B: A is moved into B as before (gone from the mode, appears under B).
 5. Drag a mode element onto another mode: it is moved as before.
 6. Click A, start the drag without Ctrl, then press Ctrl while hovering over A: the copy cursor shows. Release the mouse: a copy of A appears inside A, and A stays.
+
+## X1: undoing a tree delete inside a container restores the right element (uncommitted)
+
+Use a mode with a sequential list L. Open L's editor and add a music file F, then add a sequential list S to L (e.g. via the Project Explorer's context menu on L), so L contains `[F, S]`.
+
+1. In the Project Explorer, delete S under L, then press Ctrl+Z: S is back under L in the tree, and L's editor shows `[F, S]` (F once, not twice).
+2. Save, close and reopen the project: L still contains `[F, S]`.
+3. Make L contain `[S1, F, S2]`: start with an empty L, add a sequential list S1 via the context menu on L in the Project Explorer, drag a music file F from the File Explorer into L's editor below S1, then add a sequential list S2 via the context menu on L (it is appended at the end). Delete S2 in the tree, Ctrl+Z: L's editor shows `[S1, F, S2]` and the tree shows S1 and S2 under L.
+4. Ctrl+Y (redo): S2 is removed again, L shows `[S1, F]`. Ctrl+Z: `[S1, F, S2]`.
+5. Delete a list in a container without file elements, Ctrl+Z: it comes back at its old position, as before.

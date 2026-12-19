@@ -333,7 +333,20 @@ namespace Ares.Editor.Actions
             m_Index = node.Parent.Nodes.IndexOf(node);
             IElement parentElement = m_Parent.Tag is IModeElement ? (m_Parent.Tag as IModeElement).StartElement : m_Parent.Tag as IElement;
             m_Container = parentElement as IGeneralElementContainer;
-            m_Element = m_Container.GetGeneralElements()[m_Index];
+            // the tree doesn't show file elements, so the tree index may differ from the model index
+            m_ElementIndex = FindElementIndex(m_Container, (node.Tag as IElement).Id);
+            m_Element = m_Container.GetGeneralElements()[m_ElementIndex];
+        }
+
+        private static int FindElementIndex(IGeneralElementContainer container, int id)
+        {
+            IList<IContainerElement> elements = container.GetGeneralElements();
+            for (int i = 0; i < elements.Count; ++i)
+            {
+                if (elements[i].Id == id)
+                    return i;
+            }
+            return -1;
         }
 
         public override void Do(Ares.Data.IProject project)
@@ -349,7 +362,7 @@ namespace Ares.Editor.Actions
         public override void Undo(Ares.Data.IProject project)
         {
             m_Parent.Nodes.Insert(m_Index, m_Node);
-            m_Container.InsertGeneralElement(m_Index, m_Element);
+            m_Container.InsertGeneralElement(m_ElementIndex, m_Element);
             Data.DataModule.ElementRepository.AddElement(m_Element);
             ElementRemoval.NotifyUndo(m_Element);
             ElementChanges.Instance.ElementChanged(m_Container.Id);
@@ -361,6 +374,7 @@ namespace Ares.Editor.Actions
         private IGeneralElementContainer m_Container;
         private IElement m_Element;
         private int m_Index;
+        private int m_ElementIndex;
     }
 
     public class ReorderElementsAction<T> : Action where T : IContainerElement
