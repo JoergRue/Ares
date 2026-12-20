@@ -16,9 +16,64 @@ namespace Ares.TagsImport
         private IProgressMonitor m_Monitor;
         private CancellationToken m_Token;
 
-        public static Task CopyOrMoveAsync(IProgressMonitor monitor, Ares.Data.IProject project, String musicDir, String soundsDir, System.Collections.Generic.Dictionary<String, object> uniqueElements, 
-            bool move, String targetPath, CancellationToken token)
+        /// <summary>
+        /// True if one of the paths is the music or sounds directory itself.
+        /// The library roots must never be deleted, cut or moved.
+        /// </summary>
+        public static bool ContainsLibraryRoot(IEnumerable<String> paths, String musicDir, String soundsDir)
         {
+            String[] roots = new String[] { musicDir, soundsDir }
+                .Where(root => !String.IsNullOrEmpty(root))
+                .Select(TrimTrailingSeparators)
+                .ToArray();
+            return paths.Select(TrimTrailingSeparators)
+                .Any(path => roots.Contains(path, StringComparer.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// True if one of the paths lies in the music directory and the target in the sounds
+        /// directory, or vice versa. Such a move can't be adapted: element paths are relative
+        /// to the library of their file type, and only music files have tags.
+        /// </summary>
+        public static bool IsMoveAcrossLibraries(IEnumerable<String> paths, String targetPath, String musicDir, String soundsDir)
+        {
+            String targetLibrary = GetLibraryRoot(targetPath, musicDir, soundsDir);
+            if (targetLibrary == null)
+                return false;
+            return paths.Select(path => GetLibraryRoot(path, musicDir, soundsDir))
+                .Any(library => library != null && library != targetLibrary);
+        }
+
+        /// <summary>
+        /// The library directory (music or sounds) that contains the path, or null.
+        /// If one library lies inside the other, the inner one wins.
+        /// </summary>
+        private static String GetLibraryRoot(String path, String musicDir, String soundsDir)
+        {
+            return new String[] { musicDir, soundsDir }
+                .Where(root => !String.IsNullOrEmpty(root))
+                .Select(TrimTrailingSeparators)
+                .Where(root => IsInDirectory(TrimTrailingSeparators(path), root))
+                .OrderByDescending(root => root.Length)
+                .FirstOrDefault();
+        }
+
+        private static bool IsInDirectory(String path, String directory)
+        {
+            return path.Equals(directory, StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith(directory + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static String TrimTrailingSeparators(String path)
+        {
+            return path.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+        }
+
+        public static Task CopyOrMoveAsync(IProgressMonitor monitor, Ares.Data.IProject project, String musicDir, String soundsDir, System.Collections.Generic.Dictionary<String, object> uniqueElements, 
+            bool move, String targetPath, CancellationToken token, ICollection<IFileElement> adaptedElements)
+        {
+            if (adaptedElements == null)
+                throw new ArgumentNullException("adaptedElements");
             FileOperations privateInstance = new FileOperations(monitor, token);
             FileOpData data = new FileOpData();
             data.TargetPath = targetPath;
@@ -27,6 +82,7 @@ namespace Ares.TagsImport
             data.Move = move;
             data.MusicDirectory = musicDir;
             data.SoundsDirectory = soundsDir;
+            data.AdaptedElements = adaptedElements;
             return Task.Factory.StartNew(() => { privateInstance.DoCopyOrMove(data); });
         }
 
@@ -38,6 +94,7 @@ namespace Ares.TagsImport
             public Ares.Data.IProject Project { get; set; }
             public String MusicDirectory { get; set; }
             public String SoundsDirectory { get; set; }
+            public ICollection<IFileElement> AdaptedElements { get; set; }
         }
 
         private FileOperations(IProgressMonitor monitor, CancellationToken token)
@@ -57,56 +114,100 @@ namespace Ares.TagsImport
                 allBytes += GetBytes(file);
             }
 
+            // Only files that were really moved / copied are recorded, so that
+            // a failed or cancelled operation adapts exactly those (see finally).
             System.Collections.Generic.Dictionary<String, String> filesMoved = new Dictionary<String, String>();
 
             long currentBytes = 0;
             int lastPercent = 0;
-            foreach (String file in data.UniqueElements.Keys)
+            try
             {
-                String nameOnly = System.IO.Path.GetFileName(file);
-                String fileTargetPath = System.IO.Path.Combine(data.TargetPath, nameOnly);
-                if (file.Equals(fileTargetPath, StringComparison.InvariantCultureIgnoreCase))
+                foreach (String file in data.UniqueElements.Keys)
                 {
-                    currentBytes += GetBytes(fileTargetPath);
-                    ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
-                    continue;
-                }
-                if (System.IO.Directory.Exists(file))
-                {
-                    AddMovedFiles(file, fileTargetPath, filesMoved);
-                    if (data.Move)
+                    String nameOnly = System.IO.Path.GetFileName(file);
+                    String fileTargetPath = System.IO.Path.Combine(data.TargetPath, nameOnly);
+                    if (file.Equals(fileTargetPath, StringComparison.InvariantCultureIgnoreCase))
                     {
-                        System.IO.Directory.Move(file, fileTargetPath);
+                        currentBytes += GetBytes(fileTargetPath);
+                        ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
+                        continue;
+                    }
+                    if (!data.Move)
+                    {
+                        fileTargetPath = GetFreeCopyTargetPath(data.TargetPath, nameOnly, System.IO.Directory.Exists(file));
+                    }
+                    if (System.IO.Directory.Exists(file))
+                    {
+                        Dictionary<String, String> filesInDirectory = new Dictionary<String, String>();
+                        AddMovedFiles(file, fileTargetPath, filesInDirectory);
+                        if (data.Move)
+                        {
+                            System.IO.Directory.Move(file, fileTargetPath);
+                            AddRange(filesMoved, filesInDirectory);
+                            currentBytes += GetBytes(fileTargetPath);
+                            ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
+                        }
+                        else
+                        {
+                            CopyDirectory(file, fileTargetPath, ref currentBytes, allBytes, ref lastPercent);
+                            AddRange(filesMoved, filesInDirectory);
+                        }
+                    }
+                    else if (System.IO.File.Exists(file))
+                    {
+                        if (data.Move)
+                        {
+                            System.IO.File.Move(file, fileTargetPath);
+                        }
+                        else
+                        {
+                            System.IO.File.Copy(file, fileTargetPath, true);
+                        }
+                        filesMoved[file] = fileTargetPath;
                         currentBytes += GetBytes(fileTargetPath);
                         ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
                     }
-                    else
-                    {
-                        CopyDirectory(file, fileTargetPath, ref currentBytes, allBytes, ref lastPercent);
-                    }
+                    m_Token.ThrowIfCancellationRequested();
                 }
-                else if (System.IO.File.Exists(file))
-                {
-                    filesMoved[file] = fileTargetPath;
-                    if (data.Move)
-                    {
-                        System.IO.File.Move(file, fileTargetPath);
-                    }
-                    else
-                    {
-                        System.IO.File.Copy(file, fileTargetPath, true);
-                    }
-                    currentBytes += GetBytes(fileTargetPath);
-                    ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
-                }
-                m_Token.ThrowIfCancellationRequested();
             }
-
-            if (data.Move)
+            finally
             {
-                AdaptElementPaths(filesMoved, data.MusicDirectory, data.SoundsDirectory, data.Project);
+                if (data.Move)
+                {
+                    AdaptElementPaths(filesMoved, data.MusicDirectory, data.SoundsDirectory, data.Project, data.AdaptedElements);
+                }
+                AdaptTags(filesMoved, data.MusicDirectory, data.Move);
             }
-            AdaptTags(filesMoved, data.MusicDirectory, data.Move);
+        }
+
+        private static void AddRange(Dictionary<String, String> target, Dictionary<String, String> source)
+        {
+            foreach (var entry in source)
+            {
+                target[entry.Key] = entry.Value;
+            }
+        }
+
+        /// <summary>
+        /// A path in targetDir for a copy of nameOnly that overwrites nothing:
+        /// "name.ext" if it is free, else "name (2).ext", "name (3).ext", ...
+        /// like Windows Explorer's "keep both files". Folder names are numbered as a whole.
+        /// </summary>
+        private static String GetFreeCopyTargetPath(String targetDir, String nameOnly, bool isDirectory)
+        {
+            String path = System.IO.Path.Combine(targetDir, nameOnly);
+            String baseName = isDirectory ? nameOnly : System.IO.Path.GetFileNameWithoutExtension(nameOnly);
+            String extension = isDirectory ? String.Empty : System.IO.Path.GetExtension(nameOnly);
+            for (int number = 2; PathExists(path); ++number)
+            {
+                path = System.IO.Path.Combine(targetDir, String.Format("{0} ({1}){2}", baseName, number, extension));
+            }
+            return path;
+        }
+
+        private static bool PathExists(String path)
+        {
+            return System.IO.File.Exists(path) || System.IO.Directory.Exists(path);
         }
 
         private static void AdaptTags(Dictionary<String, String> files, String basePath, bool filesMoved)
@@ -147,12 +248,14 @@ namespace Ares.TagsImport
             }
         }
 
-        private static void AdaptElementPaths(Dictionary<String, String> filesMoved, String musicDir, String soundsDir, IProject project)
+        private static void AdaptElementPaths(Dictionary<String, String> filesMoved, String musicDir, String soundsDir, IProject project,
+            ICollection<IFileElement> adaptedElements)
         {
             if (project == null)
                 return;
 
-            FileLists lists = new FileLists();
+            // every element must be adapted, also several elements using the same file
+            FileLists lists = new FileLists(DuplicateRemoval.IdBased);
             IList<IFileElement> elements = lists.GetAllFiles(project);
             foreach (IFileElement element in elements)
             {
@@ -164,6 +267,7 @@ namespace Ares.TagsImport
                     if (newPath.StartsWith(basePath, StringComparison.InvariantCultureIgnoreCase))
                     {
                         element.FilePath = newPath.Substring(basePath.Length + 1);
+                        adaptedElements.Add(element);
                     }
                 }
             }

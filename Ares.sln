@@ -40,6 +40,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ares.AudioSource.Test", "Ar
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ares.AudioSource.Freesound", "Ares.AudioSource.Freesound\Ares.AudioSource.Freesound.csproj", "{BEA071A5-8049-405C-97C1-004981A8949C}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Ares.Tests", "Ares.Tests\Ares.Tests.csproj", "{1E6AEEB9-E55E-4938-BB6B-B60D1BCDC237}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug English|x86 = Debug English|x86
@@ -158,6 +160,10 @@ Global
 		{BEA071A5-8049-405C-97C1-004981A8949C}.Debug|x86.Build.0 = Debug|Any CPU
 		{BEA071A5-8049-405C-97C1-004981A8949C}.Release|x86.ActiveCfg = Release|Any CPU
 		{BEA071A5-8049-405C-97C1-004981A8949C}.Release|x86.Build.0 = Release|Any CPU
+		{1E6AEEB9-E55E-4938-BB6B-B60D1BCDC237}.Debug English|x86.ActiveCfg = Debug|Any CPU
+		{1E6AEEB9-E55E-4938-BB6B-B60D1BCDC237}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1E6AEEB9-E55E-4938-BB6B-B60D1BCDC237}.Debug|x86.Build.0 = Debug|Any CPU
+		{1E6AEEB9-E55E-4938-BB6B-B60D1BCDC237}.Release|x86.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

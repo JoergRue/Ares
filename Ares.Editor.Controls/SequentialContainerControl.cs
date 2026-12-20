@@ -116,16 +116,18 @@ namespace Ares.Editor.Controls
 
         private void elementsGrid_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
-            bool oldListen = listen;
+            if (!listen)
+                return; // the grid is being refilled: the rows no longer match the container
+            if (e.ColumnIndex != fixedDelayCol.Index && e.ColumnIndex != randomDelayCol.Index)
+                return;
+            int fixedDelay = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[fixedDelayCol.Index].Value);
+            int randomDelay = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[randomDelayCol.Index].Value);
+            ISequentialElement element = m_Container.GetElements()[GetElementIndex(elementsGrid.Rows[e.RowIndex])];
+            if (fixedDelay == element.FixedStartDelay.TotalMilliseconds && randomDelay == element.MaximumRandomStartDelay.TotalMilliseconds)
+                return;
             listen = false;
-            if (e.ColumnIndex == 1 || e.ColumnIndex == 2)
-            {
-                int fixedDelay = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[1].Value);
-                int randomDelay = Convert.ToInt32(elementsGrid.Rows[e.RowIndex].Cells[2].Value);
-                Actions.Actions.Instance.AddNew(new Actions.SequentialElementChangeAction(
-                    m_Container.GetElements()[GetElementIndex(elementsGrid.Rows[e.RowIndex])], fixedDelay, randomDelay), m_Project);
-            }
-            listen = oldListen;
+            Actions.Actions.Instance.AddNew(new Actions.SequentialElementChangeAction(element, fixedDelay, randomDelay), m_Project);
+            listen = true;
         }
 
         private void upButton_Click(object sender, EventArgs e)
@@ -175,6 +177,8 @@ namespace Ares.Editor.Controls
 
         private void elementsGrid_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (e.RowIndex < 0) // column header
+                return;
             WaitForRefillTask();
             FireElementDoubleClick(m_Container.GetElements()[GetElementIndex(elementsGrid.Rows[e.RowIndex])]);
         }

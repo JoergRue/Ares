@@ -19,6 +19,7 @@
  */
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 
 using Ares.Tags;
@@ -59,18 +60,37 @@ namespace Ares.Editor.Actions
         private List<String> m_Files;
         private IList<IList<int>> m_AddedTags;
         private IList<IList<int>> m_RemovedTags;
+        // per file, only the tags the action really changes, so Undo keeps the tags a file had before
+        private IList<IList<int>> m_TagsToRemoveOnUndo;
+        private IList<IList<int>> m_TagsToAddOnUndo;
 
         public ChangeFileTagsAction(List<String> files, HashSet<int> addedTags, HashSet<int> removedTags, int languageId)
         {
             m_Files = new List<string>(files);
             m_AddedTags = new List<IList<int>>();
             m_RemovedTags = new List<IList<int>>();
+            m_TagsToRemoveOnUndo = new List<IList<int>>();
+            m_TagsToAddOnUndo = new List<IList<int>>();
 
+            Dictionary<int, HashSet<String>> filesByTag = FindFilesWithTags(addedTags.Union(removedTags));
             foreach (String file in m_Files)
             {
                 m_AddedTags.Add(new List<int>(addedTags));
                 m_RemovedTags.Add(new List<int>(removedTags));
+                m_TagsToRemoveOnUndo.Add(addedTags.Where(tagId => !filesByTag[tagId].Contains(file)).ToList());
+                m_TagsToAddOnUndo.Add(removedTags.Where(tagId => filesByTag[tagId].Contains(file)).ToList());
             }
+        }
+
+        private static Dictionary<int, HashSet<String>> FindFilesWithTags(IEnumerable<int> tagIds)
+        {
+            ITagsDBRead dbRead = Ares.Tags.TagsModule.GetTagsDB().ReadInterface;
+            Dictionary<int, HashSet<String>> filesByTag = new Dictionary<int, HashSet<String>>();
+            foreach (int tagId in tagIds)
+            {
+                filesByTag[tagId] = new HashSet<String>(dbRead.GetAllFilesWithAllTags(new HashSet<int> { tagId }));
+            }
+            return filesByTag;
         }
 
         public override void Do(Ares.Data.IProject project)
@@ -82,8 +102,8 @@ namespace Ares.Editor.Actions
 
         public override void Undo(Ares.Data.IProject project)
         {
-            AddFileTags(m_RemovedTags);
-            RemoveFileTags(m_AddedTags);
+            AddFileTags(m_TagsToAddOnUndo);
+            RemoveFileTags(m_TagsToRemoveOnUndo);
             Ares.Editor.Actions.TagChanges.Instance.FireTagsDBChanged(this);
         }
 

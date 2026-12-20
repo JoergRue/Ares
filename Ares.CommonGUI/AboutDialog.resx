@@ -198,7 +198,7 @@
     <value>ARES</value>
   </data>
   <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
-    <value>482, 291</value>
+    <value>482, 305</value>
   </data>
   <data name="&gt;&gt;label4.Type" xml:space="preserve">
     <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
@@ -262,7 +262,7 @@
     <value>label2</value>
   </data>
   <data name="label4.Size" type="System.Drawing.Size, System.Drawing">
-    <value>256, 24</value>
+    <value>482, 50</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
     <value>Aural RPG Experience System</value>
@@ -292,7 +292,7 @@
     <value>label4</value>
   </data>
   <data name="label4.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
+    <value>False</value>
   </data>
   <data name="label2.TabIndex" type="System.Int32, mscorlib">
     <value>1</value>
@@ -310,10 +310,14 @@
     <value>$this</value>
   </data>
   <data name="button1.Location" type="System.Drawing.Point, System.Drawing">
-    <value>184, 232</value>
+    <value>184, 246</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
-    <value>Copyright © 2017 Jörg Rüdenauer</value>
+    <value>Copyright © 2017 Jörg Rüdenauer
+Modifications © 2018-2026 Norbert Langermann</value>
+  </data>
+  <data name="label4.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>TopCenter</value>
   </data>
   <data name="label2.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>4, 0, 4, 0</value>
@@ -331,7 +335,7 @@
     <value>$this</value>
   </data>
   <data name="label4.Location" type="System.Drawing.Point, System.Drawing">
-    <value>108, 183</value>
+    <value>0, 183</value>
   </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>

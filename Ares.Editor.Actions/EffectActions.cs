@@ -592,7 +592,7 @@ namespace Ares.Editor.Actions
                 effect.FixValue = m_OldFixValues[i];
                 effect.Random = m_OldRandoms[i];
                 effect.MinRandomValue = m_OldMinRandoms[i];
-                effect.MinRandomValue = m_OldMaxRandoms[i];
+                effect.MaxRandomValue = m_OldMaxRandoms[i];
                 ElementChanges.Instance.ElementChanged(m_FileElements[i].Id);
             }
         }

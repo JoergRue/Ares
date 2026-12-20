@@ -163,4 +163,8 @@
   <data name="$this.Text" xml:space="preserve">
     <value>Über Ares</value>
   </data>
+  <data name="label4.Text" xml:space="preserve">
+    <value>Copyright © 2017 Jörg Rüdenauer
+Änderungen © 2018-2026 Norbert Langermann</value>
+  </data>
 </root>

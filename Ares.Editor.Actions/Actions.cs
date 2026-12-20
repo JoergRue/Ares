@@ -38,7 +38,10 @@ namespace Ares.Editor.Actions
         {
             get
             {
-                return m_Actions.Count > 0 ? m_Actions[m_Actions.Count - 1] : null;
+                // An undone or saved action must not be merged into; after an undo or a save the next edit must be a new action.
+                bool hasUndoneActions = m_Index < m_Actions.Count;
+                bool isSaved = m_Index == m_NoChangeIndex;
+                return (m_Index > 0 && !hasUndoneActions && !isSaved && !m_ChangedSinceLastAction) ? m_Actions[m_Index - 1] : null;
             }
         }
 
@@ -46,10 +49,16 @@ namespace Ares.Editor.Actions
         {
             if (m_Actions.Count > m_Index)
             {
+                if (m_NoChangeIndex > m_Index)
+                {
+                    // the saved state is among the discarded actions and can't be reached again
+                    m_NoChangeIndex = -1;
+                }
                 m_Actions.RemoveRange(m_Index, m_Actions.Count - m_Index);
             }
             m_Actions.Add(action);
             m_Index++;
+            m_ChangedSinceLastAction = false;
             Ares.ModelInfo.ModelChecks.Instance.CancelChecks();
             action.Do(project);
             if (UpdateGUI != null) UpdateGUI();
@@ -60,11 +69,24 @@ namespace Ares.Editor.Actions
             m_Actions.Clear();
             m_Index = 0;
             m_NoChangeIndex = 0;
+            m_ChangedSinceLastAction = false;
         }
 
         public void SetCurrentAsNoChange()
         {
             m_NoChangeIndex = m_Index;
+            if (UpdateGUI != null) UpdateGUI();
+        }
+
+        /// <summary>
+        /// The project was changed outside the undo history (e.g. element paths adapted
+        /// after a file move). No undo or redo can reach the saved state any more.
+        /// </summary>
+        public void SetChangedNotUndoable()
+        {
+            m_NoChangeIndex = -1;
+            // the next edit must not be merged into an action from before this change (like after a save)
+            m_ChangedSinceLastAction = true;
             if (UpdateGUI != null) UpdateGUI();
         }
 
@@ -116,6 +138,7 @@ namespace Ares.Editor.Actions
         private List<Action> m_Actions = new List<Action>();
         private int m_Index = 0;
         private int m_NoChangeIndex = 0;
+        private bool m_ChangedSinceLastAction = false;
 
         public System.Action UpdateGUI { get; set; }
     }

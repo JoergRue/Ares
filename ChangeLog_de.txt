@@ -1,69 +1,107 @@
+ï»¿Version 3.4.2
+----------------------------------------------------------------------------------
+- Editor: Neue Szenarien enthalten eine zufÃ¤llige Musikliste statt Musik nach Tags
+- Editor/Player: Info-Dialog nennt die Ã„nderungen von Norbert Langermann
+
+Version 3.4.1
+----------------------------------------------------------------------------------
+- Editor: Die Wurzelordner im Datei-Explorer kÃ¶nnen nicht mehr gelÃ¶scht oder
+  ausgeschnitten werden; Drag & Drop innerhalb des Datei-Explorers ist
+  deaktiviert
+- Editor: Bugfix: Kopieren Ã¼berschreibt nie vorhandene Dateien gleichen Namens
+- Editor: Bugfix: ein fehlgeschlagenes oder abgebrochenes Verschieben behÃ¤lt Tags
+  und Projektpfade der schon verschobenen Dateien; Verschieben markiert das
+  Projekt als geÃ¤ndert
+- Editor: Verschieben von Dateien zwischen Musik- und GerÃ¤usch-Verzeichnis wird
+  abgelehnt
+- Editor: Bugfix: Entf-Taste in Elementlisten entfernt das ausgewÃ¤hlte Element
+- Editor: Bugfix: Ablegen von Zeilen unter der letzten Zeile einer Elementliste
+  funktioniert
+- Editor: Bugfix: Ã„nderungen an Wahrscheinlichkeit und VerzÃ¶gerung in
+  Elementlisten werden gespeichert
+- Editor: Bugfix: Doppelklick auf einen Spaltenkopf einer Elementliste fÃ¼hrt
+  nicht mehr zum Absturz
+- Editor: Bugfix: Ziehen eines Elements auf sich selbst lÃ¶scht es nicht mehr;
+  Verschieben per Drag & Drop entfernt nur Elemente, die abgelegt werden konnten
+- Editor: Bugfix: Nach oben/unten stÃ¼rzen nach RÃ¼ckgÃ¤ngigmachen eines HinzufÃ¼gens
+  nicht mehr ab
+- Editor: Bugfix: Setzen oder Entfernen einer Taste behÃ¤lt die Stopp- und
+  Ãœberblend-Einstellungen des AuslÃ¶sers
+- Editor: Bugfix: "Tempo auf alle anwenden" berÃ¼cksichtigt die Tempo-Checkbox
+- Editor: Bugfixes fÃ¼r RÃ¼ckgÃ¤ngig/Wiederherstellen: Ã„nderungen nach RÃ¼ckgÃ¤ngig
+  oder Speichern sind ein neuer Schritt und markieren das Projekt als geÃ¤ndert;
+  RÃ¼ckgÃ¤ngigmachen eines LÃ¶schens stellt das richtige Element an der richtigen
+  Stelle wieder her; RÃ¼ckgÃ¤ngigmachen einer Tag-Ã„nderung behÃ¤lt vorhandene Tags;
+  RÃ¼ckgÃ¤ngigmachen von "auf alle anwenden" stellt den Zufallsbereich wieder her;
+  LautstÃ¤rke oder Blende einer Datei Ã¤ndern betrifft keine anderen Dateien mehr;
+  OK in einem Effekt-Dialog wÃ¤hrend der Vorschau behÃ¤lt die Ã„nderung
+
 Version 3.4.0
 ----------------------------------------------------------------------------------
-- Allgemein: Unterstützung für FLAC-Audioformat hinzugefügt
-- Editor: Kontextmenü-Einträge um Modi oder ihre Elemente nach Name oder Taste zu
+- Allgemein: UnterstÃ¼tzung fÃ¼r FLAC-Audioformat hinzugefÃ¼gt
+- Editor: KontextmenÃ¼-EintrÃ¤ge um Modi oder ihre Elemente nach Name oder Taste zu
   sortieren
 - Editor: Bugfix: Anzahl Nachrichten im Fehlerfenster begrenzt, um Absturz durch
   begrenzte Handle-Zahl zu vermeiden
 - Editor: Bugfix: Problem durch leeren Titel in Metadaten von Musikdateien 
   behoben (Dank an Matthias)
-- Player/Android: Bugfix: Benachrichtigungs-Icon geändert, um Absturz auf manchen
-  Geräten zu verhindern, die Probleme mit dem alten Format haben
+- Player/Android: Bugfix: Benachrichtigungs-Icon geÃ¤ndert, um Absturz auf manchen
+  GerÃ¤ten zu verhindern, die Probleme mit dem alten Format haben
 
 Version 3.3.0
 ----------------------------------------------------------------------------------
-- Editor: Musiklisten können Artist- und Album-Spalten anzeigen (per Kontextmenü
-  auf den Spaltenüberschriften einblendbar)
-- Editor: Dateien im Musik- / Geräusche-Explorer können danach gefiltert werden,
+- Editor: Musiklisten kÃ¶nnen Artist- und Album-Spalten anzeigen (per KontextmenÃ¼
+  auf den SpaltenÃ¼berschriften einblendbar)
+- Editor: Dateien im Musik- / GerÃ¤usche-Explorer kÃ¶nnen danach gefiltert werden,
   ob sie derzeit im Projekt verwendet werden
-- Editor: Geschwindigkeits- und Reaktions-Verbesserungen bezüglich Projekt-
-  Prüfungen und großen Operationen auf Listen
-- Editor: Fixes bezüglich Arbeiten ohne offenes Projekt (Dank auch an Matthias)
-- Editor: erlaube Dateien mit Endungen in unterschiedlicher Groß- 
+- Editor: Geschwindigkeits- und Reaktions-Verbesserungen bezÃ¼glich Projekt-
+  PrÃ¼fungen und groÃŸen Operationen auf Listen
+- Editor: Fixes bezÃ¼glich Arbeiten ohne offenes Projekt (Dank auch an Matthias)
+- Editor: erlaube Dateien mit Endungen in unterschiedlicher GroÃŸ- 
   / Kleinschreibung (z.B. MP3)
 - Player: Tab-Reihenfolge im Einstellungs-Dialog korrigiert
-- Controller/Android: Unterstützung von geteiltem Bildschirm in Android 7+
+- Controller/Android: UnterstÃ¼tzung von geteiltem Bildschirm in Android 7+
 
 Version 3.2.0
 ----------------------------------------------------------------------------------
-- Allgemein: Tasker-Plugin zur Steuerung des Players hinzugefügt
-- Editor: Drag & Drop von Dateien von der Online-Suche zum Geräusche- und 
-  Musik-Explorer ermöglicht
-- Editor: "Download nach" zur Online-Suche hinzugefügt
-- Editor: "Suche Ähnliche" zur Online-Suche hinzugefügt
-- Editor: Leere Namen für Projekte / Modi / Elemente verhindert
+- Allgemein: Tasker-Plugin zur Steuerung des Players hinzugefÃ¼gt
+- Editor: Drag & Drop von Dateien von der Online-Suche zum GerÃ¤usche- und 
+  Musik-Explorer ermÃ¶glicht
+- Editor: "Download nach" zur Online-Suche hinzugefÃ¼gt
+- Editor: "Suche Ã„hnliche" zur Online-Suche hinzugefÃ¼gt
+- Editor: Leere Namen fÃ¼r Projekte / Modi / Elemente verhindert
 - Editor: Fehlermeldung beim unbeabsichtigten "Verschieben" einer Datei / eines
   Verzeichnisses verhindert
-- Player: Fix für seltenen Bug beim Trennen der Verbindung mit dem Controller
+- Player: Fix fÃ¼r seltenen Bug beim Trennen der Verbindung mit dem Controller
 
 Version 3.1.0
 ----------------------------------------------------------------------------------
-- Allgemein: Ping-Intervall zwischen Playern und Controllern erhöht
-- Editor: Suche nach Geräuschen online bei FreeSound.org (vielen Dank für Idee und
+- Allgemein: Ping-Intervall zwischen Playern und Controllern erhÃ¶ht
+- Editor: Suche nach GerÃ¤uschen online bei FreeSound.org (vielen Dank fÃ¼r Idee und
   Patch an Martin Ried)
 - Editor: robustere Kommunikation mit MusicBrainz.org um Tags abzufragen
-- Player/Linux: Streaming über Icecast ermöglicht
-- Player/Linux: Workaround für Bug in manchen Mono-Versionen
+- Player/Linux: Streaming Ã¼ber Icecast ermÃ¶glicht
+- Player/Linux: Workaround fÃ¼r Bug in manchen Mono-Versionen
 - Controller: alle Controller zeigen Fortschritt beim Import von .apkg-Projekten
 - Controller/Android: Option, ob ein lokaler Player gestartet werden soll
 
 Version 3.0.2
 ----------------------------------------------------------------------------------
-- Editor: Bugfix für Operationen (z.B. Löschen) auf umsortierten zufälligen oder
+- Editor: Bugfix fÃ¼r Operationen (z.B. LÃ¶schen) auf umsortierten zufÃ¤lligen oder
   parallelen Listen
 - Editor: Bugfix: erlaube Umbenennen von Tags zu gleichem Namen mit anderer 
-  Groß- / Kleinschreibung
-- Player: Bugfix für seltenen Crash wenn zwei Dateien gleichzeitig gestartet werden
-- Player: Bugfix für seltenen Crash wenn Verbindung zum Controller verloren geht
+  GroÃŸ- / Kleinschreibung
+- Player: Bugfix fÃ¼r seltenen Crash wenn zwei Dateien gleichzeitig gestartet werden
+- Player: Bugfix fÃ¼r seltenen Crash wenn Verbindung zum Controller verloren geht
 
 Version 3.0.1
 ----------------------------------------------------------------------------------
-- Player: Setup öffnet die Windows Firewall für den Webserver-Port
+- Player: Setup Ã¶ffnet die Windows Firewall fÃ¼r den Webserver-Port
 - Player: Windows Sicherheitseinstellungen werden automatisch angepasst wenn der
-  Port für den Webserver geändert wird
+  Port fÃ¼r den Webserver geÃ¤ndert wird
 - Player: schnellerer Start des Webservers durch vorkompilierte Webseiten;
   merklich vor allem auf sehr langsamen Rechnern wie Raspberry Pi
-- Player: Bugfix: längere Timeouts im Webserver erlaubt sodass er auch mit sehr
+- Player: Bugfix: lÃ¤ngere Timeouts im Webserver erlaubt sodass er auch mit sehr
   langsamen Rechnern, speziell Raspberry Pi, funktioniert
 - Player: Meldungen des Webservers werden jetzt zu Ares Meldungen konvertiert
   statt immer auf der Kommandozeile ausgegeben
@@ -75,105 +113,105 @@ Version 3.0.0
 ----------------------------------------------------------------------------------
 - Allgemein: Player kann auch mit (modernem) Browser gesteuert werden [BETA]
 - Allgemein: Element, um Webradio-Stationen abzuspielen
-- Allgemein: Anfang und Ende von Dateien kann ausgewählt und so ein Ausschnitt
-  der Datei abgespielt werden (vielen Dank für Idee und Patch an Martin Ried)
-- Allgemein: Player und Editor benötigen jetzt das .NET Framework 4.0 oder höher
+- Allgemein: Anfang und Ende von Dateien kann ausgewÃ¤hlt und so ein Ausschnitt
+  der Datei abgespielt werden (vielen Dank fÃ¼r Idee und Patch an Martin Ried)
+- Allgemein: Player und Editor benÃ¶tigen jetzt das .NET Framework 4.0 oder hÃ¶her
 - Allgemein: neues Setup-Programm unter Windows; unter Linux kein Setup-Programm
   mehr, sondern nur noch das Zip von Ares Portable
 - Editor: Option, um nach Tags gefilterten Dateibaum nicht automatisch zu 
-  aktualisieren, wenn sich Tagzuordnungen ändern
-- Editor: Sicherheitsabfrage, bevor Tags für mehr als 10 Dateien in mehr als 
-  einem Verzeichnis gleichzeitig geändert werden
-- Player: Bugfix für manuelle Auswahl einer Datei aus einer Zufallsliste
+  aktualisieren, wenn sich Tagzuordnungen Ã¤ndern
+- Editor: Sicherheitsabfrage, bevor Tags fÃ¼r mehr als 10 Dateien in mehr als 
+  einem Verzeichnis gleichzeitig geÃ¤ndert werden
+- Player: Bugfix fÃ¼r manuelle Auswahl einer Datei aus einer Zufallsliste
 - Player/Kommandozeile: Option --Daemon mit der sich der Player nie beendet
-- Controller/Android: Beschreibung für manuelle Einstellung der Verbindung
+- Controller/Android: Beschreibung fÃ¼r manuelle Einstellung der Verbindung
 
 Version 2.5.1
 ----------------------------------------------------------------------------------
-- Editor: Dateien und Verzeichnisse im Musik- / Geräusche-Explorer werden 
+- Editor: Dateien und Verzeichnisse im Musik- / GerÃ¤usche-Explorer werden 
   sortiert, auch wenn sie von nicht-NTFS-Dateisystemen kommen
-- Editor: Bugfix: möglicher Crash wenn das Fehler-Fenster offen ist während ein 
-  Projekt importiert wird, welches Dateien hinzufügt
-- Player: Audio-Ausgabegerät kann ausgewählt werden
+- Editor: Bugfix: mÃ¶glicher Crash wenn das Fehler-Fenster offen ist wÃ¤hrend ein 
+  Projekt importiert wird, welches Dateien hinzufÃ¼gt
+- Player: Audio-AusgabegerÃ¤t kann ausgewÃ¤hlt werden
   (z.B. zur Verwendung mit Virtual Audio Cable)
 - Player: Bugfix: unter manchen Linux-Versionen funktionierte das "Musikauswahl
-  über Tags"-Element nicht wegen falscher Verzeichnis-Separatoren
+  Ã¼ber Tags"-Element nicht wegen falscher Verzeichnis-Separatoren
   
 Version 2.5.0
 ----------------------------------------------------------------------------------
-- Allgemein: Tags können auch mit Kategorie-übergreifendem UND verknüpft werden
-- Allgemein: Überblenden innerhalb von Musiklisten möglich
-- Allgemein: Optionen für Blenden, wenn man die Musik manuell ändert
-- Allgemein: Opus-Audioformat kann für Dateien und Streaming verwendet werden
-- Allgemein: Variante (Player/Controller) für ARM Linux (Raspberry Pi) hinzugefügt
+- Allgemein: Tags kÃ¶nnen auch mit Kategorie-Ã¼bergreifendem UND verknÃ¼pft werden
+- Allgemein: Ãœberblenden innerhalb von Musiklisten mÃ¶glich
+- Allgemein: Optionen fÃ¼r Blenden, wenn man die Musik manuell Ã¤ndert
+- Allgemein: Opus-Audioformat kann fÃ¼r Dateien und Streaming verwendet werden
+- Allgemein: Variante (Player/Controller) fÃ¼r ARM Linux (Raspberry Pi) hinzugefÃ¼gt
 - Editor: Tag-Filter kann so eingestellt werden, dass nur Dateien ohne Tags
   angezeigt werden
-- Editor: Tags für Dateien können in der lokalen Datenbasis gesucht werden
-  (z.B. nach Verschieben der Datei außerhalb des Editors)  
-- Editor: Bugfix: Wenn man in einer Liste Wahrscheinlichkeiten oder Verzögerungen
-  editierte und währenddessen eine Zeile verschob, wurde die Liste geleert
-- Editor: Bugfix: Wenn ein Musikstück in der Datenbasis mehrfach unter 
-  verschiedenen Pfaden vorhanden war, konnten nur für die erste Datei Tags 
+- Editor: Tags fÃ¼r Dateien kÃ¶nnen in der lokalen Datenbasis gesucht werden
+  (z.B. nach Verschieben der Datei auÃŸerhalb des Editors)  
+- Editor: Bugfix: Wenn man in einer Liste Wahrscheinlichkeiten oder VerzÃ¶gerungen
+  editierte und wÃ¤hrenddessen eine Zeile verschob, wurde die Liste geleert
+- Editor: Bugfix: Wenn ein MusikstÃ¼ck in der Datenbasis mehrfach unter 
+  verschiedenen Pfaden vorhanden war, konnten nur fÃ¼r die erste Datei Tags 
   heruntergeladen werden
-- Editor: Bugfix: Export von Projekten mit Tags funktionierte nicht richtig für 
+- Editor: Bugfix: Export von Projekten mit Tags funktionierte nicht richtig fÃ¼r 
   Dateien ohne AcoustID
-- Player: Kommandozeilen-Player hinzugefügt
-- Player/Linux: der Linux-Player benötigt jetzt das .NET-Framework (Mono) 4
-- Controller: Buttons für Modus-Elemente werden in der Reihenfolge aus dem Projekt
+- Player: Kommandozeilen-Player hinzugefÃ¼gt
+- Player/Linux: der Linux-Player benÃ¶tigt jetzt das .NET-Framework (Mono) 4
+- Controller: Buttons fÃ¼r Modus-Elemente werden in der Reihenfolge aus dem Projekt
   angezeigt
-- Controller: Verbindungsdaten zum Player können manuell eingegeben werden
+- Controller: Verbindungsdaten zum Player kÃ¶nnen manuell eingegeben werden
 
 Version 2.4.0
 ----------------------------------------------------------------------------------
-- Allgemein: Unterstützung von IPv6
+- Allgemein: UnterstÃ¼tzung von IPv6
 - Editor: "Tipp des Tages" beim Programmstart
-- Editor: Link zu den Foren im Hilfe-Menü
-- Editor: Bugfix für seltenen Crash im .NET-Framework wenn online eine neue 
+- Editor: Link zu den Foren im Hilfe-MenÃ¼
+- Editor: Bugfix fÃ¼r seltenen Crash im .NET-Framework wenn online eine neue 
   Version gesucht wird
-- Player/Linux: Variante für reine x64-Systeme hinzugefügt
+- Player/Linux: Variante fÃ¼r reine x64-Systeme hinzugefÃ¼gt
 
 Version 2.3.0
 ----------------------------------------------------------------------------------
 - Allgemein: Option, Musik auf allen Lautsprechern zu spielen (statt Stereo)
-- Allgemein: 'Alle Lautsprecher' kann beim Lautsprecher-Effekt gewählt werden
-- Allgemein: Unterstützung für m4a-Dateien hinzugefügt
+- Allgemein: 'Alle Lautsprecher' kann beim Lautsprecher-Effekt gewÃ¤hlt werden
+- Allgemein: UnterstÃ¼tzung fÃ¼r m4a-Dateien hinzugefÃ¼gt
 - Editor: Button im Musik-Explorer, um Tags zu setzen
 - Editor: Buttons im Projekt-Explorer, um Modi oder Elemente umzusortieren
-- Editor: Button um die Tags-Datenbasis aufzuräumen
-- Player: Beim Streaming über Icecast wird der Stream am Leben gehalten, auch wenn
-  gerade keine Musik und keine Geräusche gespielt werden
-- Player / MediaPortal: Für MediaPortal 1.2-1.4 aktualisiert. Architektur 
-  geändert; ein lokal installierter Player ist jetzt erforderlich.
+- Editor: Button um die Tags-Datenbasis aufzurÃ¤umen
+- Player: Beim Streaming Ã¼ber Icecast wird der Stream am Leben gehalten, auch wenn
+  gerade keine Musik und keine GerÃ¤usche gespielt werden
+- Player / MediaPortal: FÃ¼r MediaPortal 1.2-1.4 aktualisiert. Architektur 
+  geÃ¤ndert; ein lokal installierter Player ist jetzt erforderlich.
 
 Version 2.2.0
 ----------------------------------------------------------------------------------
-- Allgemein: "Musikauswahl über Tags"-Element hinzugefügt, um schnell eine 
+- Allgemein: "Musikauswahl Ã¼ber Tags"-Element hinzugefÃ¼gt, um schnell eine 
   Tagauswahl zu setzen
-- Allgemein: Blenden beim Abspielen von Musik über Tags möglich
-- Allgemein: Endlose (Hintergrund-)Geräusche können ausgeblendet werden, wenn man
+- Allgemein: Blenden beim Abspielen von Musik Ã¼ber Tags mÃ¶glich
+- Allgemein: Endlose (Hintergrund-)GerÃ¤usche kÃ¶nnen ausgeblendet werden, wenn man
   ein anderes Element startet
-- Allgemein: gepackte Projekte können von den Controllern aus geöffnet werden
-- Editor: "Szenario hinzufügen" fügt ein "Musikauswahl über Tags"-Element statt
-  eines "Zufällige Musikliste"-Elements ein
-- Editor: für deutsche / englische Neuigkeiten werden unterschiedliche Dateien 
+- Allgemein: gepackte Projekte kÃ¶nnen von den Controllern aus geÃ¶ffnet werden
+- Editor: "Szenario hinzufÃ¼gen" fÃ¼gt ein "Musikauswahl Ã¼ber Tags"-Element statt
+  eines "ZufÃ¤llige Musikliste"-Elements ein
+- Editor: fÃ¼r deutsche / englische Neuigkeiten werden unterschiedliche Dateien 
   verwendet
-- Editor: Menüeintrag, um Neuigkeiten manuell anzuzeigen
-- Editor: Hinweis, wenn man ein Projekt-Element als Projekt zu öffnen oder zu 
+- Editor: MenÃ¼eintrag, um Neuigkeiten manuell anzuzeigen
+- Editor: Hinweis, wenn man ein Projekt-Element als Projekt zu Ã¶ffnen oder zu 
   importieren versucht
-- Editor: Hinweis bezüglich Hinzufügen von IDs beim Up-/Download von Tags
+- Editor: Hinweis bezÃ¼glich HinzufÃ¼gen von IDs beim Up-/Download von Tags
 - Editor: Taglisten verwenden mehrere Spalten
 - Editor: Default-Dateiname beim Speichern eines neuen Projektes
-- Editor: Fortschrittsdialog beim Hinzufügen von mehreren Dateien zu einer Liste
-- Editor: Drag & Drop vom Datei-Explorer zu einer Liste fügt nur die Dateien ein,
+- Editor: Fortschrittsdialog beim HinzufÃ¼gen von mehreren Dateien zu einer Liste
+- Editor: Drag & Drop vom Datei-Explorer zu einer Liste fÃ¼gt nur die Dateien ein,
   die zum aktuellen Tag-Filter im Datei-Explorer passen
 - Editor: Dialog und Log bei unbehandelten Ausnahmen
-- Editor: Bugfix: 'verwende für alle Modus-Elemente'-Button im Start-Editor 
-  änderte keine Mode-Elemente, die noch gar keine Start-Einstellungen hatten
-- Player: Verhalten von Stoppe Musik / Stoppe Geräusche geändert, sodass es nicht
-  das ganze Modus-Element stoppt, sondern nur alle Musik / Geräusche des Elements
-- Player: Bugfix: unnötige Verzögerung beim Start eines Elements, das Musik
-  ausblenden sollte, wenn nur Geräusche abgespielt wurden
-- Controller/Android: verwendet Tablet-Modus auf 7-Zoll-Geräten
+- Editor: Bugfix: 'verwende fÃ¼r alle Modus-Elemente'-Button im Start-Editor 
+  Ã¤nderte keine Mode-Elemente, die noch gar keine Start-Einstellungen hatten
+- Player: Verhalten von Stoppe Musik / Stoppe GerÃ¤usche geÃ¤ndert, sodass es nicht
+  das ganze Modus-Element stoppt, sondern nur alle Musik / GerÃ¤usche des Elements
+- Player: Bugfix: unnÃ¶tige VerzÃ¶gerung beim Start eines Elements, das Musik
+  ausblenden sollte, wenn nur GerÃ¤usche abgespielt wurden
+- Controller/Android: verwendet Tablet-Modus auf 7-Zoll-GerÃ¤ten
 
 Version 2.1.1
 ----------------------------------------------------------------------------------
@@ -181,230 +219,230 @@ Version 2.1.1
   nicht mehr
 - Editor: Bugfix: manchmal Absturz wenn Upload / Download von Tags nicht
   funktionierte oder abgebrochen wurde
-- Editor: Bugfix: Absturz wenn versucht wurde, ein ungültiges Projekt zu öffnen
-- Editor: Bugfix: Absturz wenn versucht wurde, ein Projekt mit einem ungültigen
-  Element als oberstem Element in einem Modus zu öffnen
+- Editor: Bugfix: Absturz wenn versucht wurde, ein ungÃ¼ltiges Projekt zu Ã¶ffnen
+- Editor: Bugfix: Absturz wenn versucht wurde, ein Projekt mit einem ungÃ¼ltigen
+  Element als oberstem Element in einem Modus zu Ã¶ffnen
   
 Version 2.1.0
 ----------------------------------------------------------------------------------
-- Editor: Dialog für Dateitags durch Editor-Fenster ersetzt
-- Editor: Tags können zu rpgmusictags.org hoch- und von dort heruntergeladen werden
-- Editor: Interpret- und Album-Tags können von musicbrainz.org geholt werden
+- Editor: Dialog fÃ¼r Dateitags durch Editor-Fenster ersetzt
+- Editor: Tags kÃ¶nnen zu rpgmusictags.org hoch- und von dort heruntergeladen werden
+- Editor: Interpret- und Album-Tags kÃ¶nnen von musicbrainz.org geholt werden
 - Editor: Einstellungsdialog mit mehreren Tabs statt mehrerer Dialoge
-- Editor: Trigger-Tasten können von Modi / Elementen entfernt werden
-- Editor: F1 öffnet die Hilfe-Webseite
-- Player: Beim Streaming über Icecast können Benutzername, Stream-Name und Bitrate
+- Editor: Trigger-Tasten kÃ¶nnen von Modi / Elementen entfernt werden
+- Editor: F1 Ã¶ffnet die Hilfe-Webseite
+- Player: Beim Streaming Ã¼ber Icecast kÃ¶nnen Benutzername, Stream-Name und Bitrate
   gesetzt werden
 - Player: Einstellungsdialog mit mehreren Tabs statt mehrerer Dialoge
 
 Version 2.0.0
 ----------------------------------------------------------------------------------
-- Allgemein: Unterstützung von Musik-Tags
-  - Editor: Fenster zur Tagverwaltung (F5), Setzen von Tags über Musik-Explorer
+- Allgemein: UnterstÃ¼tzung von Musik-Tags
+  - Editor: Fenster zur Tagverwaltung (F5), Setzen von Tags Ã¼ber Musik-Explorer
     und Musik-Listen, Filtern im Musik-Explorer mittls Tags
-  - Player / Controller: Auswahl von zufälliger Musik über Tags
-  - Makro-Befehle um Tags auszuwählen
+  - Player / Controller: Auswahl von zufÃ¤lliger Musik Ã¼ber Tags
+  - Makro-Befehle um Tags auszuwÃ¤hlen
 - Editor / Player: schnellerer Start wenn online nach neuer Version gesucht wird
-- Editor: externer Player kann für 'Vorschau'-Hören im Musik-Explorer verwendet
+- Editor: externer Player kann fÃ¼r 'Vorschau'-HÃ¶ren im Musik-Explorer verwendet
   werden (Extras -> Werkzeuge)
 - Editor: kann beim Programmstart Neuigkeiten vom Webserver laden und anzeigen
 - Editor: Fehlende Referenzen in verschachtelten Listen werden als Fehler gezeigt
 - Editor: Bugfix: Absturz, wenn man anfing, einen Zufallswert per Tastatur zu 
   bearbeiten
-- Editor: Bugfix: fehlende Anführungszeichen beim Aufruf des externen Editors
+- Editor: Bugfix: fehlende AnfÃ¼hrungszeichen beim Aufruf des externen Editors
 - Controller: bekommen Projektstruktur vom Player; macht insbesondere den 
   Start des Android-Controllers deutlich schneller
 
 Version 1.4.0
 ----------------------------------------------------------------------------------
-- Allgemein: Links zu Listen können erstellt werden (Strg+Shift+Drag im Projekt-
-  Explorer oder "Als Link einfügen" im Kontextmenü nach "Kopieren")
-- Allgemein: Elemente können im Player / Controller verborgen werden (Checkbox
+- Allgemein: Links zu Listen kÃ¶nnen erstellt werden (Strg+Shift+Drag im Projekt-
+  Explorer oder "Als Link einfÃ¼gen" im KontextmenÃ¼ nach "Kopieren")
+- Allgemein: Elemente kÃ¶nnen im Player / Controller verborgen werden (Checkbox
   in den Start-Einstellungen des Elements)
-- Editor: Informationsbereich im Musik- / Geräuschexplorer
-- Editor: Effekte können für mehrere Dateien gleichzeitig gesetzt werden über
-  das Kontextmenü in der Liste
-- Editor: Bugfix für seltenen Absturz wenn ein neues Projekt erstellt wird
-- Player: Repeat-Button für das aktuell gespielte Musikstück
-- Controller: Repeat-Button für das aktuell gespielte Musikstück
-- Controller/Android: Bugfix für selten auftretenden Absturz bei der 
+- Editor: Informationsbereich im Musik- / GerÃ¤uschexplorer
+- Editor: Effekte kÃ¶nnen fÃ¼r mehrere Dateien gleichzeitig gesetzt werden Ã¼ber
+  das KontextmenÃ¼ in der Liste
+- Editor: Bugfix fÃ¼r seltenen Absturz wenn ein neues Projekt erstellt wird
+- Player: Repeat-Button fÃ¼r das aktuell gespielte MusikstÃ¼ck
+- Controller: Repeat-Button fÃ¼r das aktuell gespielte MusikstÃ¼ck
+- Controller/Android: Bugfix fÃ¼r selten auftretenden Absturz bei der 
   Reaktivierung der App auf Tablets
 
 Version 1.3.0
 ----------------------------------------------------------------------------------
-- Allgemein: Makros hinzugefügt
-- Allgemein: Playlists (.m3u, .m3u8, .pls) können verwendet werden
+- Allgemein: Makros hinzugefÃ¼gt
+- Allgemein: Playlists (.m3u, .m3u8, .pls) kÃ¶nnen verwendet werden
 - Allgemein: Warnung bei Modi / Elementen ohne definierte Tasten entfernt
-- Editor: Menübefehl zur Anzeige der Verwendungsstellen einer bestimmten Datei 
-  hinzugefügt
-- Player: Tasten können in den Buttons angezeigt werden
-- Player: Tasten können global (als 'Hotkeys') verwendet werden
+- Editor: MenÃ¼befehl zur Anzeige der Verwendungsstellen einer bestimmten Datei 
+  hinzugefÃ¼gt
+- Player: Tasten kÃ¶nnen in den Buttons angezeigt werden
+- Player: Tasten kÃ¶nnen global (als 'Hotkeys') verwendet werden
 - Player: Netzwerkverwendung kann abgeschaltet werden
 - Player: Abspielen einer Musikliste wird nicht wegen eines Fehlers bei einer 
   einzelnen Datei gestoppt
 - Player: Bugfix: Absturz wenn ein bereits laufendes Element nochmal gestartet wurde
-- Player/MediaPortal: Skin-Datei für das Avalon HD Skin hinzugefügt
-- Controller: Tasten können global (als 'Hotkeys') verwendet werden
+- Player/MediaPortal: Skin-Datei fÃ¼r das Avalon HD Skin hinzugefÃ¼gt
+- Controller: Tasten kÃ¶nnen global (als 'Hotkeys') verwendet werden
 - Controller/MeisterGeister: Bugfix: Meldungsfenster wurde nicht automatisch 
   geschlossen
 
 Version 1.2.0
 ----------------------------------------------------------------------------------
-- Allgemein: Player für Linux verfügbar. Ares Portable für Linux verfügbar.
-- Allgemein: Controller-Plugin für die MeisterGeister (DSA) verfügbar
-- Editor: Tooltips für das Setzen globaler Musik- / Geräuschlautstärke hinzugefügt
+- Allgemein: Player fÃ¼r Linux verfÃ¼gbar. Ares Portable fÃ¼r Linux verfÃ¼gbar.
+- Allgemein: Controller-Plugin fÃ¼r die MeisterGeister (DSA) verfÃ¼gbar
+- Editor: Tooltips fÃ¼r das Setzen globaler Musik- / GerÃ¤uschlautstÃ¤rke hinzugefÃ¼gt
 - Editor: Bugfix: Absturz beim Abspielen eines Elements, das die globale Musik- / 
-  Geräuschlautstärke setzt
-- Player: Bedienelemente zur Auswahl von Elementen per Mausklick hinzugefügt
-- Player: Bedeutung von "stoppe Musik" / "stoppe andere Geräusche" geändert, sodass
+  GerÃ¤uschlautstÃ¤rke setzt
+- Player: Bedienelemente zur Auswahl von Elementen per Mausklick hinzugefÃ¼gt
+- Player: Bedeutung von "stoppe Musik" / "stoppe andere GerÃ¤usche" geÃ¤ndert, sodass
   jetzt die entsprechenden gerade abgespielten Moduselemente komplett gestoppt werden
-- Controller: Hinweis, dass das Projekt im Controller geöffnet werden muss
+- Controller: Hinweis, dass das Projekt im Controller geÃ¶ffnet werden muss
 
 Version 1.1.0
 ----------------------------------------------------------------------------------
-- Allgemein: Musik kann aus-/ein-/überblendet werden, wenn ein Moduselement 
+- Allgemein: Musik kann aus-/ein-/Ã¼berblendet werden, wenn ein Moduselement 
   gewechselt wird
-- Editor: Suche im Musik- & Geräuscheexplorer
-- Editor: Unterstützung für Drag & Drop und Zwischenablage im Projektexplorer
-- Editor: Unterstützung für Drag & Drop im Musik- & Geräuscheexplorer oder vom 
-  Windows-Explorer zum Musik- & Geräuscheexplorer
-- Editor: Unterstützung der Zwischenablage und Löschen im Musik- und 
-  Geräuscheexplorer
-- Editor: Hinweise zu den Dialogen für Hall- und Lautsprecher-Effekte hinzugefügt
-- Editor: Bugfix: Robuster gegenüber kaputten Einstellungsdateien
-- Editor: Bugfix: Robuster bezüglich Änderungen an der Lautstärke-Einstellung
+- Editor: Suche im Musik- & GerÃ¤uscheexplorer
+- Editor: UnterstÃ¼tzung fÃ¼r Drag & Drop und Zwischenablage im Projektexplorer
+- Editor: UnterstÃ¼tzung fÃ¼r Drag & Drop im Musik- & GerÃ¤uscheexplorer oder vom 
+  Windows-Explorer zum Musik- & GerÃ¤uscheexplorer
+- Editor: UnterstÃ¼tzung der Zwischenablage und LÃ¶schen im Musik- und 
+  GerÃ¤uscheexplorer
+- Editor: Hinweise zu den Dialogen fÃ¼r Hall- und Lautsprecher-Effekte hinzugefÃ¼gt
+- Editor: Bugfix: Robuster gegenÃ¼ber kaputten Einstellungsdateien
+- Editor: Bugfix: Robuster bezÃ¼glich Ã„nderungen an der LautstÃ¤rke-Einstellung
 - Editor / Player: Bessere Fehlermeldungen, wenn das BASS-System nicht 
   initialisiert werden kann
-- Player: Streaming über Icecast ermöglicht
-- Player: Bugfix: Ändern der globalen Geräuschlautstärke berücksichtigte nicht 
-  die ursprüngliche individuelle Lautstärke von bereits laufenden Geräuschen
+- Player: Streaming Ã¼ber Icecast ermÃ¶glicht
+- Player: Bugfix: Ã„ndern der globalen GerÃ¤uschlautstÃ¤rke berÃ¼cksichtigte nicht 
+  die ursprÃ¼ngliche individuelle LautstÃ¤rke von bereits laufenden GerÃ¤uschen
 - Player: Bugfix: Datei-Handles werden jetzt nach dem Abspielen korrekt freigegeben
-- Player/MediaPortal: Plugin ist jetzt für die MediaPortal-Version 1.2.x
-- Controller: Bugfix für Tastaturbedienung, wenn Tasten angezeigt werden
-- Controller/Android: Bessere Unterstützung für Tablets und höhere Android-Versionen
+- Player/MediaPortal: Plugin ist jetzt fÃ¼r die MediaPortal-Version 1.2.x
+- Controller: Bugfix fÃ¼r Tastaturbedienung, wenn Tasten angezeigt werden
+- Controller/Android: Bessere UnterstÃ¼tzung fÃ¼r Tablets und hÃ¶here Android-Versionen
 - Controller/Android: Laden von Projekten im Hintergrund
 - Controller/Android: Verschiedene kleine Verbesserungen und Bugfixes
 
 Version 1.0.0
 ----------------------------------------------------------------------------------
-- Allgemein: Controller kann Elemente auswählen, die keine Taste zugewiesen haben
-- Allgemein: Versionsprüfung bei Verbindung zwischen Controller und Player
+- Allgemein: Controller kann Elemente auswÃ¤hlen, die keine Taste zugewiesen haben
+- Allgemein: VersionsprÃ¼fung bei Verbindung zwischen Controller und Player
 - Editor: In Listen kann Drag & Drop und die Zwischenablage benutzt werden
 - Editor: Import / Export von Elementen auch in gepackter Form mit allen 
-  zugehörigen Dateien
+  zugehÃ¶rigen Dateien
 - Editor: Bugfix: Exception im File Explorer unter Windows XP
 - Controller: Option, die Tasten in den Buttons anzuzeigen
-- Controller: Unterstützung für Java 7
-- Controller für Android: Kann Projektdateien über Dropbox öffnen
-- Controller für Android: Bugfix: Absturz wenn ungültige Verbindungsdaten 
+- Controller: UnterstÃ¼tzung fÃ¼r Java 7
+- Controller fÃ¼r Android: Kann Projektdateien Ã¼ber Dropbox Ã¶ffnen
+- Controller fÃ¼r Android: Bugfix: Absturz wenn ungÃ¼ltige Verbindungsdaten 
   eingegeben wurden
 
 Version 0.6.0
 ----------------------------------------------------------------------------------
-- Allgemein: Geschwindigkeits-Effekt hinzugefügt
-- Allgemein: Verbindung zwischen Controller und Player wird nach temporärem Verlust
+- Allgemein: Geschwindigkeits-Effekt hinzugefÃ¼gt
+- Allgemein: Verbindung zwischen Controller und Player wird nach temporÃ¤rem Verlust
   automatisch wiederhergestellt
-- Editor: Aufruf eines externen Audiodatei-Editors möglich
-- Controller: Speziellen Musiklisten-Modus zur Direktwahl eines Musikstücks hinzugefügt
-- Player: Bugfix: zufällige Lautsprecherwahl war manchmal fehlerhaft
+- Editor: Aufruf eines externen Audiodatei-Editors mÃ¶glich
+- Controller: Speziellen Musiklisten-Modus zur Direktwahl eines MusikstÃ¼cks hinzugefÃ¼gt
+- Player: Bugfix: zufÃ¤llige Lautsprecherwahl war manchmal fehlerhaft
 - Player: Letzte Meldungsfilter-Einstellung wird gespeichert
 
 Version 0.5.0
 ----------------------------------------------------------------------------------
-- Allgemein: Portable Version verfügbar
-- Allgemein: Lautstärke für Dateien kann zufällig bestimmt werden
-- Allgemein: Effekte für Dateien hinzugefügt: Tonhöhe, Balance (auch wandernd), 
-  Lautstärke in dB, Lautsprecherzuordnung, Hall / Echo
-- Editor: Import / Export von Projekten in gepackter Form mit allen Dateien möglich
+- Allgemein: Portable Version verfÃ¼gbar
+- Allgemein: LautstÃ¤rke fÃ¼r Dateien kann zufÃ¤llig bestimmt werden
+- Allgemein: Effekte fÃ¼r Dateien hinzugefÃ¼gt: TonhÃ¶he, Balance (auch wandernd), 
+  LautstÃ¤rke in dB, Lautsprecherzuordnung, Hall / Echo
+- Editor: Import / Export von Projekten in gepackter Form mit allen Dateien mÃ¶glich
 - Editor: Kann eine Liste der Tasten und eine Liste der Dateien im Projekt ausgeben
-- Editor: Löschen von Elementen mit Tastatur (Entf) möglich
-- Editor: Bugfix: Absturz beim Löschen mehrerer Elemente, wenn auch das Projekt 
-  selbst mit ausgewählt war
+- Editor: LÃ¶schen von Elementen mit Tastatur (Entf) mÃ¶glich
+- Editor: Bugfix: Absturz beim LÃ¶schen mehrerer Elemente, wenn auch das Projekt 
+  selbst mit ausgewÃ¤hlt war
 - Editor: Bugfix: Navigation vom Fehlerfenster zum fehlerhaften Element funktionierte
   nicht, wenn der Fehler in einer Datei lag und das Element ein oberstes im Modus war
-- Editor: Bugfix für Crash beim Start, wenn das Musik- oder Soundsverzeichnis gelöscht
+- Editor: Bugfix fÃ¼r Crash beim Start, wenn das Musik- oder Soundsverzeichnis gelÃ¶scht
   worden war
 - Player: Kann gepackte Projekte importieren
-- Player: Bugfix: Verbindung mit Controller schlug fehl, wenn kein Projekt geöffnet
+- Player: Bugfix: Verbindung mit Controller schlug fehl, wenn kein Projekt geÃ¶ffnet
   war
 - Player: Bugfix: Fade-out funktionierte nicht richtig in Verbindung mit 
-  Endlosschleifen ohne Zwischenverzögerung
+  Endlosschleifen ohne ZwischenverzÃ¶gerung
 
 Version 0.4.0
 ----------------------------------------------------------------------------------
-- Allgemein: Controller für Android verfügbar
+- Allgemein: Controller fÃ¼r Android verfÃ¼gbar
 - Allgemein: Controller kann einen lokalen Player im Hintergrund starten
 - Allgemein: Beim Laden eines Projektes im Controller wird versucht, es auch
   im verbunden Player zu laden.
-- Editor: Import / Export von Elementen möglich
-- Editor: Zeiten können auch in Sekunden und Minuten angegeben werden
+- Editor: Import / Export von Elementen mÃ¶glich
+- Editor: Zeiten kÃ¶nnen auch in Sekunden und Minuten angegeben werden
 - Controller: Verbindet sich automatisch mit dem ersten gefundenen Player
 - Controller: Verbesserung der Kommunikation mit dem Player
 
 Version 0.3.2
 ----------------------------------------------------------------------------------
-- Allgemein: Fade-in und Fade-out Effekte hinzugefügt
-- Allgemein: Hilfe-Links in die Menüs eingefügt
-- Allgemein: Online-Update Prüfungen hinzugefügt
-- Editor: Effekte können für alle Dateien in einer Liste gesetzt werden
-- Controller: Menü-Abstände für Walnut-L&F korrigiert
-- Player: Mehrere "Projekt wurde geändert"-Dialoge auf einmal verhindert
+- Allgemein: Fade-in und Fade-out Effekte hinzugefÃ¼gt
+- Allgemein: Hilfe-Links in die MenÃ¼s eingefÃ¼gt
+- Allgemein: Online-Update PrÃ¼fungen hinzugefÃ¼gt
+- Editor: Effekte kÃ¶nnen fÃ¼r alle Dateien in einer Liste gesetzt werden
+- Controller: MenÃ¼-AbstÃ¤nde fÃ¼r Walnut-L&F korrigiert
+- Player: Mehrere "Projekt wurde geÃ¤ndert"-Dialoge auf einmal verhindert
 
 Version 0.3.1
 ----------------------------------------------------------------------------------
-- Editor: Icons zu den Explorern und Unterfenstern hinzugefügt
+- Editor: Icons zu den Explorern und Unterfenstern hinzugefÃ¼gt
 - Player: Kann mit Alt+F4 geschlossen werden
-- Controller: Sehr lange Texte für Elemente / Musik werden abgeschnitten und 
+- Controller: Sehr lange Texte fÃ¼r Elemente / Musik werden abgeschnitten und 
   statt dessen wird ein Tooltip angezeigt
 
 Version 0.3.0
 ----------------------------------------------------------------------------------
-- Allgemein: Projekte werden überprüft, ob die Dateien vorhanden und die Tasten 
+- Allgemein: Projekte werden Ã¼berprÃ¼ft, ob die Dateien vorhanden und die Tasten 
   konsistent sind
-- Editor: Projektfehler-Fenster hinzugefügt
+- Editor: Projektfehler-Fenster hinzugefÃ¼gt
 - Editor: Fehlende Dateien werden in den Listen markiert
-- Player: Schleifen ohne Abspielpausen, wenn die Einstellungen für eine Datei 
+- Player: Schleifen ohne Abspielpausen, wenn die Einstellungen fÃ¼r eine Datei 
   es erlauben
 - Editor: Doppelklick auf eine Datei im Explorer stoppt das Abspielen anderer 
-  Dateien und spielt die gewählte Datei statt dessen
-- Editor: Beschreibung für Zufallsverzögerung geändert
-- Editor: Standardaktion für Hintergrundgeräusche ist Auswahl einer Taste
-- Editor: Standardaktionen in den Explorern können mit Return ausgelöst werden
-- Editor: Tastatur-Shortcuts zum Öffnen von Fenstern, Auswählen von Tasten, und
-  Stoppen hinzugefügt
+  Dateien und spielt die gewÃ¤hlte Datei statt dessen
+- Editor: Beschreibung fÃ¼r ZufallsverzÃ¶gerung geÃ¤ndert
+- Editor: Standardaktion fÃ¼r HintergrundgerÃ¤usche ist Auswahl einer Taste
+- Editor: Standardaktionen in den Explorern kÃ¶nnen mit Return ausgelÃ¶st werden
+- Editor: Tastatur-Shortcuts zum Ã–ffnen von Fenstern, AuswÃ¤hlen von Tasten, und
+  Stoppen hinzugefÃ¼gt
 - Editor: Datei-Explorer laden den Inhalt automatisch neu, wenn sich in ihrem
-  Verzeichnis auf der Platte etwas geändert hat
-- Player: Wenn sich die Projektdatei geändert hat, wird der Benutzer gefragt, ob
+  Verzeichnis auf der Platte etwas geÃ¤ndert hat
+- Player: Wenn sich die Projektdatei geÃ¤ndert hat, wird der Benutzer gefragt, ob
   das Projekt neu geladen werden soll
-- Player: Löschen von Meldungen löscht nicht nur die Liste im Fenster, sondern die
+- Player: LÃ¶schen von Meldungen lÃ¶scht nicht nur die Liste im Fenster, sondern die
   echte Meldungsliste
-- Editor: Nach dem Öffnen eines Projektes wird der Baum nur bis zu den Elementen 
+- Editor: Nach dem Ã–ffnen eines Projektes wird der Baum nur bis zu den Elementen 
   in den Modi ausgeklappt
-- Editor: Wenn ein Element im Projektbaum hinzugefügt wird, wird der Editor sofort 
-  geöffnet
-- Editor: Doppelklick auf einen Zufallswert öffnet nicht das Element, sondern lässt
+- Editor: Wenn ein Element im Projektbaum hinzugefÃ¼gt wird, wird der Editor sofort 
+  geÃ¶ffnet
+- Editor: Doppelklick auf einen Zufallswert Ã¶ffnet nicht das Element, sondern lÃ¤sst
   den Wert editieren
 - Editor: Dateiauswahldialoge haben Dateitypen zur Auswahl
 - Editor: Editoren werden korrekt deaktiviert, wenn ein Element gespielt wird
-- Editor: Bug behoben, der zu Fehlern in den Dateilisten führte, wenn mehrere
+- Editor: Bug behoben, der zu Fehlern in den Dateilisten fÃ¼hrte, wenn mehrere
   Dateien gedroppt wurden
-- Editor: Bug behoben, der zu Fehlern in einer Liste führte, wenn sie geschlossen 
-  wurde und ihre Elemente später geändert wurden
+- Editor: Bug behoben, der zu Fehlern in einer Liste fÃ¼hrte, wenn sie geschlossen 
+  wurde und ihre Elemente spÃ¤ter geÃ¤ndert wurden
 - Editor: Behandlung von leeren Titeln in Datei-Tags korrigiert
-- Setup: Falsches Zielverzeichnis für manche Ressourcen-Dateien korrigiert
+- Setup: Falsches Zielverzeichnis fÃ¼r manche Ressourcen-Dateien korrigiert
 
 Version 0.2.0
 ----------------------------------------------------------------------------------
-- Ares Controller hinzugefügt
-- Player: Toolbar / Menübar Redesign
+- Ares Controller hinzugefÃ¼gt
+- Player: Toolbar / MenÃ¼bar Redesign
 - Player: komplett auf Deutsch lokalisiert
-- Editor: Refresh-Button zum Datei-Explorer hinzugefügt
-- Editor: Kontextmenüeintrag und Button zur Tastenauswahl hinzugefügt
-- Editor: Lautstärkenfenster und Buttons zur Übernahme der Lautstärke hinzugefügt
+- Editor: Refresh-Button zum Datei-Explorer hinzugefÃ¼gt
+- Editor: KontextmenÃ¼eintrag und Button zur Tastenauswahl hinzugefÃ¼gt
+- Editor: LautstÃ¤rkenfenster und Buttons zur Ãœbernahme der LautstÃ¤rke hinzugefÃ¼gt
 - Player / Editor: Verbesserte Synchronisierung der Einstellungen
-- Fix: Lautstärke im Player wurde nicht aktualisiert, wenn ein Element sie änderte
-- Setup-Programm geändert (jetzt InstallJammer)
+- Fix: LautstÃ¤rke im Player wurde nicht aktualisiert, wenn ein Element sie Ã¤nderte
+- Setup-Programm geÃ¤ndert (jetzt InstallJammer)
 
 Version 0.1.0
 ----------------------------------------------------------------------------------
-Erste veröffentlichte Version
+Erste verÃ¶ffentlichte Version

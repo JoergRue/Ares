@@ -554,6 +554,9 @@ namespace Ares.Editor
             editToolStripMenuItem.Enabled = m_Parent != null && treeView1.SelectedNode != null && treeView1.SelectedNode.Tag != null &&
                 treeView1.SelectedNode.Tag is DraggedItem && ((DraggedItem)treeView1.SelectedNode.Tag).NodeType == DraggedItemType.File;
             pasteToolStripMenuItem.Enabled = Clipboard.ContainsFileDropList() || Clipboard.ContainsData(DataFormats.GetFormat("AresFilesList").Name);
+            bool rootSelected = SelectionContainsLibraryRoot();
+            deleteToolStripMenuItem.Enabled = !rootSelected;
+            copyToolStripMenuItem.Enabled = !rootSelected; // "Cut"
             editTagsMenuItem.Visible = m_FileType == FileType.Music;
             editTagsMenuItem.Enabled = m_FileType == FileType.Music && treeView1.SelectedNodes.Count > 0;
             if (editTagsMenuItem.Enabled)
@@ -682,9 +685,19 @@ namespace Ares.Editor
             CheckAllowedDrop(e);
         }
 
+        private static bool IsDragFromFileExplorer(DragEventArgs e)
+        {
+            // Moving files by drag & drop inside the explorers happened too easily by accident; use Cut / Paste instead.
+            return e.Data.GetDataPresent(typeof(FileDragInfo)) && ((FileDragInfo)e.Data.GetData(typeof(FileDragInfo))).Source == FileSource.LocalFileSystem;
+        }
+
         private void CheckAllowedDrop(DragEventArgs e)
         {
-            if (e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(typeof(FileDragInfo)))
+            if (IsDragFromFileExplorer(e))
+            {
+                e.Effect = DragDropEffects.None;
+            }
+            else if (e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(typeof(FileDragInfo)))
             {
                 if (((e.KeyState & 8) == 8) && ((e.AllowedEffect & DragDropEffects.Copy) == DragDropEffects.Copy))
                 {
@@ -692,7 +705,7 @@ namespace Ares.Editor
                 }
                 else if ((e.AllowedEffect & DragDropEffects.Move) == DragDropEffects.Move)
                 {
-                    e.Effect = DragDropEffects.Move;
+                    e.Effect = IsRefusedFileDropMove(e) ? DragDropEffects.None : DragDropEffects.Move;
                 }
                 else if (e.Data.GetDataPresent(typeof(FileDragInfo)) && ((FileDragInfo)e.Data.GetData(typeof(FileDragInfo))).Source == FileSource.Online && ((e.AllowedEffect & DragDropEffects.Copy) == DragDropEffects.Copy))
                 {
@@ -709,6 +722,56 @@ namespace Ares.Editor
             }
         }
 
+        /// <summary>
+        /// A move from Windows Explorer that DropFiles would refuse; shows "not allowed" already while dragging.
+        /// </summary>
+        private bool IsRefusedFileDropMove(DragEventArgs e)
+        {
+            if (!e.Data.GetDataPresent(DataFormats.FileDrop))
+                return false;
+            List<String> files = GetFileDropList(e);
+            String targetPath = GetDropTargetPath(GetDropTargetNode(e));
+            return targetPath == null || ContainsLibraryRoot(files) || IsMoveAcrossLibraries(files, targetPath);
+        }
+
+        private static List<String> GetFileDropList(DragEventArgs e)
+        {
+            List<String> files = new List<String>();
+            Array a = (Array)e.Data.GetData(DataFormats.FileDrop);
+            if (a != null)
+            {
+                for (int i = 0; i < a.Length; ++i)
+                    files.Add(a.GetValue(i).ToString());
+            }
+            return files;
+        }
+
+        private TreeNode GetDropTargetNode(DragEventArgs e)
+        {
+            TreeNode node = treeView1.GetNodeAt(treeView1.PointToClient(new Point(e.X, e.Y)));
+            return node ?? m_Root;
+        }
+
+        /// <summary>
+        /// The existing directory that files dropped on the node go to, or null.
+        /// </summary>
+        private String GetDropTargetPath(TreeNode targetNode)
+        {
+            if (targetNode == null || !(targetNode.Tag is DraggedItem))
+                return null;
+            String targetDir = m_FileType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+            String targetPath = System.IO.Path.Combine(targetDir, ((DraggedItem)targetNode.Tag).RelativePath);
+            if (!System.IO.Directory.Exists(targetPath))
+            {
+                targetPath = System.IO.Directory.GetParent(targetPath).FullName;
+            }
+            if (!System.IO.Directory.Exists(targetPath))
+            {
+                return null;
+            }
+            return targetPath;
+        }
+
         private void treeView1_DragOver(object sender, DragEventArgs e)
         {
             CheckAllowedDrop(e);
@@ -720,6 +783,12 @@ namespace Ares.Editor
 
         private void treeView1_DragDrop(object sender, DragEventArgs e)
         {
+            // Every drop that moves nothing must report None: for a move, Windows Explorer would delete the source.
+            if (IsDragFromFileExplorer(e))
+            {
+                e.Effect = DragDropEffects.None;
+                return;
+            }
             bool move = false;
             if (((e.KeyState & 8) == 8) && ((e.AllowedEffect & DragDropEffects.Copy) == DragDropEffects.Copy))
             {
@@ -735,6 +804,7 @@ namespace Ares.Editor
             }
             else
             {
+                e.Effect = DragDropEffects.None;
                 return;
             }
 
@@ -743,12 +813,7 @@ namespace Ares.Editor
             List<String> files = new List<String>();
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
             {
-                Array a = (Array)e.Data.GetData(DataFormats.FileDrop);
-                if (a != null)
-                {
-                    for (int i = 0; i < a.Length; ++i)
-                        files.Add(a.GetValue(i).ToString());
-                }
+                files = GetFileDropList(e);
             }
             else if (e.Data.GetDataPresent(typeof(FileDragInfo)))
             {
@@ -772,11 +837,12 @@ namespace Ares.Editor
                 }
             }
             else
+            {
+                e.Effect = DragDropEffects.None;
                 return;
+            }
 
-            TreeNode node = treeView1.GetNodeAt(treeView1.PointToClient(new Point(e.X, e.Y)));
-            if (node == null)
-                node = m_Root;
+            TreeNode node = GetDropTargetNode(e);
             if (onlineSource)
             {
                 if (Ares.AudioSource.TargetDirectoryProvider.Current == null)
@@ -797,22 +863,32 @@ namespace Ares.Editor
             }
             else
             {
-                this.Invoke(new Action(() => DropFiles(files, move, node)));
+                bool started = (bool)this.Invoke(new Func<bool>(() => DropFiles(files, move, node)));
+                // Ares moves the files itself (an "optimized move"), and may skip some (e.g. into their own folder).
+                if (!started || move)
+                    e.Effect = DragDropEffects.None;
                 this.Activate();
             }
         }
 
-        private void DropFiles(List<String> files, bool move, TreeNode targetNode)
+        /// <summary>
+        /// Starts the copy or move; false if it was refused or there is nothing to do.
+        /// </summary>
+        private bool DropFiles(List<String> files, bool move, TreeNode targetNode)
         {
-            String targetDir = m_FileType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
-            String targetPath = System.IO.Path.Combine(targetDir, ((DraggedItem)targetNode.Tag).RelativePath);
-            if (!System.IO.Directory.Exists(targetPath))
+            String targetPath = GetDropTargetPath(targetNode);
+            if (targetPath == null)
             {
-                targetPath = System.IO.Directory.GetParent(targetPath).FullName;
+                return false;
             }
-            if (!System.IO.Directory.Exists(targetPath))
+
+            if (move && ContainsLibraryRoot(files))
+                return false;
+
+            if (move && IsMoveAcrossLibraries(files, targetPath))
             {
-                return;
+                MessageBox.Show(this, StringResources.MoveAcrossLibraries, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
 
             Dictionary<String, object> uniqueElements = GetUniqueParents(files);
@@ -823,12 +899,12 @@ namespace Ares.Editor
                 if (targetPath.Equals(file, StringComparison.InvariantCultureIgnoreCase))
                 {
                     // special case didn't really move (source == target)
-                    return;
+                    return false;
                 }
                 if (targetPath.StartsWith(file, StringComparison.InvariantCultureIgnoreCase))
                 {
                     MessageBox.Show(this, StringResources.CopyOrMoveParentIntoChild, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
+                    return false;
                 }
             }
 
@@ -836,17 +912,40 @@ namespace Ares.Editor
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             System.Threading.CancellationTokenSource tokenSource = new System.Threading.CancellationTokenSource();
             Ares.CommonGUI.ProgressMonitorBase monitor = new TaskProgressMonitor(this, move ? StringResources.Moving : StringResources.Copying, tokenSource);
-            var task = Ares.TagsImport.FileOperations.CopyOrMoveAsync(monitor, m_Project, settings.MusicDirectory, settings.SoundDirectory, uniqueElements, move, targetPath, tokenSource.Token);
+            List<Ares.Data.IFileElement> adaptedElements = new List<Ares.Data.IFileElement>();
+            var task = Ares.TagsImport.FileOperations.CopyOrMoveAsync(monitor, m_Project, settings.MusicDirectory, settings.SoundDirectory, uniqueElements, move, targetPath, tokenSource.Token, adaptedElements);
             task.ContinueWith( (task2) =>
             {
                 monitor.Close();
-                if (task.Exception != null)
+                try
                 {
-                    TaskHelpers.HandleTaskException(this, task.Exception, StringResources.FileOpError);
+                    NotifyAdaptedElements(adaptedElements);
+                    if (task.Exception != null)
+                    {
+                        TaskHelpers.HandleTaskException(this, task.Exception, StringResources.FileOpError);
+                    }
                 }
-                m_TreeLocked = false;
-                ReFillTree();
+                finally
+                {
+                    m_TreeLocked = false;
+                    ReFillTree();
+                }
             }, System.Threading.CancellationToken.None, System.Threading.Tasks.TaskContinuationOptions.None, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+            return true;
+        }
+
+        /// <summary>
+        /// A move changed element paths outside the undo history: the project must be saved.
+        /// </summary>
+        private void NotifyAdaptedElements(List<Ares.Data.IFileElement> adaptedElements)
+        {
+            if (adaptedElements.Count == 0)
+                return;
+            Actions.Actions.Instance.SetChangedNotUndoable();
+            foreach (Ares.Data.IFileElement element in adaptedElements)
+            {
+                Actions.ElementChanges.Instance.ElementChanged(element.Id);
+            }
         }
 
         private Dictionary<String, object> GetUniqueParents(List<String> files)
@@ -903,6 +1002,8 @@ namespace Ares.Editor
         private void DeleteFiles()
         {
             List<String> files = GetFilesForClipboard();
+            if (ContainsLibraryRoot(files))
+                return;
             if (MessageBox.Show(this, StringResources.ReallyDelete, StringResources.Ares, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == System.Windows.Forms.DialogResult.Yes)
             {
                 Dictionary<String, object> uniqueParents = GetUniqueParents(files);
@@ -955,6 +1056,8 @@ namespace Ares.Editor
         {
             ClipboardFilesList filesList = new ClipboardFilesList();
             filesList.Files = GetFilesForClipboard();
+            if (ContainsLibraryRoot(filesList.Files))
+                return;
             filesList.FilesAreCut = true;
             Clipboard.SetData(DataFormats.GetFormat("AresFilesList").Name, filesList);
         }
@@ -972,11 +1075,32 @@ namespace Ares.Editor
             Clipboard.SetData(DataFormats.GetFormat("AresFilesList").Name, filesList);
         }
 
+        private bool SelectionContainsLibraryRoot()
+        {
+            return ContainsLibraryRoot(GetFilesForClipboard());
+        }
+
+        private static bool ContainsLibraryRoot(List<String> files)
+        {
+            Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+            return Ares.TagsImport.FileOperations.ContainsLibraryRoot(files, settings.MusicDirectory, settings.SoundDirectory);
+        }
+
+        private static bool IsMoveAcrossLibraries(List<String> files, String targetPath)
+        {
+            Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+            return Ares.TagsImport.FileOperations.IsMoveAcrossLibraries(files, targetPath, settings.MusicDirectory, settings.SoundDirectory);
+        }
+
         private List<String> GetFilesForClipboard()
         {
             List<String> items = new List<String>();
             String basePath = m_FileType == FileType.Sound ? Ares.Settings.Settings.Instance.SoundDirectory : Ares.Settings.Settings.Instance.MusicDirectory;
-            treeView1.SelectedNodes.ForEach(node => items.Add(System.IO.Path.Combine(basePath, ((DraggedItem)node.Tag).RelativePath)));
+            treeView1.SelectedNodes.ForEach(node =>
+            {
+                if (node.Tag is DraggedItem) // error nodes have no tag
+                    items.Add(System.IO.Path.Combine(basePath, ((DraggedItem)node.Tag).RelativePath));
+            });
             return items;
         }
 

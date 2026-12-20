@@ -235,6 +235,9 @@ Left      - Previous music title</value>
   <data name="ModeIntro" xml:space="preserve">
     <value>Mode '{0}': </value>
   </data>
+  <data name="MoveAcrossLibraries" xml:space="preserve">
+    <value>Files can't be moved between the music and the sounds directory: their tags and their use in projects would be lost. Copy them instead.</value>
+  </data>
   <data name="Moving" xml:space="preserve">
     <value>Moving ...</value>
   </data>

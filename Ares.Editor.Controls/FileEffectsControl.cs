@@ -249,7 +249,7 @@ namespace Ares.Editor.Controls
         {
             IIntEffect effect = m_Element.Effects.Tempo;
             Actions.Actions.Instance.AddNew(new Actions.AllFileElementsTempoChangeAction(m_Container,
-                pitchBox.Checked, effect.Random, effect.FixValue, effect.MinRandomValue, effect.MaxRandomValue), m_Project);
+                tempoBox.Checked, effect.Random, effect.FixValue, effect.MinRandomValue, effect.MaxRandomValue), m_Project);
         }
 
         private void tempoBox_CheckedChanged(object sender, EventArgs e)

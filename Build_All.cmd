@@ -18,7 +18,7 @@ cd ..\..\..
 
 %nant% clean prepareSetup
 
-%innosetup% /Qp /Ssignscript="%ARES_BASE_PATH%\CodeSigning\sign.cmd %signtool% $f" Setup\Ares_Setup.iss
+%innosetup% /Qp /DSIGN /Ssignscript="%ARES_BASE_PATH%\CodeSigning\sign.cmd %signtool% $f" Setup\Ares_Setup.iss
 
 cd build\MGPlugin
 %zip% a ..\output\Ares-%1-MGPlugin.zip Ares.MeisterGeisterPlugin.dll de

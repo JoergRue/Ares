@@ -2,9 +2,19 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Ares"
-#define MyAppVersion "3.4.0"
+#ifndef MyAppVersion
+#define MyAppVersion "3.4.2"
+#endif
 #define MyAppPublisher "Joerg Ruedenauer"
 #define MyAppURL "http://aresrpg.sourceforge.net/"
+
+; The Java Controller is only included if it has been built into ..\build\Ares\Controller (needs JDK + ant).
+#if FileExists(AddBackslash(SourcePath) + "..\build\Ares\Controller\Ares.Controller.exe")
+#define WithController
+#define AndController " Controller"
+#else
+#define AndController ""
+#endif
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application.
@@ -27,23 +37,28 @@ SolidCompression=yes
 UninstallDisplayIcon=..\build\Ares\Player_Editor\Ares.ico
 UninstallDisplayName={#MyAppName}
 ChangesAssociations=yes
+; Code signing only with /DSIGN (and a /Ssignscript=... sign tool definition).
+#ifdef SIGN
 SignTool=signscript
 SignedUninstaller=yes
+#endif
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; Components: Editor Controller Player
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; Components: Editor Player{#AndController}
 
 [Files]
+#ifdef WithController
 Source: "..\build\Ares\Controller\*"; DestDir: "{app}\Controller\"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: Controller
+#endif
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
-Source: "..\build\Ares\ChangeLog.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Controller Editor Player
-Source: "..\build\Ares\ChangeLog_de.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Controller Editor Player
-Source: "..\build\Ares\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Controller Editor Player
-Source: "..\build\Ares\lizenz-deutsch.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Controller Editor Player
+Source: "..\build\Ares\ChangeLog.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Editor Player{#AndController}
+Source: "..\build\Ares\ChangeLog_de.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Editor Player{#AndController}
+Source: "..\build\Ares\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Editor Player{#AndController}
+Source: "..\build\Ares\lizenz-deutsch.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Editor Player{#AndController}
 Source: "..\build\Ares\Player_Editor\Views\*"; DestDir: "{app}\Player_Editor\Views\"; Flags: ignoreversion createallsubdirs recursesubdirs; Components: Player
 Source: "..\build\Ares\Player_Editor\Images\*"; DestDir: "{app}\Player_Editor\Images\"; Flags: ignoreversion createallsubdirs recursesubdirs; Components: Player
 Source: "..\build\Ares\Player_Editor\Ares.CmdLinePlayer.exe"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Player
@@ -133,25 +148,33 @@ Name: "{group}\{#MyAppName} Editor"; Filename: "{app}\Player_Editor\{#MyAppName}
 Name: "{commondesktop}\{#MyAppName} Editor"; Filename: "{app}\Player_Editor\{#MyAppName}.Editor.exe"; Components: Editor; Tasks: desktopicon
 Name: "{group}\{#MyAppName} Player"; Filename: "{app}\Player_Editor\{#MyAppName}.Player.exe"; Components: Player
 Name: "{commondesktop}\{#MyAppName} Player"; Filename: "{app}\Player_Editor\{#MyAppName}.Player.exe"; Components: Player; Tasks: desktopicon
+#ifdef WithController
 Name: "{group}\{#MyAppName} Controller"; Filename: "{app}\Controller\{#MyAppName}.Controller.exe"; Components: Controller
 Name: "{commondesktop}\{#MyAppName} Controller"; Filename: "{app}\Controller\{#MyAppName}.Controller.exe"; Components: Controller; Tasks: desktopicon
+#endif
 
 [Run]
 Filename: "{app}\Player_Editor\Ares.WinSecurity.exe"; Parameters: "AddPort"; WorkingDir: "{app}\Player_Editor"; Flags: postinstall runascurrentuser; Description: "{cm:openFirewall}"; Components: Player
 Filename: "{app}\Player_Editor\Ares.Editor.exe"; Flags: nowait postinstall skipifsilent skipifdoesntexist; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Components: Editor; Check: ShallStartEditor
 Filename: "{app}\Player_Editor\Ares.Player.exe"; Flags: nowait postinstall skipifsilent skipifdoesntexist; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Components: Player; Check: ShallStartPlayer
+#ifdef WithController
 Filename: "{app}\Controller\Ares.Controller.exe"; Flags: nowait postinstall skipifsilent skipifdoesntexist; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Components: Controller; Check: ShallStartController
+#endif
 
 [Components]
 Name: "Player"; Description: "{cm:compPlayerDesc}"; Types: All Player_and_Editor Player_only
 Name: "Editor"; Description: "{cm:compEditorDesc}"; Types: Player_and_Editor All
+#ifdef WithController
 Name: "Controller"; Description: "{cm:compControllerDesc}"; Types: Controller_only All
+#endif
 
 [Types]
 Name: "All"; Description: "{cm:typeAllDesc}"
 Name: "Player_and_Editor"; Description: "{cm:typePEDesc}"
 Name: "Player_only"; Description: "{cm:typePlayerDesc}"
+#ifdef WithController
 Name: "Controller_only"; Description: "{cm:typeControllerDesc}"
+#endif
 
 [Dirs]
 Name: "{app}\Player_Editor\de\"
@@ -374,6 +397,7 @@ begin
       allOK := False;
     end;
   end;  
+#ifdef WithController
   if (allOK and IsComponentSelected('Controller')) then
   begin
     if not HasJavaInstalled(False) then
@@ -381,6 +405,7 @@ begin
       Result := CustomMessage('needsJava')
     end;
   end;
+#endif
 end;
 
 const
