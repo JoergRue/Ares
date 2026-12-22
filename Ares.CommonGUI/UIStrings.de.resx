@@ -55,4 +55,19 @@
   <data name="SettingsDialog_userDirButton" xml:space="preserve">
     <value>Benutzer-Verzeichnis</value>
   </data>
+  <data name="SettingsDialog_appearanceGroup" xml:space="preserve">
+    <value>Darstellung</value>
+  </data>
+  <data name="SettingsDialog_appearanceLabel" xml:space="preserve">
+    <value>Farben:</value>
+  </data>
+  <data name="SettingsDialog_appearanceLight" xml:space="preserve">
+    <value>Hell</value>
+  </data>
+  <data name="SettingsDialog_appearanceDark" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
+  <data name="SettingsDialog_appearanceSystem" xml:space="preserve">
+    <value>Wie das System</value>
+  </data>
 </root>

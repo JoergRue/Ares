@@ -56,6 +56,7 @@ namespace Ares.CommonGUI
             appDirLabel.Text = basicSettings.GetSettingsDir(BasicSettings.SettingsLocation.AppDir);
             appDirButton.IsEnabled = BasicSettings.IsAppDirAllowed();
             updateCheckBox.IsChecked = settings.CheckForUpdate;
+            appearanceBox.SelectedIndex = settings.Appearance >= 0 && settings.Appearance <= 2 ? settings.Appearance : 0;
             m_Settings = settings;
             m_BasicSettings = basicSettings;
         }
@@ -107,6 +108,8 @@ namespace Ares.CommonGUI
             m_Settings.MusicDirectory = musicDirLabel.Text;
             m_Settings.SoundDirectory = soundDirLabel.Text;
             m_Settings.CheckForUpdate = updateCheckBox.IsChecked == true;
+            m_Settings.Appearance = Math.Max(appearanceBox.SelectedIndex, 0);
+            Ui.ApplyAppearance(m_Settings.Appearance);
             m_BasicSettings.CustomSettingsDirectory = otherDirLabel.Text;
             m_Settings.Commit();
             Close(DialogResult.OK);

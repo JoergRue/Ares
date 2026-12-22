@@ -44,6 +44,9 @@
     <AvaloniaDataGridVersion>12.1.2</AvaloniaDataGridVersion>
     <DockAvaloniaVersion>12.2.0</DockAvaloniaVersion>
     <AvaloniaHtmlRendererVersion>12.0.0</AvaloniaHtmlRendererVersion>
+    <!-- Theme: Semi (https://github.com/irihitech/Semi.Avalonia), also for DataGrid and Dock -->
+    <SemiAvaloniaVersion>12.2.0</SemiAvaloniaVersion>
+    <SemiAvaloniaDockVersion>12.0.0.2</SemiAvaloniaDockVersion>
     <SharpHookVersion>8.0.3</SharpHookVersion>
   </PropertyGroup>
 

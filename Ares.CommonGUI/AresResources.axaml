@@ -12,7 +12,7 @@
       <ControlTemplate>
         <Grid RowDefinitions="Auto,*">
           <ContentPresenter Content="{TemplateBinding Header}" FontWeight="SemiBold" Margin="2,0,0,4" />
-          <Border Grid.Row="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1"
+          <Border Grid.Row="1" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1"
                   CornerRadius="4" Padding="{TemplateBinding Padding}">
             <ContentPresenter Content="{TemplateBinding Content}" />
           </Border>

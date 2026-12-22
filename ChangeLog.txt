@@ -36,6 +36,8 @@ Next version (in development)
 - Editor: An error message is shown if the news cannot be loaded
 - Editor: While dragging, the Project Explorer and the Music/Sound Explorer
   highlight the element or folder the drop goes to
+- Editor/Player: New look (Semi theme). The settings offer light and dark
+  colours or following the system
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

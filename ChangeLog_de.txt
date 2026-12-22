@@ -41,6 +41,8 @@ Nächste Version (in Entwicklung)
   Fehlermeldung
 - Editor: Beim Ziehen heben Projekt-Explorer und Musik-/Geräusche-Explorer
   das Element bzw. den Ordner hervor, in das abgelegt wird
+- Editor/Player: Neues Aussehen (Semi-Theme). In den Einstellungen kann
+  zwischen hellen und dunklen Farben gewählt oder dem System gefolgt werden
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

@@ -2,7 +2,7 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                xmlns:p="using:Ares.Editor"
                x:Class="Ares.Editor.VolumeWindow">
-  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="10,6" ColumnSpacing="10" VerticalAlignment="Top">
+  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="10,6" ColumnSpacing="10" RowSpacing="8" VerticalAlignment="Top">
     <TextBlock Text="{x:Static p:UIStrings.VolumeWindow_label2}" VerticalAlignment="Center" />
     <Slider x:Name="overallVolumeBar" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="5" TickPlacement="BottomRight" IsSnapToTickEnabled="False" Value="100" />
     <TextBlock Grid.Row="1" Text="{x:Static p:UIStrings.VolumeWindow_label3}" VerticalAlignment="Center" />

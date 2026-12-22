@@ -1019,6 +1019,7 @@ namespace Ares.Player
         {
             bool foundSettings = m_BasicSettings.ReadFromFile();
             bool hasSettings = Ares.Settings.Settings.Instance.Initialize(Ares.Settings.Settings.PlayerID, foundSettings ? m_BasicSettings.GetSettingsDir() : null);
+            Ui.ApplyAppearance(Ares.Settings.Settings.Instance.Appearance);
             if (!hasSettings)
             {
                 await ShowMessage(StringResources.NoSettings, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1082,6 +1083,7 @@ namespace Ares.Player
             if (m_Closed)
                 return;
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+            Ui.ApplyAppearance(settings.Appearance);
             // see ShowSettingsDialog: before the first await
             m_PlayingControl.SetPlayMusicOnAllSpeakers(settings.PlayMusicOnAllSpeakers);
             m_PlayingControl.SetFadingOnPreviousNext(settings.ButtonMusicFadeMode != 0, settings.ButtonMusicFadeMode == 2, settings.ButtonMusicFadeTime);

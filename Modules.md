@@ -24,7 +24,7 @@ Contains the code to deal the music tags database, which is a [SQLite](https://w
 
 ### Ares.CommonGUI
 
-Contains GUI used both by the Editor and the Player (Avalonia): in particular the settings dialog and the about dialog, but also some utilities such as message boxes and file pickers.
+Contains GUI used both by the Editor and the Player (Avalonia): in particular the settings dialog and the about dialog, but also some utilities such as message boxes and file pickers. Both applications use the [Semi](https://github.com/irihitech/Semi.Avalonia) theme.
 
 ### Ares.Ipc
 

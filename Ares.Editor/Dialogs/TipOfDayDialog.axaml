@@ -26,7 +26,7 @@
       </StackPanel>
       <CheckBox x:Name="dontShowAgainBox" Content="{x:Static p:UIStrings.TipOfDayDialog_dontShowAgainBox}" />
     </DockPanel>
-    <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+    <Border BorderThickness="1" BorderBrush="{DynamicResource SemiColorBorder}">
       <html:HtmlPanel x:Name="tipPanel" Background="White" />
     </Border>
   </DockPanel>

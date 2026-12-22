@@ -118,6 +118,7 @@ namespace Ares.Editor
 
         private void SettingsChanged(bool fundamentalChange)
         {
+            Ui.ApplyAppearance(Ares.Settings.Settings.Instance.Appearance);
             Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Tags.TagsModule.GetTagsDB().FilesInterface.CloseDatabase();
@@ -784,6 +785,7 @@ namespace Ares.Editor
             m_BasicSettings = new BasicSettings();
             bool foundSettings = m_BasicSettings.ReadFromFile();
             bool hasSettings = Ares.Settings.Settings.Instance.Initialize(Ares.Settings.Settings.EditorID, foundSettings ? m_BasicSettings.GetSettingsDir() : null);
+            Ui.ApplyAppearance(Ares.Settings.Settings.Instance.Appearance);
             // window layouts of older versions (DockPanelSuite) can't be read: then the default layout is used
             bool hasLayout = hasSettings && m_Dock.LoadLayout(Ares.Settings.Settings.Instance.WindowLayout);
             ShowProjectExplorer();

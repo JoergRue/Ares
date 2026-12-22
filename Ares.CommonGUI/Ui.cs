@@ -32,6 +32,21 @@ namespace Ares.CommonGUI
     /// </summary>
     public static class Ui
     {
+        /// <summary>
+        /// Applies the Appearance setting (0 light, 1 dark, 2 as the system) to the running application.
+        /// </summary>
+        public static void ApplyAppearance(int appearance)
+        {
+            if (Avalonia.Application.Current == null)
+                return;
+            Avalonia.Application.Current.RequestedThemeVariant = appearance switch
+            {
+                1 => Avalonia.Styling.ThemeVariant.Dark,
+                2 => Avalonia.Styling.ThemeVariant.Default,
+                _ => Avalonia.Styling.ThemeVariant.Light
+            };
+        }
+
         /// <summary>True if the caller is not on the GUI thread (WinForms: InvokeRequired).</summary>
         public static bool InvokeRequired
         {

@@ -32,11 +32,12 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Semi.Avalonia" Version="$(SemiAvaloniaVersion)" />
+    <PackageReference Include="Semi.Avalonia.DataGrid" Version="$(SemiAvaloniaVersion)" />
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="$(AvaloniaDataGridVersion)" />
     <PackageReference Include="Avalonia.HtmlRenderer" Version="$(AvaloniaHtmlRendererVersion)" />
     <PackageReference Include="Dock.Avalonia" Version="$(DockAvaloniaVersion)" />
-    <PackageReference Include="Dock.Avalonia.Themes.Fluent" Version="$(DockAvaloniaVersion)" />
+    <PackageReference Include="Semi.Avalonia.Dock" Version="$(SemiAvaloniaDockVersion)" />
     <PackageReference Include="Dock.Model.Avalonia" Version="$(DockAvaloniaVersion)" />
   </ItemGroup>
 

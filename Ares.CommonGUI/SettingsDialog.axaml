@@ -44,6 +44,16 @@
                 <Button Grid.Row="2" Grid.Column="2" Content="..." Click="SelectOtherDirButton_Click" />
               </Grid>
             </HeaderedContentControl>
+            <HeaderedContentControl Header="{x:Static c:UIStrings.SettingsDialog_appearanceGroup}" Theme="{StaticResource GroupBox}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{x:Static c:UIStrings.SettingsDialog_appearanceLabel}" VerticalAlignment="Center" />
+                <ComboBox x:Name="appearanceBox" MinWidth="180">
+                  <ComboBoxItem Content="{x:Static c:UIStrings.SettingsDialog_appearanceLight}" />
+                  <ComboBoxItem Content="{x:Static c:UIStrings.SettingsDialog_appearanceDark}" />
+                  <ComboBoxItem Content="{x:Static c:UIStrings.SettingsDialog_appearanceSystem}" />
+                </ComboBox>
+              </StackPanel>
+            </HeaderedContentControl>
             <HeaderedContentControl Header="{x:Static c:UIStrings.SettingsDialog_groupBox3}" Theme="{StaticResource GroupBox}">
               <CheckBox x:Name="updateCheckBox" Content="{x:Static c:UIStrings.SettingsDialog_updateCheckBox}" />
             </HeaderedContentControl>

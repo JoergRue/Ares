@@ -301,8 +301,13 @@ namespace Ares.Editor
         private void SetDropHighlight(Border border, bool on)
         {
             Avalonia.Media.Color accent = Avalonia.Media.Colors.SteelBlue;
-            if (this.TryFindResource("SystemAccentColor", ActualThemeVariant, out object resource) && resource is Avalonia.Media.Color color)
-                accent = color;
+            if (this.TryFindResource("SemiColorPrimary", ActualThemeVariant, out object resource))
+            {
+                if (resource is Avalonia.Media.Color color)
+                    accent = color;
+                else if (resource is Avalonia.Media.ISolidColorBrush brush)
+                    accent = brush.Color;
+            }
             border.BorderBrush = on ? new Avalonia.Media.SolidColorBrush(accent) : null;
             border.Background = on ? new Avalonia.Media.SolidColorBrush(accent, 0.25) : null;
         }

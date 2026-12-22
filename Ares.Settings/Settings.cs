@@ -75,6 +75,9 @@ namespace Ares.Settings
         public String StreamingUserName { get; set; }
 
         public bool ShowKeysInButtons { get; set; }
+
+        /// <summary>Colours of Editor and Player: 0 light, 1 dark, 2 as the system</summary>
+        public int Appearance { get; set; }
         public bool GlobalKeyHook { get; set; }
 
         public String OnlineDBUserId { get; set; }
@@ -158,6 +161,9 @@ namespace Ares.Settings
         public String StreamingUserName { get { return Data.StreamingUserName; } set { Data.StreamingUserName = value; } }
 
         public bool ShowKeysInButtons { get { return Data.ShowKeysInButtons; } set { Data.ShowKeysInButtons = value; } }
+
+        /// <summary>Colours of Editor and Player: 0 light, 1 dark, 2 as the system</summary>
+        public int Appearance { get { return Data.Appearance; } set { Data.Appearance = value; } }
 
         public bool GlobalKeyHook { get { return Data.GlobalKeyHook; } set { Data.GlobalKeyHook = value; } }
 
@@ -450,6 +456,7 @@ namespace Ares.Settings
             StreamingBitrate = 128;
             StreamingUserName = String.Empty;
             ShowKeysInButtons = false;
+            Appearance = 0;
             GlobalKeyHook = false;
             OnlineDBUserId = String.Empty;
             ShowDialogAfterDownload = true;
@@ -504,6 +511,7 @@ namespace Ares.Settings
             writer.WriteAttributeString("ShowKeys", ShowKeysInButtons ? "true" : "false");
             writer.WriteAttributeString("GlobalKeyHook", GlobalKeyHook ? "true" : "false");
             writer.WriteAttributeString("OutputDevice", OutputDeviceIndex.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("Appearance", Appearance.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteEndElement();
             writer.WriteStartElement("Streaming");
             writer.WriteAttributeString("Active", UseStreaming ? "true" : "false");
@@ -643,6 +651,7 @@ namespace Ares.Settings
                     ShowKeysInButtons = reader.GetBooleanAttributeOrDefault("ShowKeys", false);
                     GlobalKeyHook = reader.GetBooleanAttributeOrDefault("GlobalKeyHook", false);
                     OutputDeviceIndex = reader.GetIntegerAttributeOrDefault("OutputDevice", -1);
+                    Appearance = reader.GetIntegerAttributeOrDefault("Appearance", 0);
                     if (reader.IsEmptyElement)
                         reader.Read();
                     else

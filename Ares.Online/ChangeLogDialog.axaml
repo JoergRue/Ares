@@ -12,7 +12,7 @@
       <Button Content="{x:Static o:UIStrings.ChangeLogDialog_cancelButton}" IsCancel="True" MinWidth="80"
               HorizontalContentAlignment="Center" Click="CancelButton_Click" />
     </StackPanel>
-    <TextBox x:Name="changeLogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="{DynamicResource ContentControlThemeFontFamily}"
+    <TextBox x:Name="changeLogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
              ScrollViewer.VerticalScrollBarVisibility="Auto" />
   </DockPanel>
 </c:DialogWindow>

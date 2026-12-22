@@ -72,7 +72,7 @@
       </MenuItem>
     </Menu>
 
-    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1">
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="0,0,0,1">
       <StackPanel Orientation="Horizontal" Margin="4,2" Spacing="2">
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_openButton}" Click="OpenButton_Click">
           <Image Source="avares://Ares.Player/Assets/open.png" />
@@ -89,7 +89,7 @@
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_aboutButton}" Click="AboutButton_Click">
           <Image Source="avares://Ares.Player/Assets/about.png" />
         </Button>
-        <Separator Width="1" Height="18" Margin="4,0" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+        <Separator Width="1" Height="18" Margin="4,0" Background="{DynamicResource SemiColorBorder}" />
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_stopButton}" Click="StopButton_Click">
           <Image Source="avares://Ares.Player/Assets/stop.png" />
         </Button>
@@ -109,7 +109,7 @@
       <!-- Left column: volume, state, network -->
       <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
         <HeaderedContentControl Header="{x:Static p:UIStrings.Player_groupBox2}" Theme="{StaticResource GroupBox}">
-          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="10">
             <TextBlock Text="{x:Static p:UIStrings.Player_label2}" VerticalAlignment="Center" />
             <Slider x:Name="overallVolumeBar" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" />
             <TextBlock Grid.Row="1" Text="{x:Static p:UIStrings.Player_label3}" VerticalAlignment="Center" />
