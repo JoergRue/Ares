@@ -160,9 +160,7 @@ namespace Ares.Settings
             {
                 XmlReaderSettings settings = new XmlReaderSettings();
                 settings.IgnoreComments = true;
-#if !MEDIAPORTAL
                 settings.DtdProcessing = DtdProcessing.Ignore;
-#endif
                 using (System.IO.FileStream stream = new System.IO.FileStream(fileName, System.IO.FileMode.Open))
                 {
                     using (XmlReader reader = XmlReader.Create(stream, settings))

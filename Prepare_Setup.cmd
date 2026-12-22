@@ -8,10 +8,4 @@ set ARES_BASE_PATH=D:\Projekte\Ares\
 
 call %ant% -DProductVersion=%1
 
-cd Ares.Controller\Ares.Controllers\ant
-call %ant% -DProductVersion=%1 clean jar
-cd ..\..\Ares.Controller\ant
-call %ant% -DProductVersion=%1 prepareSetup
-cd ..\..\..
-
 %nant% clean prepareSetup

@@ -54,12 +54,7 @@ namespace Ares.Online
 
         public static void CheckForUpdate(Form parent, bool verbose)
         {
-            DoCheckForUpdate(parent, true, verbose, false);
-        }
-
-        public static void CheckForUpdateMGPlugin(Form parent)
-        {
-            DoCheckForUpdate(parent, false, true, false);
+            DoCheckForUpdate(parent, verbose, false);
         }
 
         public static void CheckForNews(Form parent, bool manual)
@@ -74,18 +69,14 @@ namespace Ares.Online
             downloader.Download(url, StringResources.SearchingNews, NewsDownloaded);
         }
 
-        private static void DoCheckForUpdate(Form parent, bool mainProgram, bool verbose, bool directDownload)
+        private static void DoCheckForUpdate(Form parent, bool verbose, bool directDownload)
         {
             String url = GetUrlBase() + "ares_version.txt";
             FileDownloader<bool> downloader = new FileDownloader<bool>(parent, verbose, verbose);
-            if (mainProgram && directDownload)
-                downloader.Download(url, StringResources.SearchingVersion, DownloadMainSetup);
-            else if (mainProgram && !directDownload)
-                downloader.Download(url, StringResources.SearchingVersion, VersionDownloadedMain);
-            else if (directDownload)
-                downloader.Download(url, StringResources.SearchingVersion, DownloadPluginSetup);
+            if (directDownload)
+                downloader.Download(url, StringResources.SearchingVersion, DownloadSetupDirectly);
             else
-                downloader.Download(url, StringResources.SearchingVersion, VersionDownloadedPlugin);
+                downloader.Download(url, StringResources.SearchingVersion, VersionDownloaded);
         }
 
 		private static bool IsLinux
@@ -97,41 +88,35 @@ namespace Ares.Online
 		    }
 		}
 
-        public static void DownloadLatestSetup(Form parent, bool main)
+        public static void DownloadLatestSetup(Form parent)
         {
-            DoCheckForUpdate(parent, main, true, true);
+            DoCheckForUpdate(parent, true, true);
         }
 
-        public static void DownloadSetup(Form parent, String version, bool main)
+        public static void DownloadSetup(Form parent, String version)
         {
-            DoDownloadSetup(parent, version, main, true);
+            DoDownloadSetup(parent, version, true);
         }
 
-		private static void DoDownloadSetup(Form parent, String version, bool main, bool askForClose) 
+		private static void DoDownloadSetup(Form parent, String version, bool askForClose) 
         {
             String urlBase = "http://sourceforge.net/projects/aresrpg/files/";
             String urlAppendix = "/download";
             String windowsPart = "-Setup.exe";
-            String pluginPart = "-MGPlugin.zip";
             bool isWindows = !IsLinux;
             String url = urlBase + version;
-            if (main)
+            if (isWindows)
             {
-                if (isWindows)
-                {
-                    url += "/Ares-" + version + windowsPart + urlAppendix;
-                }
-                else
-                {
-                    url += "/Ares_Portable_Linux_x" + (Environment.Is64BitOperatingSystem ? "64_" : "86_") + version + ".zip" + urlAppendix;
-                }
+                url += "/Ares-" + version + windowsPart + urlAppendix;
             }
             else
-                url += "/Ares-" + version + pluginPart + urlAppendix;
+            {
+                url += "/Ares_Portable_Linux_x" + (Environment.Is64BitOperatingSystem ? "64_" : "86_") + version + ".zip" + urlAppendix;
+            }
             try
             {
                 System.Diagnostics.Process.Start(url);
-                if (main && askForClose && MessageBox.Show(parent, StringResources.CloseAres, StringResources.Ares, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (askForClose && MessageBox.Show(parent, StringResources.CloseAres, StringResources.Ares, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     parent.Close();
                 }
@@ -142,27 +127,7 @@ namespace Ares.Online
             }
         }
 
-        private static void ChangeLogDownloadedMain(System.Net.DownloadStringCompletedEventArgs result, Form parent, String version)
-        {
-            ChangeLogDownloaded(result, parent, version, true);
-        }
-
-        private static void ChangeLogDownloadedPlugin(System.Net.DownloadStringCompletedEventArgs result, Form parent, String version)
-        {
-            ChangeLogDownloaded(result, parent, version, false);
-        }
-
-        private static void DownloadMainSetup(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose)
-        {
-            DownloadSetupDirectly(result, parent, verbose, true);
-        }
-
-        private static void DownloadPluginSetup(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose)
-        {
-            DownloadSetupDirectly(result, parent, verbose, false);
-        }
-
-        private static void DownloadSetupDirectly(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose, bool main)
+        private static void DownloadSetupDirectly(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose)
         {
             Exception ex = result.Error;
             System.Version newVersion = null;
@@ -183,7 +148,7 @@ namespace Ares.Online
                 MessageBox.Show(parent, String.Format(StringResources.DownloadError, result.Error.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            DoDownloadSetup(parent, result.Result, main, false);
+            DoDownloadSetup(parent, result.Result, false);
         }
 
         private static void NewsDownloaded(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool manual)
@@ -248,7 +213,7 @@ namespace Ares.Online
             }
         }
 
-        private static void ChangeLogDownloaded(System.Net.DownloadStringCompletedEventArgs result, Form parent, String version, bool mainProgram)
+        private static void ChangeLogDownloaded(System.Net.DownloadStringCompletedEventArgs result, Form parent, String version)
         {
             if (result.Cancelled)
                 return;
@@ -257,7 +222,7 @@ namespace Ares.Online
             DialogResult res = dialog.ShowDialog(parent);
             if (res == DialogResult.OK)
             {
-                DownloadSetup(parent, version, mainProgram);
+                DownloadSetup(parent, version);
             }
         }
 
@@ -266,17 +231,7 @@ namespace Ares.Online
             return "http://aresrpg.sourceforge.net/";
         }
         
-        private static void VersionDownloadedMain(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose)
-        {
-            VersionDownloaded(result, parent, verbose, true);
-        }
-
-        private static void VersionDownloadedPlugin(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose)
-        {
-            VersionDownloaded(result, parent, verbose, false);
-        }
-        
-        private static void VersionDownloaded(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose, bool mainProgram)
+        private static void VersionDownloaded(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose)
         {
             Exception ex = result.Error;
             System.Version newVersion = null;
@@ -308,14 +263,11 @@ namespace Ares.Online
                 {
                     String url = GetUrlBase() + StringResources.ChangeLogFile;
                     FileDownloader<String> downloader = new FileDownloader<String>(parent, result.Result, true);
-                    if (mainProgram)
-                        downloader.Download(url, StringResources.GettingChangeLog, ChangeLogDownloadedMain);
-                    else
-                        downloader.Download(url, StringResources.GettingChangeLog, ChangeLogDownloadedPlugin);
+                    downloader.Download(url, StringResources.GettingChangeLog, ChangeLogDownloaded);
                 }
                 else
                 {
-                    DownloadSetup(parent, result.Result, mainProgram);
+                    DownloadSetup(parent, result.Result);
                 }
             }
             else if (verbose && !result.Cancelled)
