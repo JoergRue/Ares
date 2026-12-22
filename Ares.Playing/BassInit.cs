@@ -1,4 +1,4 @@
-﻿/*
+/*
  Copyright (c) 2015 [Joerg Ruedenauer]
  
  This file is part of Ares.
@@ -21,10 +21,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using ManagedBass;
 
 namespace Ares.Playing
 {
-    [Serializable]
     public class BassInitException : Exception
     {
         public BassInitException(String message)
@@ -34,11 +34,6 @@ namespace Ares.Playing
 
         public BassInitException(String message, Exception inner)
             : base(message, inner)
-        {
-        }
-
-        private BassInitException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
-            : base(info, context)
         {
         }
     }
@@ -51,19 +46,19 @@ namespace Ares.Playing
 
         private static String GetBassInitErrorMessage()
         {
-            switch (Un4seen.Bass.Bass.BASS_ErrorGetCode())
+            switch (Bass.LastError)
             {
-                case Un4seen.Bass.BASSError.BASS_ERROR_DEVICE:
+                case Errors.Device:
                     return StringResources.BassDeviceInvalid;
-                case Un4seen.Bass.BASSError.BASS_ERROR_ALREADY:
+                case Errors.Already:
                     return StringResources.BassDeviceAlready;
-                case Un4seen.Bass.BASSError.BASS_ERROR_DRIVER:
+                case Errors.Driver:
                     return StringResources.BassDeviceDriver;
-                case Un4seen.Bass.BASSError.BASS_ERROR_FORMAT:
+                case Errors.SampleFormat:
                     return StringResources.BassDeviceFormat;
-                case Un4seen.Bass.BASSError.BASS_ERROR_MEM:
+                case Errors.Memory:
                     return StringResources.BassNoMem;
-                case Un4seen.Bass.BASSError.BASS_ERROR_NO3D:
+                case Errors.No3D:
                     return StringResources.BassNo3D;
                 default:
                     return StringResources.BassUnknown;
@@ -72,44 +67,37 @@ namespace Ares.Playing
 
         private static String MakeBassInitErrorMessage()
         {
-            int device = Un4seen.Bass.Bass.BASS_GetDevice();
-            if (device != -1)
+            String errorMessage = GetBassInitErrorMessage();
+            int device = Bass.CurrentDevice;
+            DeviceInfo deviceInfo;
+            if (device != -1 && Bass.GetDeviceInfo(device, out deviceInfo))
             {
-                Un4seen.Bass.BASS_DEVICEINFO deviceInfo = Un4seen.Bass.Bass.BASS_GetDeviceInfo(device);
-                if (deviceInfo != null)
-                {
-                    String deviceStr = String.Format(StringResources.BassDeviceInfo, deviceInfo.name,
-                        deviceInfo.driver != null ? deviceInfo.driver : StringResources.NoDeviceDriver,
-                        deviceInfo.IsEnabled ? StringResources.DeviceEnabled : StringResources.DeviceDisabled);
-                    return String.Format(StringResources.BassInitFail, GetBassInitErrorMessage(), deviceStr);
-                }
+                String deviceStr = String.Format(StringResources.BassDeviceInfo, deviceInfo.Name,
+                    deviceInfo.Driver != null ? deviceInfo.Driver : StringResources.NoDeviceDriver,
+                    deviceInfo.IsEnabled ? StringResources.DeviceEnabled : StringResources.DeviceDisabled);
+                return String.Format(StringResources.BassInitFail, errorMessage, deviceStr);
             }
-            return String.Format(StringResources.BassInitFail, GetBassInitErrorMessage(), StringResources.NoDevice);
+            return String.Format(StringResources.BassInitFail, errorMessage, StringResources.NoDevice);
         }
 
-        private static bool IsLinux
-        {
-            get
-            {
-                int p = (int)Environment.OSVersion.Platform;
-                return (p == 4) || (p == 6) || (p == 128);
-            }
-        }
-
-		private bool LoadBassPlugin(String pluginName, String exePath, out int pluginHandle)
+		private static bool LoadBassPlugin(String pluginName, out int pluginHandle)
 		{
 			#if ANDROID
 			Java.Lang.JavaSystem.LoadLibrary(pluginName);
 			String libName = "lib" + pluginName + ".so";
 			#else
-			String libName = IsLinux ? exePath + "/lib" + pluginName + ".so" : pluginName + ".dll";
-			if (IsLinux && !System.IO.File.Exists(libName))
+			// Native libraries are copied next to the application (see Directory.Build.targets).
+			String fileName = OperatingSystem.IsWindows() ? pluginName + ".dll"
+				: OperatingSystem.IsMacOS() ? "lib" + pluginName + ".dylib"
+				: "lib" + pluginName + ".so";
+			String libName = System.IO.Path.Combine(AppContext.BaseDirectory, fileName);
+			if (!System.IO.File.Exists(libName))
 			{
 				pluginHandle = 0;
 				return false;
 			}
 			#endif
-			pluginHandle = Un4seen.Bass.Bass.BASS_PluginLoad(libName);
+			pluginHandle = Bass.PluginLoad(libName);
 			return true;
 		}
 
@@ -117,52 +105,59 @@ namespace Ares.Playing
         {
             try 
             {
-                BassRegistration.Registration.RegisterBass();
-#if !MONO
-                if (!Un4seen.Bass.Bass.LoadMe())
-                {
-                    throw new BassInitException(StringResources.BassLoadFail);
-                }
-#endif
-                if (!Un4seen.Bass.Bass.BASS_Init(deviceIndex, 44100, Un4seen.Bass.BASSInit.BASS_DEVICE_DEFAULT, IntPtr.Zero))
+                if (!Bass.Init(deviceIndex, 44100, DeviceInitFlags.Default, IntPtr.Zero, IntPtr.Zero))
                 {
                     throw new BassInitException(MakeBassInitErrorMessage());
                 }
 
-                Un4seen.Bass.Bass.BASS_SetConfig(Un4seen.Bass.BASSConfig.BASS_CONFIG_NET_PLAYLIST, 1);
+                Bass.Configure(Configuration.NetPlaylist, 1);
 
-#if !MONO
-                if (!Un4seen.Bass.AddOn.Fx.BassFx.LoadMe())
-                {
-                    throw new BassInitException(StringResources.BassFxLoadFail);
-                }
-#endif
 				#if ANDROID
 				Java.Lang.JavaSystem.LoadLibrary("bass_fx");
 				#endif
-				string exepath = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-				LoadBassPlugin("bassflac", exepath, out bassPlugin1);
-                if (bassPlugin1 == 0 && Un4seen.Bass.Bass.BASS_ErrorGetCode() != Un4seen.Bass.BASSError.BASS_ERROR_ALREADY)
+                // Querying the version loads bass_fx, which registers its effects with BASS.
+                try
+                {
+                    GC.KeepAlive(ManagedBass.Fx.BassFx.Version);
+                }
+                catch (DllNotFoundException)
+                {
+                    throw new BassInitException(StringResources.BassFxLoadFail);
+                }
+
+				bool pluginExists = LoadBassPlugin("bassflac", out bassPlugin1);
+                if (bassPlugin1 == 0 && (!pluginExists || Bass.LastError != Errors.Already))
                 {
                     warningHandler(StringResources.BassFlacLoadFail);
                 }
 
-				bool pluginExists = LoadBassPlugin("bass_aac", exepath, out bassPlugin2);
-                if (pluginExists && bassPlugin2 == 0 && Un4seen.Bass.Bass.BASS_ErrorGetCode() != Un4seen.Bass.BASSError.BASS_ERROR_ALREADY)
+				// Optional plugin (on Windows, BASS can also decode AAC through the OS codecs).
+				pluginExists = LoadBassPlugin("bass_aac", out bassPlugin2);
+                if (pluginExists && bassPlugin2 == 0 && Bass.LastError != Errors.Already)
                 {
                     warningHandler(StringResources.BassAacLoadFail);
                 }
-				LoadBassPlugin("bassopus", exepath, out bassPlugin3);
-                if (bassPlugin3 == 0 && Un4seen.Bass.Bass.BASS_ErrorGetCode() != Un4seen.Bass.BASSError.BASS_ERROR_ALREADY)
+
+				pluginExists = LoadBassPlugin("bassopus", out bassPlugin3);
+                if (bassPlugin3 == 0 && (!pluginExists || Bass.LastError != Errors.Already))
                 {
                     warningHandler(StringResources.BassOpusLoadFail);
                 }
             }
+            catch (BassInitException)
+            {
+                throw;
+            }
+            catch (DllNotFoundException ex)
+            {
+                throw new BassInitException(StringResources.BassLoadFail, ex);
+            }
             catch (Exception ex)
             {
+                // e.g. DllNotFoundException if the native BASS library is missing
                 throw new BassInitException(String.Format(StringResources.BassInitFail,
                                               ex.Message + "(" + ex.GetType().FullName + ")",
-                                              ex.StackTrace));
+                                              ex.StackTrace), ex);
             }
         }
 
@@ -176,10 +171,11 @@ namespace Ares.Playing
         {
             var result = new List<OutputDevice>();
             result.Add(new OutputDevice() { Index = -1, Name = StringResources.Default });
-            var infos = Un4seen.Bass.Bass.BASS_GetDeviceInfos();
-            for (int i = 1; i < infos.Length; ++i)
+            // device 0 is the "no sound" device
+            DeviceInfo info;
+            for (int i = 1; Bass.GetDeviceInfo(i, out info); ++i)
             {
-                result.Add(new OutputDevice() { Index = i, Name = infos[i].name });
+                result.Add(new OutputDevice() { Index = i, Name = info.Name });
             }
             return result;
         }
@@ -188,15 +184,15 @@ namespace Ares.Playing
         {
             try
             { 
-                Un4seen.Bass.Bass.BASS_Free();
-                if (!Un4seen.Bass.Bass.BASS_Init(newDevice, 44100, Un4seen.Bass.BASSInit.BASS_DEVICE_DEFAULT, IntPtr.Zero))
+                Bass.Free();
+                if (!Bass.Init(newDevice, 44100, DeviceInitFlags.Default, IntPtr.Zero, IntPtr.Zero))
                 {
                     throw new BassInitException(MakeBassInitErrorMessage());
                 }
             }
             catch (Exception ex)
             {
-                Un4seen.Bass.Bass.BASS_Init(-1, 44100, Un4seen.Bass.BASSInit.BASS_DEVICE_DEFAULT, IntPtr.Zero);
+                Bass.Init(-1, 44100, DeviceInitFlags.Default, IntPtr.Zero, IntPtr.Zero);
                 throw new BassInitException(String.Format(StringResources.BassInitFail,
                                               ex.Message + "(" + ex.GetType().FullName + ")",
                                               ex.StackTrace));
@@ -206,12 +202,12 @@ namespace Ares.Playing
         public void Dispose()
         {
             if (bassPlugin1 != 0)
-                Un4seen.Bass.Bass.BASS_PluginFree(bassPlugin1);
+                Bass.PluginFree(bassPlugin1);
             if (bassPlugin2 != 0)
-                Un4seen.Bass.Bass.BASS_PluginFree(bassPlugin2);
+                Bass.PluginFree(bassPlugin2);
             if (bassPlugin3 != 0)
-                Un4seen.Bass.Bass.BASS_PluginFree(bassPlugin3);
-            Un4seen.Bass.Bass.BASS_Free();
+                Bass.PluginFree(bassPlugin3);
+            Bass.Free();
         }
     }
 }

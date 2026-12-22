@@ -1,0 +1,36 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="Ares.Data/Ares.Data.csproj" />
+    <Project Path="Ares.Ipc/Ares.Ipc.csproj" />
+    <Project Path="Ares.ModelChecks/Ares.ModelInfo.csproj" />
+    <Project Path="Ares.Playing/Ares.Playing.csproj" />
+    <Project Path="Ares.Settings/Ares.Settings.csproj" />
+    <Project Path="Ares.Tags/Ares.Tags.csproj" />
+  </Folder>
+  <Folder Name="/Player/">
+    <Project Path="Ares.CmdLinePlayer/Ares.CmdLinePlayer.csproj" />
+    <Project Path="Ares.Player/Ares.Player.csproj" />
+    <Project Path="Ares.Players/Ares.Players.csproj" />
+    <Project Path="Ares.WinSecurity/Ares.WinSecurity.csproj" />
+  </Folder>
+  <Folder Name="/Editor/">
+    <Project Path="Ares.AudioSource/Ares.AudioSource.csproj" />
+    <Project Path="Ares.Editor/Ares.Editor.csproj" />
+    <Project Path="Ares.Editor.Actions/Ares.Editor.Actions.csproj" />
+    <Project Path="Ares.Editor.Controls/Ares.Editor.Controls.csproj" />
+    <Project Path="Ares.TagsImport/Ares.TagsImport.csproj" />
+  </Folder>
+  <Folder Name="/Editor/Plugins/">
+    <Project Path="Ares.AudioSource.Freesound/Ares.AudioSource.Freesound.csproj" />
+    <Project Path="Ares.AudioSource.Test/Ares.AudioSource.Test.csproj" />
+  </Folder>
+  <Folder Name="/GUI/">
+    <Project Path="Ares.CommonGUI/Ares.CommonGUI.csproj" />
+    <Project Path="Ares.Online/Ares.Online.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Ares.GlobalDbImportTest/Ares.GlobalDbImportTest.csproj" />
+    <Project Path="Ares.GlobalDbUploadTest/Ares.GlobalDbUploadTest.csproj" />
+    <Project Path="Ares.TagsImportTest/Ares.TagsImportTest.csproj" />
+  </Folder>
+</Solution>

@@ -1,4 +1,4 @@
-﻿/*
+/*
  Copyright (c) 2015 [Joerg Ruedenauer]
  
  This file is part of Ares.
@@ -17,7 +17,6 @@
  along with Ares; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
-using NetFwTypeLib;
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -144,7 +143,7 @@ namespace Ares.WinSecurity
                 try
                 {
                     Type fwManagerType = Type.GetTypeFromProgID("HNetCfg.FwMgr");
-                    INetFwMgr fwManager = (INetFwMgr)Activator.CreateInstance(fwManagerType);
+                    dynamic fwManager = Activator.CreateInstance(fwManagerType);
                     return fwManager.LocalPolicy.CurrentProfile.FirewallEnabled;
                 }
                 catch (Exception)
@@ -154,16 +153,21 @@ namespace Ares.WinSecurity
             }
         }
 
-        private static INetFwPolicy2 GetFirewallPolicy()
+        // Windows Firewall COM API (NetFwTypeLib), used late-bound: COM type library
+        // references cannot be built with the .NET SDK outside Windows.
+        private const int NET_FW_IP_PROTOCOL_TCP = 6;
+        private const int NET_FW_RULE_DIR_IN = 1;
+        private const int NET_FW_ACTION_ALLOW = 1;
+
+        private static dynamic GetFirewallPolicy()
         {
             Type fwPolicyType = Type.GetTypeFromProgID("HNetCfg.FwPolicy2");
-            INetFwPolicy2 firewallPolicy = (INetFwPolicy2)Activator.CreateInstance(fwPolicyType);
-            return firewallPolicy;
+            return Activator.CreateInstance(fwPolicyType);
         }
 
-        private static INetFwRule FindFirewallRule(INetFwPolicy2 firewallPolicy, String ruleName)
+        private static dynamic FindFirewallRule(dynamic firewallPolicy, String ruleName)
         {
-            foreach (INetFwRule rule in firewallPolicy.Rules)
+            foreach (dynamic rule in firewallPolicy.Rules)
             {
                 if (rule.Name == ruleName)
                     return rule;
@@ -175,8 +179,8 @@ namespace Ares.WinSecurity
         {
             try
             {
-                INetFwPolicy2 firewallPolicy = GetFirewallPolicy();
-                INetFwRule fwRule = FindFirewallRule(firewallPolicy, ruleName);
+                dynamic firewallPolicy = GetFirewallPolicy();
+                dynamic fwRule = FindFirewallRule(firewallPolicy, ruleName);
                 if (fwRule != null)
                 {
                     firewallPolicy.Rules.Remove(ruleName);
@@ -192,8 +196,8 @@ namespace Ares.WinSecurity
         {
             try
             {
-                INetFwPolicy2 firewallPolicy = GetFirewallPolicy();
-                INetFwRule fwRule = FindFirewallRule(firewallPolicy, ruleName);
+                dynamic firewallPolicy = GetFirewallPolicy();
+                dynamic fwRule = FindFirewallRule(firewallPolicy, ruleName);
                 if (fwRule != null)
                 {
                     fwRule.LocalPorts = newPort.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -201,13 +205,13 @@ namespace Ares.WinSecurity
                 else
                 {
                     Type fwRuleType = Type.GetTypeFromProgID("HNetCfg.FWRule");
-                    fwRule = (INetFwRule)Activator.CreateInstance(fwRuleType);
+                    fwRule = Activator.CreateInstance(fwRuleType);
                     fwRule.Name = ruleName;
                     fwRule.Description = "Allow TCP Port for Web Controller access to Ares Player";
-                    fwRule.Protocol = (int)NET_FW_IP_PROTOCOL_.NET_FW_IP_PROTOCOL_TCP;
+                    fwRule.Protocol = NET_FW_IP_PROTOCOL_TCP;
                     fwRule.LocalPorts = newPort.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                    fwRule.Direction = NET_FW_RULE_DIRECTION_.NET_FW_RULE_DIR_IN;
-                    fwRule.Action = NET_FW_ACTION_.NET_FW_ACTION_ALLOW;
+                    fwRule.Direction = NET_FW_RULE_DIR_IN;
+                    fwRule.Action = NET_FW_ACTION_ALLOW;
                     fwRule.Enabled = true;
                     firewallPolicy.Rules.Add(fwRule);
                 }

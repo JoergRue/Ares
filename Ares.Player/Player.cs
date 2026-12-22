@@ -35,9 +35,7 @@ namespace Ares.Player
 {
 	public partial class Player : Ares.CommonGUI.InvokableForm, INetworkClient
     {
-#if !MONO
         private Ares.Ipc.ApplicationInstance m_Instance;
-#endif
 
         private INetworks m_Network;
 
@@ -46,9 +44,7 @@ namespace Ares.Player
         private bool m_HideToTray = false;
         private bool m_FirstShow = true;
 
-#if !MONO
         private readonly MouseKeyboardActivityMonitor.KeyboardHookListener m_KeyboardHookManager;
-#endif
 
         public Player(Ares.Playing.BassInit init)
         {
@@ -63,7 +59,6 @@ namespace Ares.Player
                 m_HideToTray = true;
                 projectName = Environment.GetCommandLineArgs().Length > 3 ? Environment.GetCommandLineArgs()[3] : String.Empty;
             }
-#if !MONO
             if (String.IsNullOrEmpty(projectName))
             {
                 m_Instance = Ares.Ipc.ApplicationInstance.CreateOrActivate("Ares.Player");
@@ -76,33 +71,25 @@ namespace Ares.Player
             {
                 throw new Ares.Ipc.ApplicationAlreadyStartedException();
             }
-#endif
-#if !MONO
             m_KeyboardHookManager = new MouseKeyboardActivityMonitor.KeyboardHookListener(new MouseKeyboardActivityMonitor.WinApi.AppHooker());
             m_KeyboardHookManager.Enabled = true;
             m_KeyboardHookManager.KeyDown += new KeyEventHandler(m_KeyboardHookManager_KeyDown);
-#endif
             InitializeComponent();
             if (!m_HideToTray)
             {
                 notifyIcon.Visible = false;
             }
-#if !MONO
             else
             {
                 Visible = false;
                 WindowState = FormWindowState.Minimized;
             }
-#endif
-#if !MONO
             m_Instance.SetWindowHandle(Handle);
             m_Instance.ProjectOpenAction = (projectName2, projectPath) => OpenProjectFromRequest(projectName2, projectPath);
-#endif
             PrepareModelChecks();
             m_PlayingControl = new PlayingControl();
         }
 
-#if !MONO
         void m_KeyboardHookManager_KeyDown(object sender, KeyEventArgs e)
         {
             if (!tagFadeUpDown.ContainsFocus)
@@ -110,7 +97,6 @@ namespace Ares.Player
                 m_PlayingControl.KeyReceived(GetPlayersKey(e.KeyData));
             }
         }
-#endif
 
         private void MessageReceived(Ares.Players.Message m)
         {
@@ -193,9 +179,7 @@ namespace Ares.Player
         private void ShowSettingsDialog(int pageIndex)
         {
             StopAllPlaying();
-#if !MONO
             m_KeyboardHookManager.Enabled = false; 
-#endif
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             Ares.CommonGUI.SettingsDialog dialog = new Ares.CommonGUI.SettingsDialog(Ares.Settings.Settings.Instance, m_BasicSettings);
             dialog.AddPage(new NetworkPageHost());
@@ -226,9 +210,7 @@ namespace Ares.Player
                     UpdateClientState();
                 }
             }
-#if !MONO
             m_KeyboardHookManager.Enabled = true;
-#endif
         }
 
         private void SetOutputDevice()
@@ -321,9 +303,7 @@ namespace Ares.Player
                 Ares.Data.DataModule.ProjectManager.UnloadProject(m_Project);
                 m_Project = null;
                 m_TagLanguageId = Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
-#if !MONO
                 m_Instance.SetLoadedProject("-");
-#endif
             }
             try
             {
@@ -360,9 +340,7 @@ namespace Ares.Player
             {
                 fileSystemWatcher1.Path = System.IO.Path.GetDirectoryName(m_Project.FileName);
             }
-#if !MONO
             m_Instance.SetLoadedProject(filePath);
-#endif
             if (m_Network != null)
             {
                 m_Network.InformClientOfProject(m_Project);
@@ -756,13 +734,6 @@ namespace Ares.Player
 
         protected override bool ProcessCmdKey(ref System.Windows.Forms.Message msg, System.Windows.Forms.Keys keyData)
         {
-#if MONO
-            const int WM_KEYDOWN = 0x100;
-            if (msg.Msg == WM_KEYDOWN && !tagFadeUpDown.ContainsFocus)
-            {
-                return m_PlayingControl.KeyReceived(GetPlayersKey(keyData));
-            }
-#endif
             if (keyData == (System.Windows.Forms.Keys.F4 | System.Windows.Forms.Keys.Alt))
             {
                 StopAllPlaying();
@@ -1005,9 +976,7 @@ namespace Ares.Player
                 m_Network.Shutdown();
             }
             m_PlayingControl.Dispose();
-#if !MONO
             m_KeyboardHookManager.Dispose();
-#endif
             WriteSettings();
             Settings.Settings.Instance.Shutdown();
         }
@@ -1057,17 +1026,13 @@ namespace Ares.Player
             {
                 SettingsChanged(true);
             }
-#if !MONO
             Ares.Settings.Settings.Instance.SettingsChanged += new EventHandler<Settings.Settings.SettingsEventArgs>(SettingsChanged);
-#endif
         }
 		
-#if !MONO
         void SettingsChanged(object sender, Settings.Settings.SettingsEventArgs e)
         {
             SettingsChanged(e.FundamentalChange);
         }
-#endif
 
         private void UpdateClientState()
         {
@@ -1204,7 +1169,6 @@ namespace Ares.Player
 
         private void StartEditor()
         {
-#if !MONO
             String appDir = System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath);
             String commandLine = System.IO.Path.Combine(appDir, "Ares.Editor.exe");
             try
@@ -1216,7 +1180,6 @@ namespace Ares.Player
             {
                 MessageBox.Show(this, String.Format(StringResources.EditorStartError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-#endif
         }
 
         private void stopButton_Click(object sender, EventArgs e)
@@ -1424,16 +1387,11 @@ namespace Ares.Player
             m_BasicSettings = new BasicSettings();
             ReadSettings();
             showKeysMenuItem.Checked = Settings.Settings.Instance.ShowKeysInButtons;
-#if !MONO
             globalKeyHookItem.Checked = Settings.Settings.Instance.GlobalKeyHook;
             if (Settings.Settings.Instance.GlobalKeyHook)
             {
                 m_KeyboardHookManager.Replace(new MouseKeyboardActivityMonitor.WinApi.GlobalHooker());
             }
-#else
-            globalKeyHookItem.Checked = false;
-            globalKeyHookItem.Enabled = false;
-#endif
             Messages.Instance.MessageReceived += new MessageReceivedHandler(MessageReceived);
             int argIndex = 1;
             String projectName = Environment.GetCommandLineArgs().Length > argIndex ? Environment.GetCommandLineArgs()[argIndex] : String.Empty;
@@ -1500,10 +1458,6 @@ namespace Ares.Player
                 projectNameLabel.Text = m_Project != null ? m_Project.Title : StringResources.NoOpenedProject;
                 this.Text = String.Format(StringResources.AresPlayer, projectNameLabel.Text);
             }
-#if MONO
-			editorButton.Enabled = false;
-			startEditorToolStripMenuItem.Enabled = false;
-#endif
             m_Network = new Networks(this, Settings.Settings.Instance.UseLegacyNetwork, Settings.Settings.Instance.UseWebNetwork);
             m_Network.InitConnectionData();
             if (Settings.Settings.Instance.UseWebNetwork || Settings.Settings.Instance.UseLegacyNetwork)
@@ -1543,12 +1497,10 @@ namespace Ares.Player
 
         private void Player_Resize(object sender, EventArgs e)
         {
-#if !MONO
             if (m_HideToTray && WindowState == FormWindowState.Minimized)
             {
                 Hide();
             }
-#endif
         }
 
         private void Player_Shown(object sender, EventArgs e)
@@ -1714,7 +1666,6 @@ namespace Ares.Player
 
         private void globalKeyHookItem_CheckedChanged(object sender, EventArgs e)
         {
-#if !MONO
             Settings.Settings.Instance.GlobalKeyHook = globalKeyHookItem.Checked;
             Settings.Settings.Instance.Commit();
             MouseKeyboardActivityMonitor.WinApi.Hooker hook;
@@ -1729,7 +1680,6 @@ namespace Ares.Player
             }
 
             m_KeyboardHookManager.Replace(hook);
-#endif
             
         }
 

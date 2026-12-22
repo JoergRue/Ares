@@ -81,7 +81,7 @@ namespace Ares.GlobalDbImportTest
                                 var exportedData = globalDb.GlobalDBInterface.ExportDataForFiles(files2, out nrOfFoundFiles);
                                 globalDb.FilesInterface.CloseDatabase();
                                 writer.WriteLine("Tags found for " + nrOfFoundFiles + " files.");
-                                fileInterface.ImportDataFromGlobalDB(exportedData, writer);
+                                fileInterface.ImportDataFromGlobalDB(exportedData, null, writer);
                                 writer.Flush();
                                 writer.Close();
                                 System.Console.WriteLine("Import from global DB finished.");

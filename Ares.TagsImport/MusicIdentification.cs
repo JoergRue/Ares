@@ -27,7 +27,8 @@ using System.Xml;
 using System.Threading;
 using System.Threading.Tasks;
 
-using Un4seen.Bass;
+using ManagedBass;
+using ManagedBass.Mix;
 
 namespace Ares.TagsImport
 {
@@ -200,22 +201,22 @@ namespace Ares.TagsImport
                 {
                     if ((query & (ARTIST | ALBUM | TITLE)) != 0)
                     {
-                        Un4seen.Bass.AddOn.Tags.TAG_INFO tag = Un4seen.Bass.AddOn.Tags.BassTags.BASS_TAG_GetFromFile(fileName, true, true);
+                        Ares.ModelInfo.AudioFileTags tag = Ares.ModelInfo.AudioFileTags.Read(fileName, true, true);
                         if (tag != null)
                         {
-                            if (!String.IsNullOrEmpty(tag.artist) && ((query & ARTIST) != 0))
+                            if (!String.IsNullOrEmpty(tag.Artist) && ((query & ARTIST) != 0))
                             {
-                                data.Artist = tag.artist;
+                                data.Artist = tag.Artist;
                                 query &= ~ARTIST;
                             }
-                            if (!String.IsNullOrEmpty(tag.album) && ((query & ALBUM) != 0))
+                            if (!String.IsNullOrEmpty(tag.Album) && ((query & ALBUM) != 0))
                             {
-                                data.Album = tag.album;
+                                data.Album = tag.Album;
                                 query &= ~ALBUM;
                             }
-                            if (!String.IsNullOrEmpty(tag.title) && ((query & TITLE) != 0))
+                            if (!String.IsNullOrEmpty(tag.Title) && ((query & TITLE) != 0))
                             {
-                                data.Title = tag.title;
+                                data.Title = tag.Title;
                                 // API always returns a title
                                 // try to get a better title through MusicBrainz if it must be queried anyway
                                 if ((query & (ARTIST | ALBUM)) == 0)
@@ -324,25 +325,48 @@ namespace Ares.TagsImport
     {
         public static readonly Int32 CHROMAPRINT_ALGORITHM_DEFAULT = 1;
 
-        [DllImport("chromaprint.dll", CallingConvention = CallingConvention.Cdecl)]
+        private static int s_ResolverRegistered;
+
+        /// <summary>
+        /// Linux distributions usually ship only the versioned libchromaprint.so.1;
+        /// load that if the unversioned name is not found.
+        /// </summary>
+        public static void EnsureResolver()
+        {
+            if (System.Threading.Interlocked.Exchange(ref s_ResolverRegistered, 1) != 0)
+                return;
+            NativeLibrary.SetDllImportResolver(typeof(ChromaPrintDll).Assembly, (name, assembly, searchPath) =>
+            {
+                if (name != "chromaprint")
+                    return IntPtr.Zero;
+                IntPtr handle;
+                if (NativeLibrary.TryLoad(name, assembly, searchPath, out handle))
+                    return handle;
+                if (!OperatingSystem.IsWindows() && NativeLibrary.TryLoad("libchromaprint.so.1", assembly, searchPath, out handle))
+                    return handle;
+                return IntPtr.Zero;
+            });
+        }
+
+        [DllImport("chromaprint", CallingConvention = CallingConvention.Cdecl)]
         public static extern IntPtr chromaprint_new(Int32 algorithm);
 
-        [DllImport("chromaprint.dll", CallingConvention = CallingConvention.Cdecl)]
+        [DllImport("chromaprint", CallingConvention = CallingConvention.Cdecl)]
         public static extern void chromaprint_free(IntPtr context);
 
-        [DllImport("chromaprint.dll", CallingConvention = CallingConvention.Cdecl)]
+        [DllImport("chromaprint", CallingConvention = CallingConvention.Cdecl)]
         public static extern Int32 chromaprint_start(IntPtr context, Int32 sampleRate, Int32 numChannels);
 
-        [DllImport("chromaprint.dll", CallingConvention = CallingConvention.Cdecl)]
+        [DllImport("chromaprint", CallingConvention = CallingConvention.Cdecl)]
         public static extern Int32 chromaprint_feed(IntPtr context, System.Int16[] data, Int32 size);
 
-        [DllImport("chromaprint.dll", CallingConvention = CallingConvention.Cdecl)]
+        [DllImport("chromaprint", CallingConvention = CallingConvention.Cdecl)]
         public static extern Int32 chromaprint_finish(IntPtr context);
 
-        [DllImport("chromaprint.dll", CallingConvention = CallingConvention.Cdecl)]
+        [DllImport("chromaprint", CallingConvention = CallingConvention.Cdecl)]
         public static extern Int32 chromaprint_get_fingerprint(IntPtr context, IntPtr[] fingerPrint);
 
-        [DllImport("chromaprint.dll", CallingConvention = CallingConvention.Cdecl)]
+        [DllImport("chromaprint", CallingConvention = CallingConvention.Cdecl)]
         public static extern void chromaprint_dealloc(IntPtr ptr);
     }
 
@@ -350,6 +374,7 @@ namespace Ares.TagsImport
     {
         public static String CalculateChromaprintCode(Int16[] pcm)
         {
+            ChromaPrintDll.EnsureResolver();
             IntPtr context = ChromaPrintDll.chromaprint_new(ChromaPrintDll.CHROMAPRINT_ALGORITHM_DEFAULT);
             if (context == IntPtr.Zero)
                 return String.Empty;
@@ -390,25 +415,25 @@ namespace Ares.TagsImport
         public static System.Int16[] ExtractPcm(String file, out double seconds)
         {
             seconds = 0;
-            int handle = Bass.BASS_StreamCreateFile(file, 0, 0, BASSFlag.BASS_STREAM_DECODE | BASSFlag.BASS_SAMPLE_MONO | BASSFlag.BASS_STREAM_PRESCAN);
+            int handle = Bass.CreateStream(file, 0, 0, BassFlags.Decode | BassFlags.Mono | BassFlags.Prescan);
             if (handle == 0)
             {
-                BASSError error = Bass.BASS_ErrorGetCode();
+                Errors error = Bass.LastError;
                 // System.Console.WriteLine("ERROR: " + error);
                 return null;
             }
-            long length = Bass.BASS_ChannelGetLength(handle);
-            seconds = Bass.BASS_ChannelBytes2Seconds(handle, length);
-            int mixHandle = Un4seen.Bass.AddOn.Mix.BassMix.BASS_Mixer_StreamCreate(22050, 1, BASSFlag.BASS_STREAM_DECODE);
+            long length = Bass.ChannelGetLength(handle);
+            seconds = Bass.ChannelBytes2Seconds(handle, length);
+            int mixHandle = BassMix.CreateMixerStream(22050, 1, BassFlags.Decode);
             if (mixHandle == 0)
             {
-                BASSError error = Bass.BASS_ErrorGetCode();
+                Errors error = Bass.LastError;
                 // System.Console.WriteLine("ERROR: " + error);
                 return null;
             }
-            if (!Un4seen.Bass.AddOn.Mix.BassMix.BASS_Mixer_StreamAddChannel(mixHandle, handle, BASSFlag.BASS_DEFAULT))
+            if (!BassMix.MixerAddChannel(mixHandle, handle, BassFlags.Default))
             {
-                BASSError error = Bass.BASS_ErrorGetCode();
+                Errors error = Bass.LastError;
                 // System.Console.WriteLine("ERROR: " + error);
                 return null;
             }
@@ -416,11 +441,11 @@ namespace Ares.TagsImport
             while (true)
             {
                 Int16[] buffer = new Int16[512];
-                int num = Bass.BASS_ChannelGetData(mixHandle, buffer, buffer.Length * 2);
+                int num = Bass.ChannelGetData(mixHandle, buffer, buffer.Length * 2);
                 if (num == -1)
                 {
-                    BASSError error = Bass.BASS_ErrorGetCode();
-                    Bass.BASS_StreamFree(handle);
+                    Errors error = Bass.LastError;
+                    Bass.StreamFree(handle);
                     // System.Console.WriteLine("ERROR: " + error);
                     return null;
                 }
@@ -434,7 +459,7 @@ namespace Ares.TagsImport
                 if (num < buffer.Length * 2)
                     break;
             }
-            Bass.BASS_StreamFree(handle);
+            Bass.StreamFree(handle);
             try
             {
                 return data.ToArray();
@@ -471,7 +496,7 @@ namespace Ares.TagsImport
 
     class AcoustAPI : IDisposable
     {
-        private const String baseUrl = "http://api.acoustid.org";
+        private const String baseUrl = "https://api.acoustid.org";
         private readonly String apiKey = "DBnkLPC9";
 
         private RateGate m_RateGate;
@@ -486,29 +511,37 @@ namespace Ares.TagsImport
             m_RateGate.Dispose();
         }
 
-        private T Execute<T>(RestSharp.RestRequest request) where T : new()
+        private static readonly System.Text.Json.JsonSerializerOptions s_JsonOptions =
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+        private T Post<T>(String path, Dictionary<String, String> parameters)
         {
-            var client = new RestSharp.RestClient();
-            client.BaseUrl = baseUrl;
-            request.AddParameter("client", apiKey);
+            parameters["client"] = apiKey;
             m_RateGate.WaitToProceed();
-            var response = client.Execute<T>(request);
-            m_RateGate.ResetTimeToProceed();
-            if (response.ErrorException != null)
+            try
             {
-                throw response.ErrorException;
+                using (var content = new System.Net.Http.FormUrlEncodedContent(parameters))
+                using (var response = HttpClients.Shared.PostAsync(baseUrl + path, content).GetAwaiter().GetResult())
+                {
+                    response.EnsureSuccessStatusCode();
+                    String json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                    return System.Text.Json.JsonSerializer.Deserialize<T>(json, s_JsonOptions);
+                }
             }
-            return response.Data;
+            finally
+            {
+                m_RateGate.ResetTimeToProceed();
+            }
         }
 
         public AcoustIdInfo IdentifySong(String chromaprintCode, double seconds)
         {
-            var request = new RestSharp.RestRequest("/v2/lookup", RestSharp.Method.POST);
-            request.AddParameter("duration", "" + (int)seconds);
-            request.AddParameter("fingerprint", chromaprintCode);
-            request.AddParameter("meta", "recordingids");
+            var parameters = new Dictionary<String, String>();
+            parameters["duration"] = ((int)seconds).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            parameters["fingerprint"] = chromaprintCode;
+            parameters["meta"] = "recordingids";
 
-            var result = Execute<Acoust.AcoustResponse>(request);
+            var result = Post<Acoust.AcoustResponse>("/v2/lookup", parameters);
             if (result != null && result.Results != null && result.Results.Count > 0)
             {
                 String acoustId = result.Results[0].Id;
@@ -522,9 +555,15 @@ namespace Ares.TagsImport
         }
     }
 
+    static class HttpClients
+    {
+        /// <summary>One HttpClient for the whole process, as recommended.</summary>
+        public static readonly System.Net.Http.HttpClient Shared = new System.Net.Http.HttpClient() { Timeout = TimeSpan.FromSeconds(30) };
+    }
+
     class MusicBrainzApi : IDisposable
     {
-        private const String baseURL = "http://musicbrainz.org";
+        private const String baseURL = "https://musicbrainz.org";
 
         private RateGate m_RateGate;
 
@@ -544,14 +583,32 @@ namespace Ares.TagsImport
 
         private String RetrieveMusicInfo(String musicBrainzId)
         {
-            var client = new RestSharp.RestClient();
-            client.BaseUrl = baseURL;
-            client.UserAgent = m_UserAgent;
-            var request = new RestSharp.RestRequest("/ws/2/recording/" + musicBrainzId + "?inc=artists+releases&fmt=xml", RestSharp.Method.GET);
+            var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get,
+                baseURL + "/ws/2/recording/" + Uri.EscapeDataString(musicBrainzId) + "?inc=artists+releases&fmt=xml");
+            request.Headers.TryAddWithoutValidation("User-Agent", m_UserAgent);
             m_RateGate.WaitToProceed();
-            var response = client.Execute(request);
-            m_RateGate.ResetTimeToProceed();
-            return (response != null && response.Content != null) ? response.Content : String.Empty;
+            try
+            {
+                using (request)
+                using (var response = HttpClients.Shared.SendAsync(request).GetAwaiter().GetResult())
+                {
+                    // MusicBrainz returns an XML error document for unknown IDs; the caller handles it
+                    return response.Content.ReadAsStringAsync().GetAwaiter().GetResult() ?? String.Empty;
+                }
+            }
+            catch (System.Net.Http.HttpRequestException)
+            {
+                return String.Empty;
+            }
+            catch (TaskCanceledException)
+            {
+                // timeout: the caller retries
+                return String.Empty;
+            }
+            finally
+            {
+                m_RateGate.ResetTimeToProceed();
+            }
         }
 
         public bool RetrieveMusicInfos(String musicBrainzId, out String title, out String album, out String artist)

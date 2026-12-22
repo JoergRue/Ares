@@ -1,5 +1,4 @@
 ﻿using Ares.AudioSource;
-using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +7,6 @@ using System.Drawing;
 using Ares.ModelInfo;
 using Ares.Data;
 using System.Net;
-using RestSharp.Deserializers;
 using System.Threading.Tasks;
 
 namespace Ares.AudioSource.Freesound
@@ -17,7 +15,7 @@ namespace Ares.AudioSource.Freesound
     {
         public const string AUDIO_SOURCE_ID = "freesound";
 
-        private IRestClient m_Client = new RestClient(Settings.Default.FreesoundApiBase);
+        private FreesoundClient m_Client = new FreesoundClient(Settings.Default.FreesoundApiBase);
 
         #region IAudioSource interface implementation
 

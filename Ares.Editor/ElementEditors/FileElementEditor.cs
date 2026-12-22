@@ -61,13 +61,13 @@ namespace Ares.Editor.ElementEditors
             filePathLabel.Text = m_Element.FilePath;
             String path = m_Element.SoundFileType == SoundFileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
             path = System.IO.Path.Combine(path, m_Element.FilePath);
-            Un4seen.Bass.AddOn.Tags.TAG_INFO tag = Un4seen.Bass.AddOn.Tags.BassTags.BASS_TAG_GetFromFile(path, true, true);
+            Ares.ModelInfo.AudioFileTags tag = Ares.ModelInfo.AudioFileTags.Read(path, true, true);
             if (tag != null)
             {
-                titleLabel.Text = String.IsNullOrEmpty(tag.title) ? StringResources.Unknown : tag.title;
-                artistLabel.Text = String.IsNullOrEmpty(tag.artist) ? StringResources.Unknown : tag.artist;
-                albumLabel.Text = String.IsNullOrEmpty(tag.album) ? StringResources.Unknown : tag.album;
-                TimeSpan duration = TimeSpan.FromSeconds(tag.duration);
+                titleLabel.Text = String.IsNullOrEmpty(tag.Title) ? StringResources.Unknown : tag.Title;
+                artistLabel.Text = String.IsNullOrEmpty(tag.Artist) ? StringResources.Unknown : tag.Artist;
+                albumLabel.Text = String.IsNullOrEmpty(tag.Album) ? StringResources.Unknown : tag.Album;
+                TimeSpan duration = TimeSpan.FromSeconds(tag.Duration);
                 LengthLabel.Text = (DateTime.Today + duration).ToString("HH::mm::ss.fff");
             }
             else

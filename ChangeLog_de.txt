@@ -1,3 +1,18 @@
+Nächste Version (in Entwicklung)
+----------------------------------------------------------------------------------
+- Allgemein: Ares läuft jetzt auf .NET 10. Der Linux-Player braucht kein Mono
+  mehr.
+- Allgemein: Audio-Bibliotheken aktualisiert (BASS 2.4.18)
+- Player: Der Web-Controller (Steuerung per Browser) ist vorübergehend nicht
+  verfügbar; er wird durch eine neue Web-App ersetzt
+- Player: Streaming verwendet eingebaute Ogg-, MP3- und Opus-Encoder; externe
+  Encoder-Programme werden nicht mehr benötigt. Die Verbindung wird automatisch
+  wiederhergestellt
+- Player/Linux: Bugfix: der Kommandozeilen-Player stürzt nicht mehr ab, wenn er
+  ohne Konsole gestartet wird (z.B. als Dienst)
+- Editor/Player: Der Hall-Effekt verwendet einen neuen Algorithmus und kann
+  anders klingen
+
 Version 3.4.0
 ----------------------------------------------------------------------------------
 - Allgemein: Unterstützung für FLAC-Audioformat hinzugefügt

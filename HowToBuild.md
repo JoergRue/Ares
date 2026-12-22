@@ -4,13 +4,33 @@ Ares consists of several different applications (Editor, Player, Controller) for
 
 ## Applications
 
-### Editor / Player for Windows
+### Editor / Player (.NET 10)
 
-The Editor and the Player for Windows are built with [Microsoft Visual Studio (Community 2015)](http://www.visualstudio.com/). Load the Ares.sln file, then just select Debug or Release configuration and build the solution. The output will be in bin/Debug or bin/Release. For it to run, you'll also have to manually copy the files from the Libraries directory to the output directory.
+All .NET applications are built with the [.NET 10 SDK](https://dotnet.microsoft.com/download) from the solution `Ares.slnx`:
 
-### Player for Linux
+```
+dotnet build Ares.slnx
+dotnet build Ares.slnx -c Release
+```
 
-The Player for Linux (Mono) is built with [Xamarin Studio](https://xamarin.com/platform). Load the Ares.MonoPlayer.sln file, then just select Debug or Release configuration and build the solution. The output will be in bin/Mono\_Debug or bin/Mono\_Release. For it to run on Linux, you'll also have to manually copy the files from the correct Libraries_\* directory to the output directory depending on the processor architecture.
+The output of all projects goes to `bin/Debug` or `bin/Release`; Editor plugins go to the `plugins` subfolder. The native BASS libraries are copied automatically from `Libraries/native/<runtime>` (see the README there); nothing has to be copied by hand any more.
+
+The Editor and the WinForms Player (`net10.0-windows`) run only on Windows, but they can be compiled on Linux too. The libraries and the command line player (`net10.0`) run on Windows and Linux.
+
+To build a self-contained command line player for another platform, e.g. a Raspberry Pi:
+
+```
+dotnet publish Ares.CmdLinePlayer -c Release -r linux-arm64 --self-contained
+```
+
+Supported runtimes for the native libraries are `win-x64`, `linux-x64`, `linux-arm64` and `linux-arm`.
+
+Optional files that are not in the repository:
+
+- `Ares.AudioSource.Freesound/ApiKey.cs` with your Freesound API key (copy `ApiKey.example.cs`); without it, the template is compiled.
+- `Ares.AudioSource.Test/Resources/music.mp3` and `sound.mp3`, embedded into the test audio source plugin if present.
+
+The tag fingerprinting in the Editor needs the [Chromaprint](https://acoustid.org/chromaprint) library: `chromaprint.dll` (only a 32-bit version is in `Libraries`) or `libchromaprint.so.1` on Linux (package `libchromaprint1`).
 
 ### Setup for Windows
 
@@ -24,15 +44,17 @@ The Android Controller is built with [Android Studio](https://developer.android.
 
 ### Player for Android
 
-The Android Player is built with [Xamarin Studio](https://xamarin.com/platform). Load the Ares.AndroidPlayer.sln file, then just select Debug or Release configuration and build the solution. It should work with the now freely available Studio Community, though I haven't tested that yet; Xamarin previously gave complementary licenses to open source developers (a big thank you for that!). Note: you'll not be able to create a signed application package which fits to the existing Google play entry since you don't have the passphrase to the key store. The Android Player is not build with the build scripts.
+The Xamarin Android player (`Ares.Player_Android`) cannot be built at the moment: its project files were removed during the move to .NET 10, and the app will be reworked in a later step of the modernization (see CLAUDE.md). Its sources are still in the repository.
 
 ## Build Scripts
+
+**Note:** the build scripts below still use the old Visual Studio / NAnt build and do not work with the .NET 10 projects. They will be replaced together with the setup in a later step of the modernization.
 
 ### Build\_All.cmd
 
 The Build\_All.cmd builds most of the applications in preparations for a release. For it to work, you need to have several build tools installed (see also above). Adapt the paths to those tools in the top part of the build script. Additionally, you'll need some more build tools:
 
-- [Apache Ant](https://ant.apache.org/) and a JDK, used by build.xml to stamp the version numbers into the sources.
+- [Apache Ant](https://ant.apache.org/) and a JDK, used by build.xml to stamp the version numbers into the sources (Directory.Build.props, the setup script and the Java controller).
 - [Nant](http://sourceforge.net/projects/nant/). Note: Under Windows 10, you need to install the Windows SDK for Windows __8__ (in particular, the .NET Framework 4.5 SDK, strange as that sounds) for Nant to work correctly.
 - [Git for Windows](https://desktop.github.com/)
 

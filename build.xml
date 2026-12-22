@@ -5,6 +5,13 @@
 	<property name="ProductVersion" value="0.2.0" />
 
 	<target name="updateVersions">
+	   <!-- .NET projects: the version is set centrally in Directory.Build.props -->
+	   <replaceregexp match="&lt;Version&gt;[0-9.]+&lt;/Version&gt;" replace="&lt;Version&gt;${ProductVersion}&lt;/Version&gt;">
+	     <fileset dir=".">
+		   <include name="Directory.Build.props"/>
+		 </fileset>
+	   </replaceregexp>
+	   <!-- AssemblyInfo.cs now only exists in the Android player (until step 6) -->
 	   <replaceregexp match="AssemblyVersion\(&quot;.\..\..\..&quot;\)" replace="AssemblyVersion(&quot;${ProductVersion}.0&quot;)">
 	     <fileset dir=".">
 		   <include name="**/AssemblyInfo.cs"/>

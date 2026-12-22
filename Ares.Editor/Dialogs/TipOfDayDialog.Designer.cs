@@ -30,7 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(TipOfDayDialog));
             this.label1 = new System.Windows.Forms.Label();
-            this.tipPanel = new HtmlRenderer.HtmlPanel();
+            this.tipPanel = new TheArtOfDev.HtmlRenderer.WinForms.HtmlPanel();
             this.dontShowAgainBox = new System.Windows.Forms.CheckBox();
             this.nextButton = new System.Windows.Forms.Button();
             this.prevButton = new System.Windows.Forms.Button();
@@ -47,7 +47,6 @@
             resources.ApplyResources(this.tipPanel, "tipPanel");
             this.tipPanel.BackColor = System.Drawing.SystemColors.Window;
             this.tipPanel.BaseStylesheet = null;
-            this.tipPanel.Bridge = null;
             this.tipPanel.Name = "tipPanel";
             // 
             // dontShowAgainBox
@@ -103,7 +102,7 @@
         #endregion
 
         private System.Windows.Forms.Label label1;
-        private HtmlRenderer.HtmlPanel tipPanel;
+        private TheArtOfDev.HtmlRenderer.WinForms.HtmlPanel tipPanel;
         private System.Windows.Forms.CheckBox dontShowAgainBox;
         private System.Windows.Forms.Button nextButton;
         private System.Windows.Forms.Button prevButton;

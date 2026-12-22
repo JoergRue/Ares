@@ -144,12 +144,8 @@ namespace Ares.Players
                 mNetworks[1].Shutdown();
                 mNetworks[1] = null;
             }
-            if (mNetworks[1] == null && useIt)
-            {
-				#if !ANDROID
-                mNetworks[1] = new Ares.Players.Web.WebNetwork(mClient);
-				#endif
-            }
+            // The ServiceStack web interface was removed in step 2 of the modernization;
+            // a new web interface follows in step 5. Until then, UseWebNetwork has no effect.
         }
 
         public void ListenForClient()
@@ -254,7 +250,7 @@ namespace Ares.Players
             str.Append("|");
             str.Append(Settings.Settings.Instance.UseLegacyNetwork ? "true" : "false");
             str.Append("|");
-            str.Append(Settings.Settings.Instance.UseWebNetwork ? "true" : "false");
+            str.Append(mNetworks[1] != null ? "true" : "false");
             str.Append("|");
             str.Append(Settings.Settings.Instance.WebTcpPort);
             udpString = str.ToString();
@@ -452,6 +448,12 @@ namespace Ares.Players
             TcpListener listener = new TcpListener(tcpListenAddress, Settings.Settings.Instance.TcpPort);
             try
             {
+                if (!OperatingSystem.IsWindows())
+                {
+                    // Listening again after a client disconnected must work while the old
+                    // connection is in TIME_WAIT (Windows allows that anyway; Mono set this too).
+                    listener.Server.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+                }
                 listener.Start(1);
                 while (goOn)
                 {

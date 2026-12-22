@@ -151,12 +151,10 @@ namespace Ares.Player
         private void encodingBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (!listen) return;
-			#if !MONO
             if (encodingBox.SelectedIndex == 1)
             {
                 MessageBox.Show(this, StringResources.GetLameYourself, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-			#endif
             UpdateUrl();
         }
 

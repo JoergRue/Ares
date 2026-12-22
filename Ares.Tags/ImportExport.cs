@@ -174,7 +174,7 @@ namespace Ares.Tags
             // iterate over each file.
             // Use another temporary table which holds all tags which are either assigned
             // or removed from any of the files.
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 // no need to clear export tables: transaction will always be rolled back
                 String moveCommand = String.Format("INSERT INTO {0} ({1}, {2}) SELECT {3}, {4} FROM {5} WHERE {4} = @FilePath",
@@ -205,7 +205,7 @@ namespace Ares.Tags
             // iterate over each file.
             // Use another temporary table which holds all tags which are either assigned
             // or removed from any of the files.
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 // no need to clear export tables: transaction will always be rolled back
                 String moveCommand = String.Format("INSERT INTO {0} ({1}, {2}) SELECT {3}, {4} FROM {5} WHERE {3} = @FileId",
@@ -322,7 +322,7 @@ namespace Ares.Tags
             TagsExportedData<FileIdentification> data = new TagsExportedData<FileIdentification>();
             foundFiles = 0;
 
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 Dictionary<long, long> fileIdMap = new Dictionary<long, long>();
 
@@ -656,9 +656,14 @@ namespace Ares.Tags
 
         private TagsExportedData<FileExchange> ReadTagsExportedData(String filePath)
         {
-            using (FileStream stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            // StreamReader removes the byte order mark; current ServiceStack.Text versions
+            // reject a file that contains nothing else.
+            using (StreamReader reader = new StreamReader(filePath, Encoding.UTF8, true))
             {
-                var importedData = ServiceStack.Text.TypeSerializer.DeserializeFromStream<TagsExportedData<FileExchange>>(stream);
+                String content = reader.ReadToEnd();
+                if (String.IsNullOrWhiteSpace(content))
+                    return null;
+                var importedData = ServiceStack.Text.TypeSerializer.DeserializeFromString<TagsExportedData<FileExchange>>(content);
                 return importedData;
             }
         }
@@ -667,7 +672,7 @@ namespace Ares.Tags
         {
             if (data == null)
                 return;
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 if (data.Languages == null)
                     return;
@@ -687,7 +692,7 @@ namespace Ares.Tags
             nrOfNewTags = 0;
             if (data == null)
                 return;
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 if (data.Languages == null)
                     return;

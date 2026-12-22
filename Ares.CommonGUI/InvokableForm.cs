@@ -27,24 +27,14 @@ namespace Ares.CommonGUI
 	/// </summary>
 	public class InvokableForm : System.Windows.Forms.Form
 	{
-#if MONO
-		private readonly int m_OwnerThreadId;
-#endif
 
 		public InvokableForm ()
 		{
-#if MONO
-			m_OwnerThreadId = System.Threading.Thread.CurrentThread.ManagedThreadId;
-#endif
 		}
 
 		public bool IsInvokeRequiredByThreadId {
 			get {
-#if !MONO
 				return InvokeRequired;
-#else
-				return System.Threading.Thread.CurrentThread.ManagedThreadId != m_OwnerThreadId;
-#endif
 			}
 		}
 	}
@@ -53,11 +43,7 @@ namespace Ares.CommonGUI
 	{
 		public static bool IsInvokeRequired (this System.Windows.Forms.Form form)
 		{
-#if MONO
-			return ((InvokableForm)form).IsInvokeRequiredByThreadId;
-#else
 			return form.InvokeRequired;
-#endif
 		}
 	}
 }

@@ -30,7 +30,6 @@ using System.Threading.Tasks;
 
 namespace Ares.TagsImport
 {
-    [Serializable]
     public class GlobalDbException : Exception
     {
         public GlobalDbException(String message)
@@ -42,11 +41,6 @@ namespace Ares.TagsImport
             : base(inner.Message, inner)
         {
         }
-
-        private GlobalDbException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
-            : base(info, context)
-        {
-        }
     }
 
     class GlobalDb
@@ -54,6 +48,58 @@ namespace Ares.TagsImport
         public static String BaseUrl { get { return Settings.Default.GlobalDbUrl; } }
         public static String UploadPath { get { return Settings.Default.UploadPath; } }
         public static String DownloadPath { get { return Settings.Default.DownloadPath; } }
+
+        private static readonly System.Net.Http.HttpClient s_HttpClient = new System.Net.Http.HttpClient() { Timeout = TimeSpan.FromSeconds(20) };
+
+        private static readonly System.Text.Json.JsonSerializerOptions s_JsonOptions =
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+        /// <summary>
+        /// Posts a form to the global DB and deserializes the JSON response (replaces RestSharp).
+        /// Throws GlobalDbException on network errors or if no data arrives.
+        /// </summary>
+        public static T PostForm<T>(String path, IDictionary<String, String> parameters, CancellationToken token) where T : class
+        {
+            String url = BaseUrl.TrimEnd('/') + "/" + path.TrimStart('/');
+            String json;
+            try
+            {
+                using (var content = new System.Net.Http.FormUrlEncodedContent(parameters))
+                using (var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, url) { Content = content })
+                {
+                    request.Headers.Accept.ParseAdd("application/json");
+                    using (var response = s_HttpClient.SendAsync(request, token).GetAwaiter().GetResult())
+                    {
+                        json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                        if (!response.IsSuccessStatusCode && String.IsNullOrEmpty(json))
+                            throw new GlobalDbException(response.ReasonPhrase ?? response.StatusCode.ToString());
+                    }
+                }
+            }
+            catch (System.Net.Http.HttpRequestException ex)
+            {
+                throw new GlobalDbException(ex);
+            }
+            catch (TaskCanceledException ex)
+            {
+                token.ThrowIfCancellationRequested();
+                throw new GlobalDbException(ex); // timeout
+            }
+            T data = null;
+            try
+            {
+                data = String.IsNullOrEmpty(json) ? null : System.Text.Json.JsonSerializer.Deserialize<T>(json, s_JsonOptions);
+            }
+            catch (System.Text.Json.JsonException ex)
+            {
+                throw new GlobalDbException(ex);
+            }
+            if (data == null)
+            {
+                throw new GlobalDbException("No data received");
+            }
+            return data;
+        }
     }
 
     public class GlobalDbUpload
@@ -78,9 +124,7 @@ namespace Ares.TagsImport
 
         private static String ObfuscateUser(String user)
         {
-            var md5 = new System.Security.Cryptography.MD5CryptoServiceProvider();
-            md5.ComputeHash(System.Text.Encoding.UTF8.GetBytes(user));
-            byte[] hashBytes = md5.Hash;
+            byte[] hashBytes = System.Security.Cryptography.MD5.HashData(System.Text.Encoding.UTF8.GetBytes(user));
             return Convert.ToBase64String(hashBytes);
         }
 
@@ -88,7 +132,6 @@ namespace Ares.TagsImport
         {
             m_Monitor.SetIndeterminate(StringResources.UploadingTags);
 
-            var proxy = System.Net.WebRequest.GetSystemWebProxy();
 
             // upload in chunks; otherwise request size gets too large
             const int MAX_FILES_PER_REQUEST = 50;
@@ -105,39 +148,27 @@ namespace Ares.TagsImport
                 }
                 var exportedData = Ares.Tags.TagsModule.GetTagsDB().FilesInterface.ExportDatabaseForGlobalDB(filesInRequest);
 
-                var request = new RestSharp.RestRequest(GlobalDb.UploadPath, RestSharp.Method.POST);
-                request.RequestFormat = RestSharp.DataFormat.Json;
+                var parameters = new Dictionary<String, String>();
                 String serializedTagsData = ServiceStack.Text.TypeSerializer.SerializeToString<Ares.Tags.TagsExportedData<Ares.Tags.FileIdentification>>(exportedData);
-                request.AddParameter("TagsData", serializedTagsData);
-                request.AddParameter("User", ObfuscateUser(user));
-                request.AddParameter("IncludeLog", includeLog);
+                parameters["TagsData"] = serializedTagsData;
+                parameters["User"] = ObfuscateUser(user);
+                parameters["IncludeLog"] = includeLog.ToString();
                 if (Settings.Default.UseTestDB)
                 {
-                    request.AddParameter("Test", true);
+                    parameters["Test"] = true.ToString();
                 }
-                var client = new RestSharp.RestClient();
-                client.BaseUrl = GlobalDb.BaseUrl;
-                client.Timeout = 20 * 1000;
-                var response = client.Execute<UploadResponse>(request);
+                var response = GlobalDb.PostForm<UploadResponse>(GlobalDb.UploadPath, parameters, m_Token);
 
                 m_Token.ThrowIfCancellationRequested();
-                if (response.ErrorException != null)
+                if (response.Status != 0)
                 {
-                    throw new GlobalDbException(response.ErrorException);
-                }
-                if (response.Data == null)
-                {
-                    throw new GlobalDbException(String.IsNullOrEmpty(response.ErrorMessage) ? "No data received" : response.ErrorMessage);
-                }
-                if (response.Data.Status != 0)
-                {
-                    throw new GlobalDbException(response.Data.ErrorMessage);
+                    throw new GlobalDbException(response.ErrorMessage);
                 }
                 if (i > 0)
                 {
                     logBuilder.AppendLine("---------------------------------------------------------");
                 }
-                logBuilder.Append(response.Data.Log);
+                logBuilder.Append(response.Log);
             }
             return logBuilder.ToString();
         }
@@ -173,7 +204,6 @@ namespace Ares.TagsImport
 
         private String DoDownloadTags(IList<String> files, out int nrOfFoundFiles, bool includeLog)
         {
-            var proxy = System.Net.WebRequest.GetSystemWebProxy();
 
             nrOfFoundFiles = 0;
             m_Monitor.SetIndeterminate(StringResources.QueryingGlobalDB);
@@ -200,41 +230,29 @@ namespace Ares.TagsImport
                         break;
                     idsInRequest.Add(usableIds[j]);
                 }
-                var request = new RestSharp.RestRequest(GlobalDb.DownloadPath, RestSharp.Method.POST);
-                request.RequestFormat = RestSharp.DataFormat.Json;
+                var parameters = new Dictionary<String, String>();
                 String serializedFileIds = ServiceStack.Text.TypeSerializer.SerializeToString<List<Ares.Tags.FileIdentification>>(idsInRequest);
-                request.AddParameter("FileIdentification", serializedFileIds);
+                parameters["FileIdentification"] = serializedFileIds;
                 if (Settings.Default.UseTestDB)
                 {
-                    request.AddParameter("Test", true);
+                    parameters["Test"] = true.ToString();
                 }
-                var client = new RestSharp.RestClient();
-                client.BaseUrl = GlobalDb.BaseUrl;
-                client.Timeout = 20 * 1000;
-                var response = client.Execute<DownloadResponse>(request);
+                var response = GlobalDb.PostForm<DownloadResponse>(GlobalDb.DownloadPath, parameters, m_Token);
                 m_Token.ThrowIfCancellationRequested();
-                if (response.ErrorException != null)
+                if (response.Status != 0)
                 {
-                    throw new GlobalDbException(response.ErrorException);
+                    throw new GlobalDbException(response.ErrorMessage);
                 }
-                if (response.Data == null)
-                {   
-                    throw new GlobalDbException(String.IsNullOrEmpty(response.ErrorMessage) ? "No data received" : response.ErrorMessage);
-                }
-                if (response.Data.Status != 0)
-                {
-                    throw new GlobalDbException(response.Data.ErrorMessage);
-                }
-                if (response.Data.TagsData == null)
+                if (response.TagsData == null)
                 {
                     throw new GlobalDbException("No data received");
                 }
 
-                nrOfFoundFiles += response.Data.NrOfFoundFiles;
+                nrOfFoundFiles += response.NrOfFoundFiles;
                 m_Monitor.SetIndeterminate(StringResources.AddingTags);
                 using (System.IO.StringWriter writer = new System.IO.StringWriter())
                 {
-                    Ares.Tags.TagsModule.GetTagsDB().FilesInterface.ImportDataFromGlobalDB(response.Data.TagsData, files, writer);
+                    Ares.Tags.TagsModule.GetTagsDB().FilesInterface.ImportDataFromGlobalDB(response.TagsData, files, writer);
                     if (includeLog)
                     {
                         if (i > 0)

@@ -24,14 +24,22 @@ using System.Text;
 
 namespace Ares.Ipc
 {
-    [Serializable]
     public class ApplicationInfo
     {
+        [System.Text.Json.Serialization.JsonIgnore]
         public IntPtr WindowHandle { get { return m_WindowHandle; } set { m_WindowHandle = value; } }
+
+        /// <summary>Window handle as a number, for JSON serialization.</summary>
+        public long WindowHandleValue { get { return m_WindowHandle.ToInt64(); } set { m_WindowHandle = new IntPtr(value); } }
         public String LoadedProject { get { return m_LoadedProject; } set { m_LoadedProject = value; } }
 
         private IntPtr m_WindowHandle;
         private String m_LoadedProject;
+
+        [System.Text.Json.Serialization.JsonConstructor]
+        public ApplicationInfo()
+        {
+        }
 
         public ApplicationInfo(IntPtr windowHandle, String loadedProject)
         {

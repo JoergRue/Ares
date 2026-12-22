@@ -224,12 +224,7 @@ namespace Ares.Editor.ElementEditorControls
 
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.DataGridView elementsGrid;
-#if !MONO
         private DataGridViewNumericUpDownElements.DataGridViewNumericUpDownColumn dataGridViewNumericUpDownColumn1;
-#else
-        private System.Windows.Forms.DataGridViewTextBoxColumn ChanceColumn;
-        private System.Windows.Forms.DataGridViewTextBoxColumn dataGridViewNumericUpDownColumn1;
-#endif
         private System.Windows.Forms.DataGridViewTextBoxColumn dataGridViewTextBoxColumn1;
         private System.Windows.Forms.DataGridViewTextBoxColumn NameColumn;
         private System.Windows.Forms.DataGridViewTextBoxColumn artistColumn;
