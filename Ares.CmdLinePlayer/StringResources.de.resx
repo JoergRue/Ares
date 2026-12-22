@@ -211,6 +211,9 @@
   <data name="Warning" xml:space="preserve">
     <value>Warnung: </value>
   </data>
+  <data name="WebControllerUnavailable" xml:space="preserve">
+    <value>Der Web-Controller ist derzeit nicht verfügbar; stattdessen wird das Netzwerk für die Controller-App verwendet.</value>
+  </data>
   <data name="WinSecurityError" xml:space="preserve">
     <value>Windows-Sicherheitseinstellungen konnten nicht angepasst werden. Grund:
 {0}</value>

@@ -18,46 +18,24 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
+using System.Globalization;
+#if !ANDROID
+using ManagedBass;
+using ManagedBass.Enc;
+using ManagedBass.Mix;
+#endif
 
 namespace Ares.Playing
 {
+    /// <summary>
+    /// Streams the player's output to an Icecast or Shoutcast server.
+    /// All played channels are added to a mixer; BASSenc encodes the mixer output
+    /// (Ogg Vorbis, MP3 or Opus, through bassenc_ogg / bassenc_mp3 / bassenc_opus)
+    /// and sends it to the server.
+    /// </summary>
     class BassStreamer : IStreamer
     {
-
-		#if MONO
-		#if !ANDROID
-		private String FindExecutableDirectory(String executableName)
-		{
-			try
-			{
-				System.Diagnostics.Process whichProcess = new System.Diagnostics.Process();
-				whichProcess.StartInfo.FileName = "which";
-				whichProcess.StartInfo.Arguments = executableName;
-				whichProcess.StartInfo.CreateNoWindow = true;
-				whichProcess.StartInfo.RedirectStandardOutput = true;
-				whichProcess.StartInfo.UseShellExecute = false;
-				whichProcess.Start();
-				String path = whichProcess.StandardOutput.ReadToEnd().Trim();
-				whichProcess.WaitForExit();
-				if (path.EndsWith(executableName))
-				{
-					ErrorHandling.AddMessage(MessageType.Debug, "Found " + executableName + " in " + path);
-					return path.Substring(0, path.Length - executableName.Length);
-				}
-				else
-				{
-					ErrorHandling.AddMessage(MessageType.Debug, "which " + executableName + " returned " + path);
-					return String.Empty;
-				}
-			}
-			catch (Exception ex)
-			{
-				ErrorHandling.AddMessage(MessageType.Error, ex.Message);
-				return String.Empty;
-			}
-		}
-		#endif
-		#endif
+        private const int ReconnectIntervalMs = 10000;
 
         public void BeginStreaming(StreamingParameters parameters)
         {
@@ -66,194 +44,182 @@ namespace Ares.Playing
             if (IsStreaming)
                 EndStreaming();
 
-            m_MixerChannel = Un4seen.Bass.AddOn.Mix.BassMix.BASS_Mixer_StreamCreate(44100, 2, Un4seen.Bass.BASSFlag.BASS_MIXER_RESUME | Un4seen.Bass.BASSFlag.BASS_MIXER_NONSTOP);
-            if (m_MixerChannel == 0)
+            lock (m_SyncObject)
             {
-                HandleBassError();
-                return;
-            }
-            Un4seen.Bass.Misc.IBaseEncoder encoder = null;
-#if !MONO
-            switch (parameters.Encoding)
-            {
-                case StreamEncoding.Wav:
-                    encoder = new Un4seen.Bass.Misc.EncoderWAV(m_MixerChannel);
-                    break;
-                case StreamEncoding.Wma:
-                    Un4seen.Bass.Misc.EncoderWMA wmaEnc = new Un4seen.Bass.Misc.EncoderWMA(m_MixerChannel);
-                    wmaEnc.WMA_Bitrate = (int)parameters.Bitrate;
-                    encoder = wmaEnc;
-                    break;
-                case StreamEncoding.Ogg:
-                    Un4seen.Bass.Misc.EncoderOGG oggEnc = new Un4seen.Bass.Misc.EncoderOGG(m_MixerChannel);
-                    oggEnc.OGG_Bitrate = (int)parameters.Bitrate;
-                    oggEnc.OGG_TargetSampleRate = (int)Un4seen.Bass.Misc.EncoderOGG.SAMPLERATE.Hz_44100;
-                    oggEnc.OGG_UseQualityMode = false; //oggEnc.OGG_Bitrate == 128;
-                    oggEnc.OGG_MaxBitrate = oggEnc.OGG_Bitrate;
-                    oggEnc.OGG_MinBitrate = oggEnc.OGG_Bitrate;
-                    encoder = oggEnc;
-                    break;
-                case StreamEncoding.Lame:
-                    Un4seen.Bass.Misc.EncoderLAME lameEnc = new Un4seen.Bass.Misc.EncoderLAME(m_MixerChannel);
-                    lameEnc.LAME_Bitrate = (int)parameters.Bitrate;
-                    lameEnc.LAME_Mode = Un4seen.Bass.Misc.EncoderLAME.LAMEMode.Stereo;
-                    lameEnc.LAME_TargetSampleRate = (int)Un4seen.Bass.Misc.EncoderLAME.SAMPLERATE.Hz_44100;
-                    lameEnc.LAME_Quality = Un4seen.Bass.Misc.EncoderLAME.LAMEQuality.Quality;
-                    encoder = lameEnc;
-                    break;
-                case StreamEncoding.Opus:
-                    Un4seen.Bass.Misc.EncoderOPUS opusEnc = new Un4seen.Bass.Misc.EncoderOPUS(m_MixerChannel);
-                    opusEnc.OPUS_Bitrate = (int)parameters.Bitrate;
-                    encoder = opusEnc;
-                    break;
-                default:
-                    Un4seen.Bass.Bass.BASS_StreamFree(m_MixerChannel);
-                    m_MixerChannel = 0;
-                    return;
-            }
-#else
-			String encoderName = String.Empty;
-			Un4seen.Bass.Misc.EncoderCMDLN theEnc = null;
-			switch (parameters.Encoding) {
-			case StreamEncoding.Lame: {
-					encoderName = "lame";
-					theEnc = new Un4seen.Bass.Misc.EncoderMP3 (m_MixerChannel);
-					theEnc.CMDLN_EncoderType = Un4seen.Bass.BASSChannelType.BASS_CTYPE_STREAM_MP3;
-					theEnc.CMDLN_CBRString = "-r -h -b ${bps} - -";
-					theEnc.CMDLN_VBRString = "-r -h -v - -";
-					break;
-				}
-			case StreamEncoding.Ogg: {
-					encoderName = "oggenc";
-					theEnc = new Un4seen.Bass.Misc.EncoderCMDLN (m_MixerChannel);
-					theEnc.CMDLN_EncoderType = Un4seen.Bass.BASSChannelType.BASS_CTYPE_STREAM_OGG;
-					theEnc.CMDLN_CBRString = "-r -";
-					theEnc.CMDLN_VBRString = "-r -";
-					break;
-				}
-			case StreamEncoding.Opus: {
-					encoderName = "opusenc";
-					theEnc = new Un4seen.Bass.Misc.EncoderCMDLN (m_MixerChannel);
-					theEnc.CMDLN_EncoderType = Un4seen.Bass.BASSChannelType.BASS_CTYPE_STREAM_OPUS;
-					theEnc.CMDLN_CBRString = "--raw - -";
-					theEnc.CMDLN_VBRString = "--raw - -";
-					break;
-				}
-			default:
-				Un4seen.Bass.Bass.BASS_StreamFree (m_MixerChannel);
-				m_MixerChannel = 0;
-				return;
-			}
-			theEnc.CMDLN_Bitrate = (int)parameters.Bitrate;
-			theEnc.EncoderDirectory = FindExecutableDirectory (encoderName);
-			theEnc.CMDLN_Executable = encoderName;
-			theEnc.CMDLN_SupportsSTDOUT = true;
-			if (!theEnc.EncoderExists) {
-				Un4seen.Bass.Bass.BASS_StreamFree (m_MixerChannel);
-				m_MixerChannel = 0;
-				ErrorHandling.AddMessage (MessageType.Error, String.Format (StringResources.EncoderNotFound, encoderName));
-				return;
-			}
-			encoder = theEnc;
-#endif
-			encoder.InputFile = null;
-            encoder.OutputFile = null;
-            Un4seen.Bass.Misc.IStreamingServer server = null;
-            try
-            {
-                switch (parameters.Streamer)
-                {
-                    case StreamerType.Icecast:
-                        {
-                            Un4seen.Bass.Misc.ICEcast iceCast = new Un4seen.Bass.Misc.ICEcast(encoder, true);
-                            iceCast.Username = parameters.Username;
-                            iceCast.Password = parameters.Password;
-                            iceCast.ServerAddress = parameters.ServerAddress;
-                            iceCast.ServerPort = parameters.ServerPort;
-                            iceCast.StreamName = parameters.StreamName;
-                            iceCast.PublicFlag = false;
-                            iceCast.MountPoint = parameters.Encoding == StreamEncoding.Ogg ? "/" + parameters.StreamName + ".ogg" :
-                                (parameters.Encoding == StreamEncoding.Opus ? "/" + parameters.StreamName + ".opus" : "/" + parameters.StreamName);
-                            server = iceCast;
-                            break;
-                        }
-                    case StreamerType.Shoutcast:
-                        {
-                            Un4seen.Bass.Misc.SHOUTcast shoutCast = new Un4seen.Bass.Misc.SHOUTcast(encoder, true);
-                            shoutCast.Username = parameters.Username;
-                            shoutCast.Password = parameters.Password;
-                            shoutCast.ServerAddress = parameters.ServerAddress;
-                            shoutCast.ServerPort = parameters.ServerPort;
-                            shoutCast.StationName = parameters.StreamName;
-                            shoutCast.PublicFlag = false;
-                            server = shoutCast;
-                            break;
-                        }
-                    default:
-                        Un4seen.Bass.Bass.BASS_StreamFree(m_MixerChannel);
-                        m_MixerChannel = 0;
-                        return;
-                }
-                m_BroadCast = new Un4seen.Bass.Misc.BroadCast(server);
-                m_BroadCast.AutoReconnect = true;
-                m_BroadCast.Notification += new Un4seen.Bass.Misc.BroadCastEventHandler(m_BroadCast_Notification);
-                m_BroadCast.AutoConnect();
-                if (!Un4seen.Bass.Bass.BASS_ChannelPlay(m_MixerChannel, false))
+                // Opus works natively at 48 kHz
+                int sampleRate = parameters.Encoding == StreamEncoding.Opus ? 48000 : 44100;
+                m_MixerChannel = BassMix.CreateMixerStream(sampleRate, 2, BassFlags.MixerResume | BassFlags.MixerNonStop);
+                if (m_MixerChannel == 0)
                 {
                     HandleBassError();
+                    return;
                 }
-                else
+                m_Parameters = parameters;
+                if (!StartEncoder(true))
                 {
-                    IsStreaming = true;
+                    Bass.StreamFree(m_MixerChannel);
+                    m_MixerChannel = 0;
+                    m_Parameters = null;
+                    return;
                 }
-            }
-            catch (ArgumentException ex)
-            {
-                ErrorHandling.ErrorOccurred(-1, String.Format(StringResources.StreamingError, ex.Message));
+                if (!Bass.ChannelPlay(m_MixerChannel, false))
+                {
+                    HandleBassError();
+                    StopEncoder();
+                    Bass.StreamFree(m_MixerChannel);
+                    m_MixerChannel = 0;
+                    m_Parameters = null;
+                    return;
+                }
+                IsStreaming = true;
+                m_ReconnectTimer = new System.Threading.Timer(CheckConnection, null, ReconnectIntervalMs, ReconnectIntervalMs);
             }
 #endif
         }
 
 #if !ANDROID
-        void m_BroadCast_Notification(object sender, Un4seen.Bass.Misc.BroadCastEventArgs e)
+        private static String EncoderOptions(StreamingParameters parameters)
+        {
+            int bitrate = (int)parameters.Bitrate;
+            switch (parameters.Encoding)
+            {
+                case StreamEncoding.Ogg:
+                    // constant bitrate
+                    return String.Format(CultureInfo.InvariantCulture, "-b {0} -m {0} -M {0}", bitrate);
+                case StreamEncoding.Lame:
+                    // constant bitrate, stereo, high quality
+                    return String.Format(CultureInfo.InvariantCulture, "-b {0} -m s -h", bitrate);
+                case StreamEncoding.Opus:
+                    return String.Format(CultureInfo.InvariantCulture, "--bitrate {0}", bitrate);
+                default:
+                    return null;
+            }
+        }
+
+        private static String MountPoint(StreamingParameters parameters)
+        {
+            switch (parameters.Encoding)
+            {
+                case StreamEncoding.Ogg:
+                    return "/" + parameters.StreamName + ".ogg";
+                case StreamEncoding.Opus:
+                    return "/" + parameters.StreamName + ".opus";
+                default:
+                    return "/" + parameters.StreamName;
+            }
+        }
+
+        /// <summary>
+        /// Starts the encoder on the mixer and connects it to the server.
+        /// Must be called with m_SyncObject held.
+        /// </summary>
+        private bool StartEncoder(bool reportErrors)
+        {
+            StreamingParameters parameters = m_Parameters;
+            String options = EncoderOptions(parameters);
+            if (options == null)
+            {
+                // WAV and WMA streaming are no longer supported
+                ErrorHandling.AddMessage(MessageType.Error, String.Format(StringResources.EncoderNotFound, parameters.Encoding));
+                return false;
+            }
+            String encoderLibrary = parameters.Encoding == StreamEncoding.Ogg ? "bassenc_ogg" :
+                (parameters.Encoding == StreamEncoding.Opus ? "bassenc_opus" : "bassenc_mp3");
+            int encoder;
+            try
+            {
+                // Queue: encoding is done asynchronously, so a slow connection doesn't block the mixer.
+                EncodeFlags flags = EncodeFlags.Queue;
+                switch (parameters.Encoding)
+                {
+                    case StreamEncoding.Ogg:
+                        encoder = BassEnc_Ogg.Start(m_MixerChannel, options, flags, null, IntPtr.Zero);
+                        break;
+                    case StreamEncoding.Opus:
+                        encoder = BassEnc_Opus.Start(m_MixerChannel, options, flags, null, IntPtr.Zero);
+                        break;
+                    default:
+                        encoder = BassEnc_Mp3.Start(m_MixerChannel, options, flags, null, IntPtr.Zero);
+                        break;
+                }
+            }
+            catch (DllNotFoundException)
+            {
+                ErrorHandling.AddMessage(MessageType.Error, String.Format(StringResources.EncoderNotFound, encoderLibrary));
+                return false;
+            }
+            if (encoder == 0)
+            {
+                if (reportErrors)
+                    HandleBassError();
+                return false;
+            }
+
+            String content = parameters.Encoding == StreamEncoding.Lame ? "audio/mpeg" : "application/ogg";
+            String server;
+            String password;
+            if (parameters.Streamer == StreamerType.Icecast)
+            {
+                server = parameters.ServerAddress + ":" + parameters.ServerPort.ToString(CultureInfo.InvariantCulture) + MountPoint(parameters);
+                password = String.IsNullOrEmpty(parameters.Username) ? parameters.Password : parameters.Username + ":" + parameters.Password;
+            }
+            else
+            {
+                server = parameters.ServerAddress + ":" + parameters.ServerPort.ToString(CultureInfo.InvariantCulture);
+                // SHOUTcast 2 (DNAS 2) logs in with "user:password"; SHOUTcast 1 with the password only
+                password = String.IsNullOrEmpty(parameters.Username) ? parameters.Password : parameters.Username + ":" + parameters.Password;
+            }
+            if (!BassEnc.CastInit(encoder, server, password, content, parameters.StreamName, null, null, null, null, (int)parameters.Bitrate, false))
+            {
+                BassEnc.EncodeStop(encoder);
+                if (!ErrorSent)
+                {
+                    ErrorHandling.AddMessage(MessageType.Error, "Could not connect to streaming server: " + Bass.LastError);
+                    ErrorSent = true;
+                }
+                else
+                {
+                    ErrorHandling.AddMessage(MessageType.Debug, "Could not connect to streaming server: " + Bass.LastError);
+                }
+                // a reconnect is attempted later
+                return !reportErrors;
+            }
+            m_EncoderNotify = EncoderNotification;
+            BassEnc.EncodeSetNotify(encoder, m_EncoderNotify, IntPtr.Zero);
+            m_Encoder = encoder;
+            ErrorHandling.AddMessage(MessageType.Info, "Connected to streaming server");
+            return true;
+        }
+
+        private void StopEncoder()
+        {
+            if (m_Encoder != 0)
+            {
+                BassEnc.EncodeStop(m_Encoder);
+                m_Encoder = 0;
+            }
+        }
+
+        private void EncoderNotification(int handle, EncodeNotifyStatus status, IntPtr user)
+        {
+            if (status == EncodeNotifyStatus.CastServerConnectionDied || status == EncodeNotifyStatus.EncoderDied || status == EncodeNotifyStatus.CastTimeout)
+            {
+                // Called from a BASS thread; the encoder is stopped and restarted by the reconnect timer.
+                ErrorHandling.AddMessage(ErrorSent ? MessageType.Debug : MessageType.Info, "Connection to streaming server lost (" + status + ")");
+                ErrorSent = true;
+            }
+        }
+
+        private void CheckConnection(object state)
         {
             lock (m_SyncObject)
             {
-                if (m_BroadCast == null)
+                if (!IsStreaming || m_MixerChannel == 0 || m_Parameters == null)
                     return;
-                if (e.EventType == Un4seen.Bass.Misc.BroadCastEventType.Connected)
-                {
-                    ErrorHandling.AddMessage(MessageType.Info, "Connected to Icecast Server");
-                }
-                else if (e.EventType == Un4seen.Bass.Misc.BroadCastEventType.ConnectionError)
-                {
-                    if (!ErrorSent)
-                    {
-                        ErrorHandling.AddMessage(MessageType.Error, "Could not connect to Icecast Server");
-                        ErrorSent = true;
-                    }
-                    else
-                    {
-                        ErrorHandling.AddMessage(MessageType.Debug, "Could not connect to Icecast Server");
-                    }
-                }
-                else if (e.EventType == Un4seen.Bass.Misc.BroadCastEventType.ConnectionLost)
-                {
-                    if (!ErrorSent)
-                    {
-                        ErrorHandling.AddMessage(MessageType.Info, "Connection to Icecast Server lost");
-                    }
-                    else
-                    {
-                        ErrorHandling.AddMessage(MessageType.Debug, "Connection to Icecast Server lost");
-                        ErrorSent = true;
-                    }
-					ErrorHandling.AddMessage(MessageType.Debug, m_BroadCast.Server.LastErrorMessage);
-                }
-                else if (e.EventType == Un4seen.Bass.Misc.BroadCastEventType.Disconnected)
-                {
-                    ErrorHandling.AddMessage(MessageType.Info, "Disconnected from Icecast Server");
-                }
+                if (m_Encoder != 0 && BassEnc.EncodeIsActive(m_Encoder) != PlaybackState.Stopped)
+                    return;
+                StopEncoder();
+                StartEncoder(false);
             }
         }
 #endif
@@ -262,35 +228,42 @@ namespace Ares.Playing
         {
             if (!IsStreaming)
                 return;
-	#if !ANDROID
+#if !ANDROID
             lock (m_SyncObject)
             {
-                if (m_BroadCast != null)
-				{
-                    m_BroadCast.Disconnect();
-				}
-                m_BroadCast = null;
+                if (m_ReconnectTimer != null)
+                {
+                    m_ReconnectTimer.Dispose();
+                    m_ReconnectTimer = null;
+                }
+                StopEncoder();
+                m_Parameters = null;
+                if (m_MixerChannel != 0)
+                    Bass.StreamFree(m_MixerChannel);
+                m_MixerChannel = 0;
+                IsStreaming = false;
             }
-	#endif
-            if (m_MixerChannel != 0)
-                Un4seen.Bass.Bass.BASS_StreamFree(m_MixerChannel);
-            m_MixerChannel = 0;
-            IsStreaming = false;
+            ErrorHandling.AddMessage(MessageType.Info, "Disconnected from streaming server");
+#endif
             ErrorSent = false;
         }
 
         public bool IsStreaming { get; set; }
 
         private bool ErrorSent { get; set; }
-        
+
         public bool AddChannel(int channel)
         {
             if (!IsStreaming)
                 return false;
-            bool result = Un4seen.Bass.AddOn.Mix.BassMix.BASS_Mixer_StreamAddChannel(m_MixerChannel, channel, Un4seen.Bass.BASSFlag.BASS_MIXER_DOWNMIX | Un4seen.Bass.BASSFlag.BASS_MIXER_NORAMPIN | Un4seen.Bass.BASSFlag.BASS_STREAM_AUTOFREE);
+#if !ANDROID
+            bool result = BassMix.MixerAddChannel(m_MixerChannel, channel, BassFlags.MixerChanDownMix | BassFlags.MixerChanNoRampin | BassFlags.AutoFree);
             if (!result)
                 HandleBassError();
             return result;
+#else
+            return false;
+#endif
         }
 
         private Object m_SyncObject = new object();
@@ -299,8 +272,9 @@ namespace Ares.Playing
         {
             if (!IsStreaming)
                 return;
-
-            bool result = Un4seen.Bass.AddOn.Mix.BassMix.BASS_Mixer_ChannelRemove(channel);
+#if !ANDROID
+            BassMix.MixerRemoveChannel(channel);
+#endif
         }
 
         private void HandleBassError()
@@ -315,26 +289,17 @@ namespace Ares.Playing
                 if (s_Instance == null)
                 {
                     s_Instance = new BassStreamer();
-                    /*
-                    StreamingParameters streamingParams = new StreamingParameters();
-                    streamingParams.StreamName = "Ares";
-                    streamingParams.ServerPort = 8000;
-                    streamingParams.Password = "ares";
-                    streamingParams.ServerAddress = "192.168.2.104";
-                    streamingParams.Username = "";
-                    streamingParams.Streamer = StreamerType.Icecast;
-                    streamingParams.Encoding = StreamEncoding.Ogg;
-                    s_Instance.BeginStreaming(streamingParams);
-                     */
                 }
-
                 return s_Instance;
             }
         }
 
         private int m_MixerChannel;
 #if !ANDROID
-        private Un4seen.Bass.Misc.BroadCast m_BroadCast;
+        private int m_Encoder;
+        private StreamingParameters m_Parameters;
+        private EncodeNotifyProcedure m_EncoderNotify;
+        private System.Threading.Timer m_ReconnectTimer;
 #endif
         private static BassStreamer s_Instance;
     }

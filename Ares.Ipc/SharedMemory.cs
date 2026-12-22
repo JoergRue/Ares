@@ -49,8 +49,7 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Runtime.Serialization.Formatters.Binary;
-using System.Security.Permissions;
+using System.Text.Json;
 using System.Threading;
 using System.Globalization;
 
@@ -63,7 +62,6 @@ namespace Ares.Ipc
 	/// <remarks>
 	/// Diese Klasse kann nur zur IPC zwischen Prozessen auf der selben Maschine benutzt werden.
 	/// </remarks>
-	[SecurityPermission(SecurityAction.LinkDemand)]
 	public sealed class SharedMemory : IDisposable
 	{
 		#region Constants
@@ -102,13 +100,11 @@ namespace Ares.Ipc
 		/// <remarks>n/a</remarks>
 		private int currentSize;
 
-#if !MONO
 		/// <summary>
 		/// Gibt an ob die Dispose Methode ausgeführt wurde. wurde.
 		/// </summary>
 		/// <remarks>n/a</remarks>
 		private bool disposed;
-#endif
 
 		#endregion
 
@@ -243,7 +239,6 @@ namespace Ares.Ipc
 		/// </remarks>
 		public SharedMemory(string name, SharedMemoryProcedure creationProcedure, int size)
 		{
-#if !MONO
 			if (string.IsNullOrEmpty(name))
 			{
 				throw new SharedMemoryException();
@@ -310,9 +305,6 @@ namespace Ares.Ipc
 
 			this.currentSize = size;
 			this._segmentName = name;
-#else
-            throw new SharedMemoryException("Not available on Mono");
-#endif
 		}
 
 		#endregion
@@ -341,12 +333,6 @@ namespace Ares.Ipc
 				throw new ArgumentNullException("obj");
 			}
 
-			// Sicherstellen, dass das Objekt serialisierbar ist
-			if (!obj.GetType().IsSerializable)
-			{
-				throw new SharedMemoryException();
-			}
-
 			// die Größe der serialisierten Objekts bestimmen
 			long marshalledSize = GetMinMemorySize(obj);
 
@@ -365,15 +351,16 @@ namespace Ares.Ipc
 
 			// Einen MemoryStream zum aufnehmen der Daten erzeugen
 			MemoryStream ms = new MemoryStream();
-			BinaryFormatter formatter = new BinaryFormatter();
+			byte[] payload = Serialize(obj);
 			BinaryWriter bw = new BinaryWriter(ms);
 
             // die Größe der serialisierten Objekts an den
             // an den Anfang des MemorySteam schreiben
-			bw.Write(marshalledSize);
+			bw.Write((long)payload.Length);
 
 			// das Objekt in den MemorySteam schreiben
-			formatter.Serialize(ms, obj);
+			bw.Write(payload);
+			bw.Flush();
 
 			// Stream auf den Anfang setzen
 			ms.Seek(0, SeekOrigin.Begin);
@@ -387,15 +374,28 @@ namespace Ares.Ipc
 		/// </summary>
 		/// <returns>Das im SharedMemory Segment gespeicherte Objekt.</returns>
 		/// <remarks>n/a</remarks>
-		public object GetObject()
+		public T GetObject<T>()
 		{
 			MemoryStream ms = new MemoryStream();
 
 			copySharedMemoryToStream(ms);
 
-			BinaryFormatter bf = new BinaryFormatter();
+			try
+			{
+				return JsonSerializer.Deserialize<T>(ms.ToArray());
+			}
+			catch (JsonException)
+			{
+				throw new SharedMemoryException();
+			}
+		}
 
-			return bf.Deserialize(ms);
+		/// <summary>
+		/// Serializes an object as UTF-8 JSON (BinaryFormatter no longer exists in .NET).
+		/// </summary>
+		private static byte[] Serialize(object obj)
+		{
+			return JsonSerializer.SerializeToUtf8Bytes(obj, obj.GetType());
 		}
 
 		/// <summary>
@@ -464,7 +464,6 @@ namespace Ares.Ipc
         /// <param name="size">Neue Groesse</param>
         private void resize(int size)
         {
-#if !MONO
             if (nativePointer != IntPtr.Zero)
             {
                 NativeMethods.UnmapViewOfFile(nativePointer);
@@ -506,7 +505,6 @@ namespace Ares.Ipc
                 this.nativeHandle = IntPtr.Zero;
                 throw new SharedMemoryException();
             }
-#endif
 
             this.currentSize = size;
         }
@@ -586,21 +584,8 @@ namespace Ares.Ipc
 		/// <remarks>n/a</remarks>
 		private static int getMarshalledSize(object obj)
 		{
-			// neuen MemoryStream zum serialisieren des Objekts verwenden.
-			MemoryStream ms = new MemoryStream();
-			
-            // BinaryFormatter zum serialisieren des Objekt erzeugen
-			BinaryFormatter formatter = new BinaryFormatter();
-			
-            // Objekt serialisieren
-			formatter.Serialize(ms, obj);
-			
-            // die benötigte Grösse des Objekts
-            // plus einen Offset des Typs long
-			int value = (int)ms.Length + Marshal.SizeOf(typeof(long));
-			ms.Close();
-
-			return value;
+			// serialized size plus the length header (a long)
+			return Serialize(obj).Length + sizeof(long);
 		}
 
 		#endregion
@@ -639,7 +624,6 @@ namespace Ares.Ipc
 		/// <remarks>n/a</remarks>
 		private void Dispose(bool disposing)
 		{
-#if !MONO
 			if (!this.disposed)
 			{
 				// die managed Resourcen nur freigeben
@@ -661,7 +645,6 @@ namespace Ares.Ipc
 				}
 			}
             this.disposed = true;
-#endif
         }
 
 		#endregion

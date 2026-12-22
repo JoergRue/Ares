@@ -30,7 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(NewsDialog));
             this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.newsPanel = new HtmlRenderer.HtmlPanel();
+            this.newsPanel = new TheArtOfDev.HtmlRenderer.WinForms.HtmlPanel();
             this.closeButton = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
@@ -47,7 +47,6 @@
             resources.ApplyResources(this.newsPanel, "newsPanel");
             this.newsPanel.BackColor = System.Drawing.SystemColors.Window;
             this.newsPanel.BaseStylesheet = null;
-            this.newsPanel.Bridge = null;
             this.newsPanel.Name = "newsPanel";
             // 
             // closeButton
@@ -74,7 +73,7 @@
         #endregion
 
         private System.Windows.Forms.GroupBox groupBox1;
-        private HtmlRenderer.HtmlPanel newsPanel;
+        private TheArtOfDev.HtmlRenderer.WinForms.HtmlPanel newsPanel;
         private System.Windows.Forms.Button closeButton;
     }
 }

@@ -49,7 +49,6 @@ using System.Threading;
 
 namespace Ares.Ipc
 {
-#if !MONO
     /// <summary>
     /// Bietet verschiedene Methoden zu Zugriff auf benannte System Mutexe.
     /// Es kann auf vorhandene Mutexe zugegriffen, oder ein neuer Mutex erzeugt werden.
@@ -232,7 +231,7 @@ namespace Ares.Ipc
                 mutexSec.AddAccessRule(rule);
                 
                 // den benannten Mutex mit dem Namen und der ZugriffsRegel erzeugen.
-                mutex = new Mutex(false, mutexName, out mutexWasCreated, mutexSec);
+                mutex = MutexAcl.Create(false, mutexName, out mutexWasCreated, mutexSec);
                 if (mutexWasCreated)
                 {
                     return mutex;
@@ -253,7 +252,7 @@ namespace Ares.Ipc
                 // und zu ändern
                 try
                 {
-                    mutex = Mutex.OpenExisting(mutexName,
+                    mutex = MutexAcl.OpenExisting(mutexName,
                         MutexRights.ReadPermissions | MutexRights.ChangePermissions);
 
                     // die aktuelle ACL holen. Das erfordert das Recht
@@ -314,5 +313,4 @@ namespace Ares.Ipc
 
         #endregion
     }
-#endif
 }

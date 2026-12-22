@@ -235,8 +235,14 @@ namespace Ares.Settings
             public bool FundamentalChange { get; set; }
         }
 		
-#if !MONO
+#if !ANDROID
         public event EventHandler<SettingsEventArgs> SettingsChanged;
+
+        /// <summary>
+        /// Editor and Player share their settings through named shared memory and
+        /// wait handles, which only exist on Windows.
+        /// </summary>
+        private static bool UseSharedMemory => OperatingSystem.IsWindows();
 #endif
 
         public static readonly string PlayerID = "Player";
@@ -263,10 +269,10 @@ namespace Ares.Settings
 			#if !ANDROID
             m_ID = id;
 			#endif
-#if MONO
+#if ANDROID
 			bool success = false;
 #else
-            bool success = ReadFromSharedMemory();
+            bool success = UseSharedMemory && ReadFromSharedMemory();
 #endif
 			#if !ANDROID
             if (!success && !String.IsNullOrEmpty(directory))
@@ -307,21 +313,34 @@ namespace Ares.Settings
                 UseLegacyNetwork = false;
                 UseWebNetwork = false;
             }
-#if !MONO
-            bool createdOwn;
-            bool createdOther;
-            m_OwnWaitHandle = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, "AresSettingsEvent" + m_ID, out createdOwn);
-            m_OtherWaitHandle = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, "AresSettingsEvent" + (m_ID == PlayerID ? EditorID : PlayerID), out createdOther);
-            m_SharedMemoryThread = new System.Threading.Thread(ListenForSMChanges);
-            m_ContinueSMThread = true;
-            m_SharedMemoryThread.Start();
+#if !ANDROID
+            if (UseWebNetwork)
+            {
+                // The web controller was removed until a new web app replaces it. A player
+                // that was only reachable through it stays reachable for the controller app.
+                if (hasIP)
+                    UseLegacyNetwork = true;
+                UseWebNetwork = false;
+            }
+            if (UseSharedMemory)
+            {
+                bool createdOwn;
+                bool createdOther;
+                m_OwnWaitHandle = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, "AresSettingsEvent" + m_ID, out createdOwn);
+                m_OtherWaitHandle = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, "AresSettingsEvent" + (m_ID == PlayerID ? EditorID : PlayerID), out createdOther);
+                m_SharedMemoryThread = new System.Threading.Thread(ListenForSMChanges);
+                m_ContinueSMThread = true;
+                m_SharedMemoryThread.Start();
+            }
 #endif
             return success;
         }
 
         public void Shutdown()
         {
-#if !MONO
+#if !ANDROID
+            if (!UseSharedMemory || m_SharedMemoryThread == null)
+                return;
             m_OwnWaitHandle.Close();
             m_OtherWaitHandle.Close();
             if (m_SharedMemory != null)
@@ -337,8 +356,9 @@ namespace Ares.Settings
 
         public void Commit()
         {
-#if !MONO
-            WriteToSharedMemory();
+#if !ANDROID
+            if (UseSharedMemory && m_OwnWaitHandle != null)
+                WriteToSharedMemory();
 #endif
         }
 
@@ -348,7 +368,7 @@ namespace Ares.Settings
             InitDefaults();
         }
 		
-#if !MONO
+#if !ANDROID
         private void ListenForSMChanges()
         {
             bool continueThread = true;
@@ -792,7 +812,7 @@ namespace Ares.Settings
             return false;
         }
 		
-#if !MONO
+#if !ANDROID
         private bool ReadFromSharedMemory()
         {
             try
@@ -804,7 +824,7 @@ namespace Ares.Settings
                     mem.Lock();
                     try
                     {
-                        s = (SettingsData)mem.GetObject();
+                        s = mem.GetObject<SettingsData>();
                     }
                     finally
                     {

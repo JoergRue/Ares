@@ -32,9 +32,7 @@ namespace Ares.Editor
 {
     public partial class MainForm : Ares.CommonGUI.InvokableForm, ErrorWindow.IErrorWindowClient, IFileExplorerParent, ElementEditors.IFileTagsEditorParent
     {
-		#if !MONO
         private Ares.Ipc.ApplicationInstance m_Instance;
-#endif
 
         private PluginManager m_PluginManager;
 
@@ -45,7 +43,6 @@ namespace Ares.Editor
             {
                 projectName = Environment.GetCommandLineArgs().Length > 2 ? Environment.GetCommandLineArgs()[2] : String.Empty;
             }
-			#if !MONO
             if (String.IsNullOrEmpty(projectName))
             {
                 m_Instance = Ares.Ipc.ApplicationInstance.CreateOrActivate("Ares.Editor");
@@ -58,16 +55,13 @@ namespace Ares.Editor
             {
                 throw new Ares.Ipc.ApplicationAlreadyStartedException();
             }
-            #endif
 
             m_PluginManager = new Plugins.PluginManager();
 
             PrepareModelChecks();
             InitializeComponent();
-			#if !MONO
             m_Instance.SetWindowHandle(Handle);
             m_Instance.ProjectOpenAction = (projectName2, projectPath) => OpenProjectFromRequest(projectName2, projectPath);
-			#endif
             m_ProjectName = projectName;
         }
 
@@ -113,9 +107,7 @@ namespace Ares.Editor
         private void Shutdown()
         {
             Actions.FilesWatcher.Instance.DeInit();
-			#if !MONO
             Settings.Settings.Instance.SettingsChanged -= new EventHandler<Settings.Settings.SettingsEventArgs>(SettingsChanged);
-			#endif
             Settings.Settings.Instance.Shutdown();
             Tags.TagsModule.GetTagsDB().FilesInterface.CloseDatabase();
         }
@@ -499,9 +491,7 @@ namespace Ares.Editor
                 m_CurrentProject = null;
                 DoModelChecks();
                 Actions.Actions.Instance.Clear();
-				#if !MONO
                 m_Instance.SetLoadedProject("-");
-				#endif
             }
             
             return true;
@@ -668,9 +658,7 @@ namespace Ares.Editor
 
             DoModelChecks();
             Ares.ModelInfo.ModelChecks.Instance.AdaptHiddenTags(m_CurrentProject);
-			#if !MONO
             m_Instance.SetLoadedProject(filePath);
-			#endif
             UpdateGUI();
             return result;
         }
@@ -831,7 +819,6 @@ namespace Ares.Editor
             if (!SaveCurrentProject())
                 return;
             String appDir = System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath);
-			#if !MONO
             String commandLine = System.IO.Path.Combine(appDir, "Ares.Player.exe");
             try
             {
@@ -842,9 +829,6 @@ namespace Ares.Editor
             {
                 MessageBox.Show(this, String.Format(StringResources.PlayerStartError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-			#else
-			// TODO
-			#endif
         }
 
         private void aboutToolStripMenuItem_Click(object sender, EventArgs e)
@@ -916,9 +900,7 @@ namespace Ares.Editor
             {
                 ShowVolumeWindow();
             }
-			#if !MONO
             Settings.Settings.Instance.SettingsChanged += new EventHandler<Settings.Settings.SettingsEventArgs>(SettingsChanged);
-			#endif
             fileExplorerToolStripMenuItem.Checked = !m_FileExplorers[0].IsHidden;
             soundFileExplorerToolStripMenuItem.Checked = !m_FileExplorers[1].IsHidden;
             audioSourceSearchToolStripMenuItem.Checked = !m_AudioSourceSearch.IsHidden;

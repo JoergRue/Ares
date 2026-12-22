@@ -1,5 +1,4 @@
 ﻿using Ares.ModelInfo;
-using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,13 +7,40 @@ using System.Threading;
 
 namespace Ares.AudioSource.Freesound
 {
+    /// <summary>
+    /// Minimal JSON client for the Freesound API (replaces RestSharp).
+    /// </summary>
+    public class FreesoundClient
+    {
+        private static readonly System.Net.Http.HttpClient s_HttpClient = new System.Net.Http.HttpClient() { Timeout = TimeSpan.FromSeconds(30) };
+
+        private readonly Uri m_BaseUri;
+
+        public FreesoundClient(string baseUrl)
+        {
+            m_BaseUri = new Uri(baseUrl.EndsWith("/") ? baseUrl : baseUrl + "/");
+        }
+
+        public T Get<T>(string path, IDictionary<string, string> parameters)
+        {
+            string query = string.Join("&", parameters.Select(p => Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value ?? string.Empty)));
+            Uri uri = new Uri(m_BaseUri, path + "?" + query);
+            using (var response = s_HttpClient.GetAsync(uri).GetAwaiter().GetResult())
+            {
+                response.EnsureSuccessStatusCode();
+                string json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                return System.Text.Json.JsonSerializer.Deserialize<T>(json);
+            }
+        }
+    }
+
     public class FreesoundApiSearch
     {      
         private FreesoundAudioSource m_AudioSource;
-        private IRestClient m_Client;
+        private FreesoundClient m_Client;
         private IAbsoluteProgressMonitor m_Monitor;
 
-        public FreesoundApiSearch(FreesoundAudioSource audioSource, IRestClient client, IAbsoluteProgressMonitor monitor)
+        public FreesoundApiSearch(FreesoundAudioSource audioSource, FreesoundClient client, IAbsoluteProgressMonitor monitor)
         {
             this.m_Monitor = monitor;
             this.m_Client = client;
@@ -26,18 +52,15 @@ namespace Ares.AudioSource.Freesound
             // Console.WriteLine("Searching Freesound for \"{0}\" (page index {1} sized {2}", query, pageIndex, pageSize);
 
             //var proxy = System.Net.WebRequest.GetSystemWebProxy(); // Unused!
-            var request = new RestSharp.RestRequest(Settings.Default.TextSearchPath, RestSharp.Method.GET);
+            var parameters = new Dictionary<string, string>();
+            parameters["page"] = (pageIndex + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            parameters["page_size"] = pageSize.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            parameters["fields"] = "id,url,name,tags,images,description,license,duration,username,previews,num_downloads,avg_rating,num_ratings";
 
-            request.AddParameter("page", pageIndex + 1);
-            request.AddParameter("page_size", pageSize);
-            request.AddParameter("fields", "id,url,name,tags,images,description,license,duration,username,previews,num_downloads,avg_rating,num_ratings");
+            parameters["query"] = query;
+            parameters["token"] = Freesound.ApiKey.Key;
 
-            request.AddParameter("query", query);
-            request.AddParameter("token", Freesound.ApiKey.Key);
-
-            request.RequestFormat = DataFormat.Json;
-
-            return ExecuteSearch(request, out totalNumberOfResults);
+            return ExecuteSearch(Settings.Default.TextSearchPath, parameters, out totalNumberOfResults);
         }
 
         internal IEnumerable<ISearchResult> GetSimilarSearchResults(string id, int pageSize, int pageIndex, out int? totalNumberOfResults)
@@ -45,40 +68,28 @@ namespace Ares.AudioSource.Freesound
             // Console.WriteLine("Searching Freesound for \"{0}\" (page index {1} sized {2}", query, pageIndex, pageSize);
 
             //var proxy = System.Net.WebRequest.GetSystemWebProxy(); // Unused!
-            var request = new RestSharp.RestRequest(Settings.Default.SimilarSearchPath, RestSharp.Method.GET);
+            var parameters = new Dictionary<string, string>();
+            parameters["page"] = (pageIndex + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            parameters["page_size"] = pageSize.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            parameters["fields"] = "id,url,name,tags,images,description,license,duration,username,previews,num_downloads,avg_rating,num_ratings";
 
-            request.AddParameter("page", pageIndex + 1);
-            request.AddParameter("page_size", pageSize);
-            request.AddParameter("fields", "id,url,name,tags,images,description,license,duration,username,previews,num_downloads,avg_rating,num_ratings");
+            parameters["target"] = id;
+            parameters["token"] = Freesound.ApiKey.Key;
 
-            request.AddParameter("target", id);
-            request.AddParameter("token", Freesound.ApiKey.Key);
-
-            request.RequestFormat = DataFormat.Json;
-
-            return ExecuteSearch(request, out totalNumberOfResults);
+            return ExecuteSearch(Settings.Default.SimilarSearchPath, parameters, out totalNumberOfResults);
         }
 
-        private IEnumerable<ISearchResult> ExecuteSearch(RestSharp.RestRequest request, out int? totalNumberOfResults)
+        private IEnumerable<ISearchResult> ExecuteSearch(string path, Dictionary<string, string> parameters, out int? totalNumberOfResults)
         { 
-            IRestResponse<SearchResultDtos.RootObject> response = m_Client.Execute<SearchResultDtos.RootObject>(request);
+            // throws on network or HTTP errors
+            SearchResultDtos.RootObject data = m_Client.Get<SearchResultDtos.RootObject>(path, parameters);
 
             m_Monitor.ThrowIfCancellationRequested();
-            if (response.ErrorException != null)
-            {
-                // If an exception occurred during the request, throw it now
-                throw response.ErrorException;
-            }
-            else if (response.ErrorMessage != null)
-            {
-                // If there is an error message without exception, throw a new exception with that message
-                throw new Exception(response.ErrorMessage);
-            }
-            else if (response.Data.count > 0)
+            if (data != null && data.count > 0)
             {
                 // Otherwise work with the results and return them
                 ICollection<ISearchResult> searchResults = new List<ISearchResult>();
-                foreach (SearchResultDtos.Result result in response.Data.results)
+                foreach (SearchResultDtos.Result result in data.results)
                 {
                     String fileName = result.name;
                     fileName = fileName.Replace('"', '\'');
@@ -105,7 +116,7 @@ namespace Ares.AudioSource.Freesound
                     searchResults.Add(searchResult);
                 }
 
-                totalNumberOfResults = response.Data.count;
+                totalNumberOfResults = data.count;
                 return searchResults;
             }
             else

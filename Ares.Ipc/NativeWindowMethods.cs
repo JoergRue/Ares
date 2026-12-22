@@ -22,11 +22,9 @@ using System.Runtime.InteropServices;
 
 namespace Ares.Ipc
 {
-#if !MONO
     public static class NativeWindowMethods
     {
         [DllImport("user32.dll", SetLastError = true)]
         public static extern void SwitchToThisWindow(IntPtr hWnd, bool fAltTab);
     }
-#endif
 }

@@ -26,36 +26,12 @@ namespace Ares.Player
 {
     static class Program
     {
-		
-#if MONO
-#if !ANDROID
-		[System.Runtime.InteropServices.DllImport ("X11")]
-		extern public static int XInitThreads ();
-#endif
-#endif
-
-		private static void PlatformInit ()
-		{
-#if MONO
-#if !ANDROID
-			try {
-				XInitThreads ();
-			} catch (Exception) {
-				// silent failure
-			}
-#endif
-#endif
-		}
-
-
         /// <summary>
         /// Der Haupteinstiegspunkt für die Anwendung.
         /// </summary>
         [STAThread]
         static void Main()
         {
-			PlatformInit ();
-            ServiceStack.Licensing.RegisterLicense(@"1001-e1JlZjoxMDAxLE5hbWU6VGVzdCBCdXNpbmVzcyxUeXBlOkJ1c2luZXNzLEhhc2g6UHVNTVRPclhvT2ZIbjQ5MG5LZE1mUTd5RUMzQnBucTFEbTE3TDczVEF4QUNMT1FhNXJMOWkzVjFGL2ZkVTE3Q2pDNENqTkQyUktRWmhvUVBhYTBiekJGUUZ3ZE5aZHFDYm9hL3lydGlwUHI5K1JsaTBYbzNsUC85cjVJNHE5QVhldDN6QkE4aTlvdldrdTgyTk1relY2eis2dFFqTThYN2lmc0JveHgycFdjPSxFeHBpcnk6MjAxMy0wMS0wMX0=");
             if (Environment.GetCommandLineArgs().Length > 1)
             {
                 string arg = Environment.GetCommandLineArgs()[1];
@@ -75,11 +51,9 @@ namespace Ares.Player
                     Application.Run(new Player(bassInit));
                 }
             }
-#if !MONO
             catch (Ares.Ipc.ApplicationAlreadyStartedException)
             {
             }
-#endif
             catch (Ares.Playing.BassInitException ex)
             {
                 MessageBox.Show(ex.Message, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Stop);

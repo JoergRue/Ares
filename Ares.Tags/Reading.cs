@@ -22,11 +22,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-#if ANDROID
-using Mono.Data.Sqlite;
-#else
-using System.Data.SQLite;
-#endif
+using Microsoft.Data.Sqlite;
 using System.Data.Common;
 
 namespace Ares.Tags
@@ -345,7 +341,7 @@ namespace Ares.Tags
                 Schema.ID_COLUMN, Schema.ARTIST_COLUMN, Schema.ALBUM_COLUMN, Schema.TITLE_COLUMN, Schema.ACOUST_ID_COLUMN, Schema.FILES_TABLE, Schema.ID_COLUMN);
             using (DbCommand queryCommand = DbUtils.CreateDbCommand(queryString, m_Connection))
             {
-                DbParameter param = queryCommand.AddParameter("@Fileid", System.Data.DbType.Int64);
+                DbParameter param = queryCommand.AddParameter("@FileId", System.Data.DbType.Int64);
                 foreach (int fileId in fileIds)
                 {
                     param.Value = fileId;

@@ -22,11 +22,7 @@ using System.Collections.Generic;
 using System.Text;
 
 using System.Data.Common;
-#if ANDROID
-using Mono.Data.Sqlite;
-#else
-using System.Data.SQLite;
-#endif
+using Microsoft.Data.Sqlite;
 
 namespace Ares.Tags
 {
@@ -96,7 +92,7 @@ namespace Ares.Tags
         private void CreateDatabase(String filePath)
         {
             DoOpenDatabase(filePath);
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 CreateSchema(transaction);
                 InsertDefaultValues(transaction);
@@ -112,11 +108,7 @@ namespace Ares.Tags
                 DoCloseDatabase();
             }
             
-			#if ANDROID
-			m_Connection = new SqliteConnection(String.Format("Data Source={0};Version=3;foreign keys=true;", filePath));
-			#else
-            m_Connection = new SQLiteConnection(String.Format("Data Source={0};Version=3;foreign keys=true;", filePath));
-			#endif
+            m_Connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = filePath, ForeignKeys = true }.ToString());
             
             m_Connection.Open();
         }
@@ -135,7 +127,7 @@ namespace Ares.Tags
                 }
                 if (v == 0)
                 {
-                    using (DbTransaction transaction = m_Connection.BeginTransaction())
+                    using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
                     {
                         CreateSchema(transaction);
                         InsertDefaultValues(transaction);
@@ -144,7 +136,7 @@ namespace Ares.Tags
                 }
                 else if (v == 1)
                 {
-                    using (DbTransaction transaction = m_Connection.BeginTransaction())
+                    using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
                     {
                         UpdateSchemaFromVersion1(transaction);
                         transaction.Commit();

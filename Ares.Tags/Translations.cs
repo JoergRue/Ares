@@ -287,7 +287,7 @@ namespace Ares.Tags
 
         internal int DoAddLanguage(string code, string name)
         {
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 int newId = DoAddLanguage(code, name, transaction);
 
@@ -310,7 +310,7 @@ namespace Ares.Tags
 
         internal int DoAddLanguage(string code, string name, int languageId)
         {
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 int newId = DoAddLanguage(code, name, languageId, transaction);
 

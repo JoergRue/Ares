@@ -341,6 +341,15 @@ namespace Ares.CmdLinePlayer {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The web controller is currently not available; the network for the controller app is used instead..
+        /// </summary>
+        internal static string WebControllerUnavailable {
+            get {
+                return ResourceManager.GetString("WebControllerUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Windows security settings could not be adapted. Reason:
         ///{0}.
         /// </summary>

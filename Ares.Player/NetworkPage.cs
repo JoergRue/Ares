@@ -29,15 +29,9 @@ namespace Ares.Player
         public NetworkPage()
         {
             InitializeComponent();
-            if (!IsLinux)
-            {
-                shieldBox.Image = System.Drawing.SystemIcons.Shield.ToBitmap();
-                new ToolTip().SetToolTip(shieldBox, StringResources.ShieldIconToolTip);
-            }
-            else
-            {
-                shieldBox.Visible = false;
-            }
+            // The shield marked the web settings, which needed elevated rights; the web
+            // controller is not available until a new web app replaces it.
+            shieldBox.Visible = false;
             SetData();
         }
 
@@ -51,7 +45,9 @@ namespace Ares.Player
             enableWebBox.Checked = settings.UseWebNetwork;
             customIpPortUpDown.Value = settings.TcpPort;
             webPortUpDown.Value = settings.WebTcpPort;
-            webPortUpDown.Enabled = settings.UseWebNetwork;
+            // The web controller is not available until a new web app replaces it.
+            enableWebBox.Enabled = false;
+            webPortUpDown.Enabled = false;
             customIpPortUpDown.Enabled = settings.UseLegacyNetwork;
             udpPortUpDown.Value = settings.UdpPort;
             bool foundAddress = false;
@@ -85,7 +81,6 @@ namespace Ares.Player
             {
                 ipAddressBox.Enabled = false;
                 enableCustomIpBox.Enabled = false;
-                enableWebBox.Enabled = false;
                 customIpPortUpDown.Enabled = false;
                 webPortUpDown.Enabled = false;
                 udpPortUpDown.Enabled = false;
@@ -156,33 +151,8 @@ namespace Ares.Player
         {
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             settings.UseLegacyNetwork = enableCustomIpBox.Checked;
-            if (settings.WebTcpPort != (int)webPortUpDown.Value)
-            {
-                int newPort = (int)webPortUpDown.Value;
-                if (!IsLinux && enableWebBox.Checked && settings.UseWebNetwork)
-                {
-                    String args = String.Format("ChangePort {0} {1}", settings.WebTcpPort, newPort);
-                    ChangeSecuritySettings(args);
-                }
-                settings.WebTcpPort = newPort;
-            }
-            if (settings.UseWebNetwork != enableWebBox.Checked)
-            {
-                if (!IsLinux)
-                {
-                    if (enableWebBox.Checked)
-                    {
-                        String args = String.Format("AddPort {0}", settings.WebTcpPort);
-                        ChangeSecuritySettings(args);
-                    }
-                    else
-                    {
-                        String args = "RemovePort";
-                        ChangeSecuritySettings(args);
-                    }
-                }
-                settings.UseWebNetwork = enableWebBox.Checked;
-            }
+            // The web settings are left alone: the web controller is not available until a
+            // new web app replaces it, so no firewall rule or URL ACL is needed for its port.
             settings.TcpPort = (int)customIpPortUpDown.Value;
             settings.IPAddress = ipAddressBox.SelectedItem.ToString();
             settings.UdpPort = (int)udpPortUpDown.Value;

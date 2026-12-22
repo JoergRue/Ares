@@ -159,7 +159,16 @@ namespace Ares.CmdLinePlayer
             if (!options.NonInteractive)
             {
                 Console.WriteLine(StringResources.PressKeyToExit);
-                Console.ReadKey();
+                if (!Console.IsInputRedirected)
+                {
+                    Console.ReadKey();
+                }
+                else if (Console.In.Read() == -1)
+                {
+                    // Input redirected and already at its end (e.g. started by a service
+                    // manager): .NET cannot read keys then, so run until the process is stopped.
+                    Thread.Sleep(Timeout.Infinite);
+                }
             }
             else
             {
@@ -262,18 +271,12 @@ namespace Ares.CmdLinePlayer
             }
             if (options.WebTcpPort != -1)
             {
-                if (!IsLinux && options.WebTcpPort != Settings.Settings.Instance.WebTcpPort)
-                {
-                    String args = String.Format("ChangePort {0} {1}", Settings.Settings.Instance.WebTcpPort, options.WebTcpPort);
-                    ChangeSecuritySettings(args);
-                }
-                Settings.Settings.Instance.WebTcpPort = options.WebTcpPort;
-                Settings.Settings.Instance.UseWebNetwork = true;
+                // The web controller is not available until a new web app replaces it;
+                // use the network for the controller app instead.
+                Console.WriteLine(StringResources.WebControllerUnavailable);
+                Settings.Settings.Instance.UseLegacyNetwork = true;
             }
-            else
-            {
-                Settings.Settings.Instance.UseWebNetwork = false;
-            }
+            Settings.Settings.Instance.UseWebNetwork = false;
             if (options.OutputDevice == 0)
             {
                 int outputDevice = Settings.Settings.Instance.OutputDeviceIndex;

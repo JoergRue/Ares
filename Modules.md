@@ -20,7 +20,7 @@ Contains the settings for the Editor and Player (what can be changed in the sett
 
 ### Ares.Tags
 
-Contains the code to deal the music tags database, which is a [SQLite](https://www.sqlite.org/) database file located in the music root directory; the schema can be seen in the file Tags.uxf which can be viewed e.g. with [UMLet](http://www.umlet.com/).
+Contains the code to deal the music tags database, which is a [SQLite](https://www.sqlite.org/) database file located in the music root directory (accessed through Microsoft.Data.Sqlite); the schema can be seen in the file Tags.uxf which can be viewed e.g. with [UMLet](http://www.umlet.com/).
 
 ### Ares.CommonGUI
 
@@ -28,7 +28,7 @@ Contains GUI used both by the Editor and the Player: in particular the settings 
 
 ### Ares.Ipc
 
-Contains logic to share data (especially settings) between open instances of Editor and Player using shared memory.
+Contains logic to share data (especially settings) between open instances of Editor and Player using shared memory (Windows only).
 
 ### Ares.ModelChecks
 
@@ -44,13 +44,13 @@ Contains a small executable to change Windows security settings (e.g. firewall) 
 
 ### Ares.Playing
 
-Contains all the logic to actually play the elements in the projects. The low-level playing of the files and applying effects to the individual files is made using the [Un4Seen Bass](http://www.un4seen.com/) library wrapped by [Bass .Net](http://bass.radio42.com/). This module is also used in the Editor so that the user can test the elements there.
+Contains all the logic to actually play the elements in the projects. The low-level playing of the files and applying effects to the individual files is made using the [Un4Seen Bass](http://www.un4seen.com/) library wrapped by [ManagedBass](https://github.com/ManagedBass/ManagedBass). Streaming to Icecast / Shoutcast servers uses the BASSenc add-ons. This module is also used in the Editor so that the user can test the elements there.
 
 ## .NET modules (assemblies) for Players
 
 ### Ares.Players
 
-Contains common code for the players, in particular the communication with the Controller and the web server for using a browser to control the player. The web server is implemented using [ServiceStack](https://github.com/ServiceStack/ServiceStack). Communication with the specialized Controllers is made through a simple custom protocol based on TCP.
+Contains common code for the players, in particular the communication with the Controller. Communication with the specialized Controllers is made through a simple custom protocol based on TCP. (The web server for controlling the player in a browser was removed during the move to .NET 10; a new one will follow.)
 
 ### Ares.Player
 
