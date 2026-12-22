@@ -18,8 +18,10 @@
     Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.Windows.Forms;
-using System.ComponentModel;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using Avalonia.Controls;
 
 using Ares.CommonGUI;
 
@@ -27,37 +29,51 @@ namespace Ares.Online
 {
     public class OnlineOperations
     {
-        public static void ShowHelppage(String url, Form owner)
+        private static readonly HttpClient s_HttpClient = CreateHttpClient();
+
+        private static HttpClient CreateHttpClient()
+        {
+            var client = new HttpClient();
+            client.Timeout = TimeSpan.FromSeconds(30);
+            return client;
+        }
+
+        /// <summary>
+        /// Opens a URL in the default browser. Returns false (after a message) if that failed.
+        /// </summary>
+        public static async Task<bool> OpenUrl(Window owner, String url, String errorFormat = null)
         {
             try
             {
-               System.Diagnostics.Process.Start(url);
+                var launcher = owner != null ? TopLevel.GetTopLevel(owner)?.Launcher : null;
+                if (launcher != null && await launcher.LaunchUriAsync(new Uri(url)))
+                    return true;
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+                return true;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner, String.Format(StringResources.OpenHelpError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                await MessageBoxes.Show(owner, String.Format(errorFormat ?? StringResources.OpenHelpError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
         }
 
-        public static void ShowHomepage(Form owner)
+        public static void ShowHelppage(String url, Window owner)
         {
-            String url = GetUrlBase();
-            try
-            {
-                System.Diagnostics.Process.Start(url);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(owner, String.Format(StringResources.OpenHomepageError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            _ = OpenUrl(owner, url, StringResources.OpenHelpError);
         }
 
-        public static void CheckForUpdate(Form parent, bool verbose)
+        public static void ShowHomepage(Window owner)
+        {
+            _ = OpenUrl(owner, GetUrlBase(), StringResources.OpenHomepageError);
+        }
+
+        public static void CheckForUpdate(Window parent, bool verbose)
         {
             DoCheckForUpdate(parent, verbose, false);
         }
 
-        public static void CheckForNews(Form parent, bool manual)
+        public static async void CheckForNews(Window parent, bool manual)
         {
             String url = GetUrlBase();
             if (!System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.StartsWith("de", StringComparison.InvariantCultureIgnoreCase))
@@ -65,47 +81,37 @@ namespace Ares.Online
                 url += "en/";
             }
             url += "ares_news.html";
-            FileDownloader<bool> downloader = new FileDownloader<bool>(parent, manual, manual);
-            downloader.Download(url, StringResources.SearchingNews, NewsDownloaded);
+            DownloadResult result = await Download(parent, url, StringResources.SearchingNews, manual);
+            NewsDownloaded(result, parent, manual);
         }
 
-        private static void DoCheckForUpdate(Form parent, bool verbose, bool directDownload)
+        private static async void DoCheckForUpdate(Window parent, bool verbose, bool directDownload)
         {
             String url = GetUrlBase() + "ares_version.txt";
-            FileDownloader<bool> downloader = new FileDownloader<bool>(parent, verbose, verbose);
+            DownloadResult result = await Download(parent, url, StringResources.SearchingVersion, verbose);
             if (directDownload)
-                downloader.Download(url, StringResources.SearchingVersion, DownloadSetupDirectly);
+                await DownloadSetupDirectly(result, parent);
             else
-                downloader.Download(url, StringResources.SearchingVersion, VersionDownloaded);
+                await VersionDownloaded(result, parent, verbose);
         }
 
-		private static bool IsLinux
-		{
-		    get
-		    {
-		        int p = (int) Environment.OSVersion.Platform;
-		        return (p == 4) || (p == 6) || (p == 128);
-		    }
-		}
-
-        public static void DownloadLatestSetup(Form parent)
+        public static void DownloadLatestSetup(Window parent)
         {
             DoCheckForUpdate(parent, true, true);
         }
 
-        public static void DownloadSetup(Form parent, String version)
+        public static void DownloadSetup(Window parent, String version)
         {
-            DoDownloadSetup(parent, version, true);
+            _ = DoDownloadSetup(parent, version, true);
         }
 
-		private static void DoDownloadSetup(Form parent, String version, bool askForClose) 
+        private static async Task DoDownloadSetup(Window parent, String version, bool askForClose)
         {
             String urlBase = "http://sourceforge.net/projects/aresrpg/files/";
             String urlAppendix = "/download";
             String windowsPart = "-Setup.exe";
-            bool isWindows = !IsLinux;
             String url = urlBase + version;
-            if (isWindows)
+            if (OperatingSystem.IsWindows())
             {
                 url += "/Ares-" + version + windowsPart + urlAppendix;
             }
@@ -113,51 +119,51 @@ namespace Ares.Online
             {
                 url += "/Ares_Portable_Linux_x" + (Environment.Is64BitOperatingSystem ? "64_" : "86_") + version + ".zip" + urlAppendix;
             }
-            try
+            if (await OpenUrl(parent, url, StringResources.DownloadError))
             {
-                System.Diagnostics.Process.Start(url);
-                if (askForClose && MessageBox.Show(parent, StringResources.CloseAres, StringResources.Ares, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (askForClose && parent != null && await MessageBoxes.Show(parent, StringResources.CloseAres, StringResources.Ares, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     parent.Close();
                 }
             }
-            catch (Exception ex)
+        }
+
+        private static Version ParseVersion(DownloadResult result, out Exception error)
+        {
+            error = result.Error;
+            if (error != null)
+                return null;
+            try
             {
-                MessageBox.Show(parent, String.Format(StringResources.DownloadError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return new Version(result.Text.Trim() + ".0");
+            }
+            catch (Exception e)
+            {
+                error = e;
+                return null;
             }
         }
 
-        private static void DownloadSetupDirectly(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose)
+        private static async Task DownloadSetupDirectly(DownloadResult result, Window parent)
         {
-            Exception ex = result.Error;
-            System.Version newVersion = null;
-            if (ex == null)
-            {
-                String versionString = result.Result + ".0";
-                try
-                {
-                    newVersion = new Version(versionString);
-                }
-                catch (Exception e)
-                {
-                    ex = e;
-                }
-            }
+            if (result.Cancelled)
+                return;
+            ParseVersion(result, out Exception ex);
             if (ex != null)
             {
-                MessageBox.Show(parent, String.Format(StringResources.DownloadError, result.Error.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                await MessageBoxes.Show(parent, String.Format(StringResources.DownloadError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            DoDownloadSetup(parent, result.Result, false);
+            await DoDownloadSetup(parent, result.Text.Trim(), false);
         }
 
-        private static void NewsDownloaded(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool manual)
+        private static async void NewsDownloaded(DownloadResult result, Window parent, bool manual)
         {
             if (result.Cancelled)
                 return;
             if (result.Error != null)
                 return;
-            if (String.IsNullOrEmpty(result.Result))
+            if (String.IsNullOrEmpty(result.Text))
                 return;
             bool hasNews = false;
             bool showDialog = false;
@@ -165,17 +171,13 @@ namespace Ares.Online
             fileName = System.IO.Path.Combine(fileName, "ares_news.html");
             if (!manual && System.IO.File.Exists(fileName))
             {
-                String fileContent = String.Empty;
                 try
                 {
-                    using (System.IO.StreamReader reader = new System.IO.StreamReader(fileName))
-                    {
-                        fileContent = reader.ReadToEnd();
-                        hasNews = fileContent != result.Result;
-                        showDialog = hasNews;
-                    }
+                    String fileContent = System.IO.File.ReadAllText(fileName);
+                    hasNews = fileContent != result.Text;
+                    showDialog = hasNews;
                 }
-                catch (System.IO.IOException /*ex*/)
+                catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException)
                 {
                     hasNews = true;
                     showDialog = true;
@@ -195,31 +197,28 @@ namespace Ares.Online
             {
                 try
                 {
-                    using (System.IO.StreamWriter writer = new System.IO.StreamWriter(fileName))
-                    {
-                        writer.Write(result.Result);
-                        writer.Flush();
-                    }
+                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(fileName));
+                    System.IO.File.WriteAllText(fileName, result.Text);
                 }
-                catch (System.IO.IOException /*ex*/)
+                catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException)
                 {
                 }
                 if (showDialog)
                 {
                     NewsDialog dialog = new NewsDialog();
-                    dialog.SetNews(result.Result);
-                    dialog.ShowDialog(parent);
+                    dialog.SetNews(result.Text);
+                    await dialog.ShowModal(parent);
                 }
             }
         }
 
-        private static void ChangeLogDownloaded(System.Net.DownloadStringCompletedEventArgs result, Form parent, String version)
+        private static async Task ChangeLogDownloaded(DownloadResult result, Window parent, String version)
         {
             if (result.Cancelled)
                 return;
-            String text = result.Error != null ? String.Format(StringResources.ChangeLogError, result.Error.Message) : result.Result;
+            String text = result.Error != null ? String.Format(StringResources.ChangeLogError, result.Error.Message) : result.Text;
             ChangeLogDialog dialog = new ChangeLogDialog(text);
-            DialogResult res = dialog.ShowDialog(parent);
+            DialogResult res = await dialog.ShowModal(parent);
             if (res == DialogResult.OK)
             {
                 DownloadSetup(parent, version);
@@ -230,241 +229,113 @@ namespace Ares.Online
         {
             return "http://aresrpg.sourceforge.net/";
         }
-        
-        private static void VersionDownloaded(System.Net.DownloadStringCompletedEventArgs result, Form parent, bool verbose)
+
+        private static async Task VersionDownloaded(DownloadResult result, Window parent, bool verbose)
         {
-            Exception ex = result.Error;
-            System.Version newVersion = null;
-            if (ex == null)
-            {
-                String versionString = result.Result + ".0";
-                try
-                {
-                    newVersion = new Version(versionString);
-                }
-                catch (Exception e)
-                {
-                    ex = e;
-                }
-            }
+            if (result.Cancelled)
+                return;
+            Version newVersion = ParseVersion(result, out Exception ex);
             if (ex != null)
             {
-                MessageBox.Show(parent, String.Format(StringResources.DownloadError, result.Error.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                await MessageBoxes.Show(parent, String.Format(StringResources.DownloadError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
+            String versionText = result.Text.Trim();
             Version currentVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
-            if (currentVersion < newVersion && (!verbose || !result.Cancelled))
+            if (currentVersion < newVersion)
             {
                 NewVersionDialog dialog = new NewVersionDialog();
-                DialogResult res = dialog.ShowDialog(parent);
-                if (res == DialogResult.Cancel)
+                DialogResult res = await dialog.ShowModal(parent);
+                if (res != DialogResult.OK)
                     return;
                 if (dialog.ShowChangeLog)
                 {
                     String url = GetUrlBase() + StringResources.ChangeLogFile;
-                    FileDownloader<String> downloader = new FileDownloader<String>(parent, result.Result, true);
-                    downloader.Download(url, StringResources.GettingChangeLog, ChangeLogDownloaded);
+                    DownloadResult changeLog = await Download(parent, url, StringResources.GettingChangeLog, true);
+                    await ChangeLogDownloaded(changeLog, parent, versionText);
                 }
                 else
                 {
-                    DownloadSetup(parent, result.Result);
+                    DownloadSetup(parent, versionText);
                 }
             }
-            else if (verbose && !result.Cancelled)
+            else if (verbose)
             {
-                MessageBox.Show(parent, StringResources.NoNewVersion, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                await MessageBoxes.Show(parent, StringResources.NoNewVersion, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
-        private class FileDownloader<T>
+        private class DownloadResult
         {
-			private System.Windows.Forms.Form mParent;
-            private String mUrl;
-            private T mParam;
-            private String mText;
-            private Action<System.Net.DownloadStringCompletedEventArgs, Form, T> mCompletedFct;
-            private ProgressMonitor mMonitor;
-            private System.Net.WebClient mWebClient;
-            private bool mShowDialog;
-
-			public FileDownloader(System.Windows.Forms.Form parent, T t, bool showDialog)
-            {
-                mParent = parent;
-                mParam = t;
-                mShowDialog = showDialog;
-            }
-
-            public void Download(String url, String text, Action<System.Net.DownloadStringCompletedEventArgs, Form, T> completedFct)
-            {
-                mUrl = url;
-                mText = text;
-                mCompletedFct = completedFct;
-
-                mWebClient = new System.Net.WebClient();
-                mWebClient.DownloadProgressChanged += new System.Net.DownloadProgressChangedEventHandler(webClient_DownloadProgressChanged);
-                mWebClient.DownloadStringCompleted += new System.Net.DownloadStringCompletedEventHandler(webClient_DownloadStringCompleted);
-                System.Uri uri;
-                bool result = System.Uri.TryCreate(url, UriKind.Absolute, out uri);
-                if (!result)
-                {
-                    MessageBox.Show(mParent, "Internal error: url \"" + url + "\" is invalid.", StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-                else
-                {
-                    // use bg thread because first DwnloadStringAsync call is slow due to proxy detection
-                    if (mShowDialog)
-                    {
-                        mMonitor = new ProgressMonitor(mParent, text);
-                    }
-                    System.Threading.ThreadPool.QueueUserWorkItem(new System.Threading.WaitCallback((object o) =>
-                        {
-                            try
-                            {
-                                mWebClient.Proxy = System.Net.WebRequest.GetSystemWebProxy();
-                                mWebClient.DownloadStringAsync((Uri)o);
-                            }
-                            catch (Exception) // On some computers, .NET throws a NullReferenceException in GetSystemWebProxy()
-                            {
-                                if (mMonitor != null)
-                                    mMonitor.Close(new Action(() => { }));
-                            }
-                        }), uri);
-                }
-            }
-
-            void webClient_DownloadStringCompleted(object sender, System.Net.DownloadStringCompletedEventArgs e)
-            {
-                if (mMonitor != null)
-                    mMonitor.Close(new Action(() => { mCompletedFct(e, mParent, mParam); }));
-				else if (mParent.IsInvokeRequired())
-                    mParent.Invoke(new Action(() => { mCompletedFct(e, mParent, mParam); }));
-                else
-                    mCompletedFct(e, mParent, mParam);
-            }
-
-            void webClient_DownloadProgressChanged(object sender, System.Net.DownloadProgressChangedEventArgs e)
-            {
-                if (mMonitor != null)
-                {
-                    mMonitor.SetProgress(e.ProgressPercentage);
-                    if (mMonitor.Canceled)
-                    {
-                        mWebClient.CancelAsync();
-                    }
-                    }
-            }
-
+            public String Text { get; set; }
+            public Exception Error { get; set; }
+            public bool Cancelled { get; set; }
         }
 
-        private class ProgressMonitor
+        /// <summary>
+        /// Downloads a text file. With showDialog, a cancelable progress dialog opens
+        /// if the download takes longer than half a second.
+        /// </summary>
+        private static async Task<DownloadResult> Download(Window parent, String url, String text, bool showDialog)
         {
-            private System.Timers.Timer timer;
-            private bool canceled;
-            private bool closed;
-            private ProgressDialog dialog;
-			private System.Windows.Forms.Form parent;
-
-            private const int DELAY = 700;
-
-            private Object syncObject = new object();
-
-			public ProgressMonitor(System.Windows.Forms.Form parent, String text)
+            var result = new DownloadResult();
+            using (var cancellation = new CancellationTokenSource())
             {
-                dialog = new ProgressDialog(text);
-                closed = false;
-                canceled = false;
-                this.parent = parent;
-                timer = new System.Timers.Timer(DELAY);
-                timer.AutoReset = false;
-                timer.Elapsed += new System.Timers.ElapsedEventHandler(timer_Elapsed);
-                timer.Start();
-            }
-
-            private void timer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
-            {
-                lock (syncObject)
+                DownloadMonitor monitor = showDialog ? new DownloadMonitor(parent, text, cancellation) : null;
+                monitor?.SetIndeterminate(text);
+                try
                 {
-                    if (closed)
-                        return;
+                    result.Text = await s_HttpClient.GetStringAsync(url, cancellation.Token);
                 }
-				if (parent.IsInvokeRequired())
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
                 {
-                    parent.Invoke(new Action(() => { OpenDialog(); }));
+                    result.Cancelled = true;
                 }
-                else
+                catch (Exception ex)
                 {
-                    OpenDialog();
+                    result.Error = ex;
+                }
+                finally
+                {
+                    monitor?.Close();
                 }
             }
+            return result;
+        }
 
-            private void OpenDialog()
+        private class DownloadMonitor : ProgressMonitorBase
+        {
+            private readonly CancellationTokenSource m_Cancellation;
+            private bool m_Canceled;
+
+            public DownloadMonitor(Window parent, String text, CancellationTokenSource cancellation)
+                : base(parent, text)
             {
-                lock (syncObject)
-                {
-                    if (closed)
-                        return;
-                }
-                DialogClosed(dialog.ShowDialog(parent));
+                m_Cancellation = cancellation;
             }
 
-            private void DialogClosed(DialogResult result)
+            protected override void DoCancel()
             {
-                lock (syncObject)
+                m_Canceled = true;
+                try
                 {
-                    if (!closed)
-                        canceled = true;
+                    m_Cancellation.Cancel();
+                }
+                catch (ObjectDisposedException)
+                {
                 }
             }
 
-            public bool Canceled
+            public override bool Canceled
             {
                 get
                 {
                     lock (syncObject)
                     {
-                        return canceled;
+                        return m_Canceled;
                     }
-                }
-            }
-
-            public void Close(Action action)
-            {
-                lock (syncObject)
-                {
-                    closed = true;
-                    if (timer.Enabled)
-                    {
-                        timer.Stop();
-                    }
-                }
-				if (dialog != null && dialog.IsInvokeRequired())
-                {
-                    dialog.Invoke(new Action(() => { Close(action); }));
-                }
-                else
-                {
-                    if (dialog != null && dialog.Visible)
-                    {
-                        dialog.Visible = false;
-                        dialog.Close();
-                    }
-                    timer.Dispose();
-                    action();
-                }
-            }
-
-            public void SetProgress(int progress)
-            {
-				if (dialog.IsInvokeRequired())
-                {
-                    dialog.Invoke(new Action(() => { dialog.SetProgress(progress); }));
-                }
-                else
-                {
-                    dialog.SetProgress(progress);
                 }
             }
         }
-
     }
 }

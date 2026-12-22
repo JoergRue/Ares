@@ -19,51 +19,50 @@
  */
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Ares.Settings;
 
 namespace Ares.CommonGUI
 {
-    public partial class SettingsDialog : Form
+    public partial class SettingsDialog : DialogWindow
     {
         private List<ISettingsDialogPage> m_Pages = new System.Collections.Generic.List<ISettingsDialogPage>();
 
-        public SettingsDialog(Ares.Settings.Settings settings, BasicSettings basicSettings)
+        public SettingsDialog()
         {
             InitializeComponent();
+        }
+
+        public SettingsDialog(Ares.Settings.Settings settings, BasicSettings basicSettings)
+            : this()
+        {
             musicDirLabel.Text = settings.MusicDirectory;
             soundDirLabel.Text = settings.SoundDirectory;
             if (basicSettings.UserSettingsLocation == BasicSettings.SettingsLocation.Custom)
             {
-                otherDirButton.Checked = true;
+                otherDirButton.IsChecked = true;
             }
             else if (basicSettings.UserSettingsLocation == BasicSettings.SettingsLocation.AppDir && BasicSettings.IsAppDirAllowed())
             {
-                appDirButton.Checked = true;
+                appDirButton.IsChecked = true;
             }
             else
             {
-                userDirButton.Checked = true;
+                userDirButton.IsChecked = true;
             }
             otherDirLabel.Text = basicSettings.CustomSettingsDirectory;
             userDirLabel.Text = basicSettings.GetSettingsDir(BasicSettings.SettingsLocation.AppDataDir);
             appDirLabel.Text = basicSettings.GetSettingsDir(BasicSettings.SettingsLocation.AppDir);
-            appDirButton.Enabled = BasicSettings.IsAppDirAllowed();
-            updateCheckBox.Checked = settings.CheckForUpdate;
+            appDirButton.IsEnabled = BasicSettings.IsAppDirAllowed();
+            updateCheckBox.IsChecked = settings.CheckForUpdate;
             m_Settings = settings;
             m_BasicSettings = basicSettings;
         }
 
         public void AddPage(ISettingsDialogPage page)
         {
-            TabPage tabPage = new TabPage(page.PageTitle);
-            tabPage.Controls.Add(page.Page);
-            page.Page.Dock = DockStyle.Fill;
-            tabControl.TabPages.Add(tabPage);
+            tabControl.Items.Add(new TabItem { Header = page.PageTitle, Content = page.Page });
             m_Pages.Add(page);
         }
 
@@ -73,31 +72,31 @@ namespace Ares.CommonGUI
         {
             if (index == -1)
                 index = s_lastPage;
-            if (index < 0 || index >= tabControl.TabPages.Count)
+            if (index < 0 || index >= tabControl.ItemCount)
                 index = 0;
             tabControl.SelectedIndex = index;
         }
 
-        private void okButton_Click(object sender, EventArgs e)
+        private async void OkButton_Click(object sender, RoutedEventArgs e)
         {
             s_lastPage = tabControl.SelectedIndex;
+
+            if (otherDirButton.IsChecked == true && String.IsNullOrEmpty(otherDirLabel.Text))
+            {
+                await MessageBoxes.Show(this, StringResources.NeedDirectory, "Ares", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
             foreach (var page in m_Pages)
             {
                 page.OnConfirm();
             }
 
-            if (otherDirButton.Checked)
+            if (otherDirButton.IsChecked == true)
             {
-                if (String.IsNullOrEmpty(otherDirLabel.Text))
-                {
-                    MessageBox.Show(this, StringResources.NeedDirectory, "Ares", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    DialogResult = DialogResult.None;
-                    return;
-                }
                 m_BasicSettings.UserSettingsLocation = BasicSettings.SettingsLocation.Custom;
             }
-            else if (appDirButton.Checked && BasicSettings.IsAppDirAllowed())
+            else if (appDirButton.IsChecked == true && BasicSettings.IsAppDirAllowed())
             {
                 m_BasicSettings.UserSettingsLocation = BasicSettings.SettingsLocation.AppDir;
             }
@@ -107,34 +106,40 @@ namespace Ares.CommonGUI
             }
             m_Settings.MusicDirectory = musicDirLabel.Text;
             m_Settings.SoundDirectory = soundDirLabel.Text;
-            m_Settings.CheckForUpdate = updateCheckBox.Checked;
+            m_Settings.CheckForUpdate = updateCheckBox.IsChecked == true;
             m_BasicSettings.CustomSettingsDirectory = otherDirLabel.Text;
             m_Settings.Commit();
+            Close(DialogResult.OK);
+        }
+
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close(DialogResult.Cancel);
         }
 
         private Ares.Settings.Settings m_Settings { get; set; }
         private BasicSettings m_BasicSettings { get; set; }
 
-        private void selectMusicButton_Click(object sender, EventArgs e)
+        private void SelectMusicButton_Click(object sender, RoutedEventArgs e)
         {
             SelectDirectory(musicDirLabel);
         }
 
-        private void SelectDirectory(Label label)
+        private async void SelectDirectory(TextBlock label)
         {
-            folderBrowserDialog.SelectedPath = label.Text;
-            if (folderBrowserDialog.ShowDialog(this) == System.Windows.Forms.DialogResult.OK)
+            String path = await Ui.SelectFolder(this, null, label.Text);
+            if (path != null)
             {
-                label.Text = folderBrowserDialog.SelectedPath;
+                label.Text = path;
             }
         }
 
-        private void selectSoundButton_Click(object sender, EventArgs e)
+        private void SelectSoundButton_Click(object sender, RoutedEventArgs e)
         {
             SelectDirectory(soundDirLabel);
         }
 
-        private void selectOtherDirButton_Click(object sender, EventArgs e)
+        private void SelectOtherDirButton_Click(object sender, RoutedEventArgs e)
         {
             SelectDirectory(otherDirLabel);
         }

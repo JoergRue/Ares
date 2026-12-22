@@ -18,24 +18,31 @@
     Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.ComponentModel;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
+using Avalonia.Interactivity;
+using Ares.CommonGUI;
 
 namespace Ares.Online
 {
-	partial class ProgressDialog : Ares.CommonGUI.InvokableForm
+    public partial class NewsDialog : DialogWindow
     {
-        public ProgressDialog(String text)
+        public NewsDialog()
         {
             InitializeComponent();
-            descriptionLabel.Text = text;
+            newsPanel.LinkClicked += (s, e) =>
+            {
+                e.Event.Handled = true;
+                OnlineOperations.OpenUrl(this, e.Event.Link);
+            };
         }
 
-        public void SetProgress(int percent)
+        public void SetNews(String text)
         {
-            progressBar.Value = percent;
+            newsPanel.Text = text;
+        }
+
+        private void CloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close(DialogResult.OK);
         }
     }
 }

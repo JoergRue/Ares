@@ -1,0 +1,16 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:o="using:Ares.Online"
+                xmlns:html="using:TheArtOfDev.HtmlRenderer.Avalonia"
+                x:Class="Ares.Online.NewsDialog"
+                Title="{x:Static o:UIStrings.NewsDialog_Title}"
+                Width="600" Height="500" MinWidth="300" MinHeight="250">
+  <DockPanel Margin="12">
+    <Button DockPanel.Dock="Bottom" Content="{x:Static o:UIStrings.NewsDialog_closeButton}" IsDefault="True" IsCancel="True"
+            MinWidth="80" HorizontalAlignment="Right" HorizontalContentAlignment="Center" Margin="0,12,0,0" Click="CloseButton_Click" />
+    <HeaderedContentControl Header="{x:Static o:UIStrings.NewsDialog_groupBox1}" Theme="{StaticResource GroupBox}">
+      <html:HtmlPanel x:Name="newsPanel" Background="White" />
+    </HeaderedContentControl>
+  </DockPanel>
+</c:DialogWindow>

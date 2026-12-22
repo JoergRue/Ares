@@ -18,25 +18,24 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.Text;
-using System.Windows.Forms;
+using Avalonia.Interactivity;
 
 namespace Ares.CommonGUI
 {
-    class PathLabel : Label
+    public partial class AboutDialog : DialogWindow
     {
-        [System.ComponentModel.Browsable(false)]
-        public override bool AutoSize
+        public AboutDialog()
         {
-            get { return base.AutoSize; }
-            set { base.AutoSize = false; }
+            InitializeComponent();
+            var assembly = System.Reflection.Assembly.GetExecutingAssembly();
+            versionLabel.Text = "Version " + assembly.GetName().Version.ToString();
+            var copyright = (System.Reflection.AssemblyCopyrightAttribute)Attribute.GetCustomAttribute(assembly, typeof(System.Reflection.AssemblyCopyrightAttribute));
+            copyrightLabel.Text = copyright != null ? copyright.Copyright : String.Empty;
         }
 
-        protected override void OnPaint(PaintEventArgs e)
+        private void OkButton_Click(object sender, RoutedEventArgs e)
         {
-            TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.PathEllipsis;
-            TextRenderer.DrawText(e.Graphics, this.Text, this.Font, this.ClientRectangle, this.ForeColor, flags);
+            Close(DialogResult.OK);
         }
-
     }
 }

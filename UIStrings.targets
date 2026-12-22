@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    Avalonia GUI projects keep the texts of their windows in UIStrings.resx (English) and
+    UIStrings.de.resx (German). The build generates a public class UIStrings in the
+    project's root namespace from it, which the .axaml files use through x:Static.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Update="UIStrings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)UIStrings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>$(RootNamespace)</StronglyTypedNamespace>
+      <StronglyTypedClassName>UIStrings</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

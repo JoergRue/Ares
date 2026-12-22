@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AboutDialog_Title" xml:space="preserve">
+    <value>About Ares</value>
+  </data>
+  <data name="AboutDialog_button1" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AboutDialog_label1" xml:space="preserve">
+    <value>ARES</value>
+  </data>
+  <data name="AboutDialog_label2" xml:space="preserve">
+    <value>Aural RPG Experience System</value>
+  </data>
+  <data name="AboutDialog_label4" xml:space="preserve">
+    <value>Copyright © 2017 Jörg Rüdenauer</value>
+  </data>
+  <data name="AboutDialog_versionLabel" xml:space="preserve">
+    <value>Version 1.0.0.0</value>
+  </data>
+  <data name="MessageBox_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="MessageBox_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="MessageBox_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="MessageBox_Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="ProgressDialog_Title" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="ProgressDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SettingsDialog_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsDialog_appDirButton" xml:space="preserve">
+    <value>Application Directory</value>
+  </data>
+  <data name="SettingsDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SettingsDialog_generalPage" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SettingsDialog_groupBox1" xml:space="preserve">
+    <value>Settings Storage</value>
+  </data>
+  <data name="SettingsDialog_groupBox2" xml:space="preserve">
+    <value>Directories</value>
+  </data>
+  <data name="SettingsDialog_groupBox3" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="SettingsDialog_label1" xml:space="preserve">
+    <value>Music Files:</value>
+  </data>
+  <data name="SettingsDialog_label2" xml:space="preserve">
+    <value>Sound Files:</value>
+  </data>
+  <data name="SettingsDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="SettingsDialog_otherDirButton" xml:space="preserve">
+    <value>Other Directory:</value>
+  </data>
+  <data name="SettingsDialog_updateCheckBox" xml:space="preserve">
+    <value>Check for update at program start</value>
+  </data>
+  <data name="SettingsDialog_userDirButton" xml:space="preserve">
+    <value>User Directory</value>
+  </data>
+</root>

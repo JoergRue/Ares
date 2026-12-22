@@ -18,13 +18,12 @@
     Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.ComponentModel;
-using System.Drawing;
-using System.Windows.Forms;
+using Avalonia.Interactivity;
+using Ares.CommonGUI;
 
 namespace Ares.Online
 {
-    partial class NewVersionDialog : Form
+    partial class NewVersionDialog : DialogWindow
     {
         public NewVersionDialog()
         {
@@ -35,8 +34,18 @@ namespace Ares.Online
         {
             get
             {
-                return changeLogButton.Checked;
+                return changeLogButton.IsChecked == true;
             }
+        }
+
+        private void OkButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close(DialogResult.OK);
+        }
+
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close(DialogResult.Cancel);
         }
     }
 }

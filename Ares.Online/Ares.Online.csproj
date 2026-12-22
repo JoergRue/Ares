@@ -1,11 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(AresWindowsTargetFramework)</TargetFramework>
+    <TargetFramework>$(AresTargetFramework)</TargetFramework>
     <RootNamespace>Ares.Online</RootNamespace>
-    <UseWindowsForms>true</UseWindowsForms>
-    <!-- .resx files contain images and other non-string resources. -->
-    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+    <Description>Update and news check against SourceForge</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,8 +11,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="HtmlRenderer.WinForms" Version="1.5.2" />
-    <PackageReference Include="System.Resources.Extensions" Version="10.0.16" />
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.HtmlRenderer" Version="$(AvaloniaHtmlRendererVersion)" />
   </ItemGroup>
+
+  <Import Project="..\UIStrings.targets" />
 
 </Project>

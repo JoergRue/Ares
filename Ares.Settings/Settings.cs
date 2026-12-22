@@ -238,11 +238,9 @@ namespace Ares.Settings
 #if !ANDROID
         public event EventHandler<SettingsEventArgs> SettingsChanged;
 
-        /// <summary>
-        /// Editor and Player share their settings through named shared memory and
-        /// wait handles, which only exist on Windows.
-        /// </summary>
-        private static bool UseSharedMemory => OperatingSystem.IsWindows();
+        private const String SettingsChannelPrefix = "Settings.";
+        private const String GetCommand = "GET";
+        private const String SetCommand = "SET";
 #endif
 
         public static readonly string PlayerID = "Player";
@@ -272,7 +270,7 @@ namespace Ares.Settings
 #if ANDROID
 			bool success = false;
 #else
-            bool success = UseSharedMemory && ReadFromSharedMemory();
+            bool success = ReadFromOtherApplication();
 #endif
 			#if !ANDROID
             if (!success && !String.IsNullOrEmpty(directory))
@@ -322,16 +320,9 @@ namespace Ares.Settings
                     UseLegacyNetwork = true;
                 UseWebNetwork = false;
             }
-            if (UseSharedMemory)
-            {
-                bool createdOwn;
-                bool createdOther;
-                m_OwnWaitHandle = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, "AresSettingsEvent" + m_ID, out createdOwn);
-                m_OtherWaitHandle = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, "AresSettingsEvent" + (m_ID == PlayerID ? EditorID : PlayerID), out createdOther);
-                m_SharedMemoryThread = new System.Threading.Thread(ListenForSMChanges);
-                m_ContinueSMThread = true;
-                m_SharedMemoryThread.Start();
-            }
+            // Editor and Player exchange their settings through a channel (see Ares.Ipc).
+            // If another process already owns it (e.g. a second player), there is no sync.
+            m_Channel = Ares.Ipc.IpcChannel.TryCreate(SettingsChannelPrefix + m_ID, HandleSettingsRequest);
 #endif
             return success;
         }
@@ -339,26 +330,19 @@ namespace Ares.Settings
         public void Shutdown()
         {
 #if !ANDROID
-            if (!UseSharedMemory || m_SharedMemoryThread == null)
-                return;
-            m_OwnWaitHandle.Close();
-            m_OtherWaitHandle.Close();
-            if (m_SharedMemory != null)
+            if (m_Channel != null)
             {
-                m_SharedMemory.Lock();
-                m_SharedMemory.Unlock();
-                m_SharedMemory.Dispose();
+                m_Channel.Dispose();
+                m_Channel = null;
             }
-            m_ContinueSMThread = false;
-            m_SharedMemoryThread.Join();
 #endif
         }
 
         public void Commit()
         {
 #if !ANDROID
-            if (UseSharedMemory && m_OwnWaitHandle != null)
-                WriteToSharedMemory();
+            if (m_Channel != null)
+                SendToOtherApplication();
 #endif
         }
 
@@ -368,25 +352,6 @@ namespace Ares.Settings
             InitDefaults();
         }
 		
-#if !ANDROID
-        private void ListenForSMChanges()
-        {
-            bool continueThread = true;
-            while (continueThread)
-            {
-                if (m_OtherWaitHandle.WaitOne(100))
-                {
-                    ReadFromSharedMemory();
-                    m_OtherWaitHandle.Reset();
-                }
-                lock (syncObject)
-                {
-                    continueThread = m_ContinueSMThread;
-                }
-            }
-        }
-#endif
-
 #if !ANDROID
 		public readonly String settingsFileName = "Ares.Editor.Settings.xml";
 
@@ -813,77 +778,71 @@ namespace Ares.Settings
         }
 		
 #if !ANDROID
-        private bool ReadFromSharedMemory()
+        private String OtherChannel
         {
+            get { return SettingsChannelPrefix + (m_ID == PlayerID ? EditorID : PlayerID); }
+        }
+
+        private bool ReadFromOtherApplication()
+        {
+            String json = Ares.Ipc.IpcChannel.Send(OtherChannel, GetCommand, String.Empty, 300);
+            return !String.IsNullOrEmpty(json) && ApplySettingsFromOther(json);
+        }
+
+        private bool ApplySettingsFromOther(String json)
+        {
+            SettingsData s;
             try
             {
-                String id = "AresSettingsMemory" + (m_ID == PlayerID ? EditorID : PlayerID);
-                using (Ares.Ipc.SharedMemory mem = new Ipc.SharedMemory(id))
-                {
-                    SettingsData s = null;
-                    mem.Lock();
-                    try
-                    {
-                        s = mem.GetObject<SettingsData>();
-                    }
-                    finally
-                    {
-                        mem.Unlock();
-                    }
-                    bool fundamentalChange = CompareForFundamentalChange(s);
-                    lock (syncObject)
-                    {
-                        Data = s;
-                    }
-                    if (SettingsChanged != null)
-                    {
-                        SettingsChanged(this, new SettingsEventArgs(fundamentalChange));
-                    }
-                    return true;
-                }
+                s = System.Text.Json.JsonSerializer.Deserialize<SettingsData>(json);
             }
-            catch (Ipc.SharedMemoryException)
+            catch (System.Text.Json.JsonException)
             {
                 return false;
             }
+            if (s == null)
+                return false;
+            bool fundamentalChange = CompareForFundamentalChange(s);
+            lock (syncObject)
+            {
+                Data = s;
+            }
+            if (SettingsChanged != null)
+            {
+                SettingsChanged(this, new SettingsEventArgs(fundamentalChange));
+            }
+            return true;
         }
 
-        private void WriteToSharedMemory()
+        private String HandleSettingsRequest(String command, String payload)
         {
-            try
+            if (command == GetCommand)
             {
-                if (m_SharedMemory == null)
+                lock (syncObject)
                 {
-                    m_SharedMemory = new Ipc.SharedMemory("AresSettingsMemory" + m_ID, Data);
+                    return System.Text.Json.JsonSerializer.Serialize(Data);
                 }
-                else
-                {
-                    m_SharedMemory.Lock();
-                    try
-                    {
-                        m_SharedMemory.AddObject(Data, true);
-                    }
-                    finally
-                    {
-                        m_SharedMemory.Unlock();
-                    }
-                }
-                m_OwnWaitHandle.Set();
             }
-            catch (Ares.Ipc.SharedMemoryException)
+            else if (command == SetCommand)
             {
+                ApplySettingsFromOther(payload);
             }
+            return String.Empty;
         }
 
-        private Ares.Ipc.SharedMemory m_SharedMemory;
+        private void SendToOtherApplication()
+        {
+            String json;
+            lock (syncObject)
+            {
+                json = System.Text.Json.JsonSerializer.Serialize(Data);
+            }
+            // don't block the GUI if the other application doesn't run or doesn't answer
+            String channel = OtherChannel;
+            System.Threading.Tasks.Task.Run(() => Ares.Ipc.IpcChannel.Send(channel, SetCommand, json, 500));
+        }
 
-        private System.Threading.EventWaitHandle m_OwnWaitHandle;
-
-        private System.Threading.EventWaitHandle m_OtherWaitHandle;
-
-        private System.Threading.Thread m_SharedMemoryThread;
-
-        private bool m_ContinueSMThread;
+        private Ares.Ipc.IpcChannel m_Channel;
 #endif
 
 		#if !ANDROID

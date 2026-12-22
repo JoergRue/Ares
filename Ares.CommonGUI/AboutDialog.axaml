@@ -1,0 +1,15 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                x:Class="Ares.CommonGUI.AboutDialog"
+                Title="{x:Static c:UIStrings.AboutDialog_Title}"
+                SizeToContent="WidthAndHeight" CanResize="False">
+  <StackPanel Margin="24" Spacing="6" MinWidth="320">
+    <TextBlock Text="{x:Static c:UIStrings.AboutDialog_label1}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center" />
+    <TextBlock Text="{x:Static c:UIStrings.AboutDialog_label2}" FontSize="15" HorizontalAlignment="Center" />
+    <TextBlock x:Name="versionLabel" HorizontalAlignment="Center" Margin="0,12,0,0" />
+    <TextBlock x:Name="copyrightLabel" HorizontalAlignment="Center" />
+    <Button Content="OK" IsDefault="True" IsCancel="True" MinWidth="80" HorizontalAlignment="Center"
+            HorizontalContentAlignment="Center" Margin="0,16,0,0" Click="OkButton_Click" />
+  </StackPanel>
+</c:DialogWindow>

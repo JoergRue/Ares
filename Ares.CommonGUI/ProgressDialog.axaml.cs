@@ -18,14 +18,17 @@
     Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.ComponentModel;
-using System.Text;
-using System.Windows.Forms;
+using Avalonia.Interactivity;
 
 namespace Ares.CommonGUI
 {
-    partial class ProgressDialog : InvokableForm
+    partial class ProgressDialog : DialogWindow
     {
+        public ProgressDialog()
+            : this(String.Empty)
+        {
+        }
+
         public ProgressDialog(String text)
         {
             InitializeComponent();
@@ -34,30 +37,26 @@ namespace Ares.CommonGUI
 
         public void SetProgress(int percent, String text)
         {
-            if (progressBar.Style != ProgressBarStyle.Continuous)
-            {
-                progressBar.Style = ProgressBarStyle.Continuous;
-            }
-            progressBar.Value = percent;
+            progressBar.IsIndeterminate = false;
+            progressBar.Value = Math.Clamp(percent, 0, 100);
             descriptionLabel.Text = text;
         }
 
         public void SetProgress(int percent)
         {
-            if (progressBar.Style != ProgressBarStyle.Continuous)
-            {
-                progressBar.Style = ProgressBarStyle.Continuous;
-            }
-            progressBar.Value = percent;
+            progressBar.IsIndeterminate = false;
+            progressBar.Value = Math.Clamp(percent, 0, 100);
         }
 
         public void SetIndeterminate(String text)
         {
-            if (progressBar.Style != ProgressBarStyle.Marquee)
-            {
-                progressBar.Style = ProgressBarStyle.Marquee;
-            }
-            descriptionLabel.Text = text;   
+            progressBar.IsIndeterminate = true;
+            descriptionLabel.Text = text;
+        }
+
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close(DialogResult.Cancel);
         }
     }
 }

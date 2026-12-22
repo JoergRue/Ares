@@ -1,5 +1,5 @@
 ﻿/*
-    Copyright (c) 2016  [Joerg Ruedenauer]
+    Copyright (c) 2015  [Joerg Ruedenauer]
   
     This file is part of Ares.
 
@@ -18,33 +18,33 @@
     Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
+using Avalonia.Interactivity;
+using Ares.CommonGUI;
 
-namespace Ares.CommonGUI
+namespace Ares.Online
 {
+    partial class ChangeLogDialog : DialogWindow
+    {
+        public ChangeLogDialog()
+            : this(String.Empty)
+        {
+        }
 
-	/// <summary>
-	/// Workaround for Mono where InvokeRequired sometimes doesn't work correctly.
-	/// </summary>
-	public class InvokableForm : System.Windows.Forms.Form
-	{
+        public ChangeLogDialog(String changeLog)
+        {
+            InitializeComponent();
+            changeLogBox.Text = changeLog;
+            changeLogBox.CaretIndex = 0;
+        }
 
-		public InvokableForm ()
-		{
-		}
+        private void DownloadButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close(DialogResult.OK);
+        }
 
-		public bool IsInvokeRequiredByThreadId {
-			get {
-				return InvokeRequired;
-			}
-		}
-	}
-
-	public static class FormExtensions
-	{
-		public static bool IsInvokeRequired (this System.Windows.Forms.Form form)
-		{
-			return form.InvokeRequired;
-		}
-	}
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close(DialogResult.Cancel);
+        }
+    }
 }
-
