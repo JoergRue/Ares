@@ -1,15 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(AresWindowsTargetFramework)</TargetFramework>
+    <TargetFramework>$(AresTargetFramework)</TargetFramework>
     <OutputType>WinExe</OutputType>
     <RootNamespace>Ares.Editor</RootNamespace>
-    <ApplicationIcon>Resources\Ares.ico</ApplicationIcon>
-    <UseWindowsForms>true</UseWindowsForms>
-    <!-- .resx files contain images and other non-string resources. -->
-    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+    <ApplicationIcon>Assets\Ares.ico</ApplicationIcon>
     <AresCopyNativeBass>true</AresCopyNativeBass>
+    <AresGenerateStringResources>true</AresGenerateStringResources>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Tips of the day, shown at start and through the Help menu -->
+    <None Include="..\TipsOfTheDay.xml;..\TipsOfTheDay_de.xml" CopyToOutputDirectory="PreserveNewest" LinkBase="." />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Ares.AudioSource\Ares.AudioSource.csproj" />
@@ -27,15 +30,21 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="DockPanelSuite" Version="3.1.1" />
-    <PackageReference Include="DockPanelSuite.ThemeVS2005" Version="3.1.1" />
-    <PackageReference Include="HtmlRenderer.WinForms" Version="1.5.2" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
-    <PackageReference Include="System.Resources.Extensions" Version="10.0.16" />
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Semi.Avalonia" Version="$(SemiAvaloniaVersion)" />
+    <PackageReference Include="Semi.Avalonia.DataGrid" Version="$(SemiAvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="$(AvaloniaDataGridVersion)" />
+    <PackageReference Include="Avalonia.HtmlRenderer" Version="$(AvaloniaHtmlRendererVersion)" />
+    <PackageReference Include="Dock.Avalonia" Version="$(DockAvaloniaVersion)" />
+    <PackageReference Include="Semi.Avalonia.Dock" Version="$(SemiAvaloniaDockVersion)" />
+    <PackageReference Include="Dock.Model.Avalonia" Version="$(DockAvaloniaVersion)" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Resources\undo.png" />
+    <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
+
+  <Import Project="..\UIStrings.targets" />
 
 </Project>

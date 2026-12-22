@@ -26,14 +26,17 @@ namespace Ares.Editor.Actions
 {
     public class Playing : Ares.Playing.IElementPlayingCallbacks
     {
-        public void PlayElement(Ares.Data.IElement element, System.Windows.Forms.Control guiControl, System.Action finishAction)
+        /// <summary>
+        /// Plays an element. Call it on the GUI thread: finishAction runs there when the element ends.
+        /// </summary>
+        public void PlayElement(Ares.Data.IElement element, System.Action finishAction)
         {
             m_PlayedElements[element.Id] = true;
             IsPlaying = true;
             NotifyStart(element);
             if (Actions.Instance.UpdateGUI != null)
                 Actions.Instance.UpdateGUI();
-            DoPlayElement(element, guiControl, () => 
+            DoPlayElement(element, System.Threading.SynchronizationContext.Current, () => 
             {
                 m_PlayedElements.Remove(element.Id);
                 IsPlaying = m_PlayedElements.Count != 0;
@@ -102,17 +105,15 @@ namespace Ares.Editor.Actions
             }
         }
 
-        private void DoPlayElement(Ares.Data.IElement element, System.Windows.Forms.Control guiControl, System.Action finishAction)
+        private void DoPlayElement(Ares.Data.IElement element, System.Threading.SynchronizationContext context, System.Action finishAction)
         {
             lock (syncObject)
             {
                 m_FinishedActions[element.Id] = () =>
                     {
-                        if (guiControl.IsDisposed)
-                            return;
-                        if (guiControl.InvokeRequired)
+                        if (context != null && context != System.Threading.SynchronizationContext.Current)
                         {
-                            guiControl.BeginInvoke(new System.Windows.Forms.MethodInvoker(() => { finishAction(); }));
+                            context.Post(_ => finishAction(), null);
                         }
                         else
                         {
@@ -123,20 +124,20 @@ namespace Ares.Editor.Actions
             Ares.Playing.PlayingModule.ElementPlayer.PlayElement(element);
         }
 
-        public Ares.Data.IElement PlayFile(String relativePath, bool isMusic, System.Windows.Forms.Control guiControl, System.Action finishAction)
+        public Ares.Data.IElement PlayFile(String relativePath, bool isMusic, System.Action finishAction)
         {
             Ares.Data.IFileElement fileElement =
                 Ares.Data.DataModule.ElementFactory.CreateFileElement(relativePath, isMusic ? Ares.Data.SoundFileType.Music : Ares.Data.SoundFileType.SoundEffect);
-            PlayElement(fileElement, guiControl, finishAction);
+            PlayElement(fileElement, finishAction);
             return fileElement;
         }
 
-        public Ares.Data.IElement PlayURL(String url, bool isMusic, System.Windows.Forms.Control guiControl, System.Action finishAction)
+        public Ares.Data.IElement PlayURL(String url, bool isMusic, System.Action finishAction)
         {
             Ares.Data.IWebRadioElement webRadioElement =
                 Ares.Data.DataModule.ElementFactory.CreateWebRadioElement(url);
             webRadioElement.Url = url;
-            PlayElement(webRadioElement, guiControl, finishAction);
+            PlayElement(webRadioElement, finishAction);
             return webRadioElement;
         }
 
@@ -283,10 +284,10 @@ namespace Ares.Editor.Actions
                 {
                     element = Ares.Data.DataModule.ElementRepository.GetElement(elementID);
                 }
-                if (ErrorHandling.Control.InvokeRequired)
+                ErrorHandler handler = ErrorHandling;
+                if (handler.Context != null && handler.Context != System.Threading.SynchronizationContext.Current)
                 {
-                    ErrorHandling.Control.BeginInvoke(new System.Windows.Forms.MethodInvoker(() =>
-                        ErrorHandling.ErrorHandlingMethod(element, errorMessage)));
+                    handler.Context.Post(_ => handler.ErrorHandlingMethod(element, errorMessage), null);
                 }
                 else
                 {
@@ -304,12 +305,13 @@ namespace Ares.Editor.Actions
         public class ErrorHandler
         {
             public System.Action<Ares.Data.IElement, String> ErrorHandlingMethod { get; set; }
-            public System.Windows.Forms.Control Control { get; set; }
+            /// <summary>Where the method runs: the GUI thread that created the handler.</summary>
+            public System.Threading.SynchronizationContext Context { get; set; }
 
-            public ErrorHandler(System.Windows.Forms.Control control, System.Action<Ares.Data.IElement, String> method)
+            public ErrorHandler(System.Action<Ares.Data.IElement, String> method)
             {
                 ErrorHandlingMethod = method;
-                Control = control;
+                Context = System.Threading.SynchronizationContext.Current;
             }
         }
 

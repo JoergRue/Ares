@@ -1,21 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(AresWindowsTargetFramework)</TargetFramework>
+    <TargetFramework>$(AresTargetFramework)</TargetFramework>
     <AssemblyName>Ares.Editor.AudioSource</AssemblyName>
     <RootNamespace>Ares.Editor.AudioSource</RootNamespace>
-    <UseWindowsForms>true</UseWindowsForms>
-    <!-- .resx files contain images and other non-string resources. -->
-    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />
     <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="System.Resources.Extensions" Version="10.0.16" />
   </ItemGroup>
 
 </Project>

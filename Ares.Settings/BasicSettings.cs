@@ -141,7 +141,7 @@ namespace Ares.Settings
             String settingsDir = String.Empty;
             if (location == SettingsLocation.AppDataDir)
             {
-                settingsDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Ares");
+                settingsDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "Ares");
             }
             else if (location == SettingsLocation.AppDir)
             {

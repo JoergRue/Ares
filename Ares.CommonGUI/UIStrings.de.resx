@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AboutDialog_Title" xml:space="preserve">
+    <value>Über Ares</value>
+  </data>
+  <data name="MessageBox_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="MessageBox_No" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="MessageBox_Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="ProgressDialog_cancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="SettingsDialog_Title" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="SettingsDialog_appDirButton" xml:space="preserve">
+    <value>Programmverzeichnis</value>
+  </data>
+  <data name="SettingsDialog_cancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="SettingsDialog_generalPage" xml:space="preserve">
+    <value>Allgemein</value>
+  </data>
+  <data name="SettingsDialog_groupBox1" xml:space="preserve">
+    <value>Speicherort für Einstellungen</value>
+  </data>
+  <data name="SettingsDialog_groupBox2" xml:space="preserve">
+    <value>Verzeichnisse</value>
+  </data>
+  <data name="SettingsDialog_groupBox3" xml:space="preserve">
+    <value>Optionen</value>
+  </data>
+  <data name="SettingsDialog_label1" xml:space="preserve">
+    <value>Musikdateien:</value>
+  </data>
+  <data name="SettingsDialog_label2" xml:space="preserve">
+    <value>Geräuschdateien:</value>
+  </data>
+  <data name="SettingsDialog_otherDirButton" xml:space="preserve">
+    <value>Anderes Verzeichnis:</value>
+  </data>
+  <data name="SettingsDialog_updateCheckBox" xml:space="preserve">
+    <value>Prüfe beim Programmstart auf Updates</value>
+  </data>
+  <data name="SettingsDialog_userDirButton" xml:space="preserve">
+    <value>Benutzer-Verzeichnis</value>
+  </data>
+  <data name="SettingsDialog_appearanceGroup" xml:space="preserve">
+    <value>Darstellung</value>
+  </data>
+  <data name="SettingsDialog_appearanceLabel" xml:space="preserve">
+    <value>Farben:</value>
+  </data>
+  <data name="SettingsDialog_appearanceLight" xml:space="preserve">
+    <value>Hell</value>
+  </data>
+  <data name="SettingsDialog_appearanceDark" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
+  <data name="SettingsDialog_appearanceSystem" xml:space="preserve">
+    <value>Wie das System</value>
+  </data>
+</root>

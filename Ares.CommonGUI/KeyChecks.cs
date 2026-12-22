@@ -38,15 +38,15 @@ namespace Ares.CommonGUI
         static KeyChecks()
         {
             s_GlobalReservedKeys = new Dictionary<int, bool>();
-            s_GlobalReservedKeys.Add((int)System.Windows.Forms.Keys.Left, true);
-            s_GlobalReservedKeys.Add((int)System.Windows.Forms.Keys.Right, true);
-            s_GlobalReservedKeys.Add((int)System.Windows.Forms.Keys.Up, true);
-            s_GlobalReservedKeys.Add((int)System.Windows.Forms.Keys.Down, true);
-            s_GlobalReservedKeys.Add((int)System.Windows.Forms.Keys.PageDown, true);
-            s_GlobalReservedKeys.Add((int)System.Windows.Forms.Keys.PageUp, true);
-            s_GlobalReservedKeys.Add((int)System.Windows.Forms.Keys.Insert, true);
-            s_GlobalReservedKeys.Add((int)System.Windows.Forms.Keys.Delete, true);
-            s_GlobalReservedKeys.Add((int)System.Windows.Forms.Keys.Escape, true);
+            s_GlobalReservedKeys.Add(KeyCodes.Left, true);
+            s_GlobalReservedKeys.Add(KeyCodes.Right, true);
+            s_GlobalReservedKeys.Add(KeyCodes.Up, true);
+            s_GlobalReservedKeys.Add(KeyCodes.Down, true);
+            s_GlobalReservedKeys.Add(KeyCodes.PageDown, true);
+            s_GlobalReservedKeys.Add(KeyCodes.PageUp, true);
+            s_GlobalReservedKeys.Add(KeyCodes.Insert, true);
+            s_GlobalReservedKeys.Add(KeyCodes.Delete, true);
+            s_GlobalReservedKeys.Add(KeyCodes.Escape, true);
         }
         
         public static String GetErrorForKey(IProject project, IModeElement modeElement, int key)
@@ -84,7 +84,6 @@ namespace Ares.CommonGUI
 
         public override void DoChecks(Data.IProject project, Ares.ModelInfo.IModelErrors errors, CancellationToken ct)
         {
-            System.Windows.Forms.KeysConverter converter = new System.Windows.Forms.KeysConverter();
             for (int i = 0; i < project.GetModes().Count; ++i)
             {
                 IMode mode = project.GetModes()[i];
@@ -103,7 +102,7 @@ namespace Ares.CommonGUI
                     {
                         AddError(errors, Ares.ModelInfo.ModelError.ErrorSeverity.Error,
                             String.Format(StringResources.ModeKeyGloballyReserved,
-                            converter.ConvertToString((System.Windows.Forms.Keys)mode.KeyCode)), mode);
+                            KeyCodes.GetName(mode.KeyCode)), mode);
                     }
                     // check: key not used by another mode
                     for (int j = i + 1; j < project.GetModes().Count; ++j)
@@ -112,7 +111,7 @@ namespace Ares.CommonGUI
                         {
                             AddError(errors, Ares.ModelInfo.ModelError.ErrorSeverity.Error,
                                 String.Format(StringResources.DuplicateModeKey,
-                                converter.ConvertToString((System.Windows.Forms.Keys)mode.KeyCode),
+                                KeyCodes.GetName(mode.KeyCode),
                                 mode.Title, project.GetModes()[j].Title), mode);
                         }
                     }
@@ -150,7 +149,7 @@ namespace Ares.CommonGUI
                         {
                             AddError(errors, Ares.ModelInfo.ModelError.ErrorSeverity.Error,
                                 String.Format(StringResources.ModeElementKeyGloballyReserved,
-                                converter.ConvertToString((System.Windows.Forms.Keys)keyCode)), modeElement);
+                                KeyCodes.GetName(keyCode)), modeElement);
                         }
                         // check: key not used by a mode
                         for (int k = 0; k < project.GetModes().Count; ++k)
@@ -159,7 +158,7 @@ namespace Ares.CommonGUI
                             {
                                 AddError(errors, Ares.ModelInfo.ModelError.ErrorSeverity.Error,
                                     String.Format(StringResources.ModeElementKeyUsedByMode,
-                                    converter.ConvertToString((System.Windows.Forms.Keys)keyCode),
+                                    KeyCodes.GetName(keyCode),
                                     modeElement.Title, project.GetModes()[k].Title), modeElement);
                             }
                         }
@@ -173,7 +172,7 @@ namespace Ares.CommonGUI
                                 {
                                     AddError(errors, Ares.ModelInfo.ModelError.ErrorSeverity.Error,
                                         String.Format(StringResources.DuplicateModeElementKey,
-                                        converter.ConvertToString((System.Windows.Forms.Keys)keyCode),
+                                        KeyCodes.GetName(keyCode),
                                         modeElement.Title, other.Title), modeElement);
                                 }
                             }

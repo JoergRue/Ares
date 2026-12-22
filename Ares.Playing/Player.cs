@@ -1228,8 +1228,16 @@ namespace Ares.Playing
 
         private static bool SetBassVolume(double volume)
         {
-            ManagedBass.Bass.Volume = volume;
-            return ManagedBass.Bass.LastError == ManagedBass.Errors.OK;
+            // The ManagedBass property throws if BASS fails (e.g. on the "no sound" device).
+            try
+            {
+                ManagedBass.Bass.Volume = volume;
+                return true;
+            }
+            catch (ManagedBass.BassException)
+            {
+                return false;
+            }
         }
 
         public void SetMusicPath(String path)

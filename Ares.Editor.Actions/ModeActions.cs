@@ -19,7 +19,6 @@
  */
 using System;
 using Ares.Data;
-using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -29,8 +28,7 @@ namespace Ares.Editor.Actions
     {
         public static string GetNodeTitle(this IMode mode)
         {
-            KeysConverter converter = new KeysConverter();
-            return mode.Title + " (" + (mode.KeyCode != 0 ? converter.ConvertToString((System.Windows.Forms.Keys)mode.KeyCode) : StringResources.NoKey) + ")";
+            return mode.Title + " (" + (mode.KeyCode != 0 ? Ares.Data.KeyNames.GetName(mode.KeyCode) : StringResources.NoKey) + ")";
         }
 
         public static string GetNodeTitle(this IModeElement modeElement)
@@ -38,9 +36,8 @@ namespace Ares.Editor.Actions
             ITrigger trigger = modeElement.Trigger;
             if (trigger != null && trigger.TriggerType == TriggerType.Key)
             {
-                KeysConverter converter = new KeysConverter();
                 int keyCode = (trigger as IKeyTrigger).KeyCode;
-                return modeElement.Title + " (" + (keyCode != 0 ? converter.ConvertToString((System.Windows.Forms.Keys)keyCode) : StringResources.NoKey) + ")";
+                return modeElement.Title + " (" + (keyCode != 0 ? Ares.Data.KeyNames.GetName(keyCode) : StringResources.NoKey) + ")";
             }
             else
             {
@@ -302,7 +299,6 @@ namespace Ares.Editor.Actions
 
         private void SetNewOrder(IProject project, IEnumerable<Ares.Data.IMode> newOrder)
         {
-            m_RootNode.TreeView.BeginUpdate();
             var nodes = new Dictionary<Ares.Data.IMode, TreeNode>();
             foreach (TreeNode node in m_RootNode.Nodes)
             {
@@ -318,7 +314,6 @@ namespace Ares.Editor.Actions
                 project.InsertMode(0, mode);
                 m_RootNode.Nodes.Insert(0, nodes[mode]);
             }
-            m_RootNode.TreeView.EndUpdate();
             m_AdaptButtons();
         }
 
@@ -407,7 +402,6 @@ namespace Ares.Editor.Actions
 
         private void SetNewOrder(IEnumerable<TreeNode> newOrder)
         {
-            m_ModeNode.TreeView.BeginUpdate();
             var mode = m_ModeNode.Tag as IMode;
             while (mode.GetElements().Count > 0)
             {
@@ -419,7 +413,6 @@ namespace Ares.Editor.Actions
                 mode.InsertElement(0, node.Tag as IModeElement);
                 m_ModeNode.Nodes.Insert(0, node);
             }
-            m_ModeNode.TreeView.EndUpdate();
             m_AdaptButtons();
         }
 

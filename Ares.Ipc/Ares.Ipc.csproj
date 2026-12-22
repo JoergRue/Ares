@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>$(AresTargetFramework)</TargetFramework>
     <RootNamespace>Ares.Ipc</RootNamespace>
-    <Description>Communication between Ares Editor and Player instances (Windows)</Description>
+    <Description>Communication between Ares Editor and Player instances (single instance, project hand-over, settings sync)</Description>
   </PropertyGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 ﻿/*
  Copyright (c) 2015 [Joerg Ruedenauer]
- 
+
  This file is part of Ares.
 
  Ares is free software; you can redistribute it and/or modify
@@ -18,81 +18,62 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 
 namespace Ares.Ipc
 {
     /// <summary>
     /// Assures that only one instance of an application is active.
     /// Can tell that application instance to load a new project.
+    /// Works through an <see cref="IpcChannel"/> named after the application.
     /// </summary>
     public class ApplicationInstance : IDisposable
     {
+        private const String ChannelPrefix = "App.";
+        private const String InfoCommand = "INFO";
+        private const String ActivateCommand = "ACTIVATE";
+        private const String OpenCommand = "OPEN";
+
         #region Public Static Interface
 
         /// <summary>
         /// For use in the own application. If an object is returned, it
-        /// serves as a handle which must be disposed once the application 
+        /// serves as a handle which must be disposed once the application
         /// is closed.
-        /// If no object (null) is returned, another instance was already 
+        /// If no object (null) is returned, another instance was already
         /// active and has been activated.
         /// </summary>
         /// <param name="appName">Identifier for the application</param>
         /// <returns>Single object for the application</returns>
         public static ApplicationInstance CreateOrActivate(String appName)
         {
-            while (true)
-            {
-                try
-                {
-                    return new ApplicationInstance(appName);
-                }
-                catch (Exception)
-                {
-                    if (Activate(appName))
-                    {
-                        return null;
-                    }
-                    else
-                    {
-                        System.Threading.Thread.Sleep(50);
-                    }
-                }
-            }
+            return CreateOrActivate(appName, null);
         }
 
         /// <summary>
         /// For use in the own application. If an object is returned, it
-        /// serves as a handle which must be disposed once the application 
+        /// serves as a handle which must be disposed once the application
         /// is closed.
-        /// If no object (null) is returned, another instance was already 
+        /// If no object (null) is returned, another instance was already
         /// active and has been activated, and was asked to open the project.
         /// </summary>
         /// <param name="appName">Identifier for the application</param>
-        /// <param name="project">Path to a project file</param>
+        /// <param name="projectPath">Path to a project file, or null</param>
         /// <returns>Single object for the application</returns>
         public static ApplicationInstance CreateOrActivate(String appName, String projectPath)
         {
-            while (true)
+            // The other instance may just be starting (owns the channel but doesn't answer
+            // yet) or just be closing (answers no more but still owns it): retry for a while.
+            for (int attempt = 0; attempt < 100; ++attempt)
             {
-                try
-                {
-                    return new ApplicationInstance(appName);
-                }
-                catch (Exception)
-                {
-                    if (Activate(appName, System.IO.Path.GetFileName(projectPath), projectPath))
-                    {
-                        return null;
-                    }
-                    else
-                    {
-                        System.Threading.Thread.Sleep(50);
-                    }
-                }
+                ApplicationInstance instance = new ApplicationInstance(appName);
+                if (instance.m_Channel != null)
+                    return instance;
+                String projectName = String.IsNullOrEmpty(projectPath) ? null : System.IO.Path.GetFileName(projectPath);
+                if (Activate(appName, projectName, projectPath))
+                    return null;
+                System.Threading.Thread.Sleep(50);
             }
+            throw new ApplicationAlreadyStartedException();
         }
 
         /// <summary>
@@ -101,20 +82,16 @@ namespace Ares.Ipc
         /// </summary>
         /// <param name="appName">Identifier for the application</param>
         /// <param name="appPath">Path to the executable</param>
-        /// <param name="project">Path to a project file</param>
-        /// <returns>true on success, false if the application could neither be activated nor started</returns>
+        /// <param name="projectName">Name of the project</param>
+        /// <param name="projectPath">Path to a project file</param>
         public static void CreateOrActivate(String appName, String appPath, String projectName, String projectPath)
         {
             if (!Activate(appName, projectName, projectPath))
             {
-                if (String.IsNullOrEmpty(projectPath))
-                {
-                    System.Diagnostics.Process.Start(appPath);
-                }
-                else
-                {
-                    System.Diagnostics.Process.Start(appPath, "\"" + projectPath + "\"");
-                }
+                var startInfo = new System.Diagnostics.ProcessStartInfo(appPath);
+                if (!String.IsNullOrEmpty(projectPath))
+                    startInfo.ArgumentList.Add(projectPath);
+                System.Diagnostics.Process.Start(startInfo);
             }
         }
 
@@ -123,155 +100,32 @@ namespace Ares.Ipc
         #region Sending to other process
 
         /// <summary>
-        /// Tries to activate the other process
+        /// Tries to activate the other process and to let it load the project
+        /// (if a project is given and it hasn't loaded it already).
         /// </summary>
-        private static bool Activate(String appName)
+        private static bool Activate(String appName, String projectName, String projectPath)
         {
-            ApplicationInfo info = GetApplicationInfo(appName);
-            if (info != null)
-            {
-                NativeWindowMethods.SwitchToThisWindow(info.WindowHandle, false);
-                return true;
-            }
-            else
-            {
+            String channel = ChannelPrefix + appName;
+            String loadedProject = IpcChannel.Send(channel, InfoCommand, String.Empty);
+            if (loadedProject == null)
                 return false;
-            }
-        }
-
-        /// <summary>
-        /// Tries to get information about the other process
-        /// </summary>
-        private static ApplicationInfo GetApplicationInfo(String appName)
-        {
-            try
+            if (loadedProject != projectPath && !String.IsNullOrEmpty(projectName) && !String.IsNullOrEmpty(projectPath))
             {
-                using (SharedMemory mem = new SharedMemory(appName))
-                {
-                    mem.Lock();
-                    try
-                    {
-                        ApplicationInfo info = mem.GetObject<ApplicationInfo>();
-                        return info;
-                    }
-                    finally
-                    {
-                        mem.Unlock();
-                    }
-                }
+                return IpcChannel.Send(channel, OpenCommand, projectName + "\n" + projectPath) != null;
             }
-            catch (SharedMemoryException)
-            {
-                return null;
-            }
-
-        }
-
-        /// <summary>
-        /// Tries to load a project in another process and activate it.
-        /// </summary>
-        private static bool Activate(String appName, String projectName, string projectPath)
-        {
-            ApplicationInfo info = GetApplicationInfo(appName);
-            if (info == null)
-                return false;
-            if (info.LoadedProject != projectPath && !String.IsNullOrEmpty(projectName) && !String.IsNullOrEmpty(projectPath))
-            {
-                if (!SendProjectLoadRequest(appName, projectName, projectPath))
-                    return false;
-            }
-            NativeWindowMethods.SwitchToThisWindow(info.WindowHandle, false);
-            return true;
-        }
-
-        /// <summary>
-        /// Tries to load a project in another process.
-        /// </summary>
-        private static bool SendProjectLoadRequest(String appName, String projectName, String projectPath)
-        {
-            try
-            {
-                using (System.IO.Pipes.NamedPipeClientStream stream = new System.IO.Pipes.NamedPipeClientStream(".", appName + "_Pipe", System.IO.Pipes.PipeDirection.Out))
-                {
-                    stream.Connect(300);
-                    using (System.IO.StreamWriter writer = new System.IO.StreamWriter(stream))
-                    {
-                        writer.AutoFlush = true;
-                        writer.WriteLine(projectName);
-                        writer.WriteLine(projectPath);
-                        return true;
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            return IpcChannel.Send(channel, ActivateCommand, String.Empty) != null;
         }
 
         #endregion
 
-        #region Giving info to other process
+        #region Own instance
 
-        private SharedMemory m_Memory;
-        private System.IO.Pipes.NamedPipeServerStream m_PipeStream;
-        private IAsyncResult m_AsyncResult;
-
-        private readonly String m_Appname;
-        private ApplicationInfo m_Info;
+        private readonly IpcChannel m_Channel;
+        private volatile String m_LoadedProject = String.Empty;
 
         private ApplicationInstance(String appName)
         {
-            m_Info = new ApplicationInfo(IntPtr.Zero, String.Empty);
-            m_Appname = appName;
-            m_Memory = new SharedMemory(appName, m_Info);
-            CreatePipe();
-        }
-
-        private void CreatePipe()
-        {
-            m_PipeStream = new System.IO.Pipes.NamedPipeServerStream(m_Appname + "_Pipe", System.IO.Pipes.PipeDirection.In,
-                1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous);
-            m_AsyncResult = m_PipeStream.BeginWaitForConnection(new AsyncCallback(result => HandleConnection(result)), null);
-        }
-
-        /// <summary>
-        /// Sets the window handle of the application
-        /// </summary>
-        public bool SetWindowHandle(IntPtr handle)
-        {
-            if (m_Disposed)
-                throw new ObjectDisposedException("ApplicationInstance");
-            m_Info.WindowHandle = handle;
-            if (m_Memory != null)
-            {
-                m_Memory.Lock();
-                try
-                {
-                    m_Memory.AddObject(m_Info, true);
-                    return true;
-                }
-                catch (SharedMemoryException)
-                {
-                    return false;
-                }
-                finally
-                {
-                    m_Memory.Unlock();
-                }
-            }
-            else
-            {
-                try
-                {
-                    m_Memory = new SharedMemory(m_Appname, m_Info);
-                    return true;
-                }
-                catch (SharedMemoryException)
-                {
-                    return false;
-                }
-            }
+            m_Channel = IpcChannel.TryCreate(ChannelPrefix + appName, HandleRequest);
         }
 
         /// <summary>
@@ -281,125 +135,59 @@ namespace Ares.Ipc
         {
             if (m_Disposed)
                 throw new ObjectDisposedException("ApplicationInstance");
-            m_Info.LoadedProject = project;
-            if (m_Memory != null)
-            {
-                m_Memory.Lock();
-                try
-                {
-                    m_Memory.AddObject(m_Info, true);
-                    return true;
-                }
-                catch (SharedMemoryException)
-                {
-                    return false;
-                }
-                finally
-                {
-                    m_Memory.Unlock();
-                }
-            }
-            else
-            {
-                try
-                {
-                    m_Memory = new SharedMemory(m_Appname, m_Info);
-                    return true;
-                }
-                catch (SharedMemoryException)
-                {
-                    return false;
-                }            
-            }
+            m_LoadedProject = project ?? String.Empty;
+            return true;
         }
 
-        #endregion
-
-        #region Receiving commands from other applications
-
+        /// <summary>
+        /// Called (on a background thread) when another instance asks this one to load a
+        /// project. Parameters: project name, project path.
+        /// </summary>
         public Action<String, String> ProjectOpenAction { get; set; }
 
-        private void HandleConnection(IAsyncResult result)
+        /// <summary>
+        /// Called (on a background thread) when another instance asks this one to come
+        /// to the foreground; also after <see cref="ProjectOpenAction"/>.
+        /// </summary>
+        public Action ActivateAction { get; set; }
+
+        private String HandleRequest(String command, String payload)
         {
-            String projectName = String.Empty;
-            String projectPath = String.Empty;
-            try
+            switch (command)
             {
-                if (m_PipeStream != null)
-                {
-                    m_PipeStream.EndWaitForConnection(result);
-                    if (m_PipeStream.IsConnected)
+                case InfoCommand:
+                    return m_LoadedProject;
+                case OpenCommand:
                     {
-                        using (System.IO.StreamReader reader = new System.IO.StreamReader(m_PipeStream))
+                        String[] parts = payload.Split('\n');
+                        if (parts.Length == 2 && ProjectOpenAction != null && !String.IsNullOrEmpty(parts[0]) && !String.IsNullOrEmpty(parts[1]))
                         {
-                            projectName = reader.ReadLine();
-                            projectPath = reader.ReadLine();
-                            
+                            ProjectOpenAction(parts[0], parts[1]);
                         }
+                        ActivateAction?.Invoke();
+                        return "OK";
                     }
-                    // the pipe has been closed now!
-                    CreatePipe();
-                }
-            }
-            catch (Exception )
-            {
-                projectName = String.Empty;
-                projectPath = String.Empty;
-            }
-            if (ProjectOpenAction != null && !String.IsNullOrEmpty(projectName) && !String.IsNullOrEmpty(projectPath))
-            {
-                ProjectOpenAction(projectName, projectPath);
+                case ActivateCommand:
+                    ActivateAction?.Invoke();
+                    return "OK";
+                default:
+                    return String.Empty;
             }
         }
 
         #endregion
 
-        #region Dispose / Finalize
+        #region Dispose
 
         private bool m_Disposed = false;
 
         public void Dispose()
         {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        ~ApplicationInstance()
-        {
-            Dispose(false);
-        }
-
-        protected virtual void Dispose(bool disposing)
-        {
-            if (disposing)
+            if (!m_Disposed)
             {
-                if (m_PipeStream != null)
-                {
-                    if (m_AsyncResult != null)
-                    {
-                        /*
-                        try
-                        {
-                            m_PipeStream.EndWaitForConnection(m_AsyncResult);
-                        }
-                        catch (Exception)
-                        { 
-                        }
-                         */
-                        m_AsyncResult = null;
-                    }
-                    m_PipeStream.Dispose();
-                    m_PipeStream = null;
-                }
-                if (m_Memory != null)
-                {
-                    m_Memory.Lock();
-                    m_Memory.Unlock();
-                    m_Memory.Dispose();
-                    m_Memory = null;
-                }
+                m_Channel?.Dispose();
+                m_Disposed = true;
             }
-            m_Disposed = true;
         }
 
         #endregion

@@ -1,0 +1,130 @@
+<p:DockContent xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mi="using:Material.Icons.Avalonia"
+               xmlns:p="using:Ares.Editor"
+               x:Class="Ares.Editor.ProjectExplorer">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.toolbar > Button">
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <StackPanel Classes="toolbar" DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="2">
+      <Button x:Name="playButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_playButton}" IsEnabled="False"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+      <Button x:Name="stopButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_stopButton}" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+      <Button x:Name="setKeyButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_setKeyButton}" IsEnabled="False"><mi:MaterialIcon Kind="KeyboardOutline" /></Button>
+      <Button x:Name="moveDownButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_moveDownButton}" IsEnabled="False"><mi:MaterialIcon Kind="ArrowDown" /></Button>
+      <Button x:Name="moveUpButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_moveUpButton}" IsEnabled="False"><mi:MaterialIcon Kind="ArrowUp" /></Button>
+    </StackPanel>
+    <!-- holders of the node context menus; the nodes share these menus -->
+    <Panel DockPanel.Dock="Bottom" IsVisible="False">
+      <Border><Border.ContextMenu>
+        <ContextMenu x:Name="projectContextMenu">
+          <MenuItem x:Name="renameToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_renameToolStripMenuItem}" InputGesture="F2" />
+          <MenuItem x:Name="sortModesToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortModesToolStripMenuItem}">
+            <MenuItem x:Name="sortModesByNameAscMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortModesByNameAscMenuItem}" />
+            <MenuItem x:Name="sortModesByNameDescMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortModesByNameDescMenuItem}" />
+            <MenuItem x:Name="sortModesByKeyAscMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortModesByKeyAscMenuItem}" />
+            <MenuItem x:Name="sortModesByKeyDescMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortModesByKeyDescMenuItem}" />
+          </MenuItem>
+          <MenuItem x:Name="toolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem1}" />
+          <MenuItem x:Name="importToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_importToolStripMenuItem1}" />
+          <MenuItem x:Name="pasteToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_pasteToolStripMenuItem}" InputGesture="Ctrl+V" Tag="Paste" />
+        </ContextMenu>
+      </Border.ContextMenu></Border>
+      <Border><Border.ContextMenu>
+        <ContextMenu x:Name="modeContextMenu">
+          <MenuItem x:Name="renameToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_renameToolStripMenuItem1}" InputGesture="F2" />
+          <MenuItem x:Name="toolStripMenuItem2" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem2}" InputGesture="F3" Tag="DuringPlay" />
+          <MenuItem x:Name="toolStripMenuItem17" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem17}">
+            <MenuItem x:Name="sortElementsByNameAscMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortElementsByNameAscMenuItem}" />
+            <MenuItem x:Name="sortElementsByNameDescMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortElementsByNameDescMenuItem}" />
+            <MenuItem x:Name="sortElementsByKeyAscMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortElementsByKeyAscMenuItem}" />
+            <MenuItem x:Name="sortElementsByKeyDescMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortElementsByKeyDescMenuItem}" />
+          </MenuItem>
+          <Separator />
+          <MenuItem x:Name="toolStripMenuItem4" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem4}" InputGesture="Ctrl+X" />
+          <MenuItem x:Name="toolStripMenuItem5" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem5}" InputGesture="Ctrl+C" />
+          <MenuItem x:Name="toolStripMenuItem3" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem3}" InputGesture="Ctrl+V" Tag="Paste" />
+          <MenuItem x:Name="toolStripMenuItem15" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem15}" Tag="PasteLink" />
+          <MenuItem x:Name="deleteToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_deleteToolStripMenuItem}" Tag="MultipleNodes" />
+          <Separator />
+          <MenuItem x:Name="addScenarioToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addScenarioToolStripMenuItem}" />
+          <MenuItem x:Name="addMusicByTagsToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addMusicByTagsToolStripMenuItem}" />
+          <MenuItem x:Name="addRandomPlaylistToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addRandomPlaylistToolStripMenuItem}" />
+          <MenuItem x:Name="addSequentialPlaylistToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addSequentialPlaylistToolStripMenuItem}" />
+          <MenuItem x:Name="addBackgroundSoundsToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addBackgroundSoundsToolStripMenuItem}" />
+          <MenuItem x:Name="webRadioMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_webRadioMenuItem}" />
+          <MenuItem x:Name="toolStripMenuItem14" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem14}" />
+          <Separator />
+          <MenuItem x:Name="addParallelElementToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addParallelElementToolStripMenuItem}" />
+          <MenuItem x:Name="addSequentialElementToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addSequentialElementToolStripMenuItem}" />
+          <MenuItem x:Name="addChoiceListToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addChoiceListToolStripMenuItem}" />
+          <Separator />
+          <MenuItem x:Name="importToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_importToolStripMenuItem}" />
+          <MenuItem x:Name="exportToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_exportToolStripMenuItem}" Tag="MultipleNodes" />
+        </ContextMenu>
+      </Border.ContextMenu></Border>
+      <Border><Border.ContextMenu>
+        <ContextMenu x:Name="containerContextMenu">
+          <MenuItem x:Name="editToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_editToolStripMenuItem}" Tag="DuringPlay" />
+          <MenuItem x:Name="renameToolStripMenuItem2" Header="{x:Static p:UIStrings.ProjectExplorer_renameToolStripMenuItem2}" InputGesture="F2" />
+          <MenuItem x:Name="selectContainerKeyMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_selectContainerKeyMenuItem}" InputGesture="F3" Tag="OnlyMode DuringPlay" />
+          <MenuItem x:Name="modeElementStartingToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_modeElementStartingToolStripMenuItem}" Tag="OnlyMode DuringPlay" />
+          <Separator />
+          <MenuItem x:Name="toolStripMenuItem6" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem6}" InputGesture="Ctrl+X" />
+          <MenuItem x:Name="toolStripMenuItem7" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem7}" InputGesture="Ctrl+C" />
+          <MenuItem x:Name="toolStripMenuItem8" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem8}" InputGesture="Ctrl+V" Tag="Paste" />
+          <MenuItem x:Name="toolStripMenuItem16" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem16}" Tag="PasteLink" />
+          <MenuItem x:Name="deleteToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_deleteToolStripMenuItem1}" Tag="MultipleNodes" />
+          <Separator />
+          <MenuItem x:Name="musicByTagsToolStripItem" Header="{x:Static p:UIStrings.ProjectExplorer_musicByTagsToolStripItem}" />
+          <MenuItem x:Name="addRandomPlaylistToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addRandomPlaylistToolStripMenuItem1}" />
+          <MenuItem x:Name="addSequentialPlaylistToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addSequentialPlaylistToolStripMenuItem1}" />
+          <MenuItem x:Name="addBackgroundSoundsToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addBackgroundSoundsToolStripMenuItem1}" />
+          <MenuItem x:Name="webRadioItem2" Header="{x:Static p:UIStrings.ProjectExplorer_webRadioItem2}" />
+          <Separator />
+          <MenuItem x:Name="addParallelElementToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addParallelElementToolStripMenuItem1}" />
+          <MenuItem x:Name="addSequentialElementToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addSequentialElementToolStripMenuItem1}" />
+          <MenuItem x:Name="addChoiceListToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addChoiceListToolStripMenuItem1}" />
+          <Separator />
+          <MenuItem x:Name="importToolStripMenuItem2" Header="{x:Static p:UIStrings.ProjectExplorer_importToolStripMenuItem2}" />
+          <MenuItem x:Name="exportToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_exportToolStripMenuItem1}" Tag="MultipleNodes" />
+        </ContextMenu>
+      </Border.ContextMenu></Border>
+      <Border><Border.ContextMenu>
+        <ContextMenu x:Name="elementContextMenu">
+          <MenuItem x:Name="editToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_editToolStripMenuItem1}" Tag="DuringPlay" />
+          <MenuItem x:Name="renameToolStripMenuItem3" Header="{x:Static p:UIStrings.ProjectExplorer_renameToolStripMenuItem3}" InputGesture="F2" />
+          <MenuItem x:Name="selectElementKeyMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_selectElementKeyMenuItem}" InputGesture="F3" Tag="OnlyMode DuringPlay" />
+          <MenuItem x:Name="modeElementStartingToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_modeElementStartingToolStripMenuItem1}" Tag="OnlyMode DuringPlay" />
+          <Separator />
+          <MenuItem x:Name="toolStripMenuItem9" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem9}" InputGesture="Ctrl+X" />
+          <MenuItem x:Name="toolStripMenuItem10" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem10}" InputGesture="Ctrl+C" />
+          <MenuItem x:Name="deleteToolStripMenuItem2" Header="{x:Static p:UIStrings.ProjectExplorer_deleteToolStripMenuItem2}" Tag="MultipleNodes" />
+          <Separator />
+          <MenuItem x:Name="exportToolStripMenuItem2" Header="{x:Static p:UIStrings.ProjectExplorer_exportToolStripMenuItem2}" Tag="MultipleNodes" />
+          <MenuItem x:Name="tagsToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_tagsToolStripMenuItem}" Tag="OnlyMusicLists" />
+        </ContextMenu>
+      </Border.ContextMenu></Border>
+      <Border><Border.ContextMenu>
+        <ContextMenu x:Name="bgSoundsContextMenu">
+          <MenuItem x:Name="renameToolStripMenuItem4" Header="{x:Static p:UIStrings.ProjectExplorer_renameToolStripMenuItem4}" InputGesture="F2" />
+          <MenuItem x:Name="selectBGSoundsKeyMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_selectBGSoundsKeyMenuItem}" InputGesture="F3" Tag="OnlyMode DuringPlay" />
+          <MenuItem x:Name="modeElementStartingToolStripMenuItem2" Header="{x:Static p:UIStrings.ProjectExplorer_modeElementStartingToolStripMenuItem2}" Tag="OnlyMode DuringPlay" />
+          <MenuItem x:Name="addSoundChoiceToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addSoundChoiceToolStripMenuItem}" />
+          <Separator />
+          <MenuItem x:Name="toolStripMenuItem11" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem11}" InputGesture="Ctrl+X" />
+          <MenuItem x:Name="toolStripMenuItem12" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem12}" InputGesture="Ctrl+C" />
+          <MenuItem x:Name="toolStripMenuItem13" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem13}" InputGesture="Ctrl+V" Tag="Paste" />
+          <MenuItem x:Name="deleteToolStripMenuItem3" Header="{x:Static p:UIStrings.ProjectExplorer_deleteToolStripMenuItem3}" Tag="MultipleNodes" />
+          <Separator />
+          <MenuItem x:Name="importToolStripMenuItem4" Header="{x:Static p:UIStrings.ProjectExplorer_importToolStripMenuItem4}" />
+          <MenuItem x:Name="exportToolStripMenuItem3" Header="{x:Static p:UIStrings.ProjectExplorer_exportToolStripMenuItem3}" Tag="MultipleNodes" />
+        </ContextMenu>
+      </Border.ContextMenu></Border>
+    </Panel>
+    <p:AresTreeView x:Name="projectTree" DragDrop.AllowDrop="True" />
+  </DockPanel>
+</p:DockContent>

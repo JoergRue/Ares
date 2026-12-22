@@ -1,11 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(AresWindowsTargetFramework)</TargetFramework>
+    <TargetFramework>$(AresTargetFramework)</TargetFramework>
     <RootNamespace>Ares.CommonGUI</RootNamespace>
-    <UseWindowsForms>true</UseWindowsForms>
-    <!-- .resx files contain images and other non-string resources. -->
-    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+    <Description>Avalonia dialogs and helpers shared by Editor and Player</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,7 +13,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Resources.Extensions" Version="10.0.16" />
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Material.Icons.Avalonia" Version="$(MaterialIconsAvaloniaVersion)" />
   </ItemGroup>
+
+  <Import Project="..\UIStrings.targets" />
 
 </Project>

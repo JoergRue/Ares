@@ -315,7 +315,7 @@ namespace Ares.CmdLinePlayer
             bool foundIPv4Address = false;
             String ipv4Address = String.Empty;
             String ipAddress = String.Empty;
-            foreach (System.Net.IPAddress address in System.Net.Dns.GetHostAddresses(String.Empty))
+            foreach (System.Net.IPAddress address in Ares.Settings.LocalAddresses.Get())
             {
                 //if (address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
                 //    continue;

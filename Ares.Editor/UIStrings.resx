@@ -1,0 +1,1129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AddID3TagsDialog_Title" xml:space="preserve">
+    <value>Add Tags from ID3</value>
+  </data>
+  <data name="AddID3TagsDialog_albumBox" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="AddID3TagsDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="AddID3TagsDialog_genreBox" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="AddID3TagsDialog_groupBox1" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="AddID3TagsDialog_interpreterBox" xml:space="preserve">
+    <value>Interpreter</value>
+  </data>
+  <data name="AddID3TagsDialog_moodBox" xml:space="preserve">
+    <value>Mood</value>
+  </data>
+  <data name="AddID3TagsDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AddLanguageDialog_Title" xml:space="preserve">
+    <value>Add Language</value>
+  </data>
+  <data name="AddLanguageDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="AddLanguageDialog_label1" xml:space="preserve">
+    <value>(according to ISO 639-1, e.g. 'de' for German)</value>
+  </data>
+  <data name="AddLanguageDialog_label2" xml:space="preserve">
+    <value>Name in its own language:</value>
+  </data>
+  <data name="AddLanguageDialog_label3" xml:space="preserve">
+    <value>(e.g. 'Deutsch' for the German language)</value>
+  </data>
+  <data name="AddLanguageDialog_label4" xml:space="preserve">
+    <value>Language code:</value>
+  </data>
+  <data name="AddLanguageDialog_nameLabel" xml:space="preserve">
+    <value>Name in English:</value>
+  </data>
+  <data name="AddLanguageDialog_okbutton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AddLanguageDialog_translationGroupBox" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="AddTagDialog_Title" xml:space="preserve">
+    <value>Add Tag</value>
+  </data>
+  <data name="AddTagDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="AddTagDialog_groupBox1" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="AddTagDialog_label1" xml:space="preserve">
+    <value>Category:</value>
+  </data>
+  <data name="AddTagDialog_label2" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="AddTagDialog_okbutton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AddTranslationDialog_Title" xml:space="preserve">
+    <value>Add Translation</value>
+  </data>
+  <data name="AddTranslationDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="AddTranslationDialog_label1" xml:space="preserve">
+    <value>Language:</value>
+  </data>
+  <data name="AddTranslationDialog_label2" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="AddTranslationDialog_okbutton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AddTranslationDialog_translationGroupBox" xml:space="preserve">
+    <value>Translation</value>
+  </data>
+  <data name="AudioSourceSearchWindow_colHeaderAuthor" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="AudioSourceSearchWindow_colHeaderDuration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="AudioSourceSearchWindow_colHeaderTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="AudioSourceSearchWindow_downloadMenuItem" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="AudioSourceSearchWindow_downloadToMenuItem" xml:space="preserve">
+    <value>Download to ...</value>
+  </data>
+  <data name="AudioSourceSearchWindow_label1" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="AudioSourceSearchWindow_playButton" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="AudioSourceSearchWindow_playToolStripMenuItem" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="AudioSourceSearchWindow_searchButton" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="AudioSourceSearchWindow_searchSimilarItem" xml:space="preserve">
+    <value>Search similar sounds</value>
+  </data>
+  <data name="AudioSourceSearchWindow_stopButton" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="AudioSourceSearchWindow_stopToolStripMenuItem" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="ChoiceContainerEditor_groupBox1" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="ChoiceContainerEditor_label1" xml:space="preserve">
+    <value>Drop Files or add elements in the Project Explorer</value>
+  </data>
+  <data name="ErrorWindow_Title" xml:space="preserve">
+    <value>Project Errors</value>
+  </data>
+  <data name="ExceptionDialog_Title" xml:space="preserve">
+    <value>Ares</value>
+  </data>
+  <data name="ExceptionDialog_continueButton" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="ExceptionDialog_copyButton" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ExceptionDialog_label1" xml:space="preserve">
+    <value>Unfortunately, an unexpected error has occurred.</value>
+  </data>
+  <data name="ExceptionDialog_label2" xml:space="preserve">
+    <value>You can try to continue working, but it is recommended that you save your project in a new file and restart the Ares Editor.</value>
+  </data>
+  <data name="ExceptionDialog_label3" xml:space="preserve">
+    <value>Please send an e-mail to </value>
+  </data>
+  <data name="ExceptionDialog_label4" xml:space="preserve">
+    <value>and describe what</value>
+  </data>
+  <data name="ExceptionDialog_label5" xml:space="preserve">
+    <value>you last did in the program. Also, please include the following information:</value>
+  </data>
+  <data name="ExceptionDialog_mailLabel" xml:space="preserve">
+    <value>aresrpg-bugs@lists.sourceforge.net</value>
+  </data>
+  <data name="ExceptionDialog_quitButton" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="FileElementEditor_groupBox1" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="FileElementEditor_groupBox2" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="FileElementEditor_groupBox3" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="FileElementEditor_label1" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="FileElementEditor_label2" xml:space="preserve">
+    <value>Type:</value>
+  </data>
+  <data name="FileElementEditor_label3" xml:space="preserve">
+    <value>Path:</value>
+  </data>
+  <data name="FileElementEditor_label4" xml:space="preserve">
+    <value>Title:</value>
+  </data>
+  <data name="FileElementEditor_label5" xml:space="preserve">
+    <value>Artist:</value>
+  </data>
+  <data name="FileElementEditor_label6" xml:space="preserve">
+    <value>Album:</value>
+  </data>
+  <data name="FileElementEditor_label7" xml:space="preserve">
+    <value>Length:</value>
+  </data>
+  <data name="FileExplorer_copyToolStripMenuItem" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="FileExplorer_copyToolStripMenuItem1" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="FileExplorer_deleteToolStripMenuItem" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="FileExplorer_editTagsMenuItem" xml:space="preserve">
+    <value>Edit Tags ...</value>
+  </data>
+  <data name="FileExplorer_editToolStripMenuItem" xml:space="preserve">
+    <value>Edit ...</value>
+  </data>
+  <data name="FileExplorer_label1" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="FileExplorer_pasteToolStripMenuItem" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="FileExplorer_playButton" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="FileExplorer_playToolStripMenuItem" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="FileExplorer_projectFilterButton_ToolTipText" xml:space="preserve">
+    <value>Filter through project use</value>
+  </data>
+  <data name="FileExplorer_refreshButton" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="FileExplorer_searchButton" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="FileExplorer_showInfoButton" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="FileExplorer_stopButton" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="FileExplorer_stopToolStripMenuItem" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="FileExplorer_tagButton" xml:space="preserve">
+    <value>Set Tags</value>
+  </data>
+  <data name="FileExplorer_tagFilterButton_ToolTipText" xml:space="preserve">
+    <value>Filter through tags</value>
+  </data>
+  <data name="FileTagsDialog_Title" xml:space="preserve">
+    <value>Tags of Files</value>
+  </data>
+  <data name="FileTagsDialog_addTagButton" xml:space="preserve">
+    <value>Add Tag ...</value>
+  </data>
+  <data name="FileTagsDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="FileTagsDialog_groupBox1" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="FileTagsDialog_groupBox2" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="FileTagsDialog_label1" xml:space="preserve">
+    <value>Language: </value>
+  </data>
+  <data name="FileTagsDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="FileTagsEditor_Title" xml:space="preserve">
+    <value>Tags of Files</value>
+  </data>
+  <data name="FileTagsEditor_addTagButton" xml:space="preserve">
+    <value>Add Tag ...</value>
+  </data>
+  <data name="FileTagsEditor_confirmButton" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="FileTagsEditor_confirmButton_ToolTip" xml:space="preserve">
+    <value>Confirm tags downloaded from online database</value>
+  </data>
+  <data name="FileTagsEditor_downloadButton" xml:space="preserve">
+    <value>Download ...</value>
+  </data>
+  <data name="FileTagsEditor_downloadButton_ToolTip" xml:space="preserve">
+    <value>Download tags from online database</value>
+  </data>
+  <data name="FileTagsEditor_findInDBButton" xml:space="preserve">
+    <value>Find in DB ...</value>
+  </data>
+  <data name="FileTagsEditor_findInDBButton_ToolTip" xml:space="preserve">
+    <value>Find file(s) in DB after they have been moved</value>
+  </data>
+  <data name="FileTagsEditor_groupBox1" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="FileTagsEditor_groupBox2" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="FileTagsEditor_id3Button" xml:space="preserve">
+    <value>Get from ID3 ...</value>
+  </data>
+  <data name="FileTagsEditor_id3Button_ToolTip" xml:space="preserve">
+    <value>Retrieve tags from ID3 information</value>
+  </data>
+  <data name="FileTagsEditor_label1" xml:space="preserve">
+    <value>Language used for tags in the project:</value>
+  </data>
+  <data name="FileTagsEditor_musicBrainzButton" xml:space="preserve">
+    <value>MusicBrainz ...</value>
+  </data>
+  <data name="FileTagsEditor_musicBrainzButton_ToolTip" xml:space="preserve">
+    <value>Retrieve tags from MusicBrainz DB</value>
+  </data>
+  <data name="FileTagsEditor_shareButton" xml:space="preserve">
+    <value>Share ...</value>
+  </data>
+  <data name="FileTagsEditor_shareButton_ToolTip" xml:space="preserve">
+    <value>Upload tags to online database</value>
+  </data>
+  <data name="FileTagsEditor_titleLabel" xml:space="preserve">
+    <value>Tags for</value>
+  </data>
+  <data name="ImportDialog_Title" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="ImportDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ImportDialog_label1" xml:space="preserve">
+    <value>Select elements to import:</value>
+  </data>
+  <data name="ImportDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="InputDialog_Title" xml:space="preserve">
+    <value>InputDialog</value>
+  </data>
+  <data name="InputDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="InputDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="KeyDialog_Title" xml:space="preserve">
+    <value>Select Key</value>
+  </data>
+  <data name="KeyDialog_label1" xml:space="preserve">
+    <value>Press Key</value>
+  </data>
+  <data name="KeyDialog_label2" xml:space="preserve">
+    <value>Esc to cancel, Del to remove</value>
+  </data>
+  <data name="MacroCommandDialog_Title" xml:space="preserve">
+    <value>Macro Command</value>
+  </data>
+  <data name="MacroCommandDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="MacroCommandDialog_commandGroupBox" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="MacroCommandDialog_commandTypeCombo_Items" xml:space="preserve">
+    <value>Start Element</value>
+  </data>
+  <data name="MacroCommandDialog_commandTypeCombo_Items1" xml:space="preserve">
+    <value>Stop Element</value>
+  </data>
+  <data name="MacroCommandDialog_commandTypeCombo_Items2" xml:space="preserve">
+    <value>Wait until Element is running</value>
+  </data>
+  <data name="MacroCommandDialog_commandTypeCombo_Items3" xml:space="preserve">
+    <value>Wait until Element has stopped</value>
+  </data>
+  <data name="MacroCommandDialog_commandTypeCombo_Items4" xml:space="preserve">
+    <value>Wait for a fixed time</value>
+  </data>
+  <data name="MacroCommandDialog_commandTypeCombo_Items5" xml:space="preserve">
+    <value>Add music tag</value>
+  </data>
+  <data name="MacroCommandDialog_commandTypeCombo_Items6" xml:space="preserve">
+    <value>Remove music tag</value>
+  </data>
+  <data name="MacroCommandDialog_commandTypeCombo_Items7" xml:space="preserve">
+    <value>Remove all music tags</value>
+  </data>
+  <data name="MacroCommandDialog_conditionCombo_Items" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="MacroCommandDialog_conditionCombo_Items1" xml:space="preserve">
+    <value>If Element is running</value>
+  </data>
+  <data name="MacroCommandDialog_conditionCombo_Items2" xml:space="preserve">
+    <value>If Element is not running</value>
+  </data>
+  <data name="MacroCommandDialog_conditionGroupBox" xml:space="preserve">
+    <value>Condition</value>
+  </data>
+  <data name="MacroCommandDialog_label1" xml:space="preserve">
+    <value>Action:</value>
+  </data>
+  <data name="MacroCommandDialog_label2" xml:space="preserve">
+    <value>Element:</value>
+  </data>
+  <data name="MacroCommandDialog_label3" xml:space="preserve">
+    <value>Wait time:</value>
+  </data>
+  <data name="MacroCommandDialog_label4" xml:space="preserve">
+    <value>Execute:</value>
+  </data>
+  <data name="MacroCommandDialog_label5" xml:space="preserve">
+    <value>Element:</value>
+  </data>
+  <data name="MacroCommandDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="MainForm_Title" xml:space="preserve">
+    <value>Ares Editor</value>
+  </data>
+  <data name="MainForm_aboutToolStripMenuItem" xml:space="preserve">
+    <value>About ...</value>
+  </data>
+  <data name="MainForm_audioSourceSearchToolStripMenuItem" xml:space="preserve">
+    <value>Online Audio Sources</value>
+  </data>
+  <data name="MainForm_checkForUpdateToolStripMenuItem" xml:space="preserve">
+    <value>Check for Update</value>
+  </data>
+  <data name="MainForm_dummyToolStripMenuItem" xml:space="preserve">
+    <value>Dummy</value>
+  </data>
+  <data name="MainForm_editMenu" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="MainForm_exitToolStripMenuItem" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="MainForm_exportFileDialog_Filter" xml:space="preserve">
+    <value>Ares packed projects|*.apkg|All files|*.*</value>
+  </data>
+  <data name="MainForm_exportToolStripMenuItem" xml:space="preserve">
+    <value>Export ...</value>
+  </data>
+  <data name="MainForm_extrasToolStripMenuItem" xml:space="preserve">
+    <value>Extras</value>
+  </data>
+  <data name="MainForm_fileExplorerToolStripMenuItem" xml:space="preserve">
+    <value>Music File Explorer</value>
+  </data>
+  <data name="MainForm_fileToolStripMenuItem" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="MainForm_helpOnlineToolStripMenuItem" xml:space="preserve">
+    <value>Help (Online) ...</value>
+  </data>
+  <data name="MainForm_hilfeToolStripMenuItem" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="MainForm_importFileDialog_Filter" xml:space="preserve">
+    <value>Ares packed projects|*.apkg|All files|*.*</value>
+  </data>
+  <data name="MainForm_importToolStripMenuItem" xml:space="preserve">
+    <value>Import ...</value>
+  </data>
+  <data name="MainForm_newButton" xml:space="preserve">
+    <value>New Project</value>
+  </data>
+  <data name="MainForm_newToolStripMenuItem" xml:space="preserve">
+    <value>New ...</value>
+  </data>
+  <data name="MainForm_openButton" xml:space="preserve">
+    <value>Open Project</value>
+  </data>
+  <data name="MainForm_openFileDialog_Filter" xml:space="preserve">
+    <value>Ares projects|*.ares|All files|*.*</value>
+  </data>
+  <data name="MainForm_openToolStripMenuItem" xml:space="preserve">
+    <value>Open ...</value>
+  </data>
+  <data name="MainForm_projectErrorsToolStripMenuItem" xml:space="preserve">
+    <value>Project Errors</value>
+  </data>
+  <data name="MainForm_projectExplorerToolStripMenuItem" xml:space="preserve">
+    <value>Project Explorer</value>
+  </data>
+  <data name="MainForm_recentMenuItem" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="MainForm_redoButton" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="MainForm_redoToolStripMenuItem" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="MainForm_saveAsToolStripMenuItem" xml:space="preserve">
+    <value>Save As ...</value>
+  </data>
+  <data name="MainForm_saveButton" xml:space="preserve">
+    <value>Save Project</value>
+  </data>
+  <data name="MainForm_saveFileDialog_Filter" xml:space="preserve">
+    <value>Ares projects|*.ares|All files|*.*</value>
+  </data>
+  <data name="MainForm_saveToolStripMenuItem" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="MainForm_settingsToolStripMenuItem" xml:space="preserve">
+    <value>Settings ...</value>
+  </data>
+  <data name="MainForm_showTipsMenuItem" xml:space="preserve">
+    <value>Show Tips</value>
+  </data>
+  <data name="MainForm_soundFileExplorerToolStripMenuItem" xml:space="preserve">
+    <value>Sound File Explorer</value>
+  </data>
+  <data name="MainForm_startPlayerToolStripMenuItem" xml:space="preserve">
+    <value>Start Player</value>
+  </data>
+  <data name="MainForm_stopAllToolStipMenuItem" xml:space="preserve">
+    <value>Stop All</value>
+  </data>
+  <data name="MainForm_stopButton" xml:space="preserve">
+    <value>Stop All</value>
+  </data>
+  <data name="MainForm_tagsMenuItem" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="MainForm_toolStripMenuItem1" xml:space="preserve">
+    <value>Show News</value>
+  </data>
+  <data name="MainForm_toolStripMenuItem2" xml:space="preserve">
+    <value>Forums (Online) ...</value>
+  </data>
+  <data name="MainForm_undoButton" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="MainForm_undoToolStripMenuItem" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="MainForm_usedFilesToolStripMenuItem" xml:space="preserve">
+    <value>Used Files ...</value>
+  </data>
+  <data name="MainForm_usedKeysToolStripMenuItem" xml:space="preserve">
+    <value>Used Keys ...</value>
+  </data>
+  <data name="MainForm_viewToolStripMenuItem" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="MainForm_volumesToolStripMenuItem" xml:space="preserve">
+    <value>Volumes</value>
+  </data>
+  <data name="MusicByTagsEditor_clearButton" xml:space="preserve">
+    <value>Clear Tags</value>
+  </data>
+  <data name="MusicByTagsEditor_groupBox1" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="MusicByTagsEditor_groupBox2" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="MusicByTagsEditor_label1" xml:space="preserve">
+    <value>Language used in the project for tags:</value>
+  </data>
+  <data name="MusicByTagsEditor_label13" xml:space="preserve">
+    <value>Tags of different categories are combined by:</value>
+  </data>
+  <data name="MusicByTagsEditor_label2" xml:space="preserve">
+    <value>Fading Time between Music:</value>
+  </data>
+  <data name="MusicByTagsEditor_label3" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="MusicByTagsEditor_tagCategoryCombinationBox_Items" xml:space="preserve">
+    <value>OR: Music must have at least one tag in ANY category</value>
+  </data>
+  <data name="MusicByTagsEditor_tagCategoryCombinationBox_Items1" xml:space="preserve">
+    <value>Category-AND: Music must have at least one tag in ALL categories</value>
+  </data>
+  <data name="MusicByTagsEditor_tagCategoryCombinationBox_Items2" xml:space="preserve">
+    <value>AND: Music must have all tags in all categories</value>
+  </data>
+  <data name="OnlineDbPage_downloadDialogBox" xml:space="preserve">
+    <value>Show dialog after download of tags</value>
+  </data>
+  <data name="OnlineDbPage_groupBox1" xml:space="preserve">
+    <value>User Name</value>
+  </data>
+  <data name="OnlineDbPage_groupBox2" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="OnlineDbPage_label1" xml:space="preserve">
+    <value>E-Mail Address:</value>
+  </data>
+  <data name="OnlineDbPage_label2" xml:space="preserve">
+    <value>The mail address is used only for disambiguation: 'voting' for tags and anonymous statistics. It is not even transmitted to the online DB. No mails will be sent.</value>
+  </data>
+  <data name="OnlineDbPage_label3" xml:space="preserve">
+    <value>You don't even have to use an e-mail address, but it is a good way to find a unique user name.</value>
+  </data>
+  <data name="OnlineDbPage_uploadDialogBox" xml:space="preserve">
+    <value>Show dialog after upload of tags</value>
+  </data>
+  <data name="OnlineDbResultDialog_Title" xml:space="preserve">
+    <value>Ares</value>
+  </data>
+  <data name="OnlineDbResultDialog_addIdsLabel" xml:space="preserve">
+    <value>How to add IDs ...</value>
+  </data>
+  <data name="OnlineDbResultDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="OnlineDbResultDialog_removeDialogBox" xml:space="preserve">
+    <value>Don't show this dialog again</value>
+  </data>
+  <data name="OnlineDbResultDialog_resultLabel" xml:space="preserve">
+    <value>Download of tags from rpgmusictags.org was successful.</value>
+  </data>
+  <data name="OnlineDbResultDialog_showLogButton" xml:space="preserve">
+    <value>Show database log ...</value>
+  </data>
+  <data name="ParallelContainerEditor_groupBox1" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="ParallelContainerEditor_groupBox2" xml:space="preserve">
+    <value>Selected Element</value>
+  </data>
+  <data name="ProjectExplorer_Title" xml:space="preserve">
+    <value>Project Explorer</value>
+  </data>
+  <data name="ProjectExplorer_addBackgroundSoundsToolStripMenuItem" xml:space="preserve">
+    <value>Add Background Sounds ...</value>
+  </data>
+  <data name="ProjectExplorer_addBackgroundSoundsToolStripMenuItem1" xml:space="preserve">
+    <value>Add Background Sounds ...</value>
+  </data>
+  <data name="ProjectExplorer_addChoiceListToolStripMenuItem" xml:space="preserve">
+    <value>Add Random List ...</value>
+  </data>
+  <data name="ProjectExplorer_addChoiceListToolStripMenuItem1" xml:space="preserve">
+    <value>Add Random List ...</value>
+  </data>
+  <data name="ProjectExplorer_addMusicByTagsToolStripMenuItem" xml:space="preserve">
+    <value>Add Music By Tags ...</value>
+  </data>
+  <data name="ProjectExplorer_addParallelElementToolStripMenuItem" xml:space="preserve">
+    <value>Add Parallel List ...</value>
+  </data>
+  <data name="ProjectExplorer_addParallelElementToolStripMenuItem1" xml:space="preserve">
+    <value>Add Parallel List ...</value>
+  </data>
+  <data name="ProjectExplorer_addRandomPlaylistToolStripMenuItem" xml:space="preserve">
+    <value>Add Random Music List ...</value>
+  </data>
+  <data name="ProjectExplorer_addRandomPlaylistToolStripMenuItem1" xml:space="preserve">
+    <value>Add Random Music List ...</value>
+  </data>
+  <data name="ProjectExplorer_addScenarioToolStripMenuItem" xml:space="preserve">
+    <value>Add Scenario ...</value>
+  </data>
+  <data name="ProjectExplorer_addSequentialElementToolStripMenuItem" xml:space="preserve">
+    <value>Add Sequential List ...</value>
+  </data>
+  <data name="ProjectExplorer_addSequentialElementToolStripMenuItem1" xml:space="preserve">
+    <value>Add Sequential List ...</value>
+  </data>
+  <data name="ProjectExplorer_addSequentialPlaylistToolStripMenuItem" xml:space="preserve">
+    <value>Add Sequential Music List ...</value>
+  </data>
+  <data name="ProjectExplorer_addSequentialPlaylistToolStripMenuItem1" xml:space="preserve">
+    <value>Add Sequential Music List ...</value>
+  </data>
+  <data name="ProjectExplorer_addSoundChoiceToolStripMenuItem" xml:space="preserve">
+    <value>Add Sound Choice</value>
+  </data>
+  <data name="ProjectExplorer_deleteToolStripMenuItem" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ProjectExplorer_deleteToolStripMenuItem1" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ProjectExplorer_deleteToolStripMenuItem2" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ProjectExplorer_deleteToolStripMenuItem3" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ProjectExplorer_editToolStripMenuItem" xml:space="preserve">
+    <value>Edit ...</value>
+  </data>
+  <data name="ProjectExplorer_editToolStripMenuItem1" xml:space="preserve">
+    <value>Edit ...</value>
+  </data>
+  <data name="ProjectExplorer_exportDialog_Filter" xml:space="preserve">
+    <value>Ares projects|*.ares|Ares packed projects|*.apkg|All files|*.*</value>
+  </data>
+  <data name="ProjectExplorer_exportToolStripMenuItem" xml:space="preserve">
+    <value>Export ...</value>
+  </data>
+  <data name="ProjectExplorer_exportToolStripMenuItem1" xml:space="preserve">
+    <value>Export ...</value>
+  </data>
+  <data name="ProjectExplorer_exportToolStripMenuItem2" xml:space="preserve">
+    <value>Export ...</value>
+  </data>
+  <data name="ProjectExplorer_exportToolStripMenuItem3" xml:space="preserve">
+    <value>Export ...</value>
+  </data>
+  <data name="ProjectExplorer_importDialog_Filter" xml:space="preserve">
+    <value>Ares projects|*.ares|Ares packed projects|*.apkg|All files|*.*</value>
+  </data>
+  <data name="ProjectExplorer_importToolStripMenuItem" xml:space="preserve">
+    <value>Import ...</value>
+  </data>
+  <data name="ProjectExplorer_importToolStripMenuItem1" xml:space="preserve">
+    <value>Import ...</value>
+  </data>
+  <data name="ProjectExplorer_importToolStripMenuItem2" xml:space="preserve">
+    <value>Import ...</value>
+  </data>
+  <data name="ProjectExplorer_importToolStripMenuItem4" xml:space="preserve">
+    <value>Import ...</value>
+  </data>
+  <data name="ProjectExplorer_modeElementStartingToolStripMenuItem" xml:space="preserve">
+    <value>Starting ...</value>
+  </data>
+  <data name="ProjectExplorer_modeElementStartingToolStripMenuItem1" xml:space="preserve">
+    <value>Starting ...</value>
+  </data>
+  <data name="ProjectExplorer_modeElementStartingToolStripMenuItem2" xml:space="preserve">
+    <value>Starting ...</value>
+  </data>
+  <data name="ProjectExplorer_moveDownButton" xml:space="preserve">
+    <value>Move Down</value>
+  </data>
+  <data name="ProjectExplorer_moveUpButton" xml:space="preserve">
+    <value>Move Up</value>
+  </data>
+  <data name="ProjectExplorer_musicByTagsToolStripItem" xml:space="preserve">
+    <value>Add Music By Tags ...</value>
+  </data>
+  <data name="ProjectExplorer_pasteToolStripMenuItem" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ProjectExplorer_playButton" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="ProjectExplorer_renameToolStripMenuItem" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProjectExplorer_renameToolStripMenuItem1" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProjectExplorer_renameToolStripMenuItem2" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProjectExplorer_renameToolStripMenuItem3" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProjectExplorer_renameToolStripMenuItem4" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProjectExplorer_selectBGSoundsKeyMenuItem" xml:space="preserve">
+    <value>Select Key ...</value>
+  </data>
+  <data name="ProjectExplorer_selectContainerKeyMenuItem" xml:space="preserve">
+    <value>Select Key ...</value>
+  </data>
+  <data name="ProjectExplorer_selectElementKeyMenuItem" xml:space="preserve">
+    <value>Select Key ...</value>
+  </data>
+  <data name="ProjectExplorer_setKeyButton" xml:space="preserve">
+    <value>Select Key ...</value>
+  </data>
+  <data name="ProjectExplorer_sortElementsByKeyAscMenuItem" xml:space="preserve">
+    <value>Ascending by Key</value>
+  </data>
+  <data name="ProjectExplorer_sortElementsByKeyDescMenuItem" xml:space="preserve">
+    <value>Descending by Key</value>
+  </data>
+  <data name="ProjectExplorer_sortElementsByNameAscMenuItem" xml:space="preserve">
+    <value>Ascending by Name</value>
+  </data>
+  <data name="ProjectExplorer_sortElementsByNameDescMenuItem" xml:space="preserve">
+    <value>Descending by Name</value>
+  </data>
+  <data name="ProjectExplorer_sortModesByKeyAscMenuItem" xml:space="preserve">
+    <value>Ascending by Key</value>
+  </data>
+  <data name="ProjectExplorer_sortModesByKeyDescMenuItem" xml:space="preserve">
+    <value>Descending by Key</value>
+  </data>
+  <data name="ProjectExplorer_sortModesByNameAscMenuItem" xml:space="preserve">
+    <value>Ascending by Name</value>
+  </data>
+  <data name="ProjectExplorer_sortModesByNameDescMenuItem" xml:space="preserve">
+    <value>Descending by Name</value>
+  </data>
+  <data name="ProjectExplorer_sortModesToolStripMenuItem" xml:space="preserve">
+    <value>Sort Modes</value>
+  </data>
+  <data name="ProjectExplorer_stopButton" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="ProjectExplorer_tagsToolStripMenuItem" xml:space="preserve">
+    <value>Tags ...</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem1" xml:space="preserve">
+    <value>Add Mode ...</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem10" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem11" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem12" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem13" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem14" xml:space="preserve">
+    <value>Add Macro ...</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem15" xml:space="preserve">
+    <value>Paste as Link</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem16" xml:space="preserve">
+    <value>Paste as Link</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem17" xml:space="preserve">
+    <value>Sort Elements</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem2" xml:space="preserve">
+    <value>Select Key ...</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem3" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem4" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem5" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem6" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem7" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem8" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ProjectExplorer_toolStripMenuItem9" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ProjectExplorer_webRadioItem2" xml:space="preserve">
+    <value>Add Web Radio ...</value>
+  </data>
+  <data name="ProjectExplorer_webRadioMenuItem" xml:space="preserve">
+    <value>Add Web Radio ...</value>
+  </data>
+  <data name="ProjectFilterDialog_Title" xml:space="preserve">
+    <value>Filter through project use</value>
+  </data>
+  <data name="ProjectFilterDialog_autoUpdateBox" xml:space="preserve">
+    <value>Automatically update the tree when project is changed</value>
+  </data>
+  <data name="ProjectFilterDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ProjectFilterDialog_noFilterButton" xml:space="preserve">
+    <value>Show all files (disable filter)</value>
+  </data>
+  <data name="ProjectFilterDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ProjectFilterDialog_onlyUsedFilesButton" xml:space="preserve">
+    <value>Show only files used in the project</value>
+  </data>
+  <data name="ProjectFilterDialog_showNotUsedButton" xml:space="preserve">
+    <value>Show only files NOT used in the project</value>
+  </data>
+  <data name="RandomPlaylistEditor_groupBox1" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="RandomPlaylistEditor_label1" xml:space="preserve">
+    <value>Drop files or directories from the {0}</value>
+  </data>
+  <data name="SequentialContainerEditor_groupBox1" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="SequentialContainerEditor_label1" xml:space="preserve">
+    <value>Drop Files or add elements in the Project Explorer</value>
+  </data>
+  <data name="SequentialPlaylistEditor_groupBox1" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="SequentialPlaylistEditor_label1" xml:space="preserve">
+    <value>Drop files or directories from the {0}</value>
+  </data>
+  <data name="TagFilterDialog_Title" xml:space="preserve">
+    <value>Filter through Tags</value>
+  </data>
+  <data name="TagFilterDialog_allFilesButton" xml:space="preserve">
+    <value>Show all files (disable filter)</value>
+  </data>
+  <data name="TagFilterDialog_autoUpdateBox" xml:space="preserve">
+    <value>Automatically update the tree when tags are changed</value>
+  </data>
+  <data name="TagFilterDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="TagFilterDialog_groupBox1" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="TagFilterDialog_groupBox2" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="TagFilterDialog_label13" xml:space="preserve">
+    <value>Tags of different categories are combined by:</value>
+  </data>
+  <data name="TagFilterDialog_noTagsFilterButton" xml:space="preserve">
+    <value>Show only files without any tags</value>
+  </data>
+  <data name="TagFilterDialog_normalFilterButton" xml:space="preserve">
+    <value>Show only files with selected tags:</value>
+  </data>
+  <data name="TagFilterDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="TagFilterDialog_tagCategoryCombinationBox_Items" xml:space="preserve">
+    <value>OR: Music must have at least one tag in ANY category</value>
+  </data>
+  <data name="TagFilterDialog_tagCategoryCombinationBox_Items1" xml:space="preserve">
+    <value>Category-AND: Music must have at least one tag in ALL categories</value>
+  </data>
+  <data name="TagFilterDialog_tagCategoryCombinationBox_Items2" xml:space="preserve">
+    <value>AND: Music must have all tags in all categories</value>
+  </data>
+  <data name="TagsEditor_Title" xml:space="preserve">
+    <value>Tags Management</value>
+  </data>
+  <data name="TagsEditor_addCategoryButton" xml:space="preserve">
+    <value>Add ...</value>
+  </data>
+  <data name="TagsEditor_addLanguageButton" xml:space="preserve">
+    <value>Add ...</value>
+  </data>
+  <data name="TagsEditor_addTagButton" xml:space="preserve">
+    <value>Add ...</value>
+  </data>
+  <data name="TagsEditor_addTranslationButton" xml:space="preserve">
+    <value>Add ...</value>
+  </data>
+  <data name="TagsEditor_categoryHiddenBox" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="TagsEditor_categoryHiddenBox_ToolTip" xml:space="preserve">
+    <value>Hides the category for the current project in Player / Controller</value>
+  </data>
+  <data name="TagsEditor_cleanupDBButton" xml:space="preserve">
+    <value>Cleanup DB</value>
+  </data>
+  <data name="TagsEditor_deleteCategoryButton" xml:space="preserve">
+    <value>Delete ...</value>
+  </data>
+  <data name="TagsEditor_deleteLanguageButton" xml:space="preserve">
+    <value>Delete ...</value>
+  </data>
+  <data name="TagsEditor_deleteTagButton" xml:space="preserve">
+    <value>Delete ...</value>
+  </data>
+  <data name="TagsEditor_deleteTranslationButton" xml:space="preserve">
+    <value>Delete ...</value>
+  </data>
+  <data name="TagsEditor_groupBox1" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="TagsEditor_groupBox2" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="TagsEditor_groupBox3" xml:space="preserve">
+    <value>Languages</value>
+  </data>
+  <data name="TagsEditor_groupBox4" xml:space="preserve">
+    <value>Translations</value>
+  </data>
+  <data name="TagsEditor_label1" xml:space="preserve">
+    <value>Language used for tags in the project:</value>
+  </data>
+  <data name="TagsEditor_langColHeader" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="TagsEditor_nameColHeader" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TagsEditor_renameCategoryButton" xml:space="preserve">
+    <value>Rename ...</value>
+  </data>
+  <data name="TagsEditor_renameLanguageButton" xml:space="preserve">
+    <value>Rename ...</value>
+  </data>
+  <data name="TagsEditor_renameTagButton" xml:space="preserve">
+    <value>Rename ...</value>
+  </data>
+  <data name="TagsEditor_renameTranslationButton" xml:space="preserve">
+    <value>Rename ...</value>
+  </data>
+  <data name="TagsEditor_tagHiddenBox" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="TagsEditor_tagHiddenBox_ToolTip" xml:space="preserve">
+    <value>Hides the tag for the current project in Player / Controller</value>
+  </data>
+  <data name="TipOfDayDialog_Title" xml:space="preserve">
+    <value>Tip of the Day</value>
+  </data>
+  <data name="TipOfDayDialog_dontShowAgainBox" xml:space="preserve">
+    <value>Don't show again next time</value>
+  </data>
+  <data name="TipOfDayDialog_label1" xml:space="preserve">
+    <value>Did you know that ...</value>
+  </data>
+  <data name="TipOfDayDialog_nextButton" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="TipOfDayDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="TipOfDayDialog_prevButton" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="ToolsPage_groupBox1" xml:space="preserve">
+    <value>Audio File Editor</value>
+  </data>
+  <data name="ToolsPage_groupBox2" xml:space="preserve">
+    <value>External Music Player</value>
+  </data>
+  <data name="ToolsPage_label1" xml:space="preserve">
+    <value>If an external music player is set, it is used when a file is played from the Music Explorer.</value>
+  </data>
+  <data name="ToolsPage_label2" xml:space="preserve">
+    <value>It is not used for sound files, music lists, or from the Ares Player.</value>
+  </data>
+  <data name="ToolsPage_openFileDialog1_Filter" xml:space="preserve">
+    <value>Executables|*.exe|All Files|*.*</value>
+  </data>
+  <data name="TriggerEditor_crossFadeButton" xml:space="preserve">
+    <value>Crossfading</value>
+  </data>
+  <data name="TriggerEditor_fadeButton" xml:space="preserve">
+    <value>Fade out, then in</value>
+  </data>
+  <data name="TriggerEditor_fadeOutSoundsBox" xml:space="preserve">
+    <value>Fade out looped sounds</value>
+  </data>
+  <data name="TriggerEditor_groupBox1" xml:space="preserve">
+    <value>Trigger</value>
+  </data>
+  <data name="TriggerEditor_groupBox2" xml:space="preserve">
+    <value>Control</value>
+  </data>
+  <data name="TriggerEditor_groupBox3" xml:space="preserve">
+    <value>Player / Controller</value>
+  </data>
+  <data name="TriggerEditor_hideInPlayerBox" xml:space="preserve">
+    <value>Hide in Player / Controller</value>
+  </data>
+  <data name="TriggerEditor_label1" xml:space="preserve">
+    <value>Key:</value>
+  </data>
+  <data name="TriggerEditor_label2" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="TriggerEditor_label3" xml:space="preserve">
+    <value>Fading time: </value>
+  </data>
+  <data name="TriggerEditor_label4" xml:space="preserve">
+    <value>Fading time: </value>
+  </data>
+  <data name="TriggerEditor_label5" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="TriggerEditor_noFadeButton" xml:space="preserve">
+    <value>No Fading</value>
+  </data>
+  <data name="TriggerEditor_selectKeyButton" xml:space="preserve">
+    <value>&lt;No Key&gt;</value>
+  </data>
+  <data name="TriggerEditor_stopMusicBox" xml:space="preserve">
+    <value>Stop music</value>
+  </data>
+  <data name="TriggerEditor_stopMusicLabel" xml:space="preserve">
+    <value>(always because it always starts music)</value>
+  </data>
+  <data name="TriggerEditor_stopSoundsBox" xml:space="preserve">
+    <value>Stop other sounds</value>
+  </data>
+  <data name="VolumeWindow_Title" xml:space="preserve">
+    <value>Volumes</value>
+  </data>
+  <data name="VolumeWindow_label2" xml:space="preserve">
+    <value>Overall:</value>
+  </data>
+  <data name="VolumeWindow_label3" xml:space="preserve">
+    <value>Music:</value>
+  </data>
+  <data name="VolumeWindow_label4" xml:space="preserve">
+    <value>Sounds:</value>
+  </data>
+  <data name="WebRadioEditor_groupBox1" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="WebRadioEditor_groupBox3" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="WebRadioEditor_label1" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="WebRadioEditor_label2" xml:space="preserve">
+    <value>URL:</value>
+  </data>
+  <data name="MainForm_NoOpenEditors" xml:space="preserve">
+    <value>Open an element from the project explorer to edit it.</value>
+  </data>
+</root>

@@ -1,9 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(AresWindowsTargetFramework)</TargetFramework>
+    <TargetFramework>$(AresTargetFramework)</TargetFramework>
     <RootNamespace>Ares.Editor.Actions</RootNamespace>
-    <UseWindowsForms>true</UseWindowsForms>
     <!-- .resx files contain images and other non-string resources. -->
     <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>

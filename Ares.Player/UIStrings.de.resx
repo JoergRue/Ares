@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="MessagesForm_Message_HeaderText" xml:space="preserve">
+    <value>Meldung</value>
+  </data>
+  <data name="MessagesForm_Title" xml:space="preserve">
+    <value>Ares Player Meldungen</value>
+  </data>
+  <data name="MessagesForm_clearButton" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="MessagesForm_filterBox_Items2" xml:space="preserve">
+    <value>Warnung</value>
+  </data>
+  <data name="MessagesForm_filterBox_Items3" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="MessagesForm_iconColumn_HeaderText" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="MessagesForm_label1" xml:space="preserve">
+    <value>Meldungsfilter:</value>
+  </data>
+  <data name="MusicPage_allChannelsCheckBox" xml:space="preserve">
+    <value>Musik auf allen Lautsprechern abspielen</value>
+  </data>
+  <data name="MusicPage_crossFadeButton" xml:space="preserve">
+    <value>Überblenden</value>
+  </data>
+  <data name="MusicPage_fadeButton" xml:space="preserve">
+    <value>Ausblenden, dann Einblenden</value>
+  </data>
+  <data name="MusicPage_label1" xml:space="preserve">
+    <value>Blenden, wenn die Musik manuell geändert wird:</value>
+  </data>
+  <data name="MusicPage_label3" xml:space="preserve">
+    <value>Blendzeit:</value>
+  </data>
+  <data name="MusicPage_noFadeButton" xml:space="preserve">
+    <value>Kein Blenden</value>
+  </data>
+  <data name="NetworkPage_enableCustomIpBox" xml:space="preserve">
+    <value>Spezial-Controller</value>
+  </data>
+  <data name="NetworkPage_enableWebBox" xml:space="preserve">
+    <value>Web Controller</value>
+  </data>
+  <data name="NetworkPage_label1" xml:space="preserve">
+    <value>IP Adresse:</value>
+  </data>
+  <data name="NetworkPage_label4" xml:space="preserve">
+    <value>UDP-Port für automatische Verbindung:</value>
+  </data>
+  <data name="Player_aboutButton" xml:space="preserve">
+    <value>Über Ares ...</value>
+  </data>
+  <data name="Player_aboutToolStripMenuItem" xml:space="preserve">
+    <value>Über Ares ...</value>
+  </data>
+  <data name="Player_checkForUpdateToolStripMenuItem" xml:space="preserve">
+    <value>Prüfe auf Update</value>
+  </data>
+  <data name="Player_clearTagsButton" xml:space="preserve">
+    <value>Alle Tags abwählen</value>
+  </data>
+  <data name="Player_editorButton" xml:space="preserve">
+    <value>Starte Editor</value>
+  </data>
+  <data name="Player_exitToolStripMenuItem" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Player_fadeOnlyOnChangeBox" xml:space="preserve">
+    <value>Nur bei Tagänderung</value>
+  </data>
+  <data name="Player_globalKeyHookItem" xml:space="preserve">
+    <value>Globale Tasten</value>
+  </data>
+  <data name="Player_groupBox1" xml:space="preserve">
+    <value>Netzwerk</value>
+  </data>
+  <data name="Player_groupBox2" xml:space="preserve">
+    <value>Lautstärke</value>
+  </data>
+  <data name="Player_groupBox3" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Player_groupBox4" xml:space="preserve">
+    <value>Modi</value>
+  </data>
+  <data name="Player_groupBox5" xml:space="preserve">
+    <value>Elemente</value>
+  </data>
+  <data name="Player_groupBox6" xml:space="preserve">
+    <value>Kategorien</value>
+  </data>
+  <data name="Player_helpOnlineToolStripMenuItem" xml:space="preserve">
+    <value>Hilfe (Online) ...</value>
+  </data>
+  <data name="Player_helpToolStripMenuItem" xml:space="preserve">
+    <value>Hilfe</value>
+  </data>
+  <data name="Player_importFileDialog_Filter" xml:space="preserve">
+    <value>Gepackte Ares Projekte|*.apkg|Alle Dateien|*.*</value>
+  </data>
+  <data name="Player_importToolStripMenuItem" xml:space="preserve">
+    <value>Importieren ...</value>
+  </data>
+  <data name="Player_label1" xml:space="preserve">
+    <value>Status:</value>
+  </data>
+  <data name="Player_label10" xml:space="preserve">
+    <value>Web-Adresse:</value>
+  </data>
+  <data name="Player_label13" xml:space="preserve">
+    <value>Tags verschiedener Kategorien werden verknüpft mit:</value>
+  </data>
+  <data name="Player_label14" xml:space="preserve">
+    <value>Aktuelle Kategorie:</value>
+  </data>
+  <data name="Player_label15" xml:space="preserve">
+    <value>Aktuell verwendete Tags:</value>
+  </data>
+  <data name="Player_label16" xml:space="preserve">
+    <value>Blendzeit:</value>
+  </data>
+  <data name="Player_label2" xml:space="preserve">
+    <value>Gesamt:</value>
+  </data>
+  <data name="Player_label3" xml:space="preserve">
+    <value>Musik:</value>
+  </data>
+  <data name="Player_label4" xml:space="preserve">
+    <value>Geräusche:</value>
+  </data>
+  <data name="Player_label5" xml:space="preserve">
+    <value>Modus:</value>
+  </data>
+  <data name="Player_label6" xml:space="preserve">
+    <value>Elemente:</value>
+  </data>
+  <data name="Player_label7" xml:space="preserve">
+    <value>Musik:</value>
+  </data>
+  <data name="Player_label8" xml:space="preserve">
+    <value>Geräusche:</value>
+  </data>
+  <data name="Player_label9" xml:space="preserve">
+    <value>Projekt:</value>
+  </data>
+  <data name="Player_messagesButton" xml:space="preserve">
+    <value>Meldungen</value>
+  </data>
+  <data name="Player_messagesToolStripMenuItem" xml:space="preserve">
+    <value>Meldungen ...</value>
+  </data>
+  <data name="Player_networkSettingsButton" xml:space="preserve">
+    <value>Einstellungen ...</value>
+  </data>
+  <data name="Player_nextButton" xml:space="preserve">
+    <value>Nächstes Musikstück</value>
+  </data>
+  <data name="Player_nextMusicTitleToolStripMenuItem" xml:space="preserve">
+    <value>Nächstes Musikstück</value>
+  </data>
+  <data name="Player_openButton" xml:space="preserve">
+    <value>Projekt öffnen ...</value>
+  </data>
+  <data name="Player_openFileDialog1_Filter" xml:space="preserve">
+    <value>Ares Projekte|*.ares|Alle Dateien|*.*</value>
+  </data>
+  <data name="Player_openToolStripMenuItem" xml:space="preserve">
+    <value>Öffnen ...</value>
+  </data>
+  <data name="Player_playToolStripMenuItem" xml:space="preserve">
+    <value>Abspielen</value>
+  </data>
+  <data name="Player_previousButton" xml:space="preserve">
+    <value>Vorheriges Musikstück</value>
+  </data>
+  <data name="Player_previousMusicToolStripMenuItem" xml:space="preserve">
+    <value>Vorheriges Musikstück</value>
+  </data>
+  <data name="Player_projectToolStripMenuItem" xml:space="preserve">
+    <value>Projekt</value>
+  </data>
+  <data name="Player_recentToolStripMenuItem" xml:space="preserve">
+    <value>Zuletzt benutzt</value>
+  </data>
+  <data name="Player_repeatButton" xml:space="preserve">
+    <value>Aktuelle Musik wiederholen</value>
+  </data>
+  <data name="Player_repeatCurrentMusicToolStripMenuItem" xml:space="preserve">
+    <value>Aktuelle Musik wiederholen</value>
+  </data>
+  <data name="Player_saveFileDialog_Filter" xml:space="preserve">
+    <value>Ares Projekte|*.ares|Alle Dateien|*.*</value>
+  </data>
+  <data name="Player_settingsButton" xml:space="preserve">
+    <value>Einstellungen ...</value>
+  </data>
+  <data name="Player_settingsToolStripMenuItem1" xml:space="preserve">
+    <value>Einstellungen ...</value>
+  </data>
+  <data name="Player_showKeysMenuItem" xml:space="preserve">
+    <value>Tasten anzeigen</value>
+  </data>
+  <data name="Player_startEditorToolStripMenuItem" xml:space="preserve">
+    <value>Starte Editor</value>
+  </data>
+  <data name="Player_stopAllToolStripMenuItem" xml:space="preserve">
+    <value>Alles Stoppen</value>
+  </data>
+  <data name="Player_stopButton" xml:space="preserve">
+    <value>Alles Stoppen</value>
+  </data>
+  <data name="Player_tagCategoryCombinationBox_Items" xml:space="preserve">
+    <value>ODER: Musik muss irgendeinen Tag in irgendeiner Kategorie haben</value>
+  </data>
+  <data name="Player_tagCategoryCombinationBox_Items1" xml:space="preserve">
+    <value>Kategorie-UND: Musik muss einen Tag in jeder Kategorie haben</value>
+  </data>
+  <data name="Player_tagCategoryCombinationBox_Items2" xml:space="preserve">
+    <value>UND: Musik muss alle Tags in allen Kategorien haben</value>
+  </data>
+  <data name="StreamingPage_label1" xml:space="preserve">
+    <value>Server-Adresse:</value>
+  </data>
+  <data name="StreamingPage_label2" xml:space="preserve">
+    <value>Server-Port:</value>
+  </data>
+  <data name="StreamingPage_label3" xml:space="preserve">
+    <value>Passwort:</value>
+  </data>
+  <data name="StreamingPage_label5" xml:space="preserve">
+    <value>Einstellungen müssen gleich sein wie in icecast.xml!</value>
+  </data>
+  <data name="StreamingPage_label9" xml:space="preserve">
+    <value>Ausgabegerät:</value>
+  </data>
+  <data name="StreamingPage_streamingBox" xml:space="preserve">
+    <value>Streaming über Icecast</value>
+  </data>
+</root>

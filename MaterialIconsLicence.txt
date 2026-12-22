@@ -1,0 +1,13 @@
+Icons: Material Design Icons
+============================
+
+The Editor and the Player draw their icons from Material Design Icons
+(https://pictogrammers.com/library/mdi/), through the NuGet package
+Material.Icons.Avalonia (https://github.com/SKProCH/Material.Icons.Avalonia).
+
+- Material Design Icons: Copyright (c) Pictogrammers, licensed under the
+  Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0),
+  see https://github.com/Templarian/MaterialDesign/blob/master/LICENSE
+- Material.Icons and Material.Icons.Avalonia: Copyright (c) SKProCH,
+  licensed under the MIT License,
+  see https://github.com/SKProCH/Material.Icons/blob/master/LICENSE

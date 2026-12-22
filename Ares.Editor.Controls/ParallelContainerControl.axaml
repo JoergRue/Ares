@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Editor.Controls"
+             x:Class="Ares.Editor.Controls.ParallelContainerControl">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.warning"><Setter Property="Foreground" Value="DarkOrange" /></Style>
+    <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="#B00000" /></Style>
+  </UserControl.Styles>
+  <HeaderedContentControl Header="{x:Static p:UIStrings.ParallelContainerControl_groupBox1}" Theme="{StaticResource GroupBox}">
+    <DataGrid x:Name="elementsGrid" x:DataType="p:ContainerRow" SelectionMode="Extended" CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
+                GridLinesVisibility="Horizontal" HeadersVisibility="Column" DragDrop.AllowDrop="True">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="{x:Static p:UIStrings.ParallelContainerControl_NameColumn_HeaderText}" IsReadOnly="True" Width="*" SortMemberPath="Title">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="p:ContainerRow">
+              <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding ToolTip}" Classes.warning="{Binding HasWarning}" Classes.error="{Binding HasError}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </HeaderedContentControl>
+</UserControl>

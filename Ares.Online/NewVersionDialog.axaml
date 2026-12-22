@@ -1,0 +1,19 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:o="using:Ares.Online"
+                x:Class="Ares.Online.NewVersionDialog"
+                Title="{x:Static o:UIStrings.NewVersionDialog_Title}"
+                SizeToContent="WidthAndHeight" CanResize="False">
+  <StackPanel Margin="16" Spacing="8" MinWidth="320">
+    <TextBlock Text="{x:Static o:UIStrings.NewVersionDialog_label1}" FontWeight="SemiBold" Margin="0,0,0,8" />
+    <RadioButton x:Name="downloadButton" GroupName="NewVersionChoice" IsChecked="True" Content="{x:Static o:UIStrings.NewVersionDialog_downloadButton}" />
+    <RadioButton x:Name="changeLogButton" GroupName="NewVersionChoice" Content="{x:Static o:UIStrings.NewVersionDialog_changeLogButton}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="{x:Static o:UIStrings.NewVersionDialog_okButton}" IsDefault="True" MinWidth="80"
+              HorizontalContentAlignment="Center" Click="OkButton_Click" />
+      <Button Content="{x:Static o:UIStrings.NewVersionDialog_cancelButton}" IsCancel="True" MinWidth="80"
+              HorizontalContentAlignment="Center" Click="CancelButton_Click" />
+    </StackPanel>
+  </StackPanel>
+</c:DialogWindow>

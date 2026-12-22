@@ -1,0 +1,38 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor"
+                x:Class="Ares.Editor.Dialogs.TagFilterDialog"
+                Title="{x:Static p:UIStrings.TagFilterDialog_Title}"
+                Width="600" Height="540" MinWidth="450" MinHeight="380">
+  <DockPanel Margin="12">
+    <RadioButton x:Name="normalFilterButton" DockPanel.Dock="Top" GroupName="Mode" Content="{x:Static p:UIStrings.TagFilterDialog_normalFilterButton}" />
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+        <Button x:Name="okButton" Content="{x:Static p:UIStrings.TagFilterDialog_okButton}" IsDefault="True" MinWidth="90" />
+        <Button x:Name="cancelButton" Content="{x:Static p:UIStrings.TagFilterDialog_cancelButton}" IsCancel="True" MinWidth="90" />
+      </StackPanel>
+      <StackPanel Spacing="2">
+        <RadioButton x:Name="noTagsFilterButton" GroupName="Mode" Content="{x:Static p:UIStrings.TagFilterDialog_noTagsFilterButton}" />
+        <RadioButton x:Name="allFilesButton" GroupName="Mode" Content="{x:Static p:UIStrings.TagFilterDialog_allFilesButton}" />
+        <CheckBox x:Name="autoUpdateBox" Content="{x:Static p:UIStrings.TagFilterDialog_autoUpdateBox}" Margin="0,4,0,0" />
+      </StackPanel>
+    </DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="22,6,0,0" Spacing="4">
+      <TextBlock Text="{x:Static p:UIStrings.TagFilterDialog_label13}" />
+      <ComboBox x:Name="tagCategoryCombinationBox" HorizontalAlignment="Stretch" SelectedIndex="0">
+        <ComboBoxItem Content="{x:Static p:UIStrings.TagFilterDialog_tagCategoryCombinationBox_Items}" />
+        <ComboBoxItem Content="{x:Static p:UIStrings.TagFilterDialog_tagCategoryCombinationBox_Items1}" />
+        <ComboBoxItem Content="{x:Static p:UIStrings.TagFilterDialog_tagCategoryCombinationBox_Items2}" />
+      </ComboBox>
+    </StackPanel>
+    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="8" Margin="22,6,0,0">
+      <HeaderedContentControl Header="{x:Static p:UIStrings.TagFilterDialog_groupBox1}" Theme="{StaticResource GroupBox}">
+        <ListBox x:Name="categoriesBox" />
+      </HeaderedContentControl>
+      <HeaderedContentControl Grid.Column="1" Header="{x:Static p:UIStrings.TagFilterDialog_groupBox2}" Theme="{StaticResource GroupBox}">
+        <p:CheckListBox x:Name="tagsBox" />
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</c:DialogWindow>

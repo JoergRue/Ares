@@ -1,23 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(AresWindowsTargetFramework)</TargetFramework>
+    <TargetFramework>$(AresTargetFramework)</TargetFramework>
     <RootNamespace>Ares.AudioSource.Test</RootNamespace>
-    <UseWindowsForms>true</UseWindowsForms>
-    <!-- .resx files contain images and other non-string resources. -->
-    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
     <!-- Editor plugin: loaded from the plugins folder next to the Editor. -->
     <OutputPath>$(AresOutputRoot)plugins\</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Ares.AudioSource\Ares.AudioSource.csproj" Private="false" />
-    <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" Private="false" />
-    <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" Private="false" />
+    <EmbeddedResource Include="Resources\aressmall.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Resources.Extensions" Version="10.0.16" />
+    <ProjectReference Include="..\Ares.AudioSource\Ares.AudioSource.csproj" Private="false" />
+    <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" Private="false" />
+    <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" Private="false" />
   </ItemGroup>
 
   <ItemGroup>

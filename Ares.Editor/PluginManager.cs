@@ -54,7 +54,7 @@ namespace Ares.Editor.Plugins
         /// </summary>
         public PluginManager()
         {
-            string pluginDirectory = Path.Combine(Directory.GetCurrentDirectory(),"plugins");
+            string pluginDirectory = Path.Combine(AppContext.BaseDirectory, "plugins");
 
             string[] pluginDlls = null;
             if (Directory.Exists(pluginDirectory))
@@ -69,9 +69,22 @@ namespace Ares.Editor.Plugins
             this.m_PluginAssemblies = new List<Assembly>(pluginDlls.Length);
             foreach (string dllFile in pluginDlls)
             {
-                AssemblyName an = AssemblyName.GetAssemblyName(dllFile);
-                Assembly assembly = Assembly.Load(an);
-                m_PluginAssemblies.Add(assembly);
+                try
+                {
+                    // The plugin folder also holds copies of Ares libraries the plugins use:
+                    // take those from the program folder, load only the others from here.
+                    AssemblyName an = AssemblyName.GetAssemblyName(dllFile);
+                    Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => AssemblyName.ReferenceMatchesDefinition(a.GetName(), an));
+                    if (assembly == null && File.Exists(Path.Combine(AppContext.BaseDirectory, Path.GetFileName(dllFile))))
+                        assembly = Assembly.Load(an);
+                    if (assembly == null)
+                        assembly = Assembly.LoadFrom(dllFile);
+                    m_PluginAssemblies.Add(assembly);
+                }
+                catch (Exception ex) when (ex is BadImageFormatException || ex is FileLoadException || ex is FileNotFoundException)
+                {
+                    // not a .NET assembly or not loadable: no plugin
+                }
             }
         }
 

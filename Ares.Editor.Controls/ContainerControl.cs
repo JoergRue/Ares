@@ -19,38 +19,95 @@
  */
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
-using System.Windows.Forms;
-using System.Drawing;
-using Ares.Data;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Ares.CommonGUI;
+using Ares.Data;
 
 namespace Ares.Editor.Controls
 {
+    /// <summary>
+    /// One row of a container grid. The derived controls use the properties they show.
+    /// </summary>
+    public class ContainerRow : INotifyPropertyChanged
+    {
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        private void Set<T>(ref T field, T value, [CallerMemberName] String name = null)
+        {
+            if (!EqualityComparer<T>.Default.Equals(field, value))
+            {
+                field = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+            }
+        }
+
+        /// <summary>Index of the element in the container.</summary>
+        public int Index { get; set; }
+
+        private String m_Title = String.Empty;
+        public String Title { get { return m_Title; } set { Set(ref m_Title, value); } }
+
+        private String m_Artist = String.Empty;
+        public String Artist { get { return m_Artist; } set { Set(ref m_Artist, value); } }
+
+        private String m_Album = String.Empty;
+        public String Album { get { return m_Album; } set { Set(ref m_Album, value); } }
+
+        private String m_Condition = String.Empty;
+        public String Condition { get { return m_Condition; } set { Set(ref m_Condition, value); } }
+
+        private decimal? m_FixedDelay;
+        public decimal? FixedDelay { get { return m_FixedDelay; } set { Set(ref m_FixedDelay, value); } }
+
+        private decimal? m_RandomDelay;
+        public decimal? RandomDelay { get { return m_RandomDelay; } set { Set(ref m_RandomDelay, value); } }
+
+        private decimal? m_Chance;
+        public decimal? Chance { get { return m_Chance; } set { Set(ref m_Chance, value); } }
+
+        private String m_ToolTip;
+        /// <summary>File path and model errors, shown as tool tip of the name.</summary>
+        public String ToolTip { get { return m_ToolTip; } set { Set(ref m_ToolTip, value); } }
+
+        private bool m_HasWarning;
+        public bool HasWarning { get { return m_HasWarning; } set { Set(ref m_HasWarning, value); } }
+
+        private bool m_HasError;
+        public bool HasError { get { return m_HasError; } set { Set(ref m_HasError, value); } }
+    }
+
+    /// <summary>
+    /// Base class of the controls that show the elements of a container in a grid:
+    /// selection, drag &amp; drop, clipboard, context menu with effects.
+    /// The derived control calls <see cref="AttachGridEvents"/> after InitializeComponent.
+    /// </summary>
     public class ContainerControl : UserControl, Actions.IContainerDisplay
     {
         public event EventHandler<ElementDoubleClickEventArgs> ElementDoubleClick;
 
         public event EventHandler<ElementImportEventArgs> ElementsImported;
 
+        protected readonly ObservableCollection<ContainerRow> Rows = new ObservableCollection<ContainerRow>();
+
         public void AddElements(IList<IElement> elements, int insertionRow)
         {
             bool oldListen = listen;
             listen = false;
-            int index = ElementsContainer.GetGeneralElements().Count;
             Actions.Actions.Instance.AddNew(new Actions.AddContainerElementsAction(mMassOperationControl, ElementsContainer, elements, insertionRow), m_Project);
             RefillGrid();
-            if (Grid.Rows.Count > 0)
-            {
-                if (insertionRow < 0)
-                    Grid.FirstDisplayedScrollingRowIndex = 0;
-                else if (insertionRow < Grid.Rows.Count)
-                    Grid.FirstDisplayedScrollingRowIndex = insertionRow;
-                else
-                    Grid.FirstDisplayedScrollingRowIndex = Grid.Rows.Count - 1;
-            }
+            ScrollToRow(insertionRow);
             listen = oldListen;
         }
 
@@ -58,55 +115,19 @@ namespace Ares.Editor.Controls
         {
             bool oldListen = listen;
             listen = false;
-            int index = insertionRow;
             Actions.Actions.Instance.AddNew(new Actions.AddImportedContainerElementsAction(mMassOperationControl, ElementsContainer, elements, insertionRow), m_Project);
             RefillGrid();
-            if (Grid.Rows.Count > 0)
-            {
-                if (insertionRow < 0)
-                    Grid.FirstDisplayedScrollingRowIndex = 0;
-                else if (insertionRow < Grid.Rows.Count)
-                    Grid.FirstDisplayedScrollingRowIndex = insertionRow;
-                else
-                    Grid.FirstDisplayedScrollingRowIndex = Grid.Rows.Count - 1;
-            }
+            ScrollToRow(insertionRow);
             listen = oldListen;
         }
 
-        protected override void Dispose(bool disposing)
+        private void ScrollToRow(int row)
         {
-            if (disposing)
-            {
-                CancelRefillTask();
-                mMassOperationControl.ControlDisposed();
-                foreach (int key in m_ElementsToRows.Keys)
-                {
-                    Actions.ElementChanges.Instance.RemoveListener(key, Update);
-                }
-                if (ElementsContainer != null)
-                    Actions.ElementChanges.Instance.RemoveListener(ElementsContainer.Id, Update);
-                Actions.FilesWatcher.Instance.AnyDirChanges -= new EventHandler<EventArgs>(FileDirChanges);
-            }
-            base.Dispose(disposing);            
+            if (Rows.Count == 0)
+                return;
+            int index = row < 0 ? 0 : (row < Rows.Count ? row : Rows.Count - 1);
+            Grid.ScrollIntoView(Rows[index], null);
         }
-
-        private ToolStripMenuItem copyMenuItem;
-        private ToolStripMenuItem cutMenuItem;
-        private ToolStripMenuItem pasteMenuItem;
-        private ToolStripSeparator toolStripSeparator1;
-        private ToolStripMenuItem deleteMenuItem;
-
-        private ContextMenuStrip gridContextMenu;
-        private ToolStripMenuItem editMenuItem;
-        private ToolStripSeparator toolStripSeparator2;
-        private ToolStripMenuItem effectsMenuItem;
-        private ToolStripMenuItem volumeToolStripMenuItem;
-        private ToolStripMenuItem balanceToolStripMenuItem;
-        private ToolStripMenuItem pitchToolStripMenuItem;
-        private ToolStripMenuItem volumedBToolStripMenuItem;
-        private ToolStripMenuItem reverbToolStripMenuItem;
-        private ToolStripMenuItem speakersToolStripMenuItem;
-        private ToolStripMenuItem tempoToolStripMenuItem;
 
         protected bool listen = true;
 
@@ -119,19 +140,14 @@ namespace Ares.Editor.Controls
                 mControl = control;
             }
 
-            public void ControlDisposed()
-            {
-                mControl = null;
-            }
-
             public bool BeginMassAction()
             {
-                if (mControl != null) return mControl.BeginMassAction(); else return false;
+                return mControl.BeginMassAction();
             }
 
             public void EndMassAction(bool oldVal)
             {
-                if (mControl != null) mControl.EndMassAction(oldVal);
+                mControl.EndMassAction(oldVal);
             }
         }
 
@@ -140,27 +156,171 @@ namespace Ares.Editor.Controls
         protected ContainerControl()
         {
             mMassOperationControl = new MassOperationControl(this);
-            Actions.FilesWatcher.Instance.AnyDirChanges += new EventHandler<EventArgs>(FileDirChanges);
-            InitializeComponent();
         }
+
+        private ContextMenu m_GridContextMenu;
+        private MenuItem m_EditMenuItem, m_EffectsMenuItem, m_CutMenuItem, m_CopyMenuItem, m_PasteMenuItem, m_DeleteMenuItem;
+        private ContextMenu m_ColumnMenu;
 
         protected void AttachGridEvents()
         {
-            Grid.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Grid_MouseDown);
-            Grid.MouseMove += new System.Windows.Forms.MouseEventHandler(this.Grid_MouseMove);
-            Grid.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Grid_MouseUp);
-            Grid.RowsRemoved += new System.Windows.Forms.DataGridViewRowsRemovedEventHandler(this.Grid_RowsRemoved);
-            //Grid.ContextMenuStrip = gridContextMenu;
-            Grid.CellMouseClick += Grid_CellMouseClick;
+            Grid.ItemsSource = Rows;
+            Grid.AddHandler(PointerPressedEvent, Grid_PointerPressed, RoutingStrategies.Tunnel, true);
+            Grid.AddHandler(PointerMovedEvent, Grid_PointerMoved, RoutingStrategies.Tunnel, true);
+            Grid.AddHandler(PointerReleasedEvent, Grid_PointerReleased, RoutingStrategies.Tunnel, true);
+            Grid.AddHandler(ContextRequestedEvent, Grid_ContextRequested, RoutingStrategies.Bubble, true);
+            Grid.AddHandler(KeyDownEvent, Grid_KeyDown, RoutingStrategies.Bubble, false);
+            Grid.DoubleTapped += Grid_DoubleTapped;
+            Grid.CellEditEnded += Grid_CellEditEnded;
+            Grid.SelectionChanged += (s, e) => OnSelectionChanged();
+            CreateGridContextMenu();
         }
 
-        private void Grid_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
+        private void CreateGridContextMenu()
         {
-            if (e.Button == MouseButtons.Right)
+            m_EditMenuItem = new MenuItem { Header = UIStrings.ContainerControl_editMenuItem };
+            m_EditMenuItem.Click += editMenuItem_Click;
+            m_EffectsMenuItem = new MenuItem { Header = UIStrings.ContainerControl_effectsMenuItem };
+            foreach (var (text, handler) in new (String, EventHandler<RoutedEventArgs>)[] {
+                (UIStrings.ContainerControl_volumeToolStripMenuItem, volumeToolStripMenuItem_Click),
+                (UIStrings.ContainerControl_balanceToolStripMenuItem, balanceToolStripMenuItem_Click),
+                (UIStrings.ContainerControl_pitchToolStripMenuItem, pitchToolStripMenuItem_Click),
+                (UIStrings.ContainerControl_volumedBToolStripMenuItem, volumedBToolStripMenuItem_Click),
+                (UIStrings.ContainerControl_reverbToolStripMenuItem, reverbToolStripMenuItem_Click),
+                (UIStrings.ContainerControl_speakersToolStripMenuItem, speakersToolStripMenuItem_Click),
+                (UIStrings.ContainerControl_tempoToolStripMenuItem, tempoToolStripMenuItem_Click) })
             {
-                var rect = Grid.GetCellDisplayRectangle(e.ColumnIndex, e.RowIndex, false);
-                gridContextMenu.Show(Grid, rect.X + e.X, rect.Y + e.Y);
+                MenuItem item = new MenuItem { Header = text };
+                item.Click += handler;
+                m_EffectsMenuItem.Items.Add(item);
             }
+            m_CutMenuItem = new MenuItem { Header = UIStrings.ContainerControl_cutMenuItem, InputGesture = new KeyGesture(Key.X, KeyModifiers.Control) };
+            m_CutMenuItem.Click += cutMenuItem_Click;
+            m_CopyMenuItem = new MenuItem { Header = UIStrings.ContainerControl_copyMenuItem, InputGesture = new KeyGesture(Key.C, KeyModifiers.Control) };
+            m_CopyMenuItem.Click += copyMenuItem_Click;
+            m_PasteMenuItem = new MenuItem { Header = UIStrings.ContainerControl_pasteMenuItem, InputGesture = new KeyGesture(Key.V, KeyModifiers.Control) };
+            m_PasteMenuItem.Click += pasteMenuItem_Click;
+            m_DeleteMenuItem = new MenuItem { Header = UIStrings.ContainerControl_deleteMenuItem, InputGesture = new KeyGesture(Key.Delete) };
+            m_DeleteMenuItem.Click += deleteMenuItem_Click;
+            m_GridContextMenu = new ContextMenu();
+            m_GridContextMenu.Items.Add(m_EditMenuItem);
+            m_GridContextMenu.Items.Add(m_EffectsMenuItem);
+            m_GridContextMenu.Items.Add(new Separator());
+            m_GridContextMenu.Items.Add(m_CutMenuItem);
+            m_GridContextMenu.Items.Add(m_CopyMenuItem);
+            m_GridContextMenu.Items.Add(m_PasteMenuItem);
+            m_GridContextMenu.Items.Add(new Separator());
+            m_GridContextMenu.Items.Add(m_DeleteMenuItem);
+            m_GridContextMenu.Opening += gridContextMenu_Opening;
+        }
+
+        /// <summary>
+        /// Lets the user show or hide the artist and album columns through the column headers' context menu.
+        /// </summary>
+        protected void InitMusicColumns(DataGridColumn artistColumn, DataGridColumn albumColumn, bool hasMusicColumns,
+            Func<bool> showArtist, Action<bool> setShowArtist, Func<bool> showAlbum, Action<bool> setShowAlbum)
+        {
+            artistColumn.IsVisible = hasMusicColumns && showArtist();
+            albumColumn.IsVisible = hasMusicColumns && showAlbum();
+            if (!hasMusicColumns)
+            {
+                m_ColumnMenu = null;
+                return;
+            }
+            MenuItem artistItem = new MenuItem { Header = UIStrings.ContainerControl_artistMenuItem, ToggleType = MenuItemToggleType.CheckBox };
+            MenuItem albumItem = new MenuItem { Header = UIStrings.ContainerControl_albumMenuItem, ToggleType = MenuItemToggleType.CheckBox };
+            artistItem.Click += (s, e) => { setShowArtist(artistItem.IsChecked); artistColumn.IsVisible = artistItem.IsChecked; if (m_Project != null) m_Project.Changed = true; };
+            albumItem.Click += (s, e) => { setShowAlbum(albumItem.IsChecked); albumColumn.IsVisible = albumItem.IsChecked; if (m_Project != null) m_Project.Changed = true; };
+            m_ColumnMenu = new ContextMenu();
+            m_ColumnMenu.Items.Add(artistItem);
+            m_ColumnMenu.Items.Add(albumItem);
+            m_ColumnMenu.Opening += (s, e) => { artistItem.IsChecked = artistColumn.IsVisible; albumItem.IsChecked = albumColumn.IsVisible; };
+        }
+
+        private void Grid_ContextRequested(object sender, ContextRequestedEventArgs e)
+        {
+            Visual source = e.Source as Visual;
+            if (source != null && source.FindAncestorOfType<DataGridColumnHeader>(true) != null)
+            {
+                m_ColumnMenu?.Open(Grid);
+            }
+            else
+            {
+                m_GridContextMenu.Open(Grid);
+            }
+            e.Handled = true;
+        }
+
+        private void Grid_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyModifiers == KeyModifiers.None && e.Key == Key.Delete && Grid.SelectedItems.Count > 0)
+            {
+                e.Handled = true;
+                WaitForRefillTask();
+                RemoveSelectedRows();
+            }
+            else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.C && Grid.SelectedItems.Count > 0)
+            {
+                e.Handled = true;
+                copyMenuItem_Click(this, e);
+            }
+            else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.X && Grid.SelectedItems.Count > 0)
+            {
+                e.Handled = true;
+                cutMenuItem_Click(this, e);
+            }
+            else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.V)
+            {
+                e.Handled = true;
+                pasteMenuItem_Click(this, e);
+            }
+        }
+
+        private void Grid_DoubleTapped(object sender, TappedEventArgs e)
+        {
+            ContainerRow row = GetRowAt(e.Source);
+            if (row == null)
+                return;
+            WaitForRefillTask();
+            if (Grid.CurrentColumn != null && !Grid.CurrentColumn.IsReadOnly)
+            {
+                // editable cell (delay, chance): edit it instead of opening the element's editor
+                Grid.BeginEdit();
+                return;
+            }
+            OnRowDoubleClick(row);
+        }
+
+        /// <summary>Default: open the editor of the element.</summary>
+        protected virtual void OnRowDoubleClick(ContainerRow row)
+        {
+            FireElementDoubleClick(ElementsContainer.GetGeneralElements()[row.Index]);
+        }
+
+        private void Grid_CellEditEnded(object sender, DataGridCellEditEndedEventArgs e)
+        {
+            ContainerRow row = e.Row.DataContext as ContainerRow;
+            if (row == null)
+                return;
+            bool oldListen = listen;
+            listen = false;
+            if (e.EditAction == DataGridEditAction.Commit)
+            {
+                CommitRowEdit(row);
+            }
+            listen = oldListen;
+            // show the values the model has now (also restores a cancelled edit)
+            IContainerElement element = ElementsContainer.GetGeneralElements()[row.Index];
+            ChangeElementDataInGrid(element.Id, row.Index);
+        }
+
+        /// <summary>Writes the edited values of the row into the model (through an action).</summary>
+        protected virtual void CommitRowEdit(ContainerRow row)
+        {
+        }
+
+        protected virtual void OnSelectionChanged()
+        {
         }
 
         protected Ares.Data.IProject m_Project;
@@ -168,15 +328,13 @@ namespace Ares.Editor.Controls
         protected void ContainerSet(IProject project)
         {
             m_Project = project;
-            Update(ElementsContainer.Id, Actions.ElementChanges.ChangeType.Changed);
-            Actions.ElementChanges.Instance.AddListener(ElementsContainer.Id, Update);
-        }
-
-        private void FileDirChanges(object sender, EventArgs e)
-        {
-            if (InvokeRequired)
+            if (m_Listening)
             {
-                Invoke(new MethodInvoker(FillGrid));
+                StopListening();
+            }
+            if (this.IsAttachedToVisualTree())
+            {
+                StartListening();
             }
             else
             {
@@ -184,17 +342,84 @@ namespace Ares.Editor.Controls
             }
         }
 
-        protected int GetElementIndex(DataGridViewRow row)
+        // Listens to model changes only while shown; refills the grid when shown again.
+        private bool m_Listening;
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
-            if (row.Tag != null)
-                return (int)row.Tag;
-            else
-                // during row creation
-                return row.Index;
+            base.OnAttachedToVisualTree(e);
+            if (ElementsContainer != null && !m_Listening)
+            {
+                StartListening();
+            }
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            if (m_Listening)
+            {
+                StopListening();
+            }
+        }
+
+        private void StartListening()
+        {
+            m_Listening = true;
+            Actions.ElementChanges.Instance.AddListener(ElementsContainer.Id, Update);
+            Actions.FilesWatcher.Instance.AnyDirChanges += FileDirChanges;
+            FillGrid();
+        }
+
+        private void StopListening()
+        {
+            CancelRefillTask();
+            foreach (int key in m_ElementsToRows.Keys)
+            {
+                Actions.ElementChanges.Instance.RemoveListener(key, Update);
+            }
+            m_ElementsToRows.Clear();
+            if (ElementsContainer != null)
+                Actions.ElementChanges.Instance.RemoveListener(ElementsContainer.Id, Update);
+            Actions.FilesWatcher.Instance.AnyDirChanges -= FileDirChanges;
+            m_Listening = false;
+        }
+
+        private void FileDirChanges(object sender, EventArgs e)
+        {
+            Ui.InvokeOrPost(() =>
+            {
+                if (m_Listening)
+                    FillGrid();
+            });
+        }
+
+        protected int GetElementIndex(ContainerRow row)
+        {
+            return row.Index;
+        }
+
+        /// <summary>The selected rows, in the order of the container.</summary>
+        protected List<ContainerRow> SelectedRows
+        {
+            get { return Grid.SelectedItems.OfType<ContainerRow>().OrderBy(r => r.Index).ToList(); }
+        }
+
+        /// <summary>Selects the rows with the element indices.</summary>
+        protected void SelectRows(IEnumerable<int> indices)
+        {
+            Grid.SelectedItems.Clear();
+            foreach (int index in indices)
+            {
+                if (index >= 0 && index < Rows.Count)
+                    Grid.SelectedItems.Add(Rows[index]);
+            }
         }
 
         private void FillGrid()
         {
+            if (ElementsContainer == null)
+                return;
             bool oldListen = listen;
             listen = false;
             RefillGrid();
@@ -213,57 +438,26 @@ namespace Ares.Editor.Controls
                 ElementsImported(this, new ElementImportEventArgs(data, row));
         }
 
-        protected void SetElementAttributes(DataGridView grid, Ares.Data.IContainerElement element, int row)
+        protected void SetElementAttributes(Ares.Data.IContainerElement element, int rowIndex)
         {
-            grid.Rows[row].Tag = row;
+            ContainerRow row = Rows[rowIndex];
+            String toolTip = null;
             if (element.InnerElement is Ares.Data.IFileElement)
             {
-                String path = (element.InnerElement as Ares.Data.IFileElement).FilePath;
-                grid.Rows[row].Cells[0].ToolTipText = path;
+                toolTip = (element.InnerElement as Ares.Data.IFileElement).FilePath;
             }
             IList<Ares.ModelInfo.ModelError> errors = Ares.ModelInfo.ModelChecks.Instance.GetErrorsForElement(element.InnerElement);
-            if (errors.Count > 0)
+            bool onlyWarnings = true;
+            foreach (Ares.ModelInfo.ModelError error in errors)
             {
-                bool onlyWarnings = true;
-                String errorTexts = String.Empty;
-                foreach (Ares.ModelInfo.ModelError error in errors)
-                {
-                    if (errorTexts.Length > 0)
-                        errorTexts += "\n";
-                    errorTexts += error.Message;
-                    if (error.Severity == ModelInfo.ModelError.ErrorSeverity.Error)
-                        onlyWarnings = false;
-                }
-                {
-                    grid.Rows[row].Cells[0].Style.ForeColor = onlyWarnings ? Color.Orange : Color.DarkRed;
-                    grid.Rows[row].Cells[0].ErrorText = errorTexts;
-                }
+                toolTip = toolTip != null ? toolTip + "\n" + error.Message : error.Message;
+                if (error.Severity == ModelInfo.ModelError.ErrorSeverity.Error)
+                    onlyWarnings = false;
             }
-            else
-            {
-                grid.Rows[row].Cells[0].Style.ForeColor = Color.Black;
-                grid.Rows[row].Cells[0].ErrorText = String.Empty;
-            }
+            row.ToolTip = toolTip;
+            row.HasWarning = errors.Count > 0 && onlyWarnings;
+            row.HasError = errors.Count > 0 && !onlyWarnings;
         }
-
-        private void Grid_RowsRemoved(object sender, DataGridViewRowsRemovedEventArgs e)
-        {
-            if (!listen)
-                return;
-            bool c = CancelRefillTask();
-            listen = false;
-            List<IElement> elements = new List<IElement>();
-            IList<IContainerElement> containerElements = ElementsContainer.GetGeneralElements();
-            for (int i = 0; i < e.RowCount; ++i)
-            {
-                elements.Add(containerElements[GetElementIndex(Grid.Rows[e.RowIndex]) + i]);
-            }
-            Actions.Actions.Instance.AddNew(new Actions.RemoveContainerElementsAction(mMassOperationControl, ElementsContainer, elements, 
-                GetElementIndex(Grid.Rows[e.RowIndex])), m_Project);
-            listen = true;
-            if (c) StartRefillTask();
-        }
-
 
         private Task<List<Object>> refillGridTask;
         private CancellationTokenSource tokenSource;
@@ -277,10 +471,10 @@ namespace Ares.Editor.Controls
                     tokenSource.Cancel();
                 }
                 try
-                { 
+                {
                     refillGridTask.Wait();
                 }
-                    catch (AggregateException)
+                catch (AggregateException)
                 { }
                 if (tokenSource != null)
                 {
@@ -315,19 +509,20 @@ namespace Ares.Editor.Controls
             {
                 tokenSource = new CancellationTokenSource();
                 var token = tokenSource.Token;
+                var elements = ElementsContainer.GetGeneralElements();
                 refillGridTask = Task.Factory.StartNew(() =>
                 {
                     List<Object> ret = new List<object>();
-                    foreach (IContainerElement element in ElementsContainer.GetGeneralElements())
+                    foreach (IContainerElement element in elements)
                     {
                         token.ThrowIfCancellationRequested();
                         ret.Add(GetElementData(element));
                     }
                     return ret;
-                });
+                }, token);
                 refillGridTask.ContinueWith((result) =>
                 {
-                    if (result.Status == TaskStatus.RanToCompletion)
+                    if (result.Status == TaskStatus.RanToCompletion && tokenSource != null)
                     {
                         bool cancel = tokenSource.IsCancellationRequested;
                         refillGridTask = null;
@@ -347,35 +542,40 @@ namespace Ares.Editor.Controls
             CancelRefillTask();
             StartRefillTask();
 
-            Grid.SuspendLayout();
-            Grid.Rows.Clear();
+            List<int> selected = SelectedRows.Select(r => r.Index).ToList();
+            Rows.Clear();
             foreach (int key in m_ElementsToRows.Keys)
             {
                 Actions.ElementChanges.Instance.RemoveListener(key, Update);
             }
             m_ElementsToRows.Clear();
-            int row = 0;
+            int rowIndex = 0;
             foreach (IContainerElement element in ElementsContainer.GetGeneralElements())
             {
-                AddElementToGrid(element);
-                foreach (int id in GetInterestingElementIds(element))
+                ContainerRow row = new ContainerRow { Index = rowIndex, Title = element.Title };
+                FillRow(row, element);
+                Rows.Add(row);
+                if (m_Listening)
                 {
-                    if (!m_ElementsToRows.ContainsKey(id))
+                    foreach (int id in GetInterestingElementIds(element))
                     {
-                        m_ElementsToRows[id] = new List<int>();
-                        Actions.ElementChanges.Instance.AddListener(id, Update);
+                        if (!m_ElementsToRows.ContainsKey(id))
+                        {
+                            m_ElementsToRows[id] = new List<int>();
+                            Actions.ElementChanges.Instance.AddListener(id, Update);
+                        }
+                        m_ElementsToRows[id].Add(rowIndex);
                     }
-                    m_ElementsToRows[id].Add(row);
                 }
-                SetElementAttributes(Grid, element, row);
-                ++row;
+                SetElementAttributes(element, rowIndex);
+                ++rowIndex;
             }
-            Grid.ResumeLayout();
+            SelectRows(selected);
         }
 
         private void SetAdditionalGridData(List<object> data)
         {
-            for (int row = 0; row < data.Count; ++row)
+            for (int row = 0; row < data.Count && row < Rows.Count; ++row)
             {
                 SetAdditionalElementData(row, data[row]);
             }
@@ -386,90 +586,125 @@ namespace Ares.Editor.Controls
             yield return element.Id;
         }
 
-        private void Grid_MouseDown(Object sender, MouseEventArgs e)
+        private ContainerRow GetRowAt(object source)
         {
-            mouseDownRowIndex = Grid.HitTest(e.X, e.Y).RowIndex;
-            if (mouseDownRowIndex != -1)
+            Visual visual = source as Visual;
+            DataGridRow gridRow = visual?.FindAncestorOfType<DataGridRow>(true);
+            return gridRow?.DataContext as ContainerRow;
+        }
+
+        private ContainerRow GetRowAt(Point gridPosition)
+        {
+            return GetRowAt(Grid.InputHitTest(gridPosition));
+        }
+
+        private PointerPressedEventArgs m_DragStartArgs;
+        private Point m_DragStartPoint;
+
+        private void Grid_PointerPressed(object sender, PointerPressedEventArgs e)
+        {
+            m_DragStartArgs = null;
+            if (!e.GetCurrentPoint(Grid).Properties.IsLeftButtonPressed)
+                return;
+            Visual source = e.Source as Visual;
+            if (source == null || source.FindAncestorOfType<DataGridColumnHeader>(true) != null)
+                return;
+            if (GetRowAt(e.Source) != null)
             {
-                Size dragSize = SystemInformation.DragSize;
-                dragStartRect = new Rectangle(new Point(e.X - dragSize.Width / 2, e.Y - dragSize.Height / 2), dragSize);
-                Grid.Capture = true;
-            }
-            else
-            {
-                dragStartRect = Rectangle.Empty;
+                m_DragStartArgs = e;
+                m_DragStartPoint = e.GetPosition(Grid);
             }
         }
 
-        private void Grid_MouseMove(Object sender, MouseEventArgs e)
+        private async void Grid_PointerMoved(object sender, PointerEventArgs e)
         {
-            if ((e.Button & MouseButtons.Left) == MouseButtons.Left && mouseDownRowIndex != -1 && dragStartRect != Rectangle.Empty && !dragStartRect.Contains(e.X, e.Y))
+            if (m_DragStartArgs == null || !e.GetCurrentPoint(Grid).Properties.IsLeftButtonPressed)
+                return;
+            Point p = e.GetPosition(Grid);
+            if (Math.Abs(p.X - m_DragStartPoint.X) < 4 && Math.Abs(p.Y - m_DragStartPoint.Y) < 4)
+                return;
+            PointerPressedEventArgs startArgs = m_DragStartArgs;
+            m_DragStartArgs = null;
+            if (Grid.SelectedItems.Count == 0)
+                return;
+            Grid.CommitEdit();
+            GridDataExchangeData data = new GridDataExchangeData() { SelectedRows = SelectedRows.Select(r => r.Index).ToList(), SerializedData = SerializeSelectedRows() };
+            DataTransfer transfer = new DataTransfer();
+            transfer.Add(DataTransferItem.Create(GridDataFormat, data));
+            dragStoppedHere = false;
+            dragStartedHere = true;
+            DragDropEffects dropEffect = await DragDrop.DoDragDropAsync(startArgs, transfer, DragDropEffects.Copy | DragDropEffects.Move);
+            if (dropEffect == DragDropEffects.Move && !dragStoppedHere)
             {
-                Grid.EndEdit();
-                List<int> selectedRows = new List<int>();
-                foreach (DataGridViewRow row in Grid.SelectedRows) selectedRows.Add(GetElementIndex(row));
-                GridDataExchangeData data = new GridDataExchangeData() { SelectedRows = selectedRows, SerializedData = SerializeSelectedRows() };
-                dragStoppedHere = false;
-                dragStartedHere = true;
-                DragDropEffects dropEffect = Grid.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Move);
-                if (dropEffect == DragDropEffects.Move && !dragStoppedHere)
-                {
-                    RemoveSelectedRows();
-                }
-                dragStartedHere = false;
+                RemoveSelectedRows();
             }
+            dragStartedHere = false;
         }
 
-        private void Grid_MouseUp(Object sender, MouseEventArgs e)
+        private void Grid_PointerReleased(object sender, PointerReleasedEventArgs e)
         {
-            dragStartRect = Rectangle.Empty;
-            Grid.Capture = false;
+            m_DragStartArgs = null;
         }
+
+        /// <summary>In-process format for rows dragged between container grids.</summary>
+        internal static readonly DataFormat<GridDataExchangeData> GridDataFormat = DataFormat.CreateInProcessFormat<GridDataExchangeData>("Ares.GridData");
+
+        /// <summary>Clipboard format for copied rows (the serialized elements).</summary>
+        private static readonly DataFormat<String> ClipboardFormat = DataFormat.CreateStringApplicationFormat("Ares.GridDataExchange");
 
         public bool PerformDragEnter(DragEventArgs e)
         {
-            acceptDrop = Enabled && e.Data.GetDataPresent(typeof(GridDataExchangeData));
+            acceptDrop = IsEnabled && e.DataTransfer.Contains(GridDataFormat);
             return acceptDrop;
+        }
+
+        private DragDropEffects GetDropEffect(DragEventArgs e)
+        {
+            // which effects the source allows comes in DragEffects
+            DragDropEffects allowed = e.DragEffects;
+            if ((e.KeyModifiers & KeyModifiers.Control) != 0 && (allowed & DragDropEffects.Copy) != 0)
+                return DragDropEffects.Copy;
+            else if ((allowed & DragDropEffects.Move) != 0)
+                return DragDropEffects.Move;
+            else
+                return DragDropEffects.None;
         }
 
         public bool PerformDragOver(DragEventArgs e)
         {
-            if (acceptDrop && (e.KeyState & 8) != 0 && (e.AllowedEffect & DragDropEffects.Copy) != 0)
-            {
-                e.Effect = DragDropEffects.Copy;
-                return true;
-            }
-            else if (acceptDrop && (e.AllowedEffect & DragDropEffects.Move) != 0)
-            {
-                e.Effect = DragDropEffects.Move;
-                return true;
-            }
-            else
+            if (!acceptDrop)
                 return false;
+            DragDropEffects effect = GetDropEffect(e);
+            if (effect == DragDropEffects.None)
+                return false;
+            e.DragEffects = effect;
+            return true;
         }
 
-        public void PerformDragLeave(EventArgs e)
+        public void PerformDragLeave(RoutedEventArgs e)
         {
             acceptDrop = false;
         }
 
         public bool PerformDrop(DragEventArgs e, out int row)
         {
-            Point clientPoint = Grid.PointToClient(new Point(e.X, e.Y));
-            int targetRow = Grid.HitTest(clientPoint.X, clientPoint.Y).RowIndex;
-            if (targetRow < 0 || targetRow > Grid.RowCount)
-            {
-                targetRow = Grid.RowCount;
-            }
-            row = targetRow;
+            ContainerRow targetRow = GetRowAt(e.GetPosition(Grid));
+            int targetIndex = targetRow != null ? targetRow.Index : Rows.Count;
+            row = targetIndex;
             if (!acceptDrop)
                 return false;
+            acceptDrop = false;
+            GridDataExchangeData data = e.DataTransfer.TryGetValue(GridDataFormat);
+            if (data == null)
+                return false;
+            DragDropEffects effect = GetDropEffect(e);
+            e.DragEffects = effect;
             if (dragStartedHere)
             {
-                if (e.Effect == DragDropEffects.Move)
+                if (effect == DragDropEffects.Move)
                 {
                     bool c = CancelRefillTask();
-                    MoveRows(((GridDataExchangeData)e.Data.GetData(typeof(GridDataExchangeData))).SelectedRows, GetElementIndex(Grid.Rows[targetRow]));
+                    MoveRows(data.SelectedRows, targetIndex);
                     dragStoppedHere = true;
                     if (c) StartRefillTask();
                     return true;
@@ -481,9 +716,8 @@ namespace Ares.Editor.Controls
             }
             else
             {
-                bool c = CancelRefillTask();
-                String serializedData = ((GridDataExchangeData)e.Data.GetData(typeof(GridDataExchangeData))).SerializedData;
-                FireElementsImported(serializedData, targetRow);
+                CancelRefillTask();
+                FireElementsImported(data.SerializedData, targetIndex);
                 StartRefillTask();
                 return true;
             }
@@ -491,20 +725,14 @@ namespace Ares.Editor.Controls
 
         protected String SerializeSelectedRows()
         {
-            if (Grid.SelectedRows.Count == 0)
+            if (Grid.SelectedItems.Count == 0)
                 return String.Empty;
             WaitForRefillTask();
             List<IXmlWritable> elements = new List<IXmlWritable>();
             IList<IContainerElement> containerElements = ElementsContainer.GetGeneralElements();
-            List<int> selectedIndices = new List<int>();
-            foreach (DataGridViewRow row in Grid.SelectedRows)
+            foreach (ContainerRow row in SelectedRows)
             {
-                selectedIndices.Add(GetElementIndex(row));
-            }
-            selectedIndices.Sort();
-            foreach (int rowIndex in selectedIndices)
-            {
-                elements.Add(containerElements[rowIndex]);
+                elements.Add(containerElements[row.Index]);
             }
             StringBuilder builder = new StringBuilder();
             Data.DataModule.ProjectManager.ExportElements(elements, builder);
@@ -513,28 +741,20 @@ namespace Ares.Editor.Controls
 
         protected void RemoveSelectedRows()
         {
-            if (Grid.SelectedRows.Count == 0)
+            if (Grid.SelectedItems.Count == 0)
                 return;
             WaitForRefillTask();
             bool oldListen = listen;
             listen = false;
-            List<DataGridViewRow> rows = new List<DataGridViewRow>();
             List<IElement> elements = new List<IElement>();
             IList<IContainerElement> containerElements = ElementsContainer.GetGeneralElements();
-            List<DataGridViewRow> selectedRows = new List<DataGridViewRow>();
-            int minIndex = Grid.Rows.Count;
-            foreach (DataGridViewRow row in Grid.SelectedRows)
+            List<ContainerRow> selectedRows = SelectedRows;
+            int minIndex = selectedRows[0].Index;
+            foreach (ContainerRow row in selectedRows)
             {
-                selectedRows.Add(row);
-                int elementIndex = GetElementIndex(row);
-                if (elementIndex < minIndex)
-                    minIndex = elementIndex;
+                elements.Add(containerElements[row.Index]);
             }
-            foreach (DataGridViewRow row in selectedRows.OrderBy(row => GetElementIndex(row)))
-            {
-                elements.Add(containerElements[GetElementIndex(row)]);
-                rows.Add(row);
-            }
+            Grid.SelectedItems.Clear();
             Actions.Actions.Instance.AddNew(new Actions.RemoveContainerElementsAction(mMassOperationControl, ElementsContainer, elements, minIndex), m_Project);
             RefillGrid();
             listen = oldListen;
@@ -601,78 +821,98 @@ namespace Ares.Editor.Controls
                     foreach (int row in m_ElementsToRows[elementID])
                     {
                         ChangeElementDataInGrid(elementID, row);
-                        SetElementAttributes(Grid, ElementsContainer.GetGeneralElements()[row], row);
+                        SetElementAttributes(ElementsContainer.GetGeneralElements()[row], row);
                     }
                 }
             }
             listen = true;
         }
 
-        private void editMenuItem_Click(object sender, EventArgs e)
+        private void editMenuItem_Click(object sender, RoutedEventArgs e)
         {
             WaitForRefillTask();
-            if (Grid.SelectedRows.Count > 0)
+            List<ContainerRow> rows = SelectedRows;
+            if (rows.Count > 0)
             {
-                FireElementDoubleClick(ElementsContainer.GetGeneralElements()[GetElementIndex(Grid.SelectedRows[0])]);
+                FireElementDoubleClick(ElementsContainer.GetGeneralElements()[rows[0].Index]);
             }
         }
 
-        private void deleteMenuItem_Click(object sender, EventArgs e)
+        private void deleteMenuItem_Click(object sender, RoutedEventArgs e)
         {
             WaitForRefillTask();
             RemoveSelectedRows();
         }
 
-        private void pasteMenuItem_Click(object sender, EventArgs e)
+        private async void pasteMenuItem_Click(object sender, RoutedEventArgs e)
         {
+            if (!Grid.IsEnabled)
+                return;
+            String serializedData = await GetClipboardDataAsync();
+            if (String.IsNullOrEmpty(serializedData))
+                return;
             bool c = CancelRefillTask();
-            String serializedData = (String)Clipboard.GetData(DataFormats.GetFormat(formatName).Name);
-            FireElementsImported(serializedData, Grid.RowCount);
+            FireElementsImported(serializedData, Rows.Count);
             if (c) StartRefillTask();
         }
 
-        private void cutMenuItem_Click(object sender, EventArgs e)
+        private async void cutMenuItem_Click(object sender, RoutedEventArgs e)
         {
             WaitForRefillTask();
-            CopyRowsToClipboard();
+            await CopyRowsToClipboard();
             RemoveSelectedRows();
         }
 
-        private void copyMenuItem_Click(object sender, EventArgs e)
+        private async void copyMenuItem_Click(object sender, RoutedEventArgs e)
         {
             WaitForRefillTask();
-            CopyRowsToClipboard();
+            await CopyRowsToClipboard();
         }
 
-        private void gridContextMenu_Opening(object sender, System.ComponentModel.CancelEventArgs e)
+        private async void gridContextMenu_Opening(object sender, CancelEventArgs e)
         {
-            bool enable = Grid.Enabled && Grid.SelectedRows.Count > 0;
-            copyMenuItem.Enabled = enable;
-            cutMenuItem.Enabled = enable;
-            deleteMenuItem.Enabled = enable;
-            pasteMenuItem.Enabled = Grid.Enabled && Clipboard.ContainsData(DataFormats.GetFormat(formatName).Name);
-            editMenuItem.Enabled = enable;
-            speakersToolStripMenuItem.Enabled = enable;
-            volumedBToolStripMenuItem.Enabled = enable;
-            volumeToolStripMenuItem.Enabled = enable;
-            pitchToolStripMenuItem.Enabled = enable;
-            tempoToolStripMenuItem.Enabled = enable;
-            reverbToolStripMenuItem.Enabled = enable;
-            balanceToolStripMenuItem.Enabled = enable;
+            bool enable = Grid.IsEnabled && Grid.SelectedItems.Count > 0;
+            m_CopyMenuItem.IsEnabled = enable;
+            m_CutMenuItem.IsEnabled = enable;
+            m_DeleteMenuItem.IsEnabled = enable;
+            m_EditMenuItem.IsEnabled = enable;
+            m_EffectsMenuItem.IsEnabled = enable;
+            m_PasteMenuItem.IsEnabled = false;
+            if (Grid.IsEnabled)
+            {
+                m_PasteMenuItem.IsEnabled = !String.IsNullOrEmpty(await GetClipboardDataAsync());
+            }
         }
 
-        private static readonly String formatName = "AresGridDataExchangeFormat";
-
-        private void CopyRowsToClipboard()
+        private async Task<String> GetClipboardDataAsync()
         {
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard == null)
+                return null;
+            using (var data = await clipboard.TryGetDataAsync())
+            {
+                if (data == null)
+                    return null;
+                return await data.TryGetValueAsync(ClipboardFormat);
+            }
+        }
+
+        private async Task CopyRowsToClipboard()
+        {
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard == null)
+                return;
             String serializedData = SerializeSelectedRows();
-            Clipboard.SetData(DataFormats.GetFormat(formatName).Name, serializedData);
+            DataTransfer data = new DataTransfer();
+            data.Add(DataTransferItem.Create(ClipboardFormat, serializedData));
+            await clipboard.SetDataAsync(data);
         }
 
-        protected virtual DataGridView Grid { get { return null; } }
+        protected virtual DataGrid Grid { get { return null; } }
         protected virtual Ares.Data.IGeneralElementContainer ElementsContainer { get { return null; } }
 
-        protected virtual void AddElementToGrid(IContainerElement element)
+        /// <summary>Fills the row's columns (besides the title) from the element.</summary>
+        protected virtual void FillRow(ContainerRow row, IContainerElement element)
         {
         }
 
@@ -696,248 +936,102 @@ namespace Ares.Editor.Controls
 
         private Dictionary<int, List<int>> m_ElementsToRows = new Dictionary<int, List<int>>();
 
-        private int mouseDownRowIndex = -1;
-        private Rectangle dragStartRect = Rectangle.Empty;
         private bool dragStartedHere = false;
         private bool acceptDrop = false;
         private bool dragStoppedHere = false;
-
-        private void InitializeComponent()
-        {
-            this.components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ContainerControl));
-            this.gridContextMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.editMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.effectsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.volumeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.balanceToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.pitchToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.volumedBToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.reverbToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.speakersToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.tempoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
-            this.cutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.copyMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.pasteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
-            this.deleteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.gridContextMenu.SuspendLayout();
-            this.SuspendLayout();
-            // 
-            // gridContextMenu
-            // 
-            this.gridContextMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.editMenuItem,
-            this.effectsMenuItem,
-            this.toolStripSeparator2,
-            this.cutMenuItem,
-            this.copyMenuItem,
-            this.pasteMenuItem,
-            this.toolStripSeparator1,
-            this.deleteMenuItem});
-            this.gridContextMenu.Name = "contextMenuStrip1";
-            resources.ApplyResources(this.gridContextMenu, "gridContextMenu");
-            this.gridContextMenu.Opening += new System.ComponentModel.CancelEventHandler(this.gridContextMenu_Opening);
-            // 
-            // editMenuItem
-            // 
-            this.editMenuItem.Name = "editMenuItem";
-            resources.ApplyResources(this.editMenuItem, "editMenuItem");
-            this.editMenuItem.Click += new System.EventHandler(this.editMenuItem_Click);
-            // 
-            // effectsMenuItem
-            // 
-            this.effectsMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.volumeToolStripMenuItem,
-            this.balanceToolStripMenuItem,
-            this.pitchToolStripMenuItem,
-            this.volumedBToolStripMenuItem,
-            this.reverbToolStripMenuItem,
-            this.speakersToolStripMenuItem,
-            this.tempoToolStripMenuItem});
-            this.effectsMenuItem.Name = "effectsMenuItem";
-            resources.ApplyResources(this.effectsMenuItem, "effectsMenuItem");
-            // 
-            // volumeToolStripMenuItem
-            // 
-            this.volumeToolStripMenuItem.Name = "volumeToolStripMenuItem";
-            resources.ApplyResources(this.volumeToolStripMenuItem, "volumeToolStripMenuItem");
-            this.volumeToolStripMenuItem.Click += new System.EventHandler(this.volumeToolStripMenuItem_Click);
-            // 
-            // balanceToolStripMenuItem
-            // 
-            this.balanceToolStripMenuItem.Name = "balanceToolStripMenuItem";
-            resources.ApplyResources(this.balanceToolStripMenuItem, "balanceToolStripMenuItem");
-            this.balanceToolStripMenuItem.Click += new System.EventHandler(this.balanceToolStripMenuItem_Click);
-            // 
-            // pitchToolStripMenuItem
-            // 
-            this.pitchToolStripMenuItem.Name = "pitchToolStripMenuItem";
-            resources.ApplyResources(this.pitchToolStripMenuItem, "pitchToolStripMenuItem");
-            this.pitchToolStripMenuItem.Click += new System.EventHandler(this.pitchToolStripMenuItem_Click);
-            // 
-            // volumedBToolStripMenuItem
-            // 
-            this.volumedBToolStripMenuItem.Name = "volumedBToolStripMenuItem";
-            resources.ApplyResources(this.volumedBToolStripMenuItem, "volumedBToolStripMenuItem");
-            this.volumedBToolStripMenuItem.Click += new System.EventHandler(this.volumedBToolStripMenuItem_Click);
-            // 
-            // reverbToolStripMenuItem
-            // 
-            this.reverbToolStripMenuItem.Name = "reverbToolStripMenuItem";
-            resources.ApplyResources(this.reverbToolStripMenuItem, "reverbToolStripMenuItem");
-            this.reverbToolStripMenuItem.Click += new System.EventHandler(this.reverbToolStripMenuItem_Click);
-            // 
-            // speakersToolStripMenuItem
-            // 
-            this.speakersToolStripMenuItem.Name = "speakersToolStripMenuItem";
-            resources.ApplyResources(this.speakersToolStripMenuItem, "speakersToolStripMenuItem");
-            this.speakersToolStripMenuItem.Click += new System.EventHandler(this.speakersToolStripMenuItem_Click);
-            // 
-            // tempoToolStripMenuItem
-            // 
-            this.tempoToolStripMenuItem.Name = "tempoToolStripMenuItem";
-            resources.ApplyResources(this.tempoToolStripMenuItem, "tempoToolStripMenuItem");
-            this.tempoToolStripMenuItem.Click += new System.EventHandler(this.tempoToolStripMenuItem_Click);
-            // 
-            // toolStripSeparator2
-            // 
-            this.toolStripSeparator2.Name = "toolStripSeparator2";
-            resources.ApplyResources(this.toolStripSeparator2, "toolStripSeparator2");
-            // 
-            // cutMenuItem
-            // 
-            this.cutMenuItem.Name = "cutMenuItem";
-            resources.ApplyResources(this.cutMenuItem, "cutMenuItem");
-            this.cutMenuItem.Click += new System.EventHandler(this.cutMenuItem_Click);
-            // 
-            // copyMenuItem
-            // 
-            this.copyMenuItem.Name = "copyMenuItem";
-            resources.ApplyResources(this.copyMenuItem, "copyMenuItem");
-            this.copyMenuItem.Click += new System.EventHandler(this.copyMenuItem_Click);
-            // 
-            // pasteMenuItem
-            // 
-            this.pasteMenuItem.Name = "pasteMenuItem";
-            resources.ApplyResources(this.pasteMenuItem, "pasteMenuItem");
-            this.pasteMenuItem.Click += new System.EventHandler(this.pasteMenuItem_Click);
-            // 
-            // toolStripSeparator1
-            // 
-            this.toolStripSeparator1.Name = "toolStripSeparator1";
-            resources.ApplyResources(this.toolStripSeparator1, "toolStripSeparator1");
-            // 
-            // deleteMenuItem
-            // 
-            this.deleteMenuItem.Name = "deleteMenuItem";
-            resources.ApplyResources(this.deleteMenuItem, "deleteMenuItem");
-            this.deleteMenuItem.Click += new System.EventHandler(this.deleteMenuItem_Click);
-            // 
-            // ContainerControl
-            // 
-            this.Name = "ContainerControl";
-            this.gridContextMenu.ResumeLayout(false);
-            this.ResumeLayout(false);
-
-        }
-
-        private System.ComponentModel.IContainer components;
 
         private IList<IFileElement> GetAllSelectedFileElements()
         {
             List<IXmlWritable> elements = new List<IXmlWritable>();
             IList<IContainerElement> containerElements = ElementsContainer.GetGeneralElements();
-            List<int> selectedIndices = new List<int>();
-            foreach (DataGridViewRow row in Grid.SelectedRows)
+            foreach (ContainerRow row in SelectedRows)
             {
-                elements.Add(containerElements[GetElementIndex(row)]);
+                elements.Add(containerElements[row.Index]);
             }
             Ares.ModelInfo.FileLists fileLists = new ModelInfo.FileLists(ModelInfo.DuplicateRemoval.None);
             return fileLists.GetAllFiles(elements);
         }
 
-        private void volumeToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void volumeToolStripMenuItem_Click(object sender, RoutedEventArgs e)
         {
             var list = GetAllSelectedFileElements();
             if (list.Count == 0) return;
             var convertedList = new List<IEffectsElement>();
             convertedList.AddRange(list);
             FileVolumeDialog dialog = new FileVolumeDialog(convertedList, m_Project);
-            if (dialog.ShowDialog(Parent) == DialogResult.OK)
+            if (await dialog.ShowModal(this) == DialogResult.OK)
             {
                 dialog.UpdateAction();
                 Actions.Actions.Instance.AddNew(dialog.Action, m_Project);
             }
         }
 
-        private void balanceToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void balanceToolStripMenuItem_Click(object sender, RoutedEventArgs e)
         {
             var list = GetAllSelectedFileElements();
             if (list.Count == 0) return;
             BalanceDialog dialog = new BalanceDialog(list, m_Project);
-            if (dialog.ShowDialog(Parent) == DialogResult.OK)
+            if (await dialog.ShowModal(this) == DialogResult.OK)
             {
                 dialog.UpdateAction();
                 Actions.Actions.Instance.AddNew(dialog.Action, m_Project);
             }
         }
 
-        private void pitchToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void pitchToolStripMenuItem_Click(object sender, RoutedEventArgs e)
         {
             var list = GetAllSelectedFileElements();
             if (list.Count == 0) return;
             PitchDialog dialog = new PitchDialog(list, m_Project);
-            if (dialog.ShowDialog(Parent) == DialogResult.OK)
+            if (await dialog.ShowModal(this) == DialogResult.OK)
             {
                 dialog.UpdateAction();
                 Actions.Actions.Instance.AddNew(dialog.Action, m_Project);
             }
         }
 
-        private void volumedBToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void volumedBToolStripMenuItem_Click(object sender, RoutedEventArgs e)
         {
             var list = GetAllSelectedFileElements();
             if (list.Count == 0) return;
             VolumeDBDialog dialog = new VolumeDBDialog(list, m_Project);
-            if (dialog.ShowDialog(Parent) == DialogResult.OK)
+            if (await dialog.ShowModal(this) == DialogResult.OK)
             {
                 dialog.UpdateAction();
                 Actions.Actions.Instance.AddNew(dialog.Action, m_Project);
             }
         }
 
-        private void reverbToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void reverbToolStripMenuItem_Click(object sender, RoutedEventArgs e)
         {
             var list = GetAllSelectedFileElements();
             if (list.Count == 0) return;
             ReverbDialog dialog = new ReverbDialog(list, m_Project);
-            if (dialog.ShowDialog(Parent) == DialogResult.OK)
+            if (await dialog.ShowModal(this) == DialogResult.OK)
             {
                 dialog.UpdateAction();
                 Actions.Actions.Instance.AddNew(dialog.Action, m_Project);
             }
         }
 
-        private void speakersToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void speakersToolStripMenuItem_Click(object sender, RoutedEventArgs e)
         {
             var list = GetAllSelectedFileElements();
             if (list.Count == 0) return;
             SpeakersDialog dialog = new SpeakersDialog(list, m_Project);
-            if (dialog.ShowDialog(Parent) == DialogResult.OK)
+            if (await dialog.ShowModal(this) == DialogResult.OK)
             {
                 dialog.UpdateAction();
                 Actions.Actions.Instance.AddNew(dialog.Action, m_Project);
             }
         }
 
-        private void tempoToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void tempoToolStripMenuItem_Click(object sender, RoutedEventArgs e)
         {
             var list = GetAllSelectedFileElements();
             if (list.Count == 0) return;
             TempoDialog dialog = new TempoDialog(list, m_Project);
-            if (dialog.ShowDialog(Parent) == DialogResult.OK)
+            if (await dialog.ShowModal(this) == DialogResult.OK)
             {
                 dialog.UpdateAction();
                 Actions.Actions.Instance.AddNew(dialog.Action, m_Project);

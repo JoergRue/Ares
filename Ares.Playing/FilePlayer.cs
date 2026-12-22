@@ -506,13 +506,34 @@ namespace Ares.Playing
         /// lowered, for positive values the dry signal, so the output never gets louder
         /// than the original (Freeverb's mix levels are linear factors; large ones clip).
         /// </summary>
+        // Freeverb room size and the reverb time (decay by 60 dB) it gives, measured with bass_fx 2.4.12
+        private static readonly float[] s_ReverbRoomSizes = { 0.3f, 0.5f, 0.6f, 0.7f, 0.8f, 0.85f, 0.9f, 0.95f, 1.0f };
+        private static readonly float[] s_ReverbTimesMs = { 1000f, 1400f, 1700f, 2000f, 2900f, 3500f, 4200f, 6300f, 10100f };
+
+        /// <summary>
+        /// Maps the project's reverb settings (from bass_fx's old reverb effect: level in dB,
+        /// 'delay' = reverb time in ms) onto Freeverb.
+        /// </summary>
         private static ReverbParameters CreateReverbParameters(int levelDb, int delay)
         {
             float relative = (float)Math.Pow(10d, Math.Clamp(levelDb, -50, 50) / 20.0);
-            float wet = Math.Min(relative, 1.0f);
+            // at 0 dB the reverb starts about 4 dB below the music; 3 is Freeverb's maximum
+            float wet = Math.Min(2.0f * relative, 3.0f);
             float dry = relative > 1.0f ? 1.0f / relative : 1.0f;
-            float roomSize = 0.3f + 0.7f * Math.Clamp((delay - 1200) / 8800.0f, 0.0f, 1.0f);
-            return new ReverbParameters() { fDryMix = dry, fWetMix = wet, fRoomSize = roomSize, fDamp = 0.5f, fWidth = 1.0f };
+            float time = Math.Clamp((float)delay, s_ReverbTimesMs[0], s_ReverbTimesMs[s_ReverbTimesMs.Length - 1]);
+            float roomSize = s_ReverbRoomSizes[s_ReverbRoomSizes.Length - 1];
+            for (int i = 1; i < s_ReverbTimesMs.Length; ++i)
+            {
+                if (time <= s_ReverbTimesMs[i])
+                {
+                    float f = (time - s_ReverbTimesMs[i - 1]) / (s_ReverbTimesMs[i] - s_ReverbTimesMs[i - 1]);
+                    roomSize = s_ReverbRoomSizes[i - 1] + f * (s_ReverbRoomSizes[i] - s_ReverbRoomSizes[i - 1]);
+                    break;
+                }
+            }
+            // long reverbs raise the peaks; compensate so that the music doesn't clip
+            float gain = 1.0f / (1.0f + 0.25f * wet * (roomSize - s_ReverbRoomSizes[0]) / (1.0f - s_ReverbRoomSizes[0]));
+            return new ReverbParameters() { fDryMix = dry * gain, fWetMix = wet * gain, fRoomSize = roomSize, fDamp = 0.5f, fWidth = 1.0f };
         }
 
         private static float DetermineVolume(Data.IEffects effects, float baseVolume, out float specificVolume)

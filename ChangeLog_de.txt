@@ -11,9 +11,41 @@ Nächste Version (in Entwicklung)
 - Player/Linux: Bugfix: der Kommandozeilen-Player stürzt nicht mehr ab, wenn er
   ohne Konsole gestartet wird (z.B. als Dienst)
 - Editor/Player: Der Hall-Effekt verwendet einen neuen Algorithmus und kann
-  anders klingen
+  anders klingen. Seine Verzögerung ist jetzt die Länge des Nachhalls
 - Editor: Chromaprint (1.6.2) zur Erkennung von Musikdateien aktualisiert; es
   braucht keine FFmpeg-Bibliotheken mehr
+- Allgemein: Neue Benutzeroberfläche für Editor und Player (Avalonia). Beide
+  laufen jetzt auch unter Linux. Das Aussehen hat sich geändert; von älteren
+  Versionen des Editors gespeicherte Fensteranordnungen werden nicht
+  wiederhergestellt
+- Player: Neue Bibliothek für globale Tasten. Unter Linux mit Wayland braucht
+  sie Zugriff auf die Eingabegeräte; sonst reagiert der Player nur auf Tasten,
+  während sein Fenster aktiv ist
+- Player/Linux: Bugfix: auf vielen Systemen meldete der Player den Controllern
+  eine falsche IP-Adresse (127.0.1.1)
+- Editor/Player/Linux: Bugfix: die Einstellungen konnten nicht gespeichert
+  werden, wenn der Ordner ~/.config noch nicht existierte
+- Editor: Bugfix: geänderte Verzögerungen in sequentiellen Containern und
+  geänderte Wahrscheinlichkeiten in Zufallsauswahl-Containern wurden nicht
+  gespeichert
+- Editor: Bugfix: der Knopf "für alle Dateien" beim Tempo-Effekt verwendete die
+  Einstellung der Tonhöhe
+- Editor: Bugfix: Dateilängen wurden mit doppelten Doppelpunkten angezeigt
+- Editor/Linux: Musik- und Geräusche-Explorer zeigen Dateien mit groß
+  geschriebenen Endungen (z.B. .MP3)
+- Editor: Bugfix: nach dem Umbenennen eines Modus-Elements zeigte der
+  Projektbaum seine Taste nicht mehr an
+- Editor: Bugfix: die Online-Audioquellen (Freesound) fehlten, wenn der Editor
+  aus einem anderen Ordner gestartet wurde
+- Editor: Wenn die Neuigkeiten nicht geladen werden können, erscheint eine
+  Fehlermeldung
+- Editor: Beim Ziehen heben Projekt-Explorer und Musik-/Geräusche-Explorer
+  das Element bzw. den Ordner hervor, in das abgelegt wird
+- Editor/Player: Neues Aussehen (Semi-Theme). In den Einstellungen kann
+  zwischen hellen und dunklen Farben gewählt oder dem System gefolgt werden
+- Editor/Player: Neue Vektor-Icons, gut lesbar in hellen und dunklen Farben
+- Editor: Standardmäßig größeres Fenster (auf kleinen Bildschirmen maximiert)
+  mit mehr Platz für die Explorer rechts
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

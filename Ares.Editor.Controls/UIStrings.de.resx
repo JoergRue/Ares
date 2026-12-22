@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BalanceDialog_cancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="BalanceDialog_fixedButton" xml:space="preserve">
+    <value>Fest</value>
+  </data>
+  <data name="BalanceDialog_groupBox1" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="BalanceDialog_label1" xml:space="preserve">
+    <value>nach</value>
+  </data>
+  <data name="BalanceDialog_label2" xml:space="preserve">
+    <value>und</value>
+  </data>
+  <data name="BalanceDialog_label3" xml:space="preserve">
+    <value>-10 ist Links, +10 ist Rechts</value>
+  </data>
+  <data name="BalanceDialog_label4" xml:space="preserve">
+    <value>Zwischen</value>
+  </data>
+  <data name="BalanceDialog_label5" xml:space="preserve">
+    <value>Von</value>
+  </data>
+  <data name="BalanceDialog_movingButton" xml:space="preserve">
+    <value>Bewegung</value>
+  </data>
+  <data name="BalanceDialog_randomButton" xml:space="preserve">
+    <value>Zufällig</value>
+  </data>
+  <data name="ChoiceContainerControl_groupBox1" xml:space="preserve">
+    <value>Elemente</value>
+  </data>
+  <data name="ContainerControl_copyMenuItem" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="ContainerControl_cutMenuItem" xml:space="preserve">
+    <value>Ausschneiden</value>
+  </data>
+  <data name="ContainerControl_deleteMenuItem" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="ContainerControl_editMenuItem" xml:space="preserve">
+    <value>Bearbeiten...</value>
+  </data>
+  <data name="ContainerControl_effectsMenuItem" xml:space="preserve">
+    <value>Effekte</value>
+  </data>
+  <data name="ContainerControl_pasteMenuItem" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="ContainerControl_pitchToolStripMenuItem" xml:space="preserve">
+    <value>Tonhöhe ...</value>
+  </data>
+  <data name="ContainerControl_reverbToolStripMenuItem" xml:space="preserve">
+    <value>Hall ...</value>
+  </data>
+  <data name="ContainerControl_speakersToolStripMenuItem" xml:space="preserve">
+    <value>Lautsprecher ...</value>
+  </data>
+  <data name="ContainerControl_tempoToolStripMenuItem" xml:space="preserve">
+    <value>Geschwindigkeit ...</value>
+  </data>
+  <data name="ContainerControl_volumeToolStripMenuItem" xml:space="preserve">
+    <value>Lautstärke ...</value>
+  </data>
+  <data name="ContainerControl_volumedBToolStripMenuItem" xml:space="preserve">
+    <value>Lautstärke (dB) ...</value>
+  </data>
+  <data name="CutControl_groupBox1" xml:space="preserve">
+    <value>Schneiden</value>
+  </data>
+  <data name="CutControl_label6" xml:space="preserve">
+    <value>Stopp bei:</value>
+  </data>
+  <data name="CutControl_label7" xml:space="preserve">
+    <value>Start bei:</value>
+  </data>
+  <data name="DelayableControl_fixedLabel" xml:space="preserve">
+    <value>Fest:</value>
+  </data>
+  <data name="DelayableControl_groupBox1" xml:space="preserve">
+    <value>Startverzögerung</value>
+  </data>
+  <data name="DelayableControl_label3" xml:space="preserve">
+    <value>+ Zufällig:</value>
+  </data>
+  <data name="FileEffectsControl_groupBox1" xml:space="preserve">
+    <value>Spezielle Effekte</value>
+  </data>
+  <data name="FileEffectsControl_pitchBox" xml:space="preserve">
+    <value>Tonhöhe</value>
+  </data>
+  <data name="FileEffectsControl_reverbBox" xml:space="preserve">
+    <value>Hall</value>
+  </data>
+  <data name="FileEffectsControl_speakerBox" xml:space="preserve">
+    <value>Lautsprecher</value>
+  </data>
+  <data name="FileEffectsControl_tempoBox" xml:space="preserve">
+    <value>Geschwindigkeit</value>
+  </data>
+  <data name="FileEffectsControl_volumeBox" xml:space="preserve">
+    <value>Lautstärke (dB)</value>
+  </data>
+  <data name="FileVolumeControl_crossFadingBox" xml:space="preserve">
+    <value>Überblenden</value>
+  </data>
+  <data name="FileVolumeControl_fixedVolumeButton" xml:space="preserve">
+    <value>Fest</value>
+  </data>
+  <data name="FileVolumeControl_groupBox1" xml:space="preserve">
+    <value>Lautstärke</value>
+  </data>
+  <data name="FileVolumeControl_label1" xml:space="preserve">
+    <value>Zwischen</value>
+  </data>
+  <data name="FileVolumeControl_label2" xml:space="preserve">
+    <value>Einblenden:</value>
+  </data>
+  <data name="FileVolumeControl_label3" xml:space="preserve">
+    <value>und</value>
+  </data>
+  <data name="FileVolumeControl_label4" xml:space="preserve">
+    <value>Prozent</value>
+  </data>
+  <data name="FileVolumeControl_label5" xml:space="preserve">
+    <value>Ausblenden:</value>
+  </data>
+  <data name="FileVolumeControl_randomButton" xml:space="preserve">
+    <value>Zufällig</value>
+  </data>
+  <data name="FileVolumeDialog_Title" xml:space="preserve">
+    <value>Lautstärke</value>
+  </data>
+  <data name="FileVolumeDialog_cancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="FileVolumeDialog_crossFadingBox" xml:space="preserve">
+    <value>Überblenden</value>
+  </data>
+  <data name="FileVolumeDialog_fixedVolumeButton" xml:space="preserve">
+    <value>Fest</value>
+  </data>
+  <data name="FileVolumeDialog_groupBox1" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="FileVolumeDialog_label1" xml:space="preserve">
+    <value>Zwischen</value>
+  </data>
+  <data name="FileVolumeDialog_label2" xml:space="preserve">
+    <value>Einblenden:</value>
+  </data>
+  <data name="FileVolumeDialog_label3" xml:space="preserve">
+    <value>und</value>
+  </data>
+  <data name="FileVolumeDialog_label4" xml:space="preserve">
+    <value>Prozent</value>
+  </data>
+  <data name="FileVolumeDialog_label5" xml:space="preserve">
+    <value>Ausblenden:</value>
+  </data>
+  <data name="FileVolumeDialog_randomButton" xml:space="preserve">
+    <value>Zufällig</value>
+  </data>
+  <data name="MacroControl_commandCol_HeaderText" xml:space="preserve">
+    <value>Anweisung</value>
+  </data>
+  <data name="MacroControl_conditionColumn_HeaderText" xml:space="preserve">
+    <value>Bedingung</value>
+  </data>
+  <data name="MacroControl_groupBox1" xml:space="preserve">
+    <value>Elemente</value>
+  </data>
+  <data name="ParallelContainerControl_groupBox1" xml:space="preserve">
+    <value>Elemente</value>
+  </data>
+  <data name="PitchDialog_Title" xml:space="preserve">
+    <value>Tonhöhe</value>
+  </data>
+  <data name="PitchDialog_cancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="PitchDialog_fixedButton" xml:space="preserve">
+    <value>Fest</value>
+  </data>
+  <data name="PitchDialog_groupBox1" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="PitchDialog_label1" xml:space="preserve">
+    <value>Zwischen</value>
+  </data>
+  <data name="PitchDialog_label2" xml:space="preserve">
+    <value>und</value>
+  </data>
+  <data name="PitchDialog_label3" xml:space="preserve">
+    <value>Halbtönen</value>
+  </data>
+  <data name="PitchDialog_randomButton" xml:space="preserve">
+    <value>Zufällig</value>
+  </data>
+  <data name="RepeatableControl_fixedLabel" xml:space="preserve">
+    <value>Fest:</value>
+  </data>
+  <data name="RepeatableControl_groupBox1" xml:space="preserve">
+    <value>Wiederholungen</value>
+  </data>
+  <data name="RepeatableControl_label1" xml:space="preserve">
+    <value>Verzögerung zwischen dem Spielen:</value>
+  </data>
+  <data name="RepeatableControl_label3" xml:space="preserve">
+    <value>+ Zufällig:</value>
+  </data>
+  <data name="RepeatableControl_label4" xml:space="preserve">
+    <value>Mal</value>
+  </data>
+  <data name="RepeatableControl_loopButton" xml:space="preserve">
+    <value>Endlosschleife</value>
+  </data>
+  <data name="RepeatableControl_noLoopButton" xml:space="preserve">
+    <value>Spiele</value>
+  </data>
+  <data name="ReverbDialog_Title" xml:space="preserve">
+    <value>Hall</value>
+  </data>
+  <data name="ReverbDialog_cancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="ReverbDialog_groupBox1" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="ReverbDialog_label1" xml:space="preserve">
+    <value>Lautstärke:</value>
+  </data>
+  <data name="ReverbDialog_label3" xml:space="preserve">
+    <value>Verzögerung:</value>
+  </data>
+  <data name="ReverbDialog_label5" xml:space="preserve">
+    <value>Diese Einstellungen sind schwierig  hinzubekommen. Man muss die Verzögerung auf die Länge des Geräuschs abstimmen und die Lautstärke verringern.</value>
+  </data>
+  <data name="SequentialContainerControl_fixedDelayCol_HeaderText" xml:space="preserve">
+    <value>Feste Verzögerung</value>
+  </data>
+  <data name="SequentialContainerControl_groupBox1" xml:space="preserve">
+    <value>Elemente</value>
+  </data>
+  <data name="SequentialContainerControl_randomDelayCol_HeaderText" xml:space="preserve">
+    <value>Zufällige Verzögerung</value>
+  </data>
+  <data name="SpeakersDialog_Title" xml:space="preserve">
+    <value>Lautsprecher-Zuordnung</value>
+  </data>
+  <data name="SpeakersDialog_allSpeakersButton" xml:space="preserve">
+    <value>Alle Lautsprecher</value>
+  </data>
+  <data name="SpeakersDialog_cancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="SpeakersDialog_groupBox1" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="SpeakersDialog_label1" xml:space="preserve">
+    <value>Hinweis: Die Lautsprecher-Zuordnung funktioniert nur mit Mono-Geräuschen.</value>
+  </data>
+  <data name="SpeakersDialog_oneSpeakerBox_Items" xml:space="preserve">
+    <value>Vorne Links</value>
+  </data>
+  <data name="SpeakersDialog_oneSpeakerBox_Items1" xml:space="preserve">
+    <value>Vorne Rechts</value>
+  </data>
+  <data name="SpeakersDialog_oneSpeakerBox_Items2" xml:space="preserve">
+    <value>Center (5.1 oder 7.1)</value>
+  </data>
+  <data name="SpeakersDialog_oneSpeakerBox_Items3" xml:space="preserve">
+    <value>Hinten Links (5.1 oder 7.1)</value>
+  </data>
+  <data name="SpeakersDialog_oneSpeakerBox_Items4" xml:space="preserve">
+    <value>Hinten Rechts (5.1 oder 7.1)</value>
+  </data>
+  <data name="SpeakersDialog_oneSpeakerBox_Items5" xml:space="preserve">
+    <value>Hinten Links Mitte (7.1)</value>
+  </data>
+  <data name="SpeakersDialog_oneSpeakerBox_Items6" xml:space="preserve">
+    <value>Hinten Rechts Mitte (7.1)</value>
+  </data>
+  <data name="SpeakersDialog_oneSpeakerBox_Items7" xml:space="preserve">
+    <value>Subwoofer (5.1 oder 7.1)</value>
+  </data>
+  <data name="SpeakersDialog_oneSpeakerButton" xml:space="preserve">
+    <value>Ein Lautsprecher</value>
+  </data>
+  <data name="SpeakersDialog_randomButton" xml:space="preserve">
+    <value>Zufällig</value>
+  </data>
+  <data name="SpeakersDialog_twoSpeakersBox_Items" xml:space="preserve">
+    <value>Vorne</value>
+  </data>
+  <data name="SpeakersDialog_twoSpeakersBox_Items1" xml:space="preserve">
+    <value>Hinten (5.1 oder 7.1)</value>
+  </data>
+  <data name="SpeakersDialog_twoSpeakersBox_Items2" xml:space="preserve">
+    <value>Hinten Mitte (7.1)</value>
+  </data>
+  <data name="SpeakersDialog_twoSpeakersBox_Items3" xml:space="preserve">
+    <value>Center + Subwoofer (5.1 oder 7.1)</value>
+  </data>
+  <data name="SpeakersDialog_twoSpeakersButton" xml:space="preserve">
+    <value>Zwei Lautsprecher</value>
+  </data>
+  <data name="TempoDialog_Title" xml:space="preserve">
+    <value>Geschwindigkeit</value>
+  </data>
+  <data name="TempoDialog_cancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="TempoDialog_fixedButton" xml:space="preserve">
+    <value>Fest</value>
+  </data>
+  <data name="TempoDialog_groupBox1" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="TempoDialog_label1" xml:space="preserve">
+    <value>Zwischen</value>
+  </data>
+  <data name="TempoDialog_label2" xml:space="preserve">
+    <value>und</value>
+  </data>
+  <data name="TempoDialog_label3" xml:space="preserve">
+    <value>Prozent</value>
+  </data>
+  <data name="TempoDialog_randomButton" xml:space="preserve">
+    <value>Zufällig</value>
+  </data>
+  <data name="VolumeControl_currentMusicVolumeButton" xml:space="preserve">
+    <value>Aktuelle Lautstärke</value>
+  </data>
+  <data name="VolumeControl_currentSoundVolumeButton" xml:space="preserve">
+    <value>Aktuelle Lautstärke</value>
+  </data>
+  <data name="VolumeControl_groupBox1" xml:space="preserve">
+    <value>Lautstärke setzen</value>
+  </data>
+  <data name="VolumeControl_setsMusicBox" xml:space="preserve">
+    <value>Globale Musiklautstärke:</value>
+  </data>
+  <data name="VolumeControl_setsSoundBox" xml:space="preserve">
+    <value>Globale Geräuschlautstärke:</value>
+  </data>
+  <data name="VolumeDBDialog_Title" xml:space="preserve">
+    <value>Lautstärke (dB)</value>
+  </data>
+  <data name="VolumeDBDialog_cancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="VolumeDBDialog_fixedButton" xml:space="preserve">
+    <value>Feste Änderung</value>
+  </data>
+  <data name="VolumeDBDialog_groupBox1" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="VolumeDBDialog_label1" xml:space="preserve">
+    <value>Zwischen</value>
+  </data>
+  <data name="VolumeDBDialog_label2" xml:space="preserve">
+    <value>und</value>
+  </data>
+  <data name="VolumeDBDialog_label3" xml:space="preserve">
+    <value>Dezibel</value>
+  </data>
+  <data name="VolumeDBDialog_randomButton" xml:space="preserve">
+    <value>Zufällige Änderung</value>
+  </data>
+  <data name="ContainerControl_artistMenuItem" xml:space="preserve">
+    <value>Interpret</value>
+  </data>
+  <data name="ContainerControl_albumMenuItem" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="ChoiceContainerControl_artistColumn_HeaderText" xml:space="preserve">
+    <value>Interpret</value>
+  </data>
+  <data name="SequentialContainerControl_artistColumn_HeaderText" xml:space="preserve">
+    <value>Interpret</value>
+  </data>
+  <data name="SpeakersDialog_defaultButton" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+</root>

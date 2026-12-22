@@ -239,4 +239,7 @@ You should adapt some settings first.</value>
     <value>Settings could not be saved. Reason:
 {0}</value>
   </data>
+  <data name="GlobalKeyHookError" xml:space="preserve">
+    <value>Global key capture is not available ({0}). The player only reacts to keys while its window is active.</value>
+  </data>
 </root>

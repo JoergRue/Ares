@@ -143,9 +143,7 @@
 	    <copy todir="${output.dir}">
 		    <fileset basedir=".">
 			  <include name="*.ico" />
-			  <include name="WeifenLuo.WinFormsUI.License.txt" />
 			  <include name="HtmlRendererLicence.txt" />
-			  <include name="MouseKeyboardHooksLicence.txt" />
 			  <include name="ServiceStackLicence.txt" />
 			  <include name="RestSharpLicence.txt" />
 			  <include name="ChromaprintLicence.txt" />
@@ -167,7 +165,6 @@
 	    <copy todir="${build.dir}/Ares">
 		    <fileset basedir=".">
 			  <include name="*.txt" />
-			  <exclude name="WeifenLuo.WinFormsUI.License.txt" />
 			</fileset>
 	    </copy>		
 	</target>

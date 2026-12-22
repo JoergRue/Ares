@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="MessagesForm_Message_HeaderText" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="MessagesForm_Title" xml:space="preserve">
+    <value>Ares Player Messages</value>
+  </data>
+  <data name="MessagesForm_clearButton" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="MessagesForm_filterBox_Items" xml:space="preserve">
+    <value>Debug</value>
+  </data>
+  <data name="MessagesForm_filterBox_Items1" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="MessagesForm_filterBox_Items2" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="MessagesForm_filterBox_Items3" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="MessagesForm_iconColumn_HeaderText" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="MessagesForm_label1" xml:space="preserve">
+    <value>Message Level:</value>
+  </data>
+  <data name="MusicPage_allChannelsCheckBox" xml:space="preserve">
+    <value>Play music on all speakers</value>
+  </data>
+  <data name="MusicPage_crossFadeButton" xml:space="preserve">
+    <value>Crossfading</value>
+  </data>
+  <data name="MusicPage_fadeButton" xml:space="preserve">
+    <value>Fade out, then in</value>
+  </data>
+  <data name="MusicPage_label1" xml:space="preserve">
+    <value>Fading on manual music change:</value>
+  </data>
+  <data name="MusicPage_label2" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="MusicPage_label3" xml:space="preserve">
+    <value>Fading time: </value>
+  </data>
+  <data name="MusicPage_noFadeButton" xml:space="preserve">
+    <value>No Fading</value>
+  </data>
+  <data name="NetworkPage_enableCustomIpBox" xml:space="preserve">
+    <value>Enable Custom Controller</value>
+  </data>
+  <data name="NetworkPage_enableWebBox" xml:space="preserve">
+    <value>Enable Web Controller</value>
+  </data>
+  <data name="NetworkPage_label1" xml:space="preserve">
+    <value>IP Address:</value>
+  </data>
+  <data name="NetworkPage_label2" xml:space="preserve">
+    <value>Port:</value>
+  </data>
+  <data name="NetworkPage_label3" xml:space="preserve">
+    <value>Port:</value>
+  </data>
+  <data name="NetworkPage_label4" xml:space="preserve">
+    <value>UDP-Port for automatic connect:</value>
+  </data>
+  <data name="Player_Title" xml:space="preserve">
+    <value>Ares Player</value>
+  </data>
+  <data name="Player_aboutButton" xml:space="preserve">
+    <value>About Ares ...</value>
+  </data>
+  <data name="Player_aboutToolStripMenuItem" xml:space="preserve">
+    <value>About ...</value>
+  </data>
+  <data name="Player_checkForUpdateToolStripMenuItem" xml:space="preserve">
+    <value>Check for Update</value>
+  </data>
+  <data name="Player_clearTagsButton" xml:space="preserve">
+    <value>Clear Tags</value>
+  </data>
+  <data name="Player_dummyToolStripMenuItem" xml:space="preserve">
+    <value>Dummy</value>
+  </data>
+  <data name="Player_editorButton" xml:space="preserve">
+    <value>Start Editor</value>
+  </data>
+  <data name="Player_exitToolStripMenuItem" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Player_extrasToolStripMenuItem" xml:space="preserve">
+    <value>Extras</value>
+  </data>
+  <data name="Player_fadeOnlyOnChangeBox" xml:space="preserve">
+    <value>Only on tag changes</value>
+  </data>
+  <data name="Player_globalKeyHookItem" xml:space="preserve">
+    <value>Global Key Capture</value>
+  </data>
+  <data name="Player_groupBox1" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Player_groupBox2" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Player_groupBox3" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Player_groupBox4" xml:space="preserve">
+    <value>Modes</value>
+  </data>
+  <data name="Player_groupBox5" xml:space="preserve">
+    <value>Elements</value>
+  </data>
+  <data name="Player_groupBox6" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="Player_groupBox7" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Player_helpOnlineToolStripMenuItem" xml:space="preserve">
+    <value>Help (Online) ...</value>
+  </data>
+  <data name="Player_helpToolStripMenuItem" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Player_importFileDialog_Filter" xml:space="preserve">
+    <value>Ares packed projects|*.apkg|All files|*.*</value>
+  </data>
+  <data name="Player_importToolStripMenuItem" xml:space="preserve">
+    <value>Import ...</value>
+  </data>
+  <data name="Player_label1" xml:space="preserve">
+    <value>State:</value>
+  </data>
+  <data name="Player_label10" xml:space="preserve">
+    <value>Web Address:</value>
+  </data>
+  <data name="Player_label12" xml:space="preserve">
+    <value>Controller Port:</value>
+  </data>
+  <data name="Player_label13" xml:space="preserve">
+    <value>Tags of different categories are combined by:</value>
+  </data>
+  <data name="Player_label14" xml:space="preserve">
+    <value>Selected category:</value>
+  </data>
+  <data name="Player_label15" xml:space="preserve">
+    <value>Currently selected tags:</value>
+  </data>
+  <data name="Player_label16" xml:space="preserve">
+    <value>Fade between Music:</value>
+  </data>
+  <data name="Player_label17" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="Player_label2" xml:space="preserve">
+    <value>Overall:</value>
+  </data>
+  <data name="Player_label3" xml:space="preserve">
+    <value>Music:</value>
+  </data>
+  <data name="Player_label4" xml:space="preserve">
+    <value>Sounds:</value>
+  </data>
+  <data name="Player_label5" xml:space="preserve">
+    <value>Mode:</value>
+  </data>
+  <data name="Player_label6" xml:space="preserve">
+    <value>Elements:</value>
+  </data>
+  <data name="Player_label7" xml:space="preserve">
+    <value>Music:</value>
+  </data>
+  <data name="Player_label8" xml:space="preserve">
+    <value>Sounds:</value>
+  </data>
+  <data name="Player_label9" xml:space="preserve">
+    <value>Project:</value>
+  </data>
+  <data name="Player_messagesButton" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="Player_messagesToolStripMenuItem" xml:space="preserve">
+    <value>Messages ...</value>
+  </data>
+  <data name="Player_networkSettingsButton" xml:space="preserve">
+    <value>Settings ...</value>
+  </data>
+  <data name="Player_nextButton" xml:space="preserve">
+    <value>Next Music Title</value>
+  </data>
+  <data name="Player_nextMusicTitleToolStripMenuItem" xml:space="preserve">
+    <value>Next Music Title</value>
+  </data>
+  <data name="Player_notifyIcon" xml:space="preserve">
+    <value>Ares Player</value>
+  </data>
+  <data name="Player_openButton" xml:space="preserve">
+    <value>Open Project ...</value>
+  </data>
+  <data name="Player_openFileDialog1_Filter" xml:space="preserve">
+    <value>Ares projects|*.ares|All files|*.*</value>
+  </data>
+  <data name="Player_openToolStripMenuItem" xml:space="preserve">
+    <value>Open ...</value>
+  </data>
+  <data name="Player_playToolStripMenuItem" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Player_previousButton" xml:space="preserve">
+    <value>Previous Music Title</value>
+  </data>
+  <data name="Player_previousMusicToolStripMenuItem" xml:space="preserve">
+    <value>Previous Music Title</value>
+  </data>
+  <data name="Player_projectToolStripMenuItem" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="Player_recentToolStripMenuItem" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="Player_repeatButton" xml:space="preserve">
+    <value>Repeat Current Music</value>
+  </data>
+  <data name="Player_repeatCurrentMusicToolStripMenuItem" xml:space="preserve">
+    <value>Repeat Current Music</value>
+  </data>
+  <data name="Player_saveFileDialog_Filter" xml:space="preserve">
+    <value>Ares projects|*.ares|All files|*.*</value>
+  </data>
+  <data name="Player_settingsButton" xml:space="preserve">
+    <value>Settings ...</value>
+  </data>
+  <data name="Player_settingsToolStripMenuItem1" xml:space="preserve">
+    <value>Settings ...</value>
+  </data>
+  <data name="Player_showKeysMenuItem" xml:space="preserve">
+    <value>Show Keys</value>
+  </data>
+  <data name="Player_startEditorToolStripMenuItem" xml:space="preserve">
+    <value>Start Editor</value>
+  </data>
+  <data name="Player_stopAllToolStripMenuItem" xml:space="preserve">
+    <value>Stop All</value>
+  </data>
+  <data name="Player_stopButton" xml:space="preserve">
+    <value>Stop All</value>
+  </data>
+  <data name="Player_tagCategoryCombinationBox_Items" xml:space="preserve">
+    <value>OR: Music must have at least one tag in ANY category</value>
+  </data>
+  <data name="Player_tagCategoryCombinationBox_Items1" xml:space="preserve">
+    <value>Category-AND: Music must have at least one tag in ALL categories</value>
+  </data>
+  <data name="Player_tagCategoryCombinationBox_Items2" xml:space="preserve">
+    <value>AND: Music must have all tags in all categories</value>
+  </data>
+  <data name="Player_webAddressLabel" xml:space="preserve">
+    <value>http://192.168.2.113:11113/</value>
+  </data>
+  <data name="StreamingPage_encodingBox_Items" xml:space="preserve">
+    <value>Ogg</value>
+  </data>
+  <data name="StreamingPage_encodingBox_Items1" xml:space="preserve">
+    <value>MP3 (Lame)</value>
+  </data>
+  <data name="StreamingPage_encodingBox_Items2" xml:space="preserve">
+    <value>Opus</value>
+  </data>
+  <data name="StreamingPage_label1" xml:space="preserve">
+    <value>Server address:</value>
+  </data>
+  <data name="StreamingPage_label2" xml:space="preserve">
+    <value>Server port:</value>
+  </data>
+  <data name="StreamingPage_label3" xml:space="preserve">
+    <value>Password:</value>
+  </data>
+  <data name="StreamingPage_label4" xml:space="preserve">
+    <value>Encoding:</value>
+  </data>
+  <data name="StreamingPage_label5" xml:space="preserve">
+    <value>Settings must match those in icecast.xml!</value>
+  </data>
+  <data name="StreamingPage_label6" xml:space="preserve">
+    <value>Bitrate:</value>
+  </data>
+  <data name="StreamingPage_label7" xml:space="preserve">
+    <value>Stream Name:</value>
+  </data>
+  <data name="StreamingPage_label8" xml:space="preserve">
+    <value>Username:</value>
+  </data>
+  <data name="StreamingPage_label9" xml:space="preserve">
+    <value>Output device:</value>
+  </data>
+  <data name="StreamingPage_streamingBox" xml:space="preserve">
+    <value>Stream through Icecast</value>
+  </data>
+</root>

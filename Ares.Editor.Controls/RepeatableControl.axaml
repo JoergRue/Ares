@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Editor.Controls"
+             x:Class="Ares.Editor.ElementEditors.RepeatableControl">
+  <HeaderedContentControl Header="{x:Static p:UIStrings.RepeatableControl_groupBox1}" Theme="{StaticResource GroupBox}">
+    <StackPanel Spacing="6">
+      <WrapPanel ItemSpacing="12" LineSpacing="6">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <RadioButton x:Name="noLoopButton" GroupName="RepeatMode" Content="{x:Static p:UIStrings.RepeatableControl_noLoopButton}" />
+          <NumericUpDown x:Name="repeatCountUpDown" Minimum="1" Maximum="9999" Value="1" FormatString="0" MinWidth="110" />
+          <TextBlock Text="{x:Static p:UIStrings.RepeatableControl_label4}" VerticalAlignment="Center" />
+        </StackPanel>
+        <RadioButton x:Name="loopButton" GroupName="RepeatMode" Content="{x:Static p:UIStrings.RepeatableControl_loopButton}" />
+      </WrapPanel>
+      <TextBlock Text="{x:Static p:UIStrings.RepeatableControl_label1}" />
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+        <TextBlock Text="{x:Static p:UIStrings.RepeatableControl_fixedLabel}" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="fixedDelayUpDown" Grid.Column="1" Minimum="0" Maximum="100000000" Increment="10" FormatString="0" MinWidth="110" />
+        <ComboBox x:Name="fixedUnitBox" Grid.Column="2" MinWidth="70"><ComboBoxItem>ms</ComboBoxItem><ComboBoxItem>s</ComboBoxItem><ComboBoxItem>min</ComboBoxItem></ComboBox>
+        <TextBlock Grid.Row="1" Text="{x:Static p:UIStrings.RepeatableControl_label3}" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="maxDelayUpDown" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100000000" Increment="10" FormatString="0" MinWidth="110" />
+        <ComboBox x:Name="randomUnitBox" Grid.Row="1" Grid.Column="2" MinWidth="70"><ComboBoxItem>ms</ComboBoxItem><ComboBoxItem>s</ComboBoxItem><ComboBoxItem>min</ComboBoxItem></ComboBox>
+        <TextBlock Grid.Row="1" Grid.Column="3" Text="{x:Static p:UIStrings.RepeatableControl_lastLabel}" VerticalAlignment="Center" />
+      </Grid>
+    </StackPanel>
+  </HeaderedContentControl>
+</UserControl>

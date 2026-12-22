@@ -1,0 +1,47 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:mi="using:Material.Icons.Avalonia"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor.Controls"
+                x:Class="Ares.Editor.Controls.SpeakersDialog"
+                Title="{x:Static p:UIStrings.SpeakersDialog_Title}"
+                SizeToContent="WidthAndHeight" CanResize="False">
+  <StackPanel Margin="12" Spacing="10" MinWidth="320">
+    <HeaderedContentControl Header="{x:Static p:UIStrings.SpeakersDialog_groupBox1}" Theme="{StaticResource GroupBox}">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+        <RadioButton x:Name="defaultButton" GroupName="Speakers" Content="{x:Static p:UIStrings.SpeakersDialog_defaultButton}" />
+        <RadioButton x:Name="oneSpeakerButton" Grid.Row="1" GroupName="Speakers" Content="{x:Static p:UIStrings.SpeakersDialog_oneSpeakerButton}" />
+        <ComboBox x:Name="oneSpeakerBox" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch">
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_oneSpeakerBox_Items}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_oneSpeakerBox_Items1}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_oneSpeakerBox_Items2}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_oneSpeakerBox_Items3}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_oneSpeakerBox_Items4}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_oneSpeakerBox_Items5}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_oneSpeakerBox_Items6}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_oneSpeakerBox_Items7}" />
+        </ComboBox>
+        <RadioButton x:Name="twoSpeakersButton" Grid.Row="2" GroupName="Speakers" Content="{x:Static p:UIStrings.SpeakersDialog_twoSpeakersButton}" />
+        <ComboBox x:Name="twoSpeakersBox" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch">
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_twoSpeakersBox_Items}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_twoSpeakersBox_Items1}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_twoSpeakersBox_Items2}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.SpeakersDialog_twoSpeakersBox_Items3}" />
+        </ComboBox>
+        <RadioButton x:Name="allSpeakersButton" Grid.Row="3" GroupName="Speakers" Content="{x:Static p:UIStrings.SpeakersDialog_allSpeakersButton}" />
+        <RadioButton x:Name="randomButton" Grid.Row="4" GroupName="Speakers" Content="{x:Static p:UIStrings.SpeakersDialog_randomButton}" />
+        <TextBlock Grid.Row="5" Grid.ColumnSpan="2" Text="{x:Static p:UIStrings.SpeakersDialog_label1}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
+      </Grid>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="{x:Static p:UIStrings.SpeakersDialog_groupBox2}" Theme="{StaticResource GroupBox}">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="playButton"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+        <Button x:Name="stopButton" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+      </StackPanel>
+    </HeaderedContentControl>
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button x:Name="okButton" Content="{x:Static p:UIStrings.SpeakersDialog_okButton}" IsDefault="True" MinWidth="80" HorizontalContentAlignment="Center" />
+      <Button x:Name="cancelButton" Content="{x:Static p:UIStrings.SpeakersDialog_cancelButton}" IsCancel="True" MinWidth="80" HorizontalContentAlignment="Center" />
+    </StackPanel>
+  </StackPanel>
+</c:DialogWindow>

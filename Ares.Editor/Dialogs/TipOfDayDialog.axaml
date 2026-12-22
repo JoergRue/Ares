@@ -1,0 +1,34 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:mi="using:Material.Icons.Avalonia"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor"
+                xmlns:html="using:TheArtOfDev.HtmlRenderer.Avalonia"
+                x:Class="Ares.Editor.Dialogs.TipOfDayDialog"
+                Title="{x:Static p:UIStrings.TipOfDayDialog_Title}"
+                Width="540" Height="300" MinWidth="460" MinHeight="240">
+  <DockPanel Margin="12">
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static p:UIStrings.TipOfDayDialog_label1}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+    <Button x:Name="okButton" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Content="{x:Static p:UIStrings.TipOfDayDialog_okButton}" IsDefault="True" IsCancel="True" MinWidth="90" Margin="0,8,0,0" />
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button x:Name="prevButton" MinWidth="90">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <mi:MaterialIcon Kind="ChevronLeft" />
+            <TextBlock Text="{x:Static p:UIStrings.TipOfDayDialog_prevButton}" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="nextButton" MinWidth="90">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Text="{x:Static p:UIStrings.TipOfDayDialog_nextButton}" />
+            <mi:MaterialIcon Kind="ChevronRight" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+      <CheckBox x:Name="dontShowAgainBox" Content="{x:Static p:UIStrings.TipOfDayDialog_dontShowAgainBox}" />
+    </DockPanel>
+    <Border BorderThickness="1" BorderBrush="{DynamicResource SemiColorBorder}">
+      <html:HtmlPanel x:Name="tipPanel" Background="White" />
+    </Border>
+  </DockPanel>
+</c:DialogWindow>

@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Drawing;
 using Ares.ModelInfo;
 using Ares.Data;
 using System.Net;
@@ -19,7 +18,18 @@ namespace Ares.AudioSource.Freesound
 
         #region IAudioSource interface implementation
 
-        public Bitmap Icon { get { return ImageResources.FreesoundAudioSourceIcon.ToBitmap(); } }
+        public byte[] Icon
+        {
+            get
+            {
+                using (var stream = GetType().Assembly.GetManifestResourceStream("Ares.AudioSource.Freesound.Resources.freesound-icon.png"))
+                using (var memory = new System.IO.MemoryStream())
+                {
+                    stream.CopyTo(memory);
+                    return memory.ToArray();
+                }
+            }
+        }
         public string Id { get { return AUDIO_SOURCE_ID; } }
         public string Name { get { return StringResources.FreesoundAudioSourceName; } }
 

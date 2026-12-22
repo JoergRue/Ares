@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Player"
+             x:Class="Ares.Player.MusicPage">
+  <StackPanel Spacing="8" Margin="8">
+    <CheckBox x:Name="allChannelsCheckBox" Content="{x:Static p:UIStrings.MusicPage_allChannelsCheckBox}" />
+    <TextBlock Text="{x:Static p:UIStrings.MusicPage_label1}" Margin="0,12,0,0" />
+    <StackPanel Spacing="4" Margin="24,0,0,0">
+      <RadioButton x:Name="noFadeButton" GroupName="MusicFade" Content="{x:Static p:UIStrings.MusicPage_noFadeButton}" IsCheckedChanged="FadeButton_IsCheckedChanged" />
+      <RadioButton x:Name="fadeButton" GroupName="MusicFade" Content="{x:Static p:UIStrings.MusicPage_fadeButton}" IsCheckedChanged="FadeButton_IsCheckedChanged" />
+      <RadioButton x:Name="crossFadeButton" GroupName="MusicFade" Content="{x:Static p:UIStrings.MusicPage_crossFadeButton}" IsCheckedChanged="FadeButton_IsCheckedChanged" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Static p:UIStrings.MusicPage_label3}" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="crossFadingUpDown" Minimum="0" Maximum="30000" Increment="100" FormatString="0" Width="140" />
+        <TextBlock Text="{x:Static p:UIStrings.MusicPage_label2}" VerticalAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

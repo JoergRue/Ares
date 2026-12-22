@@ -1,0 +1,12 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor"
+                x:Class="Ares.Editor.Dialogs.KeyDialog"
+                Title="{x:Static p:UIStrings.KeyDialog_Title}"
+                SizeToContent="WidthAndHeight" CanResize="False" Focusable="True">
+  <StackPanel Margin="20,14" Spacing="6" MinWidth="220">
+    <TextBlock Text="{x:Static p:UIStrings.KeyDialog_label1}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+    <TextBlock Text="{x:Static p:UIStrings.KeyDialog_label2}" HorizontalAlignment="Center" />
+  </StackPanel>
+</c:DialogWindow>

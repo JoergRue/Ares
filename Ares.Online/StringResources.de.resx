@@ -144,6 +144,10 @@
     <value>Konnte Hilfeseite nicht öffnen. Grund:
 {0}</value>
   </data>
+  <data name="NewsError" xml:space="preserve">
+    <value>Konnte die Neuigkeiten nicht laden. Grund:
+{0}</value>
+  </data>
   <data name="OpenHomepageError" xml:space="preserve">
     <value>Konnte Webseite nicht öffnen. Grund:
 {0}</value>

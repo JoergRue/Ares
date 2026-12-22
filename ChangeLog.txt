@@ -8,9 +8,39 @@ Next version (in development)
   programs are no longer needed. The connection is re-established automatically
 - Player/Linux: Bugfix: the command line player no longer crashes when started
   without a console (e.g. as a service)
-- Editor/Player: The reverb effect uses a new algorithm and may sound different
+- Editor/Player: The reverb effect uses a new algorithm and may sound different.
+  Its delay is now the length of the reverb
 - Editor: Updated Chromaprint (1.6.2) for identifying music files; it no longer
   needs FFmpeg libraries
+- General: New user interface for Editor and Player (Avalonia). Both now also
+  run on Linux. The look has changed; window layouts saved by older versions
+  of the Editor are not restored
+- Player: New library for global keys. On Linux with Wayland it needs access
+  to the input devices; otherwise the Player only reacts to keys while its
+  window is active
+- Player/Linux: Bugfix: on many systems the Player announced a wrong IP
+  address (127.0.1.1) to controllers
+- Editor/Player/Linux: Bugfix: the settings could not be saved if the folder
+  ~/.config did not exist yet
+- Editor: Bugfix: changed delays in sequential containers and changed chances
+  in random choice containers were not saved
+- Editor: Bugfix: the "for all files" button of the tempo effect used the
+  pitch setting
+- Editor: Bugfix: file lengths were shown with double colons
+- Editor/Linux: Music and Sound Explorer show files with upper-case extensions
+  (e.g. .MP3)
+- Editor: Bugfix: after renaming a mode element, the project tree no longer
+  showed its key
+- Editor: Bugfix: the online audio sources (Freesound) were missing when the
+  Editor was started from another folder
+- Editor: An error message is shown if the news cannot be loaded
+- Editor: While dragging, the Project Explorer and the Music/Sound Explorer
+  highlight the element or folder the drop goes to
+- Editor/Player: New look (Semi theme). The settings offer light and dark
+  colours or following the system
+- Editor/Player: New vector icons, readable in light and dark colours
+- Editor: Larger window by default (maximized on small screens), with more
+  room for the explorers on the right
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

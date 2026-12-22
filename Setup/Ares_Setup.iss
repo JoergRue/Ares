@@ -50,8 +50,6 @@ Source: "..\build\Ares\Player_Editor\Ares.CmdLinePlayer.exe.config"; DestDir: "{
 Source: "..\build\Ares\Player_Editor\Ares.Player.exe"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Player
 Source: "..\build\Ares\Player_Editor\Ares.Player.exe.config"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Player
 Source: "..\build\Ares\Player_Editor\Ares.WinSecurity.exe"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Player
-Source: "..\build\Ares\Player_Editor\MouseKeyboardActivityMonitor.dll"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Player
-Source: "..\build\Ares\Player_Editor\MouseKeyboardHooksLicence.txt"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Player
 Source: "..\build\Ares\Player_Editor\de\Ares.CmdLinePlayer.resources.dll"; DestDir: "{app}\Player_Editor\de\"; Flags: ignoreversion; Components: Player
 Source: "..\build\Ares\Player_Editor\de\Ares.Player.resources.dll"; DestDir: "{app}\Player_Editor\de\"; Flags: ignoreversion; Components: Player
 Source: "..\build\Ares\Player_Editor\oggenc2.exe"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Player
@@ -86,8 +84,6 @@ Source: "..\build\Ares\Player_Editor\RestSharp.dll"; DestDir: "{app}\Player_Edit
 Source: "..\build\Ares\Player_Editor\RestSharpLicence.txt"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Editor
 Source: "..\build\Ares\Player_Editor\TipsOfTheDay.xml"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Editor
 Source: "..\build\Ares\Player_Editor\TipsOfTheDay_de.xml"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Editor
-Source: "..\build\Ares\Player_Editor\WeifenLuo.WinFormsUI.Docking.dll"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Editor
-Source: "..\build\Ares\Player_Editor\WeifenLuo.WinFormsUI.License.txt"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Editor
 Source: "..\build\Ares\Player_Editor\de\Ares.CommonGUI.resources.dll"; DestDir: "{app}\Player_Editor\de\"; Flags: ignoreversion; Components: Player Editor
 Source: "..\build\Ares\Player_Editor\de\Ares.Data.resources.dll"; DestDir: "{app}\Player_Editor\de\"; Flags: ignoreversion; Components: Player Editor
 Source: "..\build\Ares\Player_Editor\de\Ares.ModelInfo.resources.dll"; DestDir: "{app}\Player_Editor\de\"; Flags: ignoreversion; Components: Player Editor

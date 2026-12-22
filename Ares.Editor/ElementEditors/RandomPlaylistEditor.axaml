@@ -1,0 +1,24 @@
+<e:ContainerEditorBase xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:p="using:Ares.Editor"
+             xmlns:e="using:Ares.Editor.ElementEditors"
+             xmlns:ctl="using:Ares.Editor.Controls"
+             xmlns:ec="using:Ares.Editor.ElementEditorControls"
+             x:Class="Ares.Editor.ElementEditors.RandomPlaylistOrBGSoundChoiceEditor">
+  <DockPanel Margin="10">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,8">
+      <e:DelayableControl x:Name="delayableControl" VerticalAlignment="Top" />
+      <HeaderedContentControl Grid.Column="1" Header="{x:Static p:UIStrings.RandomPlaylistEditor_groupBox1}" Theme="{StaticResource GroupBox}" VerticalAlignment="Top">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button x:Name="playButton"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+          <Button x:Name="stopButton" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+        </StackPanel>
+      </HeaderedContentControl>
+      <e:RepeatableControl x:Name="repeatableControl" Grid.Row="1" VerticalAlignment="Top" />
+      <ctl:VolumeControl x:Name="volumeControl" Grid.Row="1" Grid.Column="1" VerticalAlignment="Top" />
+    </Grid>
+    <TextBlock x:Name="label1" DockPanel.Dock="Bottom" Text="{x:Static p:UIStrings.RandomPlaylistEditor_label1}" FontSize="20" TextWrapping="Wrap" TextAlignment="Center" Foreground="Gray" Margin="0,8,0,0" DragDrop.AllowDrop="True" />
+    <ec:ChoiceContainerControl x:Name="choiceContainerControl" />
+  </DockPanel>
+</e:ContainerEditorBase>
