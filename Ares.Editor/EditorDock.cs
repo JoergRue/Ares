@@ -42,6 +42,8 @@ namespace Ares.Editor
         private readonly ToolDock m_Left;
         private readonly ToolDock m_Right;
         private readonly ToolDock m_Bottom;
+        private readonly ProportionalDock m_Main;
+        private readonly ProportionalDock m_Center;
         private readonly Dictionary<IDockable, DockContent> m_Contents = new Dictionary<IDockable, DockContent>();
 
         public EditorDock(DockControl control, String emptyDocumentsText)
@@ -55,14 +57,14 @@ namespace Ares.Editor
             m_Right.VisibleDockables = m_Factory.CreateList<IDockable>();
             m_Bottom.VisibleDockables = m_Factory.CreateList<IDockable>();
             m_Documents.VisibleDockables = m_Factory.CreateList<IDockable>();
-            var center = new ProportionalDock
+            var center = m_Center = new ProportionalDock
             {
                 Id = "Center",
                 Orientation = Orientation.Vertical,
                 IsCollapsable = false,
                 VisibleDockables = m_Factory.CreateList<IDockable>(m_Documents, new ProportionalDockSplitter(), m_Bottom)
             };
-            var main = new ProportionalDock
+            var main = m_Main = new ProportionalDock
             {
                 Id = "Main",
                 Orientation = Orientation.Horizontal,
@@ -106,23 +108,10 @@ namespace Ares.Editor
                 content.Dockable = dockable;
                 content.DockPanel = this;
                 m_Contents[dockable] = content;
-                IDock target = content.ShowHint switch
-                {
-                    DockState.DockLeft => m_Left,
-                    DockState.DockRight => m_Right,
-                    DockState.DockBottom => m_Bottom,
-                    _ => m_Documents
-                };
                 SavedWindow saved = null;
-                if (target != m_Documents && m_SavedWindows.TryGetValue(content.PersistString, out saved))
-                {
-                    target = GetToolDock(saved.Dock) ?? target;
-                }
-                if (target != m_Documents && target.Owner == null)
-                {
-                    // The tool area was removed from the layout (the user moved all its windows away)
-                    target = m_Documents;
-                }
+                if (content.ShowHint != DockState.Document)
+                    m_SavedWindows.TryGetValue(content.PersistString, out saved);
+                IDock target = GetTargetDock(content, saved);
                 if (saved != null && target.VisibleDockables != null)
                 {
                     // keep the saved order of the tabs, whatever order the windows are created in
@@ -137,9 +126,106 @@ namespace Ares.Editor
             }
             else if (IsHidden(content))
             {
-                m_Factory.RestoreDockable(content.Dockable.Id);
+                Reattach(content);
             }
             Activate(content);
+        }
+
+        /// <summary>The dock a window goes to: its saved place, else the place its ShowHint says.</summary>
+        private IDock GetTargetDock(DockContent content, SavedWindow saved)
+        {
+            ToolDock toolDock = content.ShowHint switch
+            {
+                DockState.DockLeft => m_Left,
+                DockState.DockRight => m_Right,
+                DockState.DockBottom => m_Bottom,
+                _ => null
+            };
+            if (toolDock == null)
+                return m_Documents;
+            if (saved != null)
+                toolDock = GetToolDock(saved.Dock) ?? toolDock;
+            return AttachToolDock(toolDock) ? toolDock : m_Documents;
+        }
+
+        /// <summary>
+        /// Puts a tool area back into the layout if it was removed (when the user moved all its windows away).
+        /// </summary>
+        private bool AttachToolDock(ToolDock toolDock)
+        {
+            if (IsInLayout(toolDock))
+                return true;
+            ProportionalDock parent = toolDock == m_Bottom ? m_Center : m_Main;
+            if (!IsInLayout(parent) || parent.VisibleDockables == null)
+                return false;
+            if (toolDock == m_Left)
+            {
+                m_Factory.InsertDockable(parent, toolDock, 0);
+                m_Factory.InsertDockable(parent, new ProportionalDockSplitter(), 1);
+            }
+            else
+            {
+                m_Factory.AddDockable(parent, new ProportionalDockSplitter());
+                m_Factory.AddDockable(parent, toolDock);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Whether the dockable can be seen: in the main window's layout (also pinned) or in an open floating window.
+        /// </summary>
+        private bool IsInLayout(IDockable dockable)
+        {
+            if (m_Factory.IsDockablePinned(dockable, m_Root))
+                return true;
+            IDockable current = dockable;
+            while (current.Owner is IDock owner)
+            {
+                if (owner.VisibleDockables == null || !owner.VisibleDockables.Contains(current))
+                    return false;
+                current = owner;
+            }
+            return current == m_Root || (current is IRootDock && m_Root.Windows != null && m_Root.Windows.Any(w => w.Layout == current));
+        }
+
+        /// <summary>
+        /// Brings a window that can't be seen (hidden, or left in a floating window that was closed)
+        /// back to its dock area.
+        /// </summary>
+        private void Reattach(DockContent content)
+        {
+            IDockable dockable = content.Dockable;
+            if (m_Root.HiddenDockables != null && m_Root.HiddenDockables.Contains(dockable))
+            {
+                m_Factory.RestoreDockable(dockable);
+                if (IsInLayout(dockable))
+                    return;
+            }
+            // Hidden in another (floating) layout, or its dock is gone: move it to the main window
+            foreach (IRootDock root in GetRoots(dockable))
+            {
+                root.HiddenDockables?.Remove(dockable);
+            }
+            if (dockable.Owner is IDock owner && owner.VisibleDockables != null && owner.VisibleDockables.Contains(dockable))
+            {
+                m_Factory.RemoveDockable(dockable, false);
+            }
+            dockable.Owner = null;
+            dockable.OriginalOwner = null;
+            m_SavedWindows.TryGetValue(content.PersistString, out SavedWindow saved);
+            m_Factory.AddDockable(GetTargetDock(content, saved), dockable);
+        }
+
+        private IEnumerable<IRootDock> GetRoots(IDockable dockable)
+        {
+            foreach (IDockable start in new[] { dockable.Owner, dockable.OriginalOwner })
+            {
+                IDockable current = start;
+                while (current != null && !(current is IRootDock))
+                    current = current.Owner;
+                if (current is IRootDock root)
+                    yield return root;
+            }
         }
 
         public bool IsHidden(DockContent content)
@@ -147,7 +233,7 @@ namespace Ares.Editor
             IDockable dockable = content.Dockable;
             if (dockable == null || !m_Contents.ContainsKey(dockable))
                 return true;
-            return m_Root.HiddenDockables != null && m_Root.HiddenDockables.Contains(dockable);
+            return !IsInLayout(dockable);
         }
 
         /// <summary>Shows a hidden tool window, hides a visible one.</summary>
@@ -352,7 +438,7 @@ namespace Ares.Editor
             }
             foreach (ToolDock dock in new[] { m_Left, m_Right, m_Bottom })
             {
-                if (dock.Owner != null && (dock.VisibleDockables == null || dock.VisibleDockables.Count == 0))
+                if (IsInLayout(dock) && (dock.VisibleDockables == null || dock.VisibleDockables.Count == 0))
                     m_Factory.CollapseDock(dock);
             }
         }

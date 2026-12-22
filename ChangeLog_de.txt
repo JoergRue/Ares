@@ -11,7 +11,7 @@ Nächste Version (in Entwicklung)
 - Player/Linux: Bugfix: der Kommandozeilen-Player stürzt nicht mehr ab, wenn er
   ohne Konsole gestartet wird (z.B. als Dienst)
 - Editor/Player: Der Hall-Effekt verwendet einen neuen Algorithmus und kann
-  anders klingen
+  anders klingen. Seine Verzögerung ist jetzt die Länge des Nachhalls
 - Editor: Chromaprint (1.6.2) zur Erkennung von Musikdateien aktualisiert; es
   braucht keine FFmpeg-Bibliotheken mehr
 - Allgemein: Neue Benutzeroberfläche für Editor und Player (Avalonia). Beide
@@ -35,6 +35,10 @@ Nächste Version (in Entwicklung)
   geschriebenen Endungen (z.B. .MP3)
 - Editor: Bugfix: nach dem Umbenennen eines Modus-Elements zeigte der
   Projektbaum seine Taste nicht mehr an
+- Editor: Bugfix: die Online-Audioquellen (Freesound) fehlten, wenn der Editor
+  aus einem anderen Ordner gestartet wurde
+- Editor: Wenn die Neuigkeiten nicht geladen werden können, erscheint eine
+  Fehlermeldung
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

@@ -71,6 +71,9 @@ namespace Ares.Player
         {
             return AppBuilder.Configure<App>()
                 .UsePlatformDetect()
+                // The input method (IBus, fcitx) is only needed for Chinese, Japanese, Korean and
+                // Vietnamese; with it enabled, IBus on GNOME / XWayland swallows keys such as umlauts.
+                .With(new X11PlatformOptions { EnableIme = null })
                 .LogToTrace();
         }
 

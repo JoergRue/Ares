@@ -56,16 +56,38 @@ namespace Ares.CommonGUI
                 return Dispatcher.UIThread.Invoke(func);
         }
 
-        /// <summary>Queues the action for the GUI thread (WinForms: BeginInvoke).</summary>
         /// <summary>The window that contains the control, or null.</summary>
         public static Window GetWindow(Avalonia.Visual control)
         {
             return control != null ? TopLevel.GetTopLevel(control) as Window : null;
         }
 
+        /// <summary>Queues the action for the GUI thread (WinForms: BeginInvoke).</summary>
         public static void Post(Action action)
         {
             Dispatcher.UIThread.Post(action);
+        }
+
+        /// <summary>
+        /// Wraps an event handler that the platform calls outside the dispatcher (e.g. drag &amp; drop
+        /// events during a system drag on X11): an exception in it would end the program without
+        /// the error dialog. The exception is thrown again in a dispatcher job instead, where
+        /// Dispatcher.UIThread.UnhandledException handles it.
+        /// </summary>
+        public static EventHandler<T> Guarded<T>(EventHandler<T> handler) where T : EventArgs
+        {
+            return (sender, e) =>
+            {
+                try
+                {
+                    handler(sender, e);
+                }
+                catch (Exception ex)
+                {
+                    var info = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex);
+                    Dispatcher.UIThread.Post(() => info.Throw());
+                }
+            };
         }
 
         /// <summary>Runs the action directly on the GUI thread, else queues it.</summary>

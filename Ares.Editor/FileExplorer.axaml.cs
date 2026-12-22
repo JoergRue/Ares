@@ -110,9 +110,9 @@ namespace Ares.Editor
         private void WireEvents()
         {
             treeView1.AfterSelect += treeView1_AfterSelect;
-            treeView1.AddHandler(DragDrop.DropEvent, treeView1_DragDrop);
-            treeView1.AddHandler(DragDrop.DragEnterEvent, treeView1_DragEnter);
-            treeView1.AddHandler(DragDrop.DragOverEvent, treeView1_DragOver);
+            treeView1.AddHandler(DragDrop.DropEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(treeView1_DragDrop));
+            treeView1.AddHandler(DragDrop.DragEnterEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(treeView1_DragEnter));
+            treeView1.AddHandler(DragDrop.DragOverEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(treeView1_DragOver));
             treeView1.DoubleTapped += treeView1_DoubleClick;
             treeView1.KeyDown += treeView1_KeyDown;
             treeView1.ItemDrag += treeView1_ItemDrag;
@@ -180,6 +180,20 @@ namespace Ares.Editor
 
         private bool m_TreeLocked = false;
 
+        private String m_FilledDirectory;
+
+        private String CurrentDirectory
+        {
+            get { return m_FileType == FileType.Music ? Ares.Settings.Settings.Instance.MusicDirectory : Ares.Settings.Settings.Instance.SoundDirectory; }
+        }
+
+        /// <summary>Fills the tree again if the settings name another directory than the one shown.</summary>
+        public void ReFillTreeIfDirectoryChanged()
+        {
+            if (m_FilledDirectory != CurrentDirectory)
+                ReFillTree();
+        }
+
         public void ReFillTree()
         {
             if (m_TreeLocked)
@@ -195,7 +209,8 @@ namespace Ares.Editor
                 m_Root = new TreeNode(m_FileType == FileType.Music ? StringResources.Music : StringResources.Sounds);
                 m_Root.SelectedImageIndex = m_Root.ImageIndex = 0;
                 m_Root.Tag = new DraggedItem { NodeType = DraggedItemType.Directory, ItemType = m_FileType, RelativePath = String.Empty };
-                String directory = m_FileType == FileType.Music ? Ares.Settings.Settings.Instance.MusicDirectory : Ares.Settings.Settings.Instance.SoundDirectory;
+                String directory = CurrentDirectory;
+                m_FilledDirectory = directory;
                 FillTreeNode(m_Root, directory, directory, m_FileType, states, new ModelInfo.FileSearch());
                 treeView1.Nodes.Add(m_Root);
                 m_Root.Expand();
@@ -1116,7 +1131,7 @@ namespace Ares.Editor
             bool show = showInfoButton.IsChecked == true;
             infoPanel.IsVisible = show;
             infoSplitter.IsVisible = show;
-            splitContainer1.RowDefinitions[2].Height = show ? new Avalonia.Controls.GridLength(100) : new Avalonia.Controls.GridLength(0);
+            splitContainer1.RowDefinitions[2].Height = show ? new Avalonia.Controls.GridLength(180) : new Avalonia.Controls.GridLength(0);
         }
 
         private void tagsToolStripMenuItem_Click(object sender, RoutedEventArgs e)

@@ -12,6 +12,14 @@
               HorizontalContentAlignment="Center" Click="CancelButton_Click" />
     </StackPanel>
     <TabControl x:Name="tabControl">
+      <TabControl.Styles>
+        <!-- the Fluent theme's tab headers are as large as page titles -->
+        <Style Selector="TabItem">
+          <Setter Property="FontSize" Value="15" />
+          <Setter Property="MinHeight" Value="34" />
+          <Setter Property="Padding" Value="10,4" />
+        </Style>
+      </TabControl.Styles>
       <TabItem Header="{x:Static c:UIStrings.SettingsDialog_generalPage}">
         <ScrollViewer>
           <StackPanel Spacing="12" Margin="0,8,0,0">

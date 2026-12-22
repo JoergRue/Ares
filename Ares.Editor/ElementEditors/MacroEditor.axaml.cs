@@ -70,9 +70,9 @@ namespace Ares.Editor.ElementEditors
         private void AttachDragDropEvents(Control control)
         {
             DragDrop.SetAllowDrop(control, true);
-            control.AddHandler(DragDrop.DropEvent, Editor_DragDrop);
-            control.AddHandler(DragDrop.DragEnterEvent, Editor_DragEnter);
-            control.AddHandler(DragDrop.DragOverEvent, Editor_DragOver);
+            control.AddHandler(DragDrop.DropEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(Editor_DragDrop));
+            control.AddHandler(DragDrop.DragEnterEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(Editor_DragEnter));
+            control.AddHandler(DragDrop.DragOverEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(Editor_DragOver));
             control.AddHandler(DragDrop.DragLeaveEvent, Editor_DragLeave);
         }
 

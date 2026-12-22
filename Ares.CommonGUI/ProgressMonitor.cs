@@ -54,7 +54,15 @@ namespace Ares.CommonGUI
 
         private void Start()
         {
-            Ui.InvokeOrPost(() => timer.Start());
+            Ui.InvokeOrPost(() =>
+            {
+                lock (syncObject)
+                {
+                    // the operation may have finished before the posted progress arrives
+                    if (!closed)
+                        timer.Start();
+                }
+            });
         }
 
         private void timer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)

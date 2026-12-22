@@ -162,7 +162,12 @@ namespace Ares.Online
             if (result.Cancelled)
                 return;
             if (result.Error != null)
+            {
+                // only a check the user asked for reports errors
+                if (manual)
+                    await MessageBoxes.Show(parent, String.Format(StringResources.NewsError, result.Error.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
+            }
             if (String.IsNullOrEmpty(result.Text))
                 return;
             bool hasNews = false;

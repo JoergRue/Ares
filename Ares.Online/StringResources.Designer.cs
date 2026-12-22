@@ -146,6 +146,16 @@ namespace Ares.Online {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Could not load the news. Reason:
+        ///{0}.
+        /// </summary>
+        internal static string NewsError {
+            get {
+                return ResourceManager.GetString("NewsError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Searching for news ....
         /// </summary>
         internal static string SearchingNews {

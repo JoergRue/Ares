@@ -122,6 +122,12 @@ namespace Ares.Editor
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Tags.TagsModule.GetTagsDB().FilesInterface.CloseDatabase();
             LoadTagsDB();
+            // The file watcher reports no change when it is set up for the first time
+            // (settings dialog at the first start), so check the explorers directly.
+            foreach (FileExplorer explorer in m_FileExplorers)
+            {
+                explorer?.ReFillTreeIfDirectoryChanged();
+            }
         }
 
         private void LoadTagsDB()

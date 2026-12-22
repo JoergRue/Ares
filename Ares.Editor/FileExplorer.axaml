@@ -24,7 +24,7 @@
       <ToggleButton x:Name="tagFilterButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_tagFilterButton_ToolTipText}"><Image Source="/Assets/tagfilter.png" /></ToggleButton>
       <ToggleButton x:Name="projectFilterButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_projectFilterButton_ToolTipText}"><Image Source="/Assets/project_filter.png" /></ToggleButton>
     </StackPanel>
-    <Grid x:Name="splitContainer1" RowDefinitions="*,Auto,100">
+    <Grid x:Name="splitContainer1" RowDefinitions="*,Auto,180">
       <p:AresTreeView x:Name="treeView1" DragDrop.AllowDrop="True">
         <p:AresTreeView.ContextMenu>
         <ContextMenu x:Name="fileNodeContextMenu">

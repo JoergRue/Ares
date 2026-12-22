@@ -250,11 +250,13 @@ namespace Ares.Player
                 dialog.SetVisiblePage(pageIndex);
                 if (await dialog.ShowModal(this) == DialogResult.OK)
                 {
+                    // Apply these before the first await: the status timer copies the playing
+                    // control's values back into the settings and would undo the change.
+                    m_PlayingControl.SetPlayMusicOnAllSpeakers(settings.PlayMusicOnAllSpeakers);
+                    m_PlayingControl.SetFadingOnPreviousNext(settings.ButtonMusicFadeMode != 0, settings.ButtonMusicFadeMode == 2, settings.ButtonMusicFadeTime);
                     m_PlayingControl.UpdateDirectories();
                     await LoadTagsDB();
                     await SetOutputDevice();
-                    m_PlayingControl.SetPlayMusicOnAllSpeakers(settings.PlayMusicOnAllSpeakers);
-                    m_PlayingControl.SetFadingOnPreviousNext(settings.ButtonMusicFadeMode != 0, settings.ButtonMusicFadeMode == 2, settings.ButtonMusicFadeTime);
                     if (m_Network != null)
                     {
                         RestartNetwork();
@@ -1080,6 +1082,9 @@ namespace Ares.Player
             if (m_Closed)
                 return;
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+            // see ShowSettingsDialog: before the first await
+            m_PlayingControl.SetPlayMusicOnAllSpeakers(settings.PlayMusicOnAllSpeakers);
+            m_PlayingControl.SetFadingOnPreviousNext(settings.ButtonMusicFadeMode != 0, settings.ButtonMusicFadeMode == 2, settings.ButtonMusicFadeTime);
             if (fundamentalChange)
             {
                 m_PlayingControl.KeyReceived((int)Ares.Data.Keys.Escape);

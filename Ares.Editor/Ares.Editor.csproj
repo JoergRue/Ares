@@ -10,6 +10,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Tips of the day, shown at start and through the Help menu -->
+    <None Include="..\TipsOfTheDay.xml;..\TipsOfTheDay_de.xml" CopyToOutputDirectory="PreserveNewest" LinkBase="." />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Ares.AudioSource\Ares.AudioSource.csproj" />
     <ProjectReference Include="..\Ares.CommonGUI\Ares.CommonGUI.csproj" />
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />

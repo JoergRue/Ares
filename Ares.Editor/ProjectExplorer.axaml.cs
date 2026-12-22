@@ -90,9 +90,9 @@ namespace Ares.Editor
             projectTree.ItemDrag += projectTree_ItemDrag;
             projectTree.DoubleTapped += projectTree_DoubleClick;
             projectTree.KeyDown += projectTree_KeyDown;
-            projectTree.AddHandler(DragDrop.DragEnterEvent, projectTree_DragEnter);
-            projectTree.AddHandler(DragDrop.DragOverEvent, projectTree_DragOver);
-            projectTree.AddHandler(DragDrop.DropEvent, projectTree_DragDrop);
+            projectTree.AddHandler(DragDrop.DragEnterEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(projectTree_DragEnter));
+            projectTree.AddHandler(DragDrop.DragOverEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(projectTree_DragOver));
+            projectTree.AddHandler(DragDrop.DropEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(projectTree_DragDrop));
             projectTree.AddHandler(PointerPressedEvent, projectTree_MouseDown, RoutingStrategies.Tunnel, true);
             playButton.Click += playButton_Click;
             stopButton.Click += stopButton_Click;
@@ -2021,7 +2021,7 @@ namespace Ares.Editor
             {
                 TreeNode modeNode;
                 IMode mode = element as IMode;
-                Actions.Actions.Instance.AddNew(new AddModeAction(SelectedNode, mode, out modeNode), m_Project);
+                Actions.Actions.Instance.AddNew(new AddModeAction(parent, mode, out modeNode), m_Project);
                 modeNode.ContextMenu = modeContextMenu;
                 modeNode.ImageIndex = modeNode.SelectedImageIndex = 8;
                 foreach (IModeElement modeElement in mode.GetElements())
