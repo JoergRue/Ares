@@ -9,6 +9,8 @@ Next version (in development)
 - Player/Linux: Bugfix: the command line player no longer crashes when started
   without a console (e.g. as a service)
 - Editor/Player: The reverb effect uses a new algorithm and may sound different
+- Editor: Updated Chromaprint (1.6.2) for identifying music files; it no longer
+  needs FFmpeg libraries
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

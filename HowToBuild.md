@@ -30,7 +30,7 @@ Optional files that are not in the repository:
 - `Ares.AudioSource.Freesound/ApiKey.cs` with your Freesound API key (copy `ApiKey.example.cs`); without it, the template is compiled.
 - `Ares.AudioSource.Test/Resources/music.mp3` and `sound.mp3`, embedded into the test audio source plugin if present.
 
-The tag fingerprinting in the Editor needs the [Chromaprint](https://acoustid.org/chromaprint) library: `chromaprint.dll` (only a 32-bit version is in `Libraries`) or `libchromaprint.so.1` on Linux (package `libchromaprint1`).
+The tag fingerprinting in the Editor needs the [Chromaprint](https://acoustid.org/chromaprint) library: on Windows `Libraries/native/win-x64/chromaprint.dll` (copied automatically; rebuild it with `Libraries/native/build_chromaprint.sh`), on Linux the system's `libchromaprint.so.1` (package `libchromaprint1`).
 
 ### Setup for Windows
 
