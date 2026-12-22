@@ -136,25 +136,36 @@ namespace Ares.Editor
         /// <summary>The dock a window goes to: its saved place, else the place its ShowHint says.</summary>
         private IDock GetTargetDock(DockContent content, SavedWindow saved)
         {
-            ToolDock toolDock = content.ShowHint switch
+            IToolDock toolDock = GetDefaultToolDock(content);
+            if (toolDock == null)
+                return m_Documents;
+            if (saved != null)
+            {
+                // a document area (also one the user split off) or a tool area of the restored layout
+                IDock documentDock = GetDocumentDock(saved.Dock);
+                if (documentDock != null)
+                    return documentDock;
+                toolDock = GetToolDock(saved.Dock) ?? toolDock;
+            }
+            return AttachToolDock(toolDock) ? toolDock : m_Documents;
+        }
+
+        private ToolDock GetDefaultToolDock(DockContent content)
+        {
+            return content.ShowHint switch
             {
                 DockState.DockLeft => m_Left,
                 DockState.DockRight => m_Right,
                 DockState.DockBottom => m_Bottom,
                 _ => null
             };
-            if (toolDock == null)
-                return m_Documents;
-            if (saved != null)
-                toolDock = GetToolDock(saved.Dock) ?? toolDock;
-            return AttachToolDock(toolDock) ? toolDock : m_Documents;
         }
 
         /// <summary>
         /// Puts a tool area back into the main window's layout if it was removed (when the user moved
         /// all its windows away) or floats in its own window.
         /// </summary>
-        private bool AttachToolDock(ToolDock toolDock)
+        private bool AttachToolDock(IToolDock toolDock)
         {
             if (IsInLayout(toolDock))
             {
@@ -164,6 +175,8 @@ namespace Ares.Editor
                 m_Factory.RemoveDockable(toolDock, false);
                 toolDock.Owner = null;
             }
+            if (toolDock != m_Left && toolDock != m_Right && toolDock != m_Bottom)
+                return false;
             ProportionalDock parent = toolDock == m_Bottom ? m_Center : m_Main;
             if (!IsInLayout(parent) || parent.VisibleDockables == null)
                 return false;
@@ -344,15 +357,94 @@ namespace Ares.Editor
         private readonly Dictionary<String, SavedWindow> m_SavedWindows = new Dictionary<String, SavedWindow>();
         private readonly Dictionary<String, String> m_SavedActiveWindows = new Dictionary<String, String>();
 
-        private ToolDock GetToolDock(String id)
+        private const String DocumentsId = "Documents";
+        private const String MainId = "Main";
+        private const String CenterId = "Center";
+
+        /// <summary>
+        /// A tool area by its id: one of the three standard areas, or one the user created
+        /// by splitting (only while it is in the main window's layout).
+        /// </summary>
+        private IToolDock GetToolDock(String id)
         {
-            return id switch
+            switch (id)
             {
-                "Left" => m_Left,
-                "Right" => m_Right,
-                "Bottom" => m_Bottom,
-                _ => null
-            };
+                case "Left": return m_Left;
+                case "Right": return m_Right;
+                case "Bottom": return m_Bottom;
+            }
+            if (String.IsNullOrEmpty(id))
+                return null;
+            return FindInLayout(m_Main, d => d is IToolDock && d.Id == id) as IToolDock;
+        }
+
+        /// <summary>A document area by its id (the standard one, or one the user split off), if it is in the layout.</summary>
+        private IDock GetDocumentDock(String id)
+        {
+            if (id == DocumentsId)
+                return m_Documents;
+            if (String.IsNullOrEmpty(id))
+                return null;
+            return FindInLayout(m_Main, d => d is IDocumentDock && d.Id == id) as IDock;
+        }
+
+        private static IDockable FindInLayout(IDockable dockable, Func<IDockable, bool> match)
+        {
+            if (match(dockable))
+                return dockable;
+            if (dockable is IDock dock && dock.VisibleDockables != null)
+            {
+                foreach (IDockable child in dock.VisibleDockables)
+                {
+                    IDockable found = FindInLayout(child, match);
+                    if (found != null)
+                        return found;
+                }
+            }
+            return null;
+        }
+
+        private static IEnumerable<IDock> AllDocks(IDockable dockable)
+        {
+            if (dockable is IDock dock)
+            {
+                yield return dock;
+                if (dock.VisibleDockables != null)
+                {
+                    foreach (IDockable child in dock.VisibleDockables.ToList())
+                    {
+                        foreach (IDock inner in AllDocks(child))
+                            yield return inner;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gives the areas that Dock created when the user split an area (they have no or
+        /// duplicate ids) unique ids, so that the windows' places can refer to them.
+        /// </summary>
+        private void EnsureUniqueDockIds()
+        {
+            HashSet<String> used = new HashSet<String> { "Left", "Right", "Bottom", DocumentsId, MainId, CenterId };
+            int counter = 0;
+            foreach (IDock dock in AllDocks(m_Main))
+            {
+                if (dock == m_Left || dock == m_Right || dock == m_Bottom || dock == m_Documents || dock == m_Main || dock == m_Center)
+                    continue;
+                if (!(dock is IToolDock) && !(dock is IDocumentDock))
+                    continue;
+                if (String.IsNullOrEmpty(dock.Id) || used.Contains(dock.Id))
+                {
+                    String prefix = dock is IToolDock ? "Tools_" : "Documents_";
+                    do
+                    {
+                        ++counter;
+                    } while (used.Contains(prefix + counter));
+                    dock.Id = prefix + counter;
+                }
+                used.Add(dock.Id);
+            }
         }
 
         private String GetDockId(IDockable dockable)
@@ -365,38 +457,106 @@ namespace Ares.Editor
                 || (m_Root.TopPinnedDockables != null && m_Root.TopPinnedDockables.Contains(dockable)))
                 return "Bottom";
             IDock owner = (dockable.OriginalOwner ?? dockable.Owner) as IDock;
+            if (owner == null)
+                return null;
             if (owner == m_Left || owner == m_Right || owner == m_Bottom)
                 return owner.Id;
+            if (owner == m_Documents)
+                return DocumentsId;
+            if ((owner is IToolDock || owner is IDocumentDock) && FindInLayout(m_Main, d => d == owner) != null)
+            {
+                // an area the user created by splitting, or a document area
+                return owner.Id;
+            }
             if (owner is IToolDock toolDock)
             {
-                // a tool area the user created by splitting, or a floating window
+                // a floating window: back to the side it came from
                 return toolDock.Alignment switch
                 {
                     Alignment.Left => "Left",
                     Alignment.Right => "Right",
-                    _ => "Bottom"
+                    Alignment.Bottom => "Bottom",
+                    Alignment.Top => "Bottom",
+                    _ => null
                 };
             }
             return null;
         }
 
+        private static String ToInvariant(double value)
+        {
+            return value.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private static double? ParseProportion(XElement element)
+        {
+            String text = (String)element.Attribute("Proportion");
+            if (text == "NaN")
+                return Double.NaN;
+            if (Double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value)
+                && value > 0.02 && value < 0.98)
+            {
+                return value;
+            }
+            return null;
+        }
+
         /// <summary>
-        /// Returns the layout of the tool windows (where they are docked, hidden or pinned,
-        /// the size of the tool areas and the active tabs) as an XML fragment.
+        /// Writes the main window's dock tree: splits (orientation, sizes), tool areas
+        /// (id, side, active window) and document areas. Windows refer to their area by id.
+        /// </summary>
+        private XElement SaveNode(IDockable dockable)
+        {
+            XElement element;
+            if (dockable is IToolDock toolDock)
+            {
+                element = new XElement("Tools", new XAttribute("Id", toolDock.Id), new XAttribute("Alignment", toolDock.Alignment.ToString()));
+                if (toolDock.ActiveDockable != null && m_Contents.TryGetValue(toolDock.ActiveDockable, out DockContent active))
+                {
+                    element.Add(new XAttribute("Active", active.PersistString));
+                }
+            }
+            else if (dockable is IDocumentDock)
+            {
+                element = new XElement("Documents", new XAttribute("Id", dockable == m_Documents ? DocumentsId : dockable.Id));
+            }
+            else if (dockable is IProportionalDock split && split.VisibleDockables != null)
+            {
+                String id = dockable == m_Main ? MainId : (dockable == m_Center ? CenterId : null);
+                element = new XElement("Split", new XAttribute("Orientation", split.Orientation.ToString()));
+                if (id != null)
+                    element.Add(new XAttribute("Id", id));
+                foreach (IDockable child in split.VisibleDockables)
+                {
+                    XElement childElement = SaveNode(child);
+                    if (childElement != null)
+                        element.Add(childElement);
+                }
+                if (!element.HasElements)
+                    return null;
+            }
+            else
+            {
+                return null;
+            }
+            element.Add(new XAttribute("Proportion", ToInvariant(dockable.Proportion)));
+            return element;
+        }
+
+        /// <summary>
+        /// Returns the layout of the tool windows (the dock tree with splits and sizes, where each
+        /// window is docked, hidden or pinned, the active tabs) as an XML fragment.
         /// Open documents and floating windows are not stored.
         /// </summary>
         public String SaveLayout()
         {
-            XElement root = new XElement("AresDockLayout", new XAttribute("Version", 1));
-            foreach (ToolDock dock in new[] { m_Left, m_Right, m_Bottom })
+            EnsureUniqueDockIds();
+            XElement root = new XElement("AresDockLayout", new XAttribute("Version", 2));
+            if (m_Root.VisibleDockables != null && m_Root.VisibleDockables.Contains(m_Main))
             {
-                XElement dockElement = new XElement("Dock", new XAttribute("Id", dock.Id),
-                    new XAttribute("Proportion", dock.Proportion.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-                if (dock.ActiveDockable != null && m_Contents.TryGetValue(dock.ActiveDockable, out DockContent active))
-                {
-                    dockElement.Add(new XAttribute("Active", active.PersistString));
-                }
-                root.Add(dockElement);
+                XElement tree = SaveNode(m_Main);
+                if (tree != null)
+                    root.Add(new XElement("Layout", tree));
             }
             int order = 0;
             foreach (var entry in m_Contents)
@@ -405,7 +565,12 @@ namespace Ares.Editor
                     continue;
                 String dockId = GetDockId(entry.Key);
                 if (dockId == null)
-                    continue;
+                {
+                    // keep at least whether it is hidden; it goes back to its default place
+                    dockId = GetDefaultToolDock(entry.Value)?.Id;
+                    if (dockId == null)
+                        continue;
+                }
                 IDock owner = entry.Key.Owner as IDock;
                 int index = owner != null && owner.VisibleDockables != null ? owner.VisibleDockables.IndexOf(entry.Key) : -1;
                 root.Add(new XElement("Window",
@@ -417,6 +582,95 @@ namespace Ares.Editor
                 ++order;
             }
             return root.ToString(SaveOptions.DisableFormatting);
+        }
+
+        /// <summary>Checks a saved dock tree before anything of the current layout is changed.</summary>
+        private static bool IsValidTree(XElement main)
+        {
+            if (main == null || main.Name != "Split" || (String)main.Attribute("Id") != MainId)
+                return false;
+            List<XElement> all = main.DescendantsAndSelf().ToList();
+            if (all.Any(e => e.Name != "Split" && e.Name != "Tools" && e.Name != "Documents"))
+                return false;
+            if (all.Count(e => e.Name == "Documents" && (String)e.Attribute("Id") == DocumentsId) != 1)
+                return false;
+            if (all.Count(e => e.Name == "Split" && (String)e.Attribute("Id") == CenterId) > 1)
+                return false;
+            List<String> ids = all.Where(e => e.Name != "Split").Select(e => (String)e.Attribute("Id")).ToList();
+            return ids.All(id => !String.IsNullOrEmpty(id)) && ids.Distinct().Count() == ids.Count;
+        }
+
+        private IDockable BuildNode(XElement element)
+        {
+            String id = (String)element.Attribute("Id");
+            IDockable result;
+            if (element.Name == "Tools")
+            {
+                IToolDock toolDock = id switch
+                {
+                    "Left" => m_Left,
+                    "Right" => m_Right,
+                    "Bottom" => m_Bottom,
+                    _ => null
+                };
+                if (toolDock == null)
+                {
+                    toolDock = new ToolDock
+                    {
+                        Id = id,
+                        Alignment = Enum.TryParse((String)element.Attribute("Alignment"), out Alignment alignment) ? alignment : Alignment.Unset,
+                        VisibleDockables = m_Factory.CreateList<IDockable>()
+                    };
+                }
+                String active = (String)element.Attribute("Active");
+                if (!String.IsNullOrEmpty(active))
+                    m_SavedActiveWindows[id] = active;
+                result = toolDock;
+            }
+            else if (element.Name == "Documents")
+            {
+                result = id == DocumentsId ? m_Documents : new DocumentDock
+                {
+                    Id = id,
+                    CanCreateDocument = false,
+                    EmptyContent = m_Documents.EmptyContent,
+                    VisibleDockables = m_Factory.CreateList<IDockable>()
+                };
+            }
+            else
+            {
+                List<IDockable> children = new List<IDockable>();
+                foreach (XElement childElement in element.Elements())
+                {
+                    IDockable child = BuildNode(childElement);
+                    if (child == null)
+                        continue;
+                    if (children.Count > 0)
+                        children.Add(new ProportionalDockSplitter());
+                    children.Add(child);
+                }
+                if (children.Count == 0)
+                    return null;
+                ProportionalDock split = id == MainId ? m_Main : (id == CenterId ? m_Center : new ProportionalDock());
+                split.Orientation = Enum.TryParse((String)element.Attribute("Orientation"), out Orientation orientation) ? orientation : Orientation.Horizontal;
+                split.VisibleDockables = m_Factory.CreateList<IDockable>(children.ToArray());
+                result = split;
+            }
+            double? proportion = ParseProportion(element);
+            if (proportion.HasValue && result != m_Main)
+                result.Proportion = proportion.Value;
+            return result;
+        }
+
+        /// <summary>Rebuilds the main window's dock tree as saved, with all areas still empty.</summary>
+        private bool RestoreTree(XElement main)
+        {
+            if (!IsValidTree(main))
+                return false;
+            BuildNode(main);
+            m_Root.ActiveDockable = m_Main;
+            m_Factory.InitDockable(m_Main, m_Root);
+            return true;
         }
 
         /// <summary>
@@ -438,25 +692,28 @@ namespace Ares.Editor
             }
             if (root.Name != "AresDockLayout")
                 return false;
-            foreach (XElement dockElement in root.Elements("Dock"))
+            XElement tree = root.Element("Layout")?.Elements().FirstOrDefault();
+            if (tree == null || !RestoreTree(tree))
             {
-                ToolDock dock = GetToolDock((String)dockElement.Attribute("Id"));
-                if (dock == null)
-                    continue;
-                if (Double.TryParse((String)dockElement.Attribute("Proportion"), System.Globalization.NumberStyles.Float,
-                    System.Globalization.CultureInfo.InvariantCulture, out double proportion) && proportion > 0.02 && proportion < 0.9)
+                // version 1: only the sizes and active windows of the three standard areas
+                foreach (XElement dockElement in root.Elements("Dock"))
                 {
-                    dock.Proportion = proportion;
+                    IToolDock dock = GetToolDock((String)dockElement.Attribute("Id"));
+                    if (dock == null)
+                        continue;
+                    double? proportion = ParseProportion(dockElement);
+                    if (proportion.HasValue && !Double.IsNaN(proportion.Value))
+                        dock.Proportion = proportion.Value;
+                    String active = (String)dockElement.Attribute("Active");
+                    if (!String.IsNullOrEmpty(active))
+                        m_SavedActiveWindows[dock.Id] = active;
                 }
-                String active = (String)dockElement.Attribute("Active");
-                if (!String.IsNullOrEmpty(active))
-                    m_SavedActiveWindows[dock.Id] = active;
             }
             foreach (XElement windowElement in root.Elements("Window"))
             {
                 String id = (String)windowElement.Attribute("Id");
                 String dockId = (String)windowElement.Attribute("Dock");
-                if (String.IsNullOrEmpty(id) || GetToolDock(dockId) == null)
+                if (String.IsNullOrEmpty(id) || (GetToolDock(dockId) == null && GetDocumentDock(dockId) == null))
                     continue;
                 m_SavedWindows[id] = new SavedWindow
                 {
@@ -483,13 +740,16 @@ namespace Ares.Editor
             }
             foreach (var entry in m_SavedActiveWindows)
             {
-                ToolDock dock = GetToolDock(entry.Key);
+                IToolDock dock = GetToolDock(entry.Key);
                 IDockable dockable = dock?.VisibleDockables?.FirstOrDefault(d => m_Contents.TryGetValue(d, out DockContent content) && content.PersistString == entry.Value);
                 if (dockable != null)
                     m_Factory.SetActiveDockable(dockable);
             }
-            foreach (ToolDock dock in new[] { m_Left, m_Right, m_Bottom })
+            // areas whose windows were all hidden, pinned or not created
+            foreach (IDock dock in AllDocks(m_Main).ToList())
             {
+                if (dock == m_Documents || !(dock is IToolDock || dock is IDocumentDock))
+                    continue;
                 if (IsInLayout(dock) && (dock.VisibleDockables == null || dock.VisibleDockables.Count == 0))
                     m_Factory.CollapseDock(dock);
             }
