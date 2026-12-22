@@ -13,7 +13,6 @@
 	<property name="monooutput.dir" value="${build.dir}/Ares/Player" />
 	<property name="monooutput64.dir" value="${build.dir}/Ares/Player64" />
 	<property name="libraries.dir" value="Libraries" />
-	<property name="mgoutput.dir" value="${build.dir}/MGPlugin" />
 	
     <target name="clean" description="Delete all previously compiled binaries.">
         <delete>
@@ -27,8 +26,6 @@
     </target>
     
     <property name="solutionFile" value="Ares.sln" />
-	<property name="mgSolutionFile" value="Ares.Controllers.sln" />
-	<property name="mpSolutionFile" value="Ares_MediaPortal.sln" />
 	<property name="monoSolutionFile" value="Ares.MonoPlayer.sln" />
     
     <target name="build" description="Build all targets.">
@@ -51,13 +48,6 @@
         <fail unless="${file::exists(Ares.Editor)}">Output file doesn't exist in ${expected.output}</fail>
 		<fail unless="${file::exists(Ares.CmdLinePlayer)}">Output file doesn't exist in ${expected.output}</fail>
 		
-        <exec program="${framework::get-framework-directory(framework4)}\msbuild.exe"         
-			        commandline="${mgSolutionFile} /t:Build /p:Configuration=${configuration} /v:q" workingdir="." 
-			        />
-					
-        <property name="Ares.MGPlugin" value="bin/Release_MG/Ares.MeisterGeisterPlugin.dll" />
-        <fail unless="${file::exists(Ares.MGPlugin)}">Output file doesn't exist in bin/Release_MG</fail>		
-
 		<exec program="${xbuild}" commandline="build --target:build --configuration:${monoConfiguration} --project:Ares.Data_Mono ${monoSolutionFile}" workingdir="." />
 		<exec program="${xbuild}" commandline="build --target:build --configuration:${monoConfiguration} --project:Ares.Settings_Mono ${monoSolutionFile}" workingdir="." />
 		<exec program="${xbuild}" commandline="build --target:build --configuration:${monoConfiguration} --project:Ares.Tags_Mono ${monoSolutionFile}" workingdir="." />
@@ -178,12 +168,6 @@
 		    <fileset basedir=".">
 			  <include name="*.txt" />
 			  <exclude name="WeifenLuo.WinFormsUI.License.txt" />
-			</fileset>
-	    </copy>		
-	    <copy todir="${mgoutput.dir}">
-		    <fileset basedir="bin/Release_MG">
-			  <include name="Ares.MeisterGeisterPlugin.dll" />
-			  <include name="de/Ares.MeisterGeisterPlugin.resources.dll" />
 			</fileset>
 	    </copy>		
 	</target>

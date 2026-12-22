@@ -10,21 +10,9 @@ set ARES_BASE_PATH=D:\Projekte\Ares\
 
 call %ant% -DProductVersion=%1
 
-cd Ares.Controller\Ares.Controllers\ant
-call %ant% -DProductVersion=%1 clean jar
-cd ..\..\Ares.Controller\ant
-call %ant% -DProductVersion=%1 prepareSetup
-cd ..\..\..
-
 %nant% clean prepareSetup
 
 %innosetup% /Qp /Ssignscript="%ARES_BASE_PATH%\CodeSigning\sign.cmd %signtool% $f" Setup\Ares_Setup.iss
-
-cd build\MGPlugin
-%zip% a ..\output\Ares-%1-MGPlugin.zip Ares.MeisterGeisterPlugin.dll de
-cd ..
-rmdir /S/Q MGPlugin
-cd ..
 
 %git% archive --format zip --output build\output\Ares_%1_Source.zip HEAD 
 

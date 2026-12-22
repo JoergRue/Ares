@@ -20,7 +20,7 @@ Contains the settings for the Editor and Player (what can be changed in the sett
 
 ### Ares.Tags
 
-Contains the code to deal the music tags database, which is a [SQLite](https://www.sqlite.org/) database file located in the music root directory; the schema can be seen in the file Tags.uxf which can be viewed e.g. with [UMLet](http://www.umlet.com/). The module is also used by the online tags database since much of the logic can be shared.
+Contains the code to deal the music tags database, which is a [SQLite](https://www.sqlite.org/) database file located in the music root directory; the schema can be seen in the file Tags.uxf which can be viewed e.g. with [UMLet](http://www.umlet.com/).
 
 ### Ares.CommonGUI
 
@@ -78,21 +78,7 @@ Contains Windows Forms controls to edit the different elements of a Ares project
 
 Contains the Editor executable, including the main GUI, File and Project Explorer windows, editor windows for the project elements and several dialogs. The main GUI uses the [DockPanel Suite](http://dockpanelsuite.com/) for the window management.
 
-## .NET modules (assemblies) for Controllers
-
-### Ares.Controllers
-
-Contains common code for .NET based Controllers. Mainly handles the communication with the Player and the current state of the Controller.
-
-### Ares.MGPlugin
-
-Contains the code for the MeisterGeister plugin, which is mainly a controller GUI inside a Windows Forms UserControl.
-
-### Ares.Plugin
-
-Contains the code for the MediaPortal plugin. This is in effect a simple GUI which acts as a proxy for the Controllers: it starts a command line player in the background, receives commands through one TCP socket and puts them through to another TCP socket.
-
-## Java modules (.jar files) for Controllers
+## Java modules for the Android Controller
 
 These modules are located in the subdirectory Ares.Controller.
 
@@ -100,24 +86,6 @@ These modules are located in the subdirectory Ares.Controller.
 
 Contains common code for the controllers. Mainly this concerns the communication with the Player and the state of the Controller.
 
-### Ares.Controller
-
-Contains the controller GUI, which is based on Swing.
-
 ### Android
 
 Contains the Android Controller app.
-
-## .NET modules (assemblies) for the online tags database
-
-### Ares.GlobalDB.Services
-
-Contains the services for the web server of the online tags database. [ServiceStack](https://github.com/ServiceStack/ServiceStack) is used to implement the web server.
-
-### Ares.GlobalDB.Web
-
-An ASP.NET project to host the web server in IIS.
-
-### Ares.GlobalDB.StandaloneHost
-
-An executable to host the web server locally for tests.

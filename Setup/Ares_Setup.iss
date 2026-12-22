@@ -35,15 +35,14 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; Components: Editor Controller Player
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; Components: Editor Player
 
 [Files]
-Source: "..\build\Ares\Controller\*"; DestDir: "{app}\Controller\"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: Controller
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
-Source: "..\build\Ares\ChangeLog.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Controller Editor Player
-Source: "..\build\Ares\ChangeLog_de.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Controller Editor Player
-Source: "..\build\Ares\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Controller Editor Player
-Source: "..\build\Ares\lizenz-deutsch.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Controller Editor Player
+Source: "..\build\Ares\ChangeLog.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Editor Player
+Source: "..\build\Ares\ChangeLog_de.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Editor Player
+Source: "..\build\Ares\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Editor Player
+Source: "..\build\Ares\lizenz-deutsch.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: Editor Player
 Source: "..\build\Ares\Player_Editor\Views\*"; DestDir: "{app}\Player_Editor\Views\"; Flags: ignoreversion createallsubdirs recursesubdirs; Components: Player
 Source: "..\build\Ares\Player_Editor\Images\*"; DestDir: "{app}\Player_Editor\Images\"; Flags: ignoreversion createallsubdirs recursesubdirs; Components: Player
 Source: "..\build\Ares\Player_Editor\Ares.CmdLinePlayer.exe"; DestDir: "{app}\Player_Editor\"; Flags: ignoreversion; Components: Player
@@ -133,25 +132,19 @@ Name: "{group}\{#MyAppName} Editor"; Filename: "{app}\Player_Editor\{#MyAppName}
 Name: "{commondesktop}\{#MyAppName} Editor"; Filename: "{app}\Player_Editor\{#MyAppName}.Editor.exe"; Components: Editor; Tasks: desktopicon
 Name: "{group}\{#MyAppName} Player"; Filename: "{app}\Player_Editor\{#MyAppName}.Player.exe"; Components: Player
 Name: "{commondesktop}\{#MyAppName} Player"; Filename: "{app}\Player_Editor\{#MyAppName}.Player.exe"; Components: Player; Tasks: desktopicon
-Name: "{group}\{#MyAppName} Controller"; Filename: "{app}\Controller\{#MyAppName}.Controller.exe"; Components: Controller
-Name: "{commondesktop}\{#MyAppName} Controller"; Filename: "{app}\Controller\{#MyAppName}.Controller.exe"; Components: Controller; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Player_Editor\Ares.WinSecurity.exe"; Parameters: "AddPort"; WorkingDir: "{app}\Player_Editor"; Flags: postinstall runascurrentuser; Description: "{cm:openFirewall}"; Components: Player
 Filename: "{app}\Player_Editor\Ares.Editor.exe"; Flags: nowait postinstall skipifsilent skipifdoesntexist; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Components: Editor; Check: ShallStartEditor
 Filename: "{app}\Player_Editor\Ares.Player.exe"; Flags: nowait postinstall skipifsilent skipifdoesntexist; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Components: Player; Check: ShallStartPlayer
-Filename: "{app}\Controller\Ares.Controller.exe"; Flags: nowait postinstall skipifsilent skipifdoesntexist; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Components: Controller; Check: ShallStartController
 
 [Components]
-Name: "Player"; Description: "{cm:compPlayerDesc}"; Types: All Player_and_Editor Player_only
-Name: "Editor"; Description: "{cm:compEditorDesc}"; Types: Player_and_Editor All
-Name: "Controller"; Description: "{cm:compControllerDesc}"; Types: Controller_only All
+Name: "Player"; Description: "{cm:compPlayerDesc}"; Types: Player_and_Editor Player_only
+Name: "Editor"; Description: "{cm:compEditorDesc}"; Types: Player_and_Editor
 
 [Types]
-Name: "All"; Description: "{cm:typeAllDesc}"
 Name: "Player_and_Editor"; Description: "{cm:typePEDesc}"
 Name: "Player_only"; Description: "{cm:typePlayerDesc}"
-Name: "Controller_only"; Description: "{cm:typeControllerDesc}"
 
 [Dirs]
 Name: "{app}\Player_Editor\de\"
@@ -162,26 +155,18 @@ Name: "{app}\Player_Editor\Views\images\icons-png\"
 Name: "{app}\Player_Editor\Views\images\icons-svg\"
 
 [CustomMessages]
-english.typeAllDesc=Full (Editor, Player and Controller)
-german.typeAllDesc=Alles (Editor, Player und Controller)
 english.typePEDesc=Editor and Player
 german.typePEDesc=Editor und Player
 english.typePlayerDesc=Player only
 german.typePlayerDesc=Nur Player
-english.typeControllerDesc=Controller only
-german.typeControllerDesc=Nur Controller
 english.compEditorDesc=Editor
 german.compEditorDesc=Editor
 english.compPlayerDesc=Player
 german.compPlayerDesc=Player
-english.compControllerDesc=Controller
-german.compControllerDesc=Controller
 english.needsNet45=The Ares Editor needs the .NET Framework 4.5 (full) or higher.%n%nPlease download and install it and then re-run the Ares setup program.
 german.needsNet45=Der Ares Editor benötigt das .NET Framework 4.5 (full) oder höher.%n%nBitte installieren Sie das .NET Framework und starten Sie das Ares Setup dann erneut.
 english.needsNet4=The Ares Player needs the .NET Framework 4 (full) or higher.%n%nPlease download and install it and then re-run the Ares setup program.
 german.needsNet4=Der Ares Player benötigt das .NET Framework 4 (full) oder höher.%n%nBitte installieren Sie das .NET Framework und starten Sie das Ares Setup dann erneut.
-english.needsJava=The Ares Controller needs Java 6 or higher.%n%nPlease download and install it from http://www.java.com/getjava/ and then re-run the Ares setup program.
-german.needsJava=Der Ares Controller benötigt Java 6 oder höher.%n%nBitte installieren Sie Java von http://www.java.com/getjava/ und starten Sie das Ares Setup dann erneut.
 english.openFirewall=Configure firewall to allow Web Controller access
 german.openFirewall=Firewall konfigurieren für Web Controller Zugriff
 
@@ -209,9 +194,7 @@ var
 function ShallStartEditor() : Boolean;
 begin
   MySetupType := WizardSetupType(False);
-  if (CompareText(MySetupType, 'All') = 0) then
-    Result := True
-  else if (CompareText(MySetupType, 'Player_and_Editor') = 0) then
+  if (CompareText(MySetupType, 'Player_and_Editor') = 0) then
     Result := True
   else
     Result := False;
@@ -221,15 +204,6 @@ function ShallStartPlayer() : Boolean;
 begin
   MySetupType := WizardSetupType(False);
   if (CompareText(MySetupType, 'Player_only') = 0) then
-    Result := True
-  else
-    Result := False;
-end;
-
-function ShallStartController() : Boolean;
-begin
-  MySetupType := WizardSetupType(False);
-  if (CompareText(MySetupType, 'Controller_only') = 0) then
     Result := True
   else
     Result := False;
@@ -305,52 +279,6 @@ begin
     result := success and (install = 1) and (serviceCount >= service);
 end;
 
-function HasJavaInstalled(check32bit: Boolean): Boolean;
-var
- ErrorCode: Integer;
- JavaInstalled : Boolean;
- ResultMsg : Boolean;
- Versions: TArrayOfString;
- I: Integer;
- regRoot: Integer;
-begin
- // Check which view of registry should be taken:
- regRoot := HKLM
- begin
-  if IsWin64 and not check32bit then
-  begin
-   regRoot := HKLM64
-  end;
- end;
- if (RegGetSubkeyNames(regRoot, 'SOFTWARE\JavaSoft\Java Runtime Environment', Versions)) or (RegGetSubkeyNames(regRoot, 'SOFTWARE\JavaSoft\Java Development Kit', Versions)) then
- begin
-  for I := 0 to GetArrayLength(Versions)-1 do
-   if JavaInstalled = true then
-   begin
-    //do nothing
-   end else
-   begin
-    if ( Versions[I][2]='.' ) and ( ( StrToInt(Versions[I][1]) > 1 ) or ( ( StrToInt(Versions[I][1]) = 1 ) and ( StrToInt(Versions[I][3]) >= 6 ) ) ) then
-    begin
-     JavaInstalled := true;
-    end else
-    begin
-     JavaInstalled := false;
-    end;
-   end;
- end else
- begin
-  if IsWin64 and not check32bit then
-  begin
-    JavaInstalled := HasJavaInstalled(True)
-  end else
-  begin 
-    JavaInstalled := false;
-  end;
- end;
- Result := JavaInstalled;
-end;
-
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var 
   allOK : Boolean;
@@ -374,13 +302,6 @@ begin
       allOK := False;
     end;
   end;  
-  if (allOK and IsComponentSelected('Controller')) then
-  begin
-    if not HasJavaInstalled(False) then
-    begin
-      Result := CustomMessage('needsJava')
-    end;
-  end;
 end;
 
 const

@@ -8,7 +8,6 @@
 	   <replaceregexp match="AssemblyVersion\(&quot;.\..\..\..&quot;\)" replace="AssemblyVersion(&quot;${ProductVersion}.0&quot;)">
 	     <fileset dir=".">
 		   <include name="**/AssemblyInfo.cs"/>
-		   <exclude name="Ares.MGPlugin/Properties/AssemblyInfo.cs"/>
 		 </fileset>
 	   </replaceregexp>
 	   <replaceregexp match="efine MyAppVersion &quot;.\..\..&quot;" replace="efine MyAppVersion &quot;${ProductVersion}&quot;">
