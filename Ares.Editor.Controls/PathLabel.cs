@@ -18,25 +18,22 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.Text;
-using System.Windows.Forms;
+using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace Ares.Settings
 {
-    public class PathLabel : Label
+    /// <summary>
+    /// A label for file paths: shortens a long path in the middle ("C:\Music\...\file.mp3").
+    /// </summary>
+    public class PathLabel : TextBlock
     {
-        [System.ComponentModel.Browsable(false)]
-        public override bool AutoSize
-        {
-            get { return base.AutoSize; }
-            set { base.AutoSize = false; }
-        }
+        protected override Type StyleKeyOverride => typeof(TextBlock);
 
-        protected override void OnPaint(PaintEventArgs e)
+        public PathLabel()
         {
-            TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.PathEllipsis;
-            TextRenderer.DrawText(e.Graphics, this.Text, this.Font, this.ClientRectangle, this.ForeColor, flags);
+            TextTrimming = TextTrimming.PathSegmentEllipsis;
+            TextWrapping = TextWrapping.NoWrap;
         }
-
     }
 }

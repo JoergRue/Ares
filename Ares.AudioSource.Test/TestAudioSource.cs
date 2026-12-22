@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -24,7 +23,18 @@ namespace Ares.AudioSource.Test
         public const string SOUND_RESOURCE_NAME = "Ares.AudioSource.Test.Resources.sound.mp3";
         public const string MUSIC_RESOURCE_NAME = "Ares.AudioSource.Test.Resources.music.mp3";
 
-        public Bitmap Icon { get { return ImageResources.aressmall; } }
+        public byte[] Icon
+        {
+            get
+            {
+                using (var stream = GetType().Assembly.GetManifestResourceStream("Ares.AudioSource.Test.Resources.aressmall.png"))
+                using (var memory = new System.IO.MemoryStream())
+                {
+                    stream.CopyTo(memory);
+                    return memory.ToArray();
+                }
+            }
+        }
 
         public string Id { get { return "test"; } }
 

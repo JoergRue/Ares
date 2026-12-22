@@ -57,6 +57,12 @@ namespace Ares.CommonGUI
         }
 
         /// <summary>Queues the action for the GUI thread (WinForms: BeginInvoke).</summary>
+        /// <summary>The window that contains the control, or null.</summary>
+        public static Window GetWindow(Avalonia.Visual control)
+        {
+            return control != null ? TopLevel.GetTopLevel(control) as Window : null;
+        }
+
         public static void Post(Action action)
         {
             Dispatcher.UIThread.Post(action);
@@ -211,6 +217,12 @@ namespace Ares.CommonGUI
                 await closed.Task;
             }
             return DialogResult == DialogResult.None ? DialogResult.Cancel : DialogResult;
+        }
+
+        /// <summary>Shows the dialog modally over the window that contains the control.</summary>
+        public Task<DialogResult> ShowModal(Avalonia.Visual ownerControl)
+        {
+            return ShowModal(Ui.GetWindow(ownerControl));
         }
     }
 }

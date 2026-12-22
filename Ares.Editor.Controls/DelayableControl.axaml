@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Editor.Controls"
+             x:Class="Ares.Editor.ElementEditors.DelayableControl">
+  <HeaderedContentControl Header="{x:Static p:UIStrings.DelayableControl_groupBox1}" Theme="{StaticResource GroupBox}">
+    <WrapPanel ItemSpacing="6" LineSpacing="6">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="{x:Static p:UIStrings.DelayableControl_fixedLabel}" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="fixedDelayUpDown" Minimum="0" Maximum="100000000" Increment="10" FormatString="0" MinWidth="120" />
+        <ComboBox x:Name="fixedUnitBox" MinWidth="70"><ComboBoxItem>ms</ComboBoxItem><ComboBoxItem>s</ComboBoxItem><ComboBoxItem>min</ComboBoxItem></ComboBox>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="{x:Static p:UIStrings.DelayableControl_label3}" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="maxDelayUpDown" Minimum="0" Maximum="100000000" Increment="10" FormatString="0" MinWidth="120" />
+        <ComboBox x:Name="randomUnitBox" MinWidth="70"><ComboBoxItem>ms</ComboBoxItem><ComboBoxItem>s</ComboBoxItem><ComboBoxItem>min</ComboBoxItem></ComboBox>
+        <TextBlock Text="{x:Static p:UIStrings.DelayableControl_lastLabel}" VerticalAlignment="Center" />
+      </StackPanel>
+    </WrapPanel>
+  </HeaderedContentControl>
+</UserControl>

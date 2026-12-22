@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Editor.Controls"
+             x:Class="Ares.Editor.Controls.VolumeControl">
+  <HeaderedContentControl Header="{x:Static p:UIStrings.VolumeControl_groupBox1}" Theme="{StaticResource GroupBox}">
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+      <CheckBox x:Name="setsMusicBox" Content="{x:Static p:UIStrings.VolumeControl_setsMusicBox}" />
+      <Slider x:Name="musicVolumeBar" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" MinWidth="120" VerticalAlignment="Center" />
+      <Button x:Name="currentMusicVolumeButton" Grid.Row="1" Content="{x:Static p:UIStrings.VolumeControl_currentMusicVolumeButton}" Margin="24,0,0,6" />
+      <CheckBox x:Name="setsSoundBox" Grid.Row="2" Content="{x:Static p:UIStrings.VolumeControl_setsSoundBox}" />
+      <Slider x:Name="soundVolumeBar" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" MinWidth="120" VerticalAlignment="Center" />
+      <Button x:Name="currentSoundVolumeButton" Grid.Row="3" Content="{x:Static p:UIStrings.VolumeControl_currentSoundVolumeButton}" Margin="24,0,0,0" />
+    </Grid>
+  </HeaderedContentControl>
+</UserControl>

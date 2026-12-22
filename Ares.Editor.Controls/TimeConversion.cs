@@ -18,7 +18,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.Windows.Forms;
+using Avalonia.Controls;
 
 namespace Ares.Editor.Controls
 {
@@ -63,17 +63,22 @@ namespace Ares.Editor.Controls
 
         public static int GetTimeInMillis(NumericUpDown upDown, ComboBox combo)
         {
-            return GetTimeInMillis((int)upDown.Value, (TimeUnit)combo.SelectedIndex);
+            return GetTimeInMillis((int)(upDown.Value ?? 0), GetUnit(combo));
         }
 
         public static int GetTimeInUnit(int milliseconds, ComboBox combo)
         {
-            return GetTimeInUnit(milliseconds, (TimeUnit)combo.SelectedIndex);
+            return GetTimeInUnit(milliseconds, GetUnit(combo));
         }
 
         public static int GetTimeInUnit(TimeSpan time, ComboBox combo)
         {
-            return GetTimeInUnit(time, (TimeUnit)combo.SelectedIndex);
+            return GetTimeInUnit(time, GetUnit(combo));
+        }
+
+        public static TimeUnit GetUnit(ComboBox combo)
+        {
+            return combo.SelectedIndex >= 0 ? (TimeUnit)combo.SelectedIndex : TimeUnit.Milliseconds;
         }
 
         public static int GetTimeInUnit(TimeSpan time, TimeUnit unit)

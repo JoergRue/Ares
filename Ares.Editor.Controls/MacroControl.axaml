@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Editor.Controls"
+             x:Class="Ares.Editor.Controls.MacroControl">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.warning"><Setter Property="Foreground" Value="DarkOrange" /></Style>
+    <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="#B00000" /></Style>
+  </UserControl.Styles>
+  <HeaderedContentControl Header="{x:Static p:UIStrings.MacroControl_groupBox1}" Theme="{StaticResource GroupBox}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0">
+        <Button x:Name="addButton"><Image Source="avares://Ares.Editor.Controls/Assets/increase.png" Width="16" Height="16" /></Button>
+        <Button x:Name="upButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/MoveUp.png" Width="16" Height="16" /></Button>
+        <Button x:Name="downButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/MoveDown.png" Width="16" Height="16" /></Button>
+        <Button x:Name="editButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/edit.png" Width="16" Height="16" /></Button>
+        <Button x:Name="deleteButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/decrease_enabled.png" Width="16" Height="16" /></Button>
+      </StackPanel>
+      <DataGrid x:Name="elementsGrid" x:DataType="p:ContainerRow" SelectionMode="Extended" CanUserReorderColumns="False" CanUserResizeColumns="True"
+                GridLinesVisibility="Horizontal" HeadersVisibility="Column" DragDrop.AllowDrop="True" CanUserSortColumns="False">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="{x:Static p:UIStrings.MacroControl_commandCol_HeaderText}" IsReadOnly="True" Width="*" SortMemberPath="Title">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="p:ContainerRow">
+              <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding ToolTip}" Classes.warning="{Binding HasWarning}" Classes.error="{Binding HasError}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="{x:Static p:UIStrings.MacroControl_conditionColumn_HeaderText}" Binding="{Binding Condition}" IsReadOnly="True" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+    </DockPanel>
+  </HeaderedContentControl>
+</UserControl>

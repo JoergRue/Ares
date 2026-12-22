@@ -1,0 +1,45 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor.Controls"
+                x:Class="Ares.Editor.Controls.FileVolumeDialog"
+                Title="{x:Static p:UIStrings.FileVolumeDialog_Title}"
+                SizeToContent="WidthAndHeight" CanResize="False">
+  <StackPanel Margin="12" Spacing="10" MinWidth="320">
+    <HeaderedContentControl Header="{x:Static p:UIStrings.FileVolumeDialog_groupBox1}" Theme="{StaticResource GroupBox}">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="4">
+        <RadioButton x:Name="fixedVolumeButton" GroupName="FileVolume" Grid.ColumnSpan="2" Content="{x:Static p:UIStrings.FileVolumeDialog_fixedVolumeButton}" />
+        <Slider x:Name="volumeBar" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" TickFrequency="10" TickPlacement="BottomRight" Margin="24,0,0,0" />
+        <RadioButton x:Name="randomButton" GroupName="FileVolume" Grid.Row="2" Grid.ColumnSpan="2" Content="{x:Static p:UIStrings.FileVolumeDialog_randomButton}" />
+        <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" ItemSpacing="6" LineSpacing="4" Margin="24,0,0,0">
+          <TextBlock Text="{x:Static p:UIStrings.FileVolumeDialog_label1}" VerticalAlignment="Center" />
+          <NumericUpDown x:Name="minRandomUpDown" Minimum="0" Maximum="100" FormatString="0" MinWidth="90" />
+          <TextBlock Text="{x:Static p:UIStrings.FileVolumeDialog_label3}" VerticalAlignment="Center" />
+          <NumericUpDown x:Name="maxRandomUpDown" Minimum="0" Maximum="100" FormatString="0" MinWidth="90" />
+          <TextBlock Text="{x:Static p:UIStrings.FileVolumeDialog_label4}" VerticalAlignment="Center" />
+        </WrapPanel>
+        <TextBlock Grid.Row="4" Text="{x:Static p:UIStrings.FileVolumeDialog_label2}" VerticalAlignment="Center" />
+        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <NumericUpDown x:Name="fadeInUpDown" Minimum="0" Maximum="999999" FormatString="0" MinWidth="120" />
+          <ComboBox x:Name="fadeInUnitBox" MinWidth="70"><ComboBoxItem>ms</ComboBoxItem><ComboBoxItem>s</ComboBoxItem><ComboBoxItem>min</ComboBoxItem></ComboBox>
+        </StackPanel>
+        <TextBlock Grid.Row="5" Text="{x:Static p:UIStrings.FileVolumeDialog_label5}" VerticalAlignment="Center" />
+        <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <NumericUpDown x:Name="fadeOutUpDown" Minimum="0" Maximum="999999" FormatString="0" MinWidth="120" />
+          <ComboBox x:Name="fadeOutUnitBox" MinWidth="70"><ComboBoxItem>ms</ComboBoxItem><ComboBoxItem>s</ComboBoxItem><ComboBoxItem>min</ComboBoxItem></ComboBox>
+        </StackPanel>
+        <CheckBox x:Name="crossFadingBox" Grid.Row="6" Grid.Column="1" Content="{x:Static p:UIStrings.FileVolumeDialog_crossFadingBox}" />
+      </Grid>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="{x:Static p:UIStrings.FileVolumeDialog_groupBox2}" Theme="{StaticResource GroupBox}">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="playButton"><Image Source="avares://Ares.Editor.Controls/Assets/RunSmall.png" Width="16" Height="16" /></Button>
+        <Button x:Name="stopButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/StopSmall.png" Width="16" Height="16" /></Button>
+      </StackPanel>
+    </HeaderedContentControl>
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button x:Name="okButton" Content="{x:Static p:UIStrings.FileVolumeDialog_okButton}" IsDefault="True" MinWidth="80" HorizontalContentAlignment="Center" />
+      <Button x:Name="cancelButton" Content="{x:Static p:UIStrings.FileVolumeDialog_cancelButton}" IsCancel="True" MinWidth="80" HorizontalContentAlignment="Center" />
+    </StackPanel>
+  </StackPanel>
+</c:DialogWindow>

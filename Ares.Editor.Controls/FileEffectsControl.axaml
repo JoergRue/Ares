@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Editor.Controls"
+             x:Class="Ares.Editor.Controls.FileEffectsControl">
+  <HeaderedContentControl Header="{x:Static p:UIStrings.FileEffectsControl_groupBox1}" Theme="{StaticResource GroupBox}">
+    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="4">
+      <CheckBox x:Name="balanceBox" Grid.Row="0" Content="{x:Static p:UIStrings.FileEffectsControl_balanceBox}" />
+      <Button x:Name="balanceButton" Grid.Row="0" Grid.Column="1" Content="..." VerticalAlignment="Center" />
+      <Button x:Name="allBalanceButton" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center"><Image Source="avares://Ares.Editor.Controls/Assets/Multiple_Selection.png" Width="16" Height="16" /></Button>
+      <CheckBox x:Name="pitchBox" Grid.Row="1" Content="{x:Static p:UIStrings.FileEffectsControl_pitchBox}" />
+      <Button x:Name="pitchButton" Grid.Row="1" Grid.Column="1" Content="..." VerticalAlignment="Center" />
+      <Button x:Name="allPitchButton" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center"><Image Source="avares://Ares.Editor.Controls/Assets/Multiple_Selection.png" Width="16" Height="16" /></Button>
+      <CheckBox x:Name="volumeBox" Grid.Row="2" Content="{x:Static p:UIStrings.FileEffectsControl_volumeBox}" />
+      <Button x:Name="volumeButton" Grid.Row="2" Grid.Column="1" Content="..." VerticalAlignment="Center" />
+      <Button x:Name="allVolumeButton" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center"><Image Source="avares://Ares.Editor.Controls/Assets/Multiple_Selection.png" Width="16" Height="16" /></Button>
+      <CheckBox x:Name="reverbBox" Grid.Row="3" Content="{x:Static p:UIStrings.FileEffectsControl_reverbBox}" />
+      <Button x:Name="reverbButton" Grid.Row="3" Grid.Column="1" Content="..." VerticalAlignment="Center" />
+      <Button x:Name="allReverbButton" Grid.Row="3" Grid.Column="2" VerticalAlignment="Center"><Image Source="avares://Ares.Editor.Controls/Assets/Multiple_Selection.png" Width="16" Height="16" /></Button>
+      <CheckBox x:Name="speakerBox" Grid.Row="4" Content="{x:Static p:UIStrings.FileEffectsControl_speakerBox}" />
+      <Button x:Name="speakerButton" Grid.Row="4" Grid.Column="1" Content="..." VerticalAlignment="Center" />
+      <Button x:Name="allSpeakerButton" Grid.Row="4" Grid.Column="2" VerticalAlignment="Center"><Image Source="avares://Ares.Editor.Controls/Assets/Multiple_Selection.png" Width="16" Height="16" /></Button>
+      <CheckBox x:Name="tempoBox" Grid.Row="5" Content="{x:Static p:UIStrings.FileEffectsControl_tempoBox}" />
+      <Button x:Name="tempoButton" Grid.Row="5" Grid.Column="1" Content="..." VerticalAlignment="Center" />
+      <Button x:Name="allTempoButton" Grid.Row="5" Grid.Column="2" VerticalAlignment="Center"><Image Source="avares://Ares.Editor.Controls/Assets/Multiple_Selection.png" Width="16" Height="16" /></Button>
+    </Grid>
+  </HeaderedContentControl>
+</UserControl>

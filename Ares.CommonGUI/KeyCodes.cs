@@ -174,60 +174,7 @@ namespace Ares.CommonGUI
         /// </summary>
         public static String GetName(int keyCode)
         {
-            if (keyCode >= A && keyCode <= A + 25)
-                return ((char)keyCode).ToString();
-            if (keyCode >= D0 && keyCode <= D0 + 9)
-                return ((char)keyCode).ToString();
-            if (keyCode >= NumPad0 && keyCode <= NumPad0 + 9)
-                return "NumPad" + (keyCode - NumPad0);
-            if (keyCode >= F1 && keyCode <= F1 + 23)
-                return "F" + (keyCode - F1 + 1);
-            switch (keyCode)
-            {
-                case 0: return String.Empty;
-                case Back: return "Backspace";
-                case Tab: return "Tab";
-                case 12: return "Clear";
-                case Return: return "Enter";
-                case 19: return "Pause";
-                case 20: return "CapsLock";
-                case Escape: return "Esc";
-                case Space: return "Space";
-                case PageUp: return "PgUp";
-                case PageDown: return "PgDn";
-                case End: return "End";
-                case Home: return "Home";
-                case Left: return "Left";
-                case Up: return "Up";
-                case Right: return "Right";
-                case Down: return "Down";
-                case 44: return "PrintScreen";
-                case Insert: return "Ins";
-                case Delete: return "Del";
-                case 93: return "Apps";
-                case 106: return "Multiply";
-                case 107: return "Add";
-                case 108: return "Separator";
-                case 109: return "Subtract";
-                case 110: return "Decimal";
-                case 111: return "Divide";
-                case 144: return "NumLock";
-                case 145: return "Scroll";
-                case 186: return "OemSemicolon";
-                case 187: return "Oemplus";
-                case 188: return "Oemcomma";
-                case 189: return "OemMinus";
-                case 190: return "OemPeriod";
-                case 191: return "OemQuestion";
-                case 192: return "Oemtilde";
-                case 219: return "OemOpenBrackets";
-                case 220: return "OemPipe";
-                case 221: return "OemCloseBrackets";
-                case 222: return "OemQuotes";
-                case 223: return "Oem8";
-                case 226: return "OemBackslash";
-                default: return keyCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            }
+            return Ares.Data.KeyNames.GetName(keyCode);
         }
     }
 }
