@@ -12,6 +12,8 @@ Nächste Version (in Entwicklung)
   ohne Konsole gestartet wird (z.B. als Dienst)
 - Editor/Player: Der Hall-Effekt verwendet einen neuen Algorithmus und kann
   anders klingen
+- Editor: Chromaprint (1.6.2) zur Erkennung von Musikdateien aktualisiert; es
+  braucht keine FFmpeg-Bibliotheken mehr
 
 Version 3.4.0
 ----------------------------------------------------------------------------------
