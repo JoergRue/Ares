@@ -93,6 +93,7 @@ namespace Ares.Editor
             projectTree.AddHandler(DragDrop.DragEnterEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(projectTree_DragEnter));
             projectTree.AddHandler(DragDrop.DragOverEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(projectTree_DragOver));
             projectTree.AddHandler(DragDrop.DropEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(projectTree_DragDrop));
+            projectTree.AddHandler(DragDrop.DragLeaveEvent, (object sender, DragEventArgs e) => projectTree.DropTargetNode = null);
             projectTree.AddHandler(PointerPressedEvent, projectTree_MouseDown, RoutingStrategies.Tunnel, true);
             playButton.Click += playButton_Click;
             stopButton.Click += stopButton_Click;
@@ -173,11 +174,6 @@ namespace Ares.Editor
             deleteToolStripMenuItem3.Click += deleteToolStripMenuItem3_Click;
             importToolStripMenuItem4.Click += importToolStripMenuItem4_Click;
             exportToolStripMenuItem3.Click += exportToolStripMenuItem3_Click;
-            playButton.Click += playButton_Click;
-            stopButton.Click += stopButton_Click;
-            setKeyButton.Click += setKeyButton_Click;
-            moveDownButton.Click += moveDownButton_Click;
-            moveUpButton.Click += moveUpButton_Click;
         }
 
         protected override void OnClosed()
@@ -2416,6 +2412,11 @@ namespace Ares.Editor
                 e.DragEffects = DragDropEffects.None;
             }
             e.Handled = true;
+            // highlight the node the elements would be added to
+            TreeNode target = e.DragEffects != DragDropEffects.None ? projectTree.GetNodeAt(e) : null;
+            if (target != null && m_ExportItems != null && !m_ExportItems.Any(element => IsImportPossible(target.Tag, element)))
+                target = null;
+            projectTree.DropTargetNode = target;
         }
 
         private void projectTree_DragOver(object sender, DragEventArgs e)
@@ -2427,6 +2428,7 @@ namespace Ares.Editor
         {
                 // the effect as decided by DragOver
                 CheckAllowedDrop(e);
+                projectTree.DropTargetNode = null;
                 e.Handled = true;
                 TreeNode node = projectTree.GetNodeAt(e);
                 if (node == null || node.Tag is IBackgroundSoundChoice)
@@ -2604,8 +2606,12 @@ namespace Ares.Editor
 
         private void AdaptMoveButtons()
         {
-            moveUpButton.IsEnabled = CanMoveUp();
-            moveDownButton.IsEnabled = CanMoveDown();
+            // Actions call this while they move the node; the tree selects it again afterwards
+            Ui.Post(() =>
+            {
+                moveUpButton.IsEnabled = CanMoveUp();
+                moveDownButton.IsEnabled = CanMoveDown();
+            });
         }
 
         private void moveDownButton_Click(object sender, RoutedEventArgs e)

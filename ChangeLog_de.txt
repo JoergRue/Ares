@@ -39,6 +39,8 @@ Nächste Version (in Entwicklung)
   aus einem anderen Ordner gestartet wurde
 - Editor: Wenn die Neuigkeiten nicht geladen werden können, erscheint eine
   Fehlermeldung
+- Editor: Beim Ziehen heben Projekt-Explorer und Musik-/Geräusche-Explorer
+  das Element bzw. den Ordner hervor, in das abgelegt wird
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

@@ -166,7 +166,43 @@ namespace Ares.Editor
             }
         }
 
+        private List<TreeNode> m_DetachedSelection;
+
+        private bool IsInTree(TreeNode node)
+        {
+            return node != null && Nodes.Contains(node.Root);
+        }
+
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // Actions move nodes by removing and inserting them again; the selection model drops
+            // a removed item at once. Wait until the action is done and select such nodes again.
+            List<TreeNode> detached = e.RemovedItems.OfType<TreeNode>().Where(node => !IsInTree(node)).ToList();
+            if (detached.Count > 0)
+            {
+                bool restorePosted = m_DetachedSelection != null;
+                m_DetachedSelection = (m_DetachedSelection ?? new List<TreeNode>()).Union(detached).ToList();
+                if (!restorePosted)
+                    Dispatcher.UIThread.Post(RestoreDetachedSelection);
+                if (SelectedNode == null)
+                    return; // AfterSelect follows when the nodes don't come back
+            }
+            RaiseAfterSelect();
+        }
+
+        private void RestoreDetachedSelection()
+        {
+            List<TreeNode> nodes = m_DetachedSelection.Where(IsInTree).ToList();
+            m_DetachedSelection = null;
+            foreach (TreeNode node in nodes)
+            {
+                if (!SelectedItems.Contains(node))
+                    SelectedItems.Add(node);
+            }
+            RaiseAfterSelect();
+        }
+
+        private void RaiseAfterSelect()
         {
             TreeNode newNode = SelectedNode;
             if (newNode == m_LastSelectedNode)
@@ -224,11 +260,52 @@ namespace Ares.Editor
             panel.Children.Add(text);
             var editBox = new TextBox { IsVisible = false, MinWidth = 120, Padding = new Thickness(2, 0), VerticalAlignment = VerticalAlignment.Center, Tag = EditBoxTag };
             panel.Children.Add(editBox);
-            panel.Bind(Control.ContextMenuProperty, new Binding(nameof(TreeNode.ContextMenu)));
-            return panel;
+            // the border shows where a drop goes (DropTargetNode)
+            var border = new Border { Child = panel, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2), Tag = DropHighlightTag };
+            border.Bind(Control.ContextMenuProperty, new Binding(nameof(TreeNode.ContextMenu)));
+            if (node == m_DropTargetNode)
+                SetDropHighlight(border, true);
+            return border;
         }
 
         private static readonly Object EditBoxTag = new Object();
+        private static readonly Object DropHighlightTag = new Object();
+
+        private TreeNode m_DropTargetNode;
+
+        /// <summary>
+        /// The node that is highlighted because dropping now would add to it; null for none.
+        /// Set it in the DragOver handler and reset it in DragLeave and Drop.
+        /// </summary>
+        public TreeNode DropTargetNode
+        {
+            get { return m_DropTargetNode; }
+            set
+            {
+                if (m_DropTargetNode == value)
+                    return;
+                SetDropHighlight(m_DropTargetNode, false);
+                m_DropTargetNode = value;
+                SetDropHighlight(m_DropTargetNode, true);
+            }
+        }
+
+        private void SetDropHighlight(TreeNode node, bool on)
+        {
+            Control container = node != null ? TreeContainerFromItem(node) : null;
+            Border border = container?.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Tag == DropHighlightTag && b.DataContext == node);
+            if (border != null)
+                SetDropHighlight(border, on);
+        }
+
+        private void SetDropHighlight(Border border, bool on)
+        {
+            Avalonia.Media.Color accent = Avalonia.Media.Colors.SteelBlue;
+            if (this.TryFindResource("SystemAccentColor", ActualThemeVariant, out object resource) && resource is Avalonia.Media.Color color)
+                accent = color;
+            border.BorderBrush = on ? new Avalonia.Media.SolidColorBrush(accent) : null;
+            border.Background = on ? new Avalonia.Media.SolidColorBrush(accent, 0.25) : null;
+        }
 
         private Bitmap GetImage(int index)
         {

@@ -113,6 +113,7 @@ namespace Ares.Editor
             treeView1.AddHandler(DragDrop.DropEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(treeView1_DragDrop));
             treeView1.AddHandler(DragDrop.DragEnterEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(treeView1_DragEnter));
             treeView1.AddHandler(DragDrop.DragOverEvent, Ares.CommonGUI.Ui.Guarded<DragEventArgs>(treeView1_DragOver));
+            treeView1.AddHandler(DragDrop.DragLeaveEvent, (object sender, DragEventArgs e) => treeView1.DropTargetNode = null);
             treeView1.DoubleTapped += treeView1_DoubleClick;
             treeView1.KeyDown += treeView1_KeyDown;
             treeView1.ItemDrag += treeView1_ItemDrag;
@@ -734,6 +735,15 @@ namespace Ares.Editor
         {
             e.DragEffects = GetDropEffect(e);
             e.Handled = true;
+            // highlight the folder the files would go to (a drop onto a file goes to its folder)
+            TreeNode target = null;
+            if (e.DragEffects != DragDropEffects.None)
+            {
+                target = treeView1.GetNodeAt(e) ?? m_Root;
+                if (target != null && target.Tag is DraggedItem item && item.NodeType == DraggedItemType.File && target.Parent != null)
+                    target = target.Parent;
+            }
+            treeView1.DropTargetNode = target;
         }
 
         private static DragDropEffects GetDropEffect(DragEventArgs e)
@@ -766,6 +776,7 @@ namespace Ares.Editor
         private void treeView1_DragDrop(object sender, DragEventArgs e)
         {
             DragDropEffects effect = GetDropEffect(e);
+            treeView1.DropTargetNode = null;
             e.Handled = true;
             if (effect == DragDropEffects.None)
                 return;

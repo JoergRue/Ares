@@ -49,6 +49,8 @@ namespace Ares.Editor
         public EditorDock(DockControl control, String emptyDocumentsText)
         {
             m_Factory = new Factory();
+            // without this, a window dropped outside a dock area floats in a window that is never shown
+            m_Factory.DefaultHostWindowLocator = () => new Dock.Avalonia.Controls.HostWindow();
             m_Left = new ToolDock { Id = "Left", Alignment = Alignment.Left, Proportion = 0.22 };
             m_Right = new ToolDock { Id = "Right", Alignment = Alignment.Right, Proportion = 0.28 };
             m_Bottom = new ToolDock { Id = "Bottom", Alignment = Alignment.Bottom, Proportion = 0.25 };
@@ -149,12 +151,19 @@ namespace Ares.Editor
         }
 
         /// <summary>
-        /// Puts a tool area back into the layout if it was removed (when the user moved all its windows away).
+        /// Puts a tool area back into the main window's layout if it was removed (when the user moved
+        /// all its windows away) or floats in its own window.
         /// </summary>
         private bool AttachToolDock(ToolDock toolDock)
         {
             if (IsInLayout(toolDock))
-                return true;
+            {
+                if (!IsFloating(toolDock))
+                    return true;
+                // Dock moves the whole area into a floating window when its last window is floated
+                m_Factory.RemoveDockable(toolDock, false);
+                toolDock.Owner = null;
+            }
             ProportionalDock parent = toolDock == m_Bottom ? m_Center : m_Main;
             if (!IsInLayout(parent) || parent.VisibleDockables == null)
                 return false;
@@ -249,8 +258,43 @@ namespace Ares.Editor
         {
             if (content.Dockable != null && !IsHidden(content))
             {
+                if (IsFloating(content.Dockable))
+                {
+                    // hide it in the main window, so that showing it again puts it back there
+                    Reattach(content);
+                    CloseEmptyWindows();
+                }
                 m_Factory.HideDockable(content.Dockable);
             }
+        }
+
+        private bool IsFloating(IDockable dockable)
+        {
+            IDockable current = dockable;
+            while (current.Owner != null)
+                current = current.Owner;
+            return current != m_Root;
+        }
+
+        /// <summary>Closes floating windows that no longer hold any tool window or document.</summary>
+        private void CloseEmptyWindows()
+        {
+            if (m_Root.Windows == null)
+                return;
+            foreach (IDockWindow window in m_Root.Windows.ToList())
+            {
+                if (!HasContent(window.Layout))
+                    m_Factory.RemoveWindow(window);
+            }
+        }
+
+        private bool HasContent(IDockable dockable)
+        {
+            if (dockable == null)
+                return false;
+            if (m_Contents.ContainsKey(dockable))
+                return true;
+            return dockable is IDock dock && dock.VisibleDockables != null && dock.VisibleDockables.Any(HasContent);
         }
 
         public void Activate(DockContent content)
@@ -269,6 +313,14 @@ namespace Ares.Editor
                 {
                     m_Factory.SetFocusedDockable(owner, dockable);
                 }
+            }
+            if (IsFloating(dockable) && m_Root.Windows != null)
+            {
+                IDockable top = dockable;
+                while (top.Owner != null)
+                    top = top.Owner;
+                IDockWindow window = m_Root.Windows.FirstOrDefault(w => w.Layout == top);
+                (window?.Host as Avalonia.Controls.Window)?.Activate();
             }
             Dispatcher.UIThread.Post(() => content.Focus());
         }

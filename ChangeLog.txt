@@ -34,6 +34,8 @@ Next version (in development)
 - Editor: Bugfix: the online audio sources (Freesound) were missing when the
   Editor was started from another folder
 - Editor: An error message is shown if the news cannot be loaded
+- Editor: While dragging, the Project Explorer and the Music/Sound Explorer
+  highlight the element or folder the drop goes to
 
 Version 3.4.0
 ----------------------------------------------------------------------------------
