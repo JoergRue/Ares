@@ -1,0 +1,54 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor"
+                x:Class="Ares.Editor.Dialogs.MacroCommandDialog"
+                Title="{x:Static p:UIStrings.MacroCommandDialog_Title}"
+                SizeToContent="Height" Width="440" MinWidth="360" CanResize="False">
+  <StackPanel Margin="12" Spacing="10">
+    <HeaderedContentControl Header="{x:Static p:UIStrings.MacroCommandDialog_commandGroupBox}" Theme="{StaticResource GroupBox}">
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+        <TextBlock Text="{x:Static p:UIStrings.MacroCommandDialog_label1}" VerticalAlignment="Center" />
+        <ComboBox x:Name="commandTypeCombo" Grid.Column="1" HorizontalAlignment="Stretch">
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_commandTypeCombo_Items}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_commandTypeCombo_Items1}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_commandTypeCombo_Items2}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_commandTypeCombo_Items3}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_commandTypeCombo_Items4}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_commandTypeCombo_Items5}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_commandTypeCombo_Items6}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_commandTypeCombo_Items7}" />
+        </ComboBox>
+        <TextBlock Grid.Row="1" Text="{x:Static p:UIStrings.MacroCommandDialog_label2}" VerticalAlignment="Center" />
+        <TextBox x:Name="commandElementBox" Grid.Row="1" Grid.Column="1" IsReadOnly="True" />
+        <Button x:Name="selectCommandElementButton" Grid.Row="1" Grid.Column="2" Content="..." />
+        <TextBlock Grid.Row="2" Text="{x:Static p:UIStrings.MacroCommandDialog_label3}" VerticalAlignment="Center" />
+        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <NumericUpDown x:Name="waitTimeUpDown" Minimum="0" Maximum="1000000" FormatString="0" Value="0" MinWidth="140" />
+          <ComboBox x:Name="waitUnitCombo" SelectedIndex="0">
+            <ComboBoxItem Content="ms" />
+            <ComboBoxItem Content="s" />
+            <ComboBoxItem Content="min" />
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="{x:Static p:UIStrings.MacroCommandDialog_conditionGroupBox}" Theme="{StaticResource GroupBox}">
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+        <TextBlock Text="{x:Static p:UIStrings.MacroCommandDialog_label4}" VerticalAlignment="Center" />
+        <ComboBox x:Name="conditionCombo" Grid.Column="1" HorizontalAlignment="Stretch">
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_conditionCombo_Items}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_conditionCombo_Items1}" />
+          <ComboBoxItem Content="{x:Static p:UIStrings.MacroCommandDialog_conditionCombo_Items2}" />
+        </ComboBox>
+        <TextBlock Grid.Row="1" Text="{x:Static p:UIStrings.MacroCommandDialog_label5}" VerticalAlignment="Center" />
+        <TextBox x:Name="conditionElementBox" Grid.Row="1" Grid.Column="1" IsReadOnly="True" />
+        <Button x:Name="selectConditionElementButton" Grid.Row="1" Grid.Column="2" Content="..." />
+      </Grid>
+    </HeaderedContentControl>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="okButton" Content="{x:Static p:UIStrings.MacroCommandDialog_okButton}" IsDefault="True" MinWidth="90" />
+      <Button x:Name="cancelButton" Content="{x:Static p:UIStrings.MacroCommandDialog_cancelButton}" IsCancel="True" MinWidth="90" />
+    </StackPanel>
+  </StackPanel>
+</c:DialogWindow>

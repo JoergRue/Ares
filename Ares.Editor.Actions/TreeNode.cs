@@ -93,8 +93,8 @@ namespace Ares.Editor.Actions
                 node.ExpandAll();
         }
 
-        private int m_ImageIndex;
-        /// <summary>Which icon the node shows (the GUI maps the index to an image).</summary>
+        private int m_ImageIndex = -1;
+        /// <summary>Which icon the node shows (the GUI maps the index to an image); -1: none.</summary>
         public int ImageIndex
         {
             get { return m_ImageIndex; }
@@ -117,7 +117,12 @@ namespace Ares.Editor.Actions
         }
 
         /// <summary>A context menu (of the GUI) for this node, if it has its own.</summary>
-        public Object ContextMenu { get; set; }
+        public Object ContextMenu
+        {
+            get { return m_ContextMenu; }
+            set { if (m_ContextMenu != value) { m_ContextMenu = value; OnPropertyChanged(nameof(ContextMenu)); } }
+        }
+        private Object m_ContextMenu;
 
         /// <summary>The root of the tree this node belongs to.</summary>
         public TreeNode Root
@@ -135,6 +140,12 @@ namespace Ares.Editor.Actions
     public class TreeNodeCollection : ObservableCollection<TreeNode>
     {
         private readonly TreeNode m_Owner;
+
+        /// <summary>A collection of top-level nodes (their Parent is null), such as the nodes of a tree view.</summary>
+        public TreeNodeCollection()
+            : this(null)
+        {
+        }
 
         internal TreeNodeCollection(TreeNode owner)
         {

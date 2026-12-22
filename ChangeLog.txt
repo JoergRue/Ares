@@ -11,6 +11,25 @@ Next version (in development)
 - Editor/Player: The reverb effect uses a new algorithm and may sound different
 - Editor: Updated Chromaprint (1.6.2) for identifying music files; it no longer
   needs FFmpeg libraries
+- General: New user interface for Editor and Player (Avalonia). Both now also
+  run on Linux. The look has changed; window layouts saved by older versions
+  of the Editor are not restored
+- Player: New library for global keys. On Linux with Wayland it needs access
+  to the input devices; otherwise the Player only reacts to keys while its
+  window is active
+- Player/Linux: Bugfix: on many systems the Player announced a wrong IP
+  address (127.0.1.1) to controllers
+- Editor/Player/Linux: Bugfix: the settings could not be saved if the folder
+  ~/.config did not exist yet
+- Editor: Bugfix: changed delays in sequential containers and changed chances
+  in random choice containers were not saved
+- Editor: Bugfix: the "for all files" button of the tempo effect used the
+  pitch setting
+- Editor: Bugfix: file lengths were shown with double colons
+- Editor/Linux: Music and Sound Explorer show files with upper-case extensions
+  (e.g. .MP3)
+- Editor: Bugfix: after renaming a mode element, the project tree no longer
+  showed its key
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

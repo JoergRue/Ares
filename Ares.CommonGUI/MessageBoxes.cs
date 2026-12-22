@@ -42,6 +42,27 @@ namespace Ares.CommonGUI
     /// </summary>
     public static class MessageBoxes
     {
+        /// <summary>Message box modal to the window that contains the given control.</summary>
+        public static Task<DialogResult> Show(Visual owner, String text)
+        {
+            return Show(Ui.GetWindow(owner), text);
+        }
+
+        public static Task<DialogResult> Show(Visual owner, String text, String caption)
+        {
+            return Show(Ui.GetWindow(owner), text, caption);
+        }
+
+        public static Task<DialogResult> Show(Visual owner, String text, String caption, MessageBoxButtons buttons)
+        {
+            return Show(Ui.GetWindow(owner), text, caption, buttons);
+        }
+
+        public static Task<DialogResult> Show(Visual owner, String text, String caption, MessageBoxButtons buttons, MessageBoxIcon icon)
+        {
+            return Show(Ui.GetWindow(owner), text, caption, buttons, icon);
+        }
+
         public static Task<DialogResult> Show(Window owner, String text)
         {
             return Show(owner, text, "Ares", MessageBoxButtons.OK, MessageBoxIcon.None);

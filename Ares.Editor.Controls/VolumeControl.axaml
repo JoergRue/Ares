@@ -3,13 +3,13 @@
              xmlns:p="using:Ares.Editor.Controls"
              x:Class="Ares.Editor.Controls.VolumeControl">
   <HeaderedContentControl Header="{x:Static p:UIStrings.VolumeControl_groupBox1}" Theme="{StaticResource GroupBox}">
-    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
-      <CheckBox x:Name="setsMusicBox" Content="{x:Static p:UIStrings.VolumeControl_setsMusicBox}" />
-      <Slider x:Name="musicVolumeBar" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" MinWidth="120" VerticalAlignment="Center" />
-      <Button x:Name="currentMusicVolumeButton" Grid.Row="1" Content="{x:Static p:UIStrings.VolumeControl_currentMusicVolumeButton}" Margin="24,0,0,6" />
-      <CheckBox x:Name="setsSoundBox" Grid.Row="2" Content="{x:Static p:UIStrings.VolumeControl_setsSoundBox}" />
-      <Slider x:Name="soundVolumeBar" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" MinWidth="120" VerticalAlignment="Center" />
-      <Button x:Name="currentSoundVolumeButton" Grid.Row="3" Content="{x:Static p:UIStrings.VolumeControl_currentSoundVolumeButton}" Margin="24,0,0,0" />
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+      <CheckBox x:Name="setsMusicBox" Grid.ColumnSpan="2" Content="{x:Static p:UIStrings.VolumeControl_setsMusicBox}" />
+      <Slider x:Name="musicVolumeBar" Grid.Row="1" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" MinWidth="120" Margin="28,0,0,0" VerticalAlignment="Center" />
+      <Button x:Name="currentMusicVolumeButton" Grid.Row="1" Grid.Column="1" Content="{x:Static p:UIStrings.VolumeControl_currentMusicVolumeButton}" VerticalAlignment="Center" />
+      <CheckBox x:Name="setsSoundBox" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0" Content="{x:Static p:UIStrings.VolumeControl_setsSoundBox}" />
+      <Slider x:Name="soundVolumeBar" Grid.Row="3" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" MinWidth="120" Margin="28,0,0,0" VerticalAlignment="Center" />
+      <Button x:Name="currentSoundVolumeButton" Grid.Row="3" Grid.Column="1" Content="{x:Static p:UIStrings.VolumeControl_currentSoundVolumeButton}" VerticalAlignment="Center" />
     </Grid>
   </HeaderedContentControl>
 </UserControl>

@@ -31,7 +31,7 @@ namespace Ares.Online
             newsPanel.LinkClicked += (s, e) =>
             {
                 e.Event.Handled = true;
-                OnlineOperations.OpenUrl(this, e.Event.Link);
+                _ = OnlineOperations.OpenUrl(this, e.Event.Link);
             };
         }
 

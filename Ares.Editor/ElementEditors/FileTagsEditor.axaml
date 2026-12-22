@@ -1,0 +1,37 @@
+<p:DockContent xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:p="using:Ares.Editor"
+               x:Class="Ares.Editor.ElementEditors.FileTagsEditor">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.buttons > Button">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel Margin="10">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Static p:UIStrings.FileTagsEditor_label1}" VerticalAlignment="Center" />
+        <ComboBox x:Name="languageBox" MinWidth="150" />
+      </StackPanel>
+      <TextBlock x:Name="titleLabel" Text="{x:Static p:UIStrings.FileTagsEditor_titleLabel}" TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+    <StackPanel Classes="buttons" DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0" MinWidth="120">
+      <Button x:Name="addTagButton" Content="{x:Static p:UIStrings.FileTagsEditor_addTagButton}" Margin="0,0,0,18" />
+      <Button x:Name="downloadButton" Content="{x:Static p:UIStrings.FileTagsEditor_downloadButton}" ToolTip.Tip="{x:Static p:UIStrings.FileTagsEditor_downloadButton_ToolTip}" />
+      <Button x:Name="shareButton" Content="{x:Static p:UIStrings.FileTagsEditor_shareButton}" ToolTip.Tip="{x:Static p:UIStrings.FileTagsEditor_shareButton_ToolTip}" />
+      <Button x:Name="confirmButton" Content="{x:Static p:UIStrings.FileTagsEditor_confirmButton}" ToolTip.Tip="{x:Static p:UIStrings.FileTagsEditor_confirmButton_ToolTip}" Margin="0,0,0,18" />
+      <Button x:Name="id3Button" Content="{x:Static p:UIStrings.FileTagsEditor_id3Button}" ToolTip.Tip="{x:Static p:UIStrings.FileTagsEditor_id3Button_ToolTip}" />
+      <Button x:Name="musicBrainzButton" Content="{x:Static p:UIStrings.FileTagsEditor_musicBrainzButton}" ToolTip.Tip="{x:Static p:UIStrings.FileTagsEditor_musicBrainzButton_ToolTip}" />
+      <Button x:Name="findInDBButton" Content="{x:Static p:UIStrings.FileTagsEditor_findInDBButton}" ToolTip.Tip="{x:Static p:UIStrings.FileTagsEditor_findInDBButton_ToolTip}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="8">
+      <HeaderedContentControl Header="{x:Static p:UIStrings.FileTagsEditor_groupBox1}" Theme="{StaticResource GroupBox}">
+        <ListBox x:Name="categoriesBox" />
+      </HeaderedContentControl>
+      <HeaderedContentControl Grid.Column="1" Header="{x:Static p:UIStrings.FileTagsEditor_groupBox2}" Theme="{StaticResource GroupBox}">
+        <p:CheckListBox x:Name="tagsBox" />
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</p:DockContent>

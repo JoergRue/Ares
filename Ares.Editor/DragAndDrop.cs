@@ -27,6 +27,9 @@ namespace Ares.Editor
 {
     class DragAndDrop
     {
+        /// <summary>Drag &amp; drop format for files and folders dragged from the file explorers.</summary>
+        public static readonly Avalonia.Input.DataFormat<FileDragInfo> FileDragFormat = Avalonia.Input.DataFormat.CreateInProcessFormat<FileDragInfo>("Ares.FileDragInfo");
+
         public static IEnumerable<IElement> GetElementsFromDroppedItems(FileDragInfo dragInfo)
         {
             return DoGetElementsFromDroppedItems(dragInfo, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, System.Threading.CancellationToken.None, null);
@@ -196,14 +199,5 @@ namespace Ares.Editor
             }
         }
 
-    }
-
-    class Win32ContextMenu
-    {
-        [System.Runtime.InteropServices.DllImport("user32")]
-        public static extern int TrackPopupMenu(IntPtr hMenu, int wFlags, int x, int y, int nReserved, IntPtr hwnd, IntPtr lprc);
-
-        public const int TPM_RETURNCMD = 0x0100;
-        public const int TPM_RIGHTBUTTON = 0x0002;
     }
 }

@@ -33,7 +33,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <!-- Target frameworks: cross-platform code and Windows-only (WinForms) code. -->
+    <!-- Target frameworks: cross-platform code and Windows-only code (Ares.WinSecurity). -->
     <AresTargetFramework>net10.0</AresTargetFramework>
     <AresWindowsTargetFramework>net10.0-windows</AresWindowsTargetFramework>
   </PropertyGroup>

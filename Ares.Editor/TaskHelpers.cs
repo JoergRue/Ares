@@ -18,14 +18,14 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.Windows.Forms;
-
+using Avalonia;
+using Ares.CommonGUI;
 
 namespace Ares.Editor
 {
     public class TaskHelpers
     {
-        public static void HandleTaskException(IWin32Window parent, Exception ex, String text)
+        public static void HandleTaskException(Visual parent, Exception ex, String text)
         {
             if (ex is AggregateException)
             {
@@ -33,8 +33,8 @@ namespace Ares.Editor
             }
             if (!(ex is System.Threading.Tasks.TaskCanceledException) && !(ex is OperationCanceledException))
             {
-                System.Windows.Forms.MessageBox.Show(parent, String.Format(text, ex.Message), StringResources.Ares,
-                    System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
+                MessageBoxes.Show(parent != null ? Ui.GetWindow(parent) : null, String.Format(text, ex.Message), StringResources.Ares,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
@@ -43,8 +43,8 @@ namespace Ares.Editor
     {
         private System.Threading.CancellationTokenSource m_TokenSource;
 
-        public TaskProgressMonitor(Form parent, String text, System.Threading.CancellationTokenSource tokenSource)
-            : base(parent, text)
+        public TaskProgressMonitor(Visual parent, String text, System.Threading.CancellationTokenSource tokenSource)
+            : base(parent != null ? Ui.GetWindow(parent) : null, text)
         {
             m_TokenSource = tokenSource;
         }
@@ -61,6 +61,5 @@ namespace Ares.Editor
                 return m_TokenSource.IsCancellationRequested;
             }
         }
-
     }
 }

@@ -1,0 +1,29 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor"
+                x:Class="Ares.Editor.Dialogs.ExceptionDialog"
+                Title="{x:Static p:UIStrings.ExceptionDialog_Title}"
+                Width="520" Height="420" MinWidth="430" MinHeight="300">
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+      <Button x:Name="continueButton" Content="{x:Static p:UIStrings.ExceptionDialog_continueButton}" IsDefault="True" MinWidth="90" />
+      <Button x:Name="quitButton" Content="{x:Static p:UIStrings.ExceptionDialog_quitButton}" MinWidth="90" />
+    </StackPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Image DockPanel.Dock="Left" Source="avares://Ares.Editor/Assets/error.png" Width="48" Height="48" VerticalAlignment="Top" Margin="0,0,12,0" />
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Static p:UIStrings.ExceptionDialog_label1}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static p:UIStrings.ExceptionDialog_label2}" TextWrapping="Wrap" />
+      </StackPanel>
+    </DockPanel>
+    <WrapPanel DockPanel.Dock="Top">
+      <TextBlock Text="{x:Static p:UIStrings.ExceptionDialog_label3}" Margin="0,0,4,0" VerticalAlignment="Center" />
+      <HyperlinkButton x:Name="mailLabel" Content="{x:Static p:UIStrings.ExceptionDialog_mailLabel}" Padding="0" VerticalAlignment="Center" />
+      <TextBlock Text="{x:Static p:UIStrings.ExceptionDialog_label4}" Margin="4,0,0,0" VerticalAlignment="Center" />
+    </WrapPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static p:UIStrings.ExceptionDialog_label5}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <Button x:Name="copyButton" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0" MinWidth="90" Content="{x:Static p:UIStrings.ExceptionDialog_copyButton}" />
+    <TextBox x:Name="infoBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="monospace" FontSize="12" />
+  </DockPanel>
+</c:DialogWindow>

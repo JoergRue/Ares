@@ -24,11 +24,11 @@ Contains the code to deal the music tags database, which is a [SQLite](https://w
 
 ### Ares.CommonGUI
 
-Contains GUI used both by the Editor and the Player: in particular the settings dialog and the about dialog, but also some utilities.
+Contains GUI used both by the Editor and the Player (Avalonia): in particular the settings dialog and the about dialog, but also some utilities such as message boxes and file pickers.
 
 ### Ares.Ipc
 
-Contains logic to share data (especially settings) between open instances of Editor and Player using shared memory (Windows only).
+Contains logic to ensure a single instance of Editor and Player and to share data (especially settings) between them, using named pipes.
 
 ### Ares.ModelChecks
 
@@ -54,7 +54,7 @@ Contains common code for the players, in particular the communication with the C
 
 ### Ares.Player
 
-Contains the Player GUI, a Windows Forms program. 
+Contains the Player GUI, an [Avalonia](https://avaloniaui.net/) program. Global keys are captured with [SharpHook](https://github.com/TolikPylypchuk/SharpHook).
 
 ### Ares.CmdLinePlayer
 
@@ -72,11 +72,11 @@ Contains most of the logic of the Editor in form of action classes which follow 
 
 ### Ares.Editor.Controls
 
-Contains Windows Forms controls to edit the different elements of a Ares project. The actual editors are composed of these controls.
+Contains Avalonia controls to edit the different elements of a Ares project. The actual editors are composed of these controls.
 
 ### Ares.Editor
 
-Contains the Editor executable, including the main GUI, File and Project Explorer windows, editor windows for the project elements and several dialogs. The main GUI uses the [DockPanel Suite](http://dockpanelsuite.com/) for the window management.
+Contains the Editor executable, including the main GUI, File and Project Explorer windows, editor windows for the project elements and several dialogs. The main GUI uses [Dock.Avalonia](https://github.com/wieslawsoltes/Dock) for the window management.
 
 ## Java modules for the Android Controller
 

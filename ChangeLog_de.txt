@@ -14,6 +14,27 @@ Nächste Version (in Entwicklung)
   anders klingen
 - Editor: Chromaprint (1.6.2) zur Erkennung von Musikdateien aktualisiert; es
   braucht keine FFmpeg-Bibliotheken mehr
+- Allgemein: Neue Benutzeroberfläche für Editor und Player (Avalonia). Beide
+  laufen jetzt auch unter Linux. Das Aussehen hat sich geändert; von älteren
+  Versionen des Editors gespeicherte Fensteranordnungen werden nicht
+  wiederhergestellt
+- Player: Neue Bibliothek für globale Tasten. Unter Linux mit Wayland braucht
+  sie Zugriff auf die Eingabegeräte; sonst reagiert der Player nur auf Tasten,
+  während sein Fenster aktiv ist
+- Player/Linux: Bugfix: auf vielen Systemen meldete der Player den Controllern
+  eine falsche IP-Adresse (127.0.1.1)
+- Editor/Player/Linux: Bugfix: die Einstellungen konnten nicht gespeichert
+  werden, wenn der Ordner ~/.config noch nicht existierte
+- Editor: Bugfix: geänderte Verzögerungen in sequentiellen Containern und
+  geänderte Wahrscheinlichkeiten in Zufallsauswahl-Containern wurden nicht
+  gespeichert
+- Editor: Bugfix: der Knopf "für alle Dateien" beim Tempo-Effekt verwendete die
+  Einstellung der Tonhöhe
+- Editor: Bugfix: Dateilängen wurden mit doppelten Doppelpunkten angezeigt
+- Editor/Linux: Musik- und Geräusche-Explorer zeigen Dateien mit groß
+  geschriebenen Endungen (z.B. .MP3)
+- Editor: Bugfix: nach dem Umbenennen eines Modus-Elements zeigte der
+  Projektbaum seine Taste nicht mehr an
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

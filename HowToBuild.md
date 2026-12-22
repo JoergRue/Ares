@@ -15,7 +15,7 @@ dotnet build Ares.slnx -c Release
 
 The output of all projects goes to `bin/Debug` or `bin/Release`; Editor plugins go to the `plugins` subfolder. The native BASS libraries are copied automatically from `Libraries/native/<runtime>` (see the README there); nothing has to be copied by hand any more.
 
-The Editor and the WinForms Player (`net10.0-windows`) run only on Windows, but they can be compiled on Linux too. The libraries and the command line player (`net10.0`) run on Windows and Linux.
+All applications (Editor, Player and command line player, `net10.0`) run on Windows and Linux; the GUIs use [Avalonia](https://avaloniaui.net/). Only the small helper Ares.WinSecurity (`net10.0-windows`) runs only on Windows, but it compiles on Linux too. On Linux, the Player's global keys need access to the input devices (X11, or Wayland with the user in the `input` group); otherwise the Player only reacts to keys in its own window.
 
 To build a self-contained command line player for another platform, e.g. a Raspberry Pi:
 

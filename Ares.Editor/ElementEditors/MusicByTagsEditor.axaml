@@ -1,0 +1,36 @@
+<e:EditorBase xmlns="https://github.com/avaloniaui"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:p="using:Ares.Editor"
+              xmlns:e="using:Ares.Editor.ElementEditors"
+              x:Class="Ares.Editor.ElementEditors.MusicByTagsEditor">
+  <DockPanel Margin="10">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+      <TextBlock Text="{x:Static p:UIStrings.MusicByTagsEditor_label13}" />
+      <ComboBox x:Name="tagCategoryCombinationBox" MinWidth="380" HorizontalAlignment="Left">
+        <ComboBoxItem Content="{x:Static p:UIStrings.MusicByTagsEditor_tagCategoryCombinationBox_Items}" />
+        <ComboBoxItem Content="{x:Static p:UIStrings.MusicByTagsEditor_tagCategoryCombinationBox_Items1}" />
+        <ComboBoxItem Content="{x:Static p:UIStrings.MusicByTagsEditor_tagCategoryCombinationBox_Items2}" />
+      </ComboBox>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="{x:Static p:UIStrings.MusicByTagsEditor_label2}" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="fadeUpDown" Minimum="0" Maximum="100000000" Increment="10" FormatString="0" Value="0" MinWidth="130" />
+        <TextBlock Text="{x:Static p:UIStrings.MusicByTagsEditor_label3}" VerticalAlignment="Center" />
+      </StackPanel>
+      <DockPanel>
+        <Button x:Name="clearButton" DockPanel.Dock="Right" Content="{x:Static p:UIStrings.MusicByTagsEditor_clearButton}" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="{x:Static p:UIStrings.MusicByTagsEditor_label1}" VerticalAlignment="Center" />
+          <ComboBox x:Name="languageBox" MinWidth="140" />
+        </StackPanel>
+      </DockPanel>
+    </StackPanel>
+    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="8">
+      <HeaderedContentControl Header="{x:Static p:UIStrings.MusicByTagsEditor_groupBox1}" Theme="{StaticResource GroupBox}">
+        <ListBox x:Name="categoriesBox" />
+      </HeaderedContentControl>
+      <HeaderedContentControl Grid.Column="1" Header="{x:Static p:UIStrings.MusicByTagsEditor_groupBox2}" Theme="{StaticResource GroupBox}">
+        <p:CheckListBox x:Name="tagsBox" />
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</e:EditorBase>

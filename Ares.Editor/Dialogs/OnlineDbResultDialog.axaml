@@ -1,0 +1,20 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor"
+                x:Class="Ares.Editor.Dialogs.OnlineDbResultDialog"
+                Title="{x:Static p:UIStrings.OnlineDbResultDialog_Title}"
+                SizeToContent="WidthAndHeight" CanResize="False">
+  <DockPanel Margin="12">
+    <Image DockPanel.Dock="Left" Source="avares://Ares.Editor/Assets/Information.gif" Width="32" Height="32" VerticalAlignment="Top" Margin="0,0,12,0" />
+    <StackPanel Spacing="6" MinWidth="320">
+      <TextBlock x:Name="resultLabel" Text="{x:Static p:UIStrings.OnlineDbResultDialog_resultLabel}" TextWrapping="Wrap" />
+      <TextBlock x:Name="musicIdsLabel" TextWrapping="Wrap" />
+      <HyperlinkButton x:Name="addIdsLabel" Content="{x:Static p:UIStrings.OnlineDbResultDialog_addIdsLabel}" Padding="0" />
+      <TextBlock x:Name="secondLabel" TextWrapping="Wrap" />
+      <Button x:Name="showLogButton" Content="{x:Static p:UIStrings.OnlineDbResultDialog_showLogButton}" />
+      <CheckBox x:Name="removeDialogBox" Content="{x:Static p:UIStrings.OnlineDbResultDialog_removeDialogBox}" />
+      <Button x:Name="okButton" HorizontalAlignment="Right" Content="{x:Static p:UIStrings.OnlineDbResultDialog_okButton}" IsDefault="True" IsCancel="True" MinWidth="90" />
+    </StackPanel>
+  </DockPanel>
+</c:DialogWindow>

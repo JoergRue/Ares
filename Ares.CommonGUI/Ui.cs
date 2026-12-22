@@ -78,6 +78,20 @@ namespace Ares.CommonGUI
         }
 
         /// <summary>
+        /// Opens a local file with the application the system associates with it. Returns false if that failed.
+        /// </summary>
+        public static async Task<bool> LaunchFile(Avalonia.Visual parent, String path)
+        {
+            TopLevel topLevel = TopLevel.GetTopLevel(parent);
+            if (topLevel == null)
+                return false;
+            IStorageFile file = await topLevel.StorageProvider.TryGetFileFromPathAsync(path);
+            if (file == null)
+                return false;
+            return await topLevel.Launcher.LaunchFileAsync(file);
+        }
+
+        /// <summary>
         /// Lets the user choose a folder. Returns the local path, or null if canceled.
         /// </summary>
         public static async Task<String> SelectFolder(Control parent, String title, String startPath)

@@ -1,0 +1,31 @@
+<e:EditorBase xmlns="https://github.com/avaloniaui"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:p="using:Ares.Editor"
+              xmlns:e="using:Ares.Editor.ElementEditors"
+              xmlns:ctl="using:Ares.Editor.Controls"
+              x:Class="Ares.Editor.ElementEditors.WebRadioEditor">
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="10">
+      <HeaderedContentControl Header="{x:Static p:UIStrings.WebRadioEditor_groupBox1}" Theme="{StaticResource GroupBox}">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+          <TextBlock Text="{x:Static p:UIStrings.WebRadioEditor_label1}" VerticalAlignment="Center" />
+          <TextBox x:Name="nameBox" Grid.Column="1" />
+          <TextBlock Grid.Row="1" Text="{x:Static p:UIStrings.WebRadioEditor_label2}" VerticalAlignment="Center" />
+          <TextBox x:Name="urlBox" Grid.Row="1" Grid.Column="1" />
+        </Grid>
+      </HeaderedContentControl>
+      <WrapPanel ItemSpacing="10" LineSpacing="8">
+      <StackPanel Spacing="8">
+        <ctl:VolumeControl x:Name="volumeControl" />
+        <HeaderedContentControl Header="{x:Static p:UIStrings.WebRadioEditor_groupBox3}" Theme="{StaticResource GroupBox}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="playButton"><Image Source="/Assets/RunSmall.png" Width="16" Height="16" /></Button>
+            <Button x:Name="stopButton" IsEnabled="False"><Image Source="/Assets/StopSmall.png" Width="16" Height="16" /></Button>
+          </StackPanel>
+        </HeaderedContentControl>
+      </StackPanel>
+      <ctl:FileVolumeControl x:Name="fileVolumeControl" VerticalAlignment="Top" />
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</e:EditorBase>

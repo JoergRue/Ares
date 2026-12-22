@@ -19,14 +19,14 @@
  */
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Ares.Editor.Controls;
-using System.Windows.Forms;
 
 namespace Ares.Editor.ElementEditors
 {
-    class EditorBase : WeifenLuo.WinFormsUI.Docking.DockContent
+    class EditorBase : DockContent
     {
         protected int ElementId 
         {
@@ -50,16 +50,25 @@ namespace Ares.Editor.ElementEditors
 
         protected EditorBase() 
         { 
-            ElementId = -1; 
+            m_ElementId = -1;
+            ShowHint = DockState.Document;
         }
 
-        protected override void Dispose(bool disposing)
+        public override string PersistString
         {
-            if (ElementId != -1 && disposing)
+            get
+            {
+                return GetType().Name + "_" + (m_ElementId != -1 ? m_ElementId.ToString(System.Globalization.CultureInfo.InvariantCulture) : GetHashCode().ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+        }
+
+        protected override void OnClosed()
+        {
+            if (ElementId != -1)
             {
                 EditorRegistry.Instance.UnregisterEditor(ElementId);
             }
-            base.Dispose(disposing);
+            base.OnClosed();
         }
 
         private int m_ElementId;
@@ -75,7 +84,7 @@ namespace Ares.Editor.ElementEditors
             }
         }
 
-        protected virtual Label BigLabel
+        protected virtual Control BigLabel
         {
             get
             {
@@ -101,23 +110,19 @@ namespace Ares.Editor.ElementEditors
 
         private void AttachDragDropEvents(Control control)
         {
-            control.DragDrop += new System.Windows.Forms.DragEventHandler(this.Editor_DragDrop);
-            control.DragEnter += new System.Windows.Forms.DragEventHandler(this.Editor_DragEnter);
-            control.DragOver += new System.Windows.Forms.DragEventHandler(this.Editor_DragOver);
-            control.DragLeave += new System.EventHandler(this.Editor_DragLeave);
+            DragDrop.SetAllowDrop(control, true);
+            control.AddHandler(DragDrop.DropEvent, Editor_DragDrop);
+            control.AddHandler(DragDrop.DragEnterEvent, Editor_DragEnter);
+            control.AddHandler(DragDrop.DragOverEvent, Editor_DragOver);
+            control.AddHandler(DragDrop.DragLeaveEvent, Editor_DragLeave);
         }
 
         protected void AttachOtherEvents(Button playButton, Button stopButton)
         {
             ContainerControl.ElementDoubleClick += new System.EventHandler<Ares.Editor.Controls.ElementDoubleClickEventArgs>(this.ContainerControl_ElementDoubleClick);
             ContainerControl.ElementsImported += new EventHandler<ElementImportEventArgs>(ContainerControl_ElementsImported);
-            stopButton.Click += new System.EventHandler(this.stopButton_Click);
-            playButton.Click += new System.EventHandler(this.playButton_Click);
-            if (BigLabel != null)
-            {
-                this.SizeChanged += new System.EventHandler(this.Editor_SizeChanged);
-                AttachDragDropEvents(BigLabel);
-            }
+            stopButton.Click += this.stopButton_Click;
+            playButton.Click += this.playButton_Click;
         }
 
         private void ContainerControl_ElementsImported(object sender, ElementImportEventArgs e)
@@ -142,6 +147,16 @@ namespace Ares.Editor.ElementEditors
             {
                 DisableControls(false);
             }
+        }
+
+        protected override void OnClosed()
+        {
+            if (m_Element != null)
+            {
+                Actions.ElementChanges.Instance.RemoveListener(m_Element.Id, Update);
+                Actions.ElementChanges.Instance.RemoveListener(-1, Update);
+            }
+            base.OnClosed();
         }
 
         protected void Update(int elementId, Actions.ElementChanges.ChangeType changeType)
@@ -169,20 +184,6 @@ namespace Ares.Editor.ElementEditors
             }
         }
 
-        private void Editor_SizeChanged(object sender, EventArgs e)
-        {
-            System.Drawing.Font font = BigLabel.Font;
-            String text = BigLabel.Text;
-            using (System.Drawing.Graphics g = BigLabel.CreateGraphics())
-            {
-                float textWidth = g.MeasureString(text, font).Width;
-                if (textWidth == 0) return;
-                float factor = BigLabel.Width / textWidth;
-                if (factor == 0) return;
-                BigLabel.Font = new System.Drawing.Font(font.Name, font.SizeInPoints * factor);
-            }
-        }
-
         private void ContainerControl_ElementDoubleClick(object sender, Controls.ElementDoubleClickEventArgs e)
         {
             Editors.ShowEditor(e.Element.InnerElement, m_Element as Ares.Data.IGeneralElementContainer, Project, this.DockPanel);
@@ -191,18 +192,18 @@ namespace Ares.Editor.ElementEditors
         protected bool listen = true;
         protected Ares.Data.IElement m_Element;
 
-        private void playButton_Click(object sender, EventArgs e)
+        private void playButton_Click(object sender, RoutedEventArgs e)
         {
             if (m_Element != null)
             {
                 listen = false;
                 DisableControls(true);
-                Actions.Playing.Instance.PlayElement(m_Element, Parent, () => { });
+                Actions.Playing.Instance.PlayElement(m_Element, () => { });
                 listen = true;
             }
         }
 
-        private void stopButton_Click(object sender, EventArgs e)
+        private void stopButton_Click(object sender, RoutedEventArgs e)
         {
             Actions.Playing.Instance.StopElement(m_Element);
         }
@@ -213,10 +214,10 @@ namespace Ares.Editor.ElementEditors
         {
             if (ContainerControl.PerformDragEnter(e))
                 return;
-            m_AcceptDrop = ContainerControl.Enabled && e.Data.GetDataPresent(typeof(FileDragInfo));
+            m_AcceptDrop = ContainerControl.IsEnabled && e.DataTransfer.Contains(DragAndDrop.FileDragFormat);
         }
 
-        private void Editor_DragLeave(object sender, EventArgs e)
+        private void Editor_DragLeave(object sender, RoutedEventArgs e)
         {
             ContainerControl.PerformDragLeave(e);
             m_AcceptDrop = false;
@@ -226,10 +227,13 @@ namespace Ares.Editor.ElementEditors
         {
             if (ContainerControl.PerformDragOver(e))
                 return;
-            if (m_AcceptDrop && (e.AllowedEffect & DragDropEffects.Copy) != 0)
-                e.Effect = DragDropEffects.Copy;
+            if (!m_AcceptDrop)
+                m_AcceptDrop = ContainerControl.IsEnabled && e.DataTransfer.Contains(DragAndDrop.FileDragFormat);
+            if (m_AcceptDrop)
+                e.DragEffects = e.DragEffects & DragDropEffects.Copy;
             else
-                e.Effect = DragDropEffects.None;
+                e.DragEffects = DragDropEffects.None;
+            e.Handled = true;
         }
 
         private void Editor_DragDrop(object sender, DragEventArgs e)
@@ -239,8 +243,9 @@ namespace Ares.Editor.ElementEditors
             {
                 return;
             }
-            FileDragInfo info = e.Data.GetData(typeof(FileDragInfo)) as FileDragInfo;
-            if (info != null && info.DraggedItems != null)
+            e.Handled = true;
+            FileDragInfo info = e.DataTransfer.TryGetValue(DragAndDrop.FileDragFormat);
+            if (info != null && info.DraggedItems != null && info.DraggedItems.Count > 0)
             {
                 if (info.DraggedItems.Count > 1 || info.DraggedItems[0].NodeType == DraggedItemType.Directory)
                 {
@@ -273,6 +278,5 @@ namespace Ares.Editor.ElementEditors
                 }
             }
         }
-
     }
 }

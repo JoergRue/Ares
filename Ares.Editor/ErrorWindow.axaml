@@ -1,0 +1,15 @@
+<p:DockContent xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:p="using:Ares.Editor"
+               x:Class="Ares.Editor.ErrorWindow">
+  <ListBox x:Name="messagesGrid">
+    <ListBox.ItemTemplate>
+      <DataTemplate x:DataType="p:ErrorEntry">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Message}" VerticalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+    </ListBox.ItemTemplate>
+  </ListBox>
+</p:DockContent>

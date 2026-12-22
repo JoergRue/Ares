@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Editor"
+             x:Class="Ares.Editor.Dialogs.ToolsPage">
+  <StackPanel Spacing="10">
+    <HeaderedContentControl Header="{x:Static p:UIStrings.ToolsPage_groupBox1}" Theme="{StaticResource GroupBox}">
+      <DockPanel>
+        <Button x:Name="selectFileEditorButton" DockPanel.Dock="Right" Content="..." Margin="6,0,0,0" />
+        <TextBox x:Name="audioFileEditorBox" />
+      </DockPanel>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="{x:Static p:UIStrings.ToolsPage_groupBox2}" Theme="{StaticResource GroupBox}">
+      <StackPanel Spacing="6">
+        <DockPanel>
+          <Button x:Name="selectMusicPlayerButton" DockPanel.Dock="Right" Content="..." Margin="6,0,0,0" />
+          <TextBox x:Name="musicPlayerBox" />
+        </DockPanel>
+        <TextBlock Text="{x:Static p:UIStrings.ToolsPage_label1}" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static p:UIStrings.ToolsPage_label2}" TextWrapping="Wrap" />
+      </StackPanel>
+    </HeaderedContentControl>
+  </StackPanel>
+</UserControl>
