@@ -47,6 +47,8 @@
     <!-- Theme: Semi (https://github.com/irihitech/Semi.Avalonia), also for DataGrid and Dock -->
     <SemiAvaloniaVersion>12.2.0</SemiAvaloniaVersion>
     <SemiAvaloniaDockVersion>12.0.0.2</SemiAvaloniaDockVersion>
+    <!-- Icons: Material Design Icons (https://pictogrammers.com/library/mdi/) -->
+    <MaterialIconsAvaloniaVersion>3.0.2</MaterialIconsAvaloniaVersion>
     <SharpHookVersion>8.0.3</SharpHookVersion>
   </PropertyGroup>
 

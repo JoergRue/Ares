@@ -1,5 +1,6 @@
 <c:DialogWindow xmlns="https://github.com/avaloniaui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:mi="using:Material.Icons.Avalonia"
                 xmlns:c="using:Ares.CommonGUI"
                 xmlns:p="using:Ares.Editor"
                 xmlns:html="using:TheArtOfDev.HtmlRenderer.Avalonia"
@@ -13,14 +14,14 @@
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
         <Button x:Name="prevButton" MinWidth="90">
           <StackPanel Orientation="Horizontal" Spacing="4">
-            <Image Source="avares://Ares.Editor/Assets/prev.png" Width="16" Height="16" />
+            <mi:MaterialIcon Kind="ChevronLeft" />
             <TextBlock Text="{x:Static p:UIStrings.TipOfDayDialog_prevButton}" />
           </StackPanel>
         </Button>
         <Button x:Name="nextButton" MinWidth="90">
           <StackPanel Orientation="Horizontal" Spacing="4">
             <TextBlock Text="{x:Static p:UIStrings.TipOfDayDialog_nextButton}" />
-            <Image Source="avares://Ares.Editor/Assets/next.png" Width="16" Height="16" />
+            <mi:MaterialIcon Kind="ChevronRight" />
           </StackPanel>
         </Button>
       </StackPanel>

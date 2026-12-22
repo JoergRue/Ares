@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:p="using:Ares.Editor.Controls"
              x:Class="Ares.Editor.Controls.SequentialContainerControl">
   <UserControl.Styles>
@@ -9,8 +10,8 @@
   <HeaderedContentControl Header="{x:Static p:UIStrings.SequentialContainerControl_groupBox1}" Theme="{StaticResource GroupBox}">
     <DockPanel>
       <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0">
-        <Button x:Name="upButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/MoveUp.png" Width="16" Height="16" /></Button>
-        <Button x:Name="downButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/MoveDown.png" Width="16" Height="16" /></Button>
+        <Button x:Name="upButton" IsEnabled="False"><mi:MaterialIcon Kind="ArrowUp" /></Button>
+        <Button x:Name="downButton" IsEnabled="False"><mi:MaterialIcon Kind="ArrowDown" /></Button>
       </StackPanel>
       <DataGrid x:Name="elementsGrid" x:DataType="p:ContainerRow" SelectionMode="Extended" CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
                 GridLinesVisibility="Horizontal" HeadersVisibility="Column" DragDrop.AllowDrop="True">

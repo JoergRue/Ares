@@ -35,7 +35,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using Ares.CommonGUI;
 
@@ -62,17 +62,17 @@ namespace Ares.Editor.AudioSourceSearch
     {
         #region Static ImageList for icons
 
-        private static readonly List<Bitmap> sImageList = new List<Bitmap>
+        private static readonly List<IImage> sImageList = new List<IImage>
         {
             // Image Index 0: ModeElement
-            ImageResources.parallel,
+            ImageResources.ModeElement,
             // Image Index 1: Sound
-            ImageResources.sounds1,
+            ImageResources.SoundFile,
             // Image Index 2: Music
-            ImageResources.music1,
+            ImageResources.MusicFile,
         };
 
-        public static Bitmap GetImage(int index)
+        public static IImage GetImage(int index)
         {
             return sImageList[index];
         }
@@ -979,7 +979,7 @@ namespace Ares.Editor.AudioSourceSearch
         public String Title { get; private set; }
         public String Author { get; private set; }
         public String DurationText { get; private set; }
-        public Bitmap Icon { get; private set; }
+        public IImage Icon { get; private set; }
 
         public SearchResultListItem()
         {

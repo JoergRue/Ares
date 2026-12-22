@@ -19,13 +19,17 @@
  */
 using System;
 using System.Collections.Generic;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Material.Icons;
+using Ares.CommonGUI;
 
 namespace Ares.Editor
 {
     /// <summary>
-    /// The Editor's images (Assets folder), loaded on first use.
+    /// The Editor's tree and list icons: vector icons (see AresIcons), plus the Ares logo
+    /// from the Assets folder for the project node.
     /// </summary>
     static class ImageResources
     {
@@ -44,47 +48,48 @@ namespace Ares.Editor
             return bitmap;
         }
 
-        public static Bitmap aressmall => Get("aressmall.png");
-        public static Bitmap AudioSourceSearchIcon => Get("AudioSourceSearchIcon.png");
-        public static Bitmap base_cog_32 => Get("base_cog_32.png");
-        public static Bitmap base_cog_32_ref => Get("base_cog_32_ref.png");
-        public static Bitmap error => Get("error.png");
-        public static Bitmap eventlogError => Get("eventlogError.png");
-        public static Bitmap eventlogWarn => Get("eventlogWarn.png");
-        public static Bitmap Folder => Get("Folder.png");
-        public static Bitmap Information => Get("Information.gif");
-        public static Bitmap interrogation => Get("interrogation.png");
-        public static Bitmap Multiple_Selection => Get("Multiple_Selection.png");
-        public static Bitmap music1 => Get("music1.png");
-        public static Bitmap musicbytags => Get("musicbytags.png");
-        public static Bitmap musicbytags_ref => Get("musicbytags_ref.png");
-        public static Bitmap musicIcon => Get("musicIcon.png");
-        public static Bitmap parallel => Get("parallel.png");
-        public static Bitmap parallel_ref => Get("parallel_ref.png");
-        public static Bitmap parallelsounds => Get("parallelsounds.png");
-        public static Bitmap parallelsounds_ref => Get("parallelsounds_ref.png");
-        public static Bitmap project_filter => Get("project_filter.png");
-        public static Bitmap random => Get("random.png");
-        public static Bitmap random_music_list => Get("random_music_list.png");
-        public static Bitmap random_music_list_ref => Get("random_music_list_ref.png");
-        public static Bitmap random_ref => Get("random_ref.png");
-        public static Bitmap randomsounds => Get("randomsounds.png");
-        public static Bitmap randomsounds_ref => Get("randomsounds_ref.png");
-        public static Bitmap redo => Get("redo.png");
-        public static Bitmap RunSmall => Get("RunSmall.png");
-        public static Bitmap sequential => Get("rightarrow.png");
-        public static Bitmap sequential_music_list => Get("sequential_music_list.png");
-        public static Bitmap sequential_music_list_ref => Get("sequential_music_list_ref.png");
-        public static Bitmap sequential_ref => Get("sequential_ref.png");
-        public static Bitmap SeriousWarning => Get("SeriousWarning.png");
-        public static Bitmap SeriousWarning_ref => Get("SeriousWarning_ref.png");
-        public static Bitmap sounds => Get("sounds.png");
-        public static Bitmap sounds1 => Get("sounds1.png");
-        public static Bitmap StopSmall => Get("StopSmall.png");
-        public static Bitmap undo => Get("undo.png");
-        public static Bitmap vierge => Get("vierge.png");
-        public static Bitmap volumes => Get("volumes.png");
-        public static Bitmap WebRadio => Get("WebRadio.png");
-        public static Bitmap WebRadio_Ref => Get("WebRadio_Ref.png");
+        public static Bitmap AresSmall => Get("aressmall.png");
+
+        public static IImage Folder => AresIcons.Get(MaterialIconKind.Folder, AresIcons.FolderColor);
+        public static IImage MusicFile => AresIcons.Get(MaterialIconKind.MusicNote, AresIcons.MusicColor);
+        public static IImage SoundFile => AresIcons.Get(MaterialIconKind.Waveform, AresIcons.SoundColor);
+        public static IImage ModeElement => AresIcons.Get(MaterialIconKind.ViewParallel, AresIcons.ContainerColor);
+        public static IImage Error => AresIcons.Get(MaterialIconKind.AlertCircle, AresIcons.ErrorColor);
+        public static IImage Warning => AresIcons.Get(MaterialIconKind.Alert, AresIcons.WarningColor);
+
+        /// <summary>
+        /// The project tree's icons, by image index: random music list, sequential music list,
+        /// background sound choice, background sounds, project, choice container, sequential container,
+        /// parallel container, mode, macro, broken reference, music by tags, web radio;
+        /// then the same again for references.
+        /// </summary>
+        public static List<IImage> CreateProjectTreeIcons()
+        {
+            var icons = new (MaterialIconKind Kind, Color Color)[]
+            {
+                (MaterialIconKind.ShuffleVariant, AresIcons.MusicColor),
+                (MaterialIconKind.PlaylistMusic, AresIcons.MusicColor),
+                (MaterialIconKind.Dice5, AresIcons.SoundColor),
+                (MaterialIconKind.SpeakerMultiple, AresIcons.SoundColor),
+                (MaterialIconKind.Folder, AresIcons.FolderColor), // project: replaced by the logo below
+                (MaterialIconKind.ArrowDecision, AresIcons.ContainerColor),
+                (MaterialIconKind.FormatListNumbered, AresIcons.ContainerColor),
+                (MaterialIconKind.ViewParallel, AresIcons.ContainerColor),
+                (MaterialIconKind.Theater, AresIcons.ModeColor),
+                (MaterialIconKind.Cog, AresIcons.MacroColor),
+                (MaterialIconKind.AlertCircle, AresIcons.ErrorColor),
+                (MaterialIconKind.TagMultiple, AresIcons.MusicColor),
+                (MaterialIconKind.Radio, AresIcons.MusicColor),
+            };
+            var list = new List<IImage>();
+            foreach (bool reference in new[] { false, true })
+            {
+                for (int i = 0; i < icons.Length; ++i)
+                {
+                    list.Add(i == 4 ? AresSmall : AresIcons.Get(icons[i].Kind, icons[i].Color, reference && i != 10));
+                }
+            }
+            return list;
+        }
     }
 }

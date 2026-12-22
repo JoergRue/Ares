@@ -51,8 +51,8 @@ namespace Ares.Editor
             m_Factory = new Factory();
             // without this, a window dropped outside a dock area floats in a window that is never shown
             m_Factory.DefaultHostWindowLocator = () => new Dock.Avalonia.Controls.HostWindow();
-            m_Left = new ToolDock { Id = "Left", Alignment = Alignment.Left, Proportion = 0.22 };
-            m_Right = new ToolDock { Id = "Right", Alignment = Alignment.Right, Proportion = 0.28 };
+            m_Left = new ToolDock { Id = "Left", Alignment = Alignment.Left, Proportion = 0.20 };
+            m_Right = new ToolDock { Id = "Right", Alignment = Alignment.Right, Proportion = 0.30 };
             m_Bottom = new ToolDock { Id = "Bottom", Alignment = Alignment.Bottom, Proportion = 0.25 };
             m_Documents = new DocumentDock { Id = "Documents", IsCollapsable = false, CanCreateDocument = false, EmptyContent = emptyDocumentsText };
             m_Left.VisibleDockables = m_Factory.CreateList<IDockable>();

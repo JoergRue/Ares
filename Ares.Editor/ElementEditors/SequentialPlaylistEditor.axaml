@@ -1,5 +1,6 @@
 <e:ContainerEditorBase xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:p="using:Ares.Editor"
              xmlns:e="using:Ares.Editor.ElementEditors"
              xmlns:ctl="using:Ares.Editor.Controls"
@@ -11,8 +12,8 @@
       <StackPanel Grid.Column="1" Spacing="8">
         <HeaderedContentControl Header="{x:Static p:UIStrings.SequentialPlaylistEditor_groupBox1}" Theme="{StaticResource GroupBox}" VerticalAlignment="Top">
         <StackPanel Orientation="Horizontal" Spacing="6">
-          <Button x:Name="playButton"><Image Source="/Assets/RunSmall.png" Width="16" Height="16" /></Button>
-          <Button x:Name="stopButton" IsEnabled="False"><Image Source="/Assets/StopSmall.png" Width="16" Height="16" /></Button>
+          <Button x:Name="playButton"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+          <Button x:Name="stopButton" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
         </StackPanel>
       </HeaderedContentControl>
         <e:RepeatableControl x:Name="repeatableControl" />

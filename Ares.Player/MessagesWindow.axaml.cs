@@ -21,8 +21,8 @@ using System;
 using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
+using Avalonia.Media;
+using Material.Icons;
 
 using Ares.Players;
 using Ares.CommonGUI;
@@ -32,7 +32,7 @@ namespace Ares.Player
     /// <summary>A line in the messages window.</summary>
     public class MessageItem
     {
-        public Bitmap Icon { get; set; }
+        public IImage Icon { get; set; }
         public String Text { get; set; }
     }
 
@@ -73,25 +73,18 @@ namespace Ares.Player
             }
         }
 
-        private static Bitmap s_Debug, s_Info, s_Warning, s_Error;
-
-        private static Bitmap LoadIcon(String name)
-        {
-            return new Bitmap(AssetLoader.Open(new Uri("avares://Ares.Player/Assets/" + name + ".png")));
-        }
-
-        private static Bitmap GetIcon(MessageType type)
+        private static IImage GetIcon(MessageType type)
         {
             switch (type)
             {
                 case MessageType.Debug:
-                    return s_Debug ??= LoadIcon("debug");
+                    return AresIcons.Get(MaterialIconKind.BugOutline, AresIcons.DebugColor);
                 case MessageType.Info:
-                    return s_Info ??= LoadIcon("info");
+                    return AresIcons.Get(MaterialIconKind.Information, AresIcons.InfoColor);
                 case MessageType.Warning:
-                    return s_Warning ??= LoadIcon("warn");
+                    return AresIcons.Get(MaterialIconKind.Alert, AresIcons.WarningColor);
                 case MessageType.Error:
-                    return s_Error ??= LoadIcon("error");
+                    return AresIcons.Get(MaterialIconKind.AlertCircle, AresIcons.ErrorColor);
                 default:
                     return null;
             }

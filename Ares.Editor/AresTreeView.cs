@@ -28,7 +28,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Media.Imaging;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -114,7 +114,7 @@ namespace Ares.Editor
         public TreeNodeCollection Nodes { get; private set; }
 
         /// <summary>The node icons; a node's ImageIndex selects one.</summary>
-        public IList<Bitmap> Images { get; set; }
+        public IList<IImage> Images { get; set; }
 
         /// <summary>Whether <see cref="BeginEdit"/> may rename nodes.</summary>
         public bool LabelEdit { get; set; }
@@ -252,7 +252,7 @@ namespace Ares.Editor
         {
             var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Background = Avalonia.Media.Brushes.Transparent };
             var image = new Image { Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center };
-            image.Bind(Image.SourceProperty, new Binding(nameof(TreeNode.ImageIndex)) { Converter = new FuncValueConverter<int, Bitmap>(GetImage) });
+            image.Bind(Image.SourceProperty, new Binding(nameof(TreeNode.ImageIndex)) { Converter = new FuncValueConverter<int, IImage>(GetImage) });
             panel.Children.Add(image);
             var text = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
             text.Bind(TextBlock.TextProperty, new Binding(nameof(TreeNode.Text)));
@@ -312,7 +312,7 @@ namespace Ares.Editor
             border.Background = on ? new Avalonia.Media.SolidColorBrush(accent, 0.25) : null;
         }
 
-        private Bitmap GetImage(int index)
+        private IImage GetImage(int index)
         {
             return Images != null && index >= 0 && index < Images.Count ? Images[index] : null;
         }

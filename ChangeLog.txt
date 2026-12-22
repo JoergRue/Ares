@@ -38,6 +38,9 @@ Next version (in development)
   highlight the element or folder the drop goes to
 - Editor/Player: New look (Semi theme). The settings offer light and dark
   colours or following the system
+- Editor/Player: New vector icons, readable in light and dark colours
+- Editor: Larger window by default (maximized on small screens), with more
+  room for the explorers on the right
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

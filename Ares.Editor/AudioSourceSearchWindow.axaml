@@ -1,5 +1,6 @@
 <p:DockContent xmlns="https://github.com/avaloniaui"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mi="using:Material.Icons.Avalonia"
                xmlns:p="using:Ares.Editor"
                xmlns:s="using:Ares.Editor.AudioSourceSearch"
                x:Class="Ares.Editor.AudioSourceSearch.AudioSourceSearchWindow">
@@ -8,18 +9,14 @@
       <Setter Property="Padding" Value="4" />
       <Setter Property="Background" Value="Transparent" />
     </Style>
-    <Style Selector="StackPanel.toolbar Image">
-      <Setter Property="Width" Value="16" />
-      <Setter Property="Height" Value="16" />
-    </Style>
   </UserControl.Styles>
   <DockPanel>
     <StackPanel Classes="toolbar" DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="2">
-      <Button x:Name="playButton" ToolTip.Tip="{x:Static p:UIStrings.AudioSourceSearchWindow_playButton}" IsEnabled="False"><Image Source="/Assets/RunSmall.png" /></Button>
-      <Button x:Name="stopButton" ToolTip.Tip="{x:Static p:UIStrings.AudioSourceSearchWindow_stopButton}" IsEnabled="False"><Image Source="/Assets/StopSmall.png" /></Button>
+      <Button x:Name="playButton" ToolTip.Tip="{x:Static p:UIStrings.AudioSourceSearchWindow_playButton}" IsEnabled="False"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+      <Button x:Name="stopButton" ToolTip.Tip="{x:Static p:UIStrings.AudioSourceSearchWindow_stopButton}" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
       <ComboBox x:Name="audioSourceComboBox" MinWidth="140" VerticalAlignment="Center" Margin="4,0,0,0" />
       <TextBox x:Name="searchBox" Width="120" VerticalAlignment="Center" />
-      <Button x:Name="searchButton" ToolTip.Tip="{x:Static p:UIStrings.AudioSourceSearchWindow_searchButton}"><Image Source="/Assets/search.png" /></Button>
+      <Button x:Name="searchButton" ToolTip.Tip="{x:Static p:UIStrings.AudioSourceSearchWindow_searchButton}"><mi:MaterialIcon Kind="Magnify" /></Button>
     </StackPanel>
     <Grid x:Name="splitContainer1" RowDefinitions="*,Auto,Auto">
       <DockPanel>

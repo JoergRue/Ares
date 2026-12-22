@@ -1,5 +1,6 @@
 <p:DockContent xmlns="https://github.com/avaloniaui"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mi="using:Material.Icons.Avalonia"
                xmlns:p="using:Ares.Editor"
                x:Class="Ares.Editor.FileExplorer">
   <UserControl.Styles>
@@ -7,22 +8,21 @@
       <Setter Property="Padding" Value="4" />
       <Setter Property="Background" Value="Transparent" />
     </Style>
-    <Style Selector="StackPanel.toolbar Image">
-      <Setter Property="Width" Value="16" />
-      <Setter Property="Height" Value="16" />
+    <Style Selector="StackPanel.toolbar > ToggleButton:checked">
+      <Setter Property="Background" Value="{DynamicResource SemiColorPrimary}" />
     </Style>
   </UserControl.Styles>
   <DockPanel>
     <StackPanel Classes="toolbar" DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="2">
-      <Button x:Name="playButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_playButton}" IsEnabled="False"><Image Source="/Assets/RunSmall.png" /></Button>
-      <Button x:Name="stopButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_stopButton}" IsEnabled="False"><Image Source="/Assets/StopSmall.png" /></Button>
-      <Button x:Name="refreshButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_refreshButton}"><Image Source="/Assets/refresh.png" /></Button>
+      <Button x:Name="playButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_playButton}" IsEnabled="False"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+      <Button x:Name="stopButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_stopButton}" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+      <Button x:Name="refreshButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_refreshButton}"><mi:MaterialIcon Kind="Refresh" /></Button>
       <TextBox x:Name="searchBox" Width="160" VerticalAlignment="Center" Margin="4,0,0,0" />
-      <Button x:Name="searchButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_searchButton}"><Image Source="/Assets/findfile.png" /></Button>
-      <ToggleButton x:Name="showInfoButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_showInfoButton}" IsChecked="True"><Image Source="/Assets/info.png" /></ToggleButton>
-      <Button x:Name="tagButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_tagButton}"><Image Source="/Assets/tag.png" /></Button>
-      <ToggleButton x:Name="tagFilterButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_tagFilterButton_ToolTipText}"><Image Source="/Assets/tagfilter.png" /></ToggleButton>
-      <ToggleButton x:Name="projectFilterButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_projectFilterButton_ToolTipText}"><Image Source="/Assets/project_filter.png" /></ToggleButton>
+      <Button x:Name="searchButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_searchButton}"><mi:MaterialIcon Kind="FileSearchOutline" /></Button>
+      <ToggleButton x:Name="showInfoButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_showInfoButton}" IsChecked="True"><mi:MaterialIcon Kind="InformationOutline" /></ToggleButton>
+      <Button x:Name="tagButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_tagButton}"><mi:MaterialIcon Kind="TagEditOutline" /></Button>
+      <ToggleButton x:Name="tagFilterButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_tagFilterButton_ToolTipText}"><mi:MaterialIcon Kind="TagSearchOutline" /></ToggleButton>
+      <ToggleButton x:Name="projectFilterButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_projectFilterButton_ToolTipText}"><mi:MaterialIcon Kind="FilterOutline" /></ToggleButton>
     </StackPanel>
     <Grid x:Name="splitContainer1" RowDefinitions="*,Auto,180">
       <p:AresTreeView x:Name="treeView1" DragDrop.AllowDrop="True">

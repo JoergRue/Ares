@@ -28,7 +28,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
+using Avalonia.Media;
 using Ares.CommonGUI;
 using Ares.Editor.Actions;
 using Ares.Data;
@@ -37,39 +37,7 @@ namespace Ares.Editor
 {
     partial class ProjectExplorer : DockContent
     {
-        private static List<Bitmap> sImageList = null;
-
-        static ProjectExplorer()
-        {
-            sImageList = new List<Bitmap>();
-            sImageList.Add(ImageResources.random_music_list);
-            sImageList.Add(ImageResources.sequential_music_list);
-            sImageList.Add(ImageResources.randomsounds);
-            sImageList.Add(ImageResources.parallelsounds);
-            sImageList.Add(ImageResources.aressmall);
-            sImageList.Add(ImageResources.random);
-            sImageList.Add(ImageResources.sequential);
-            sImageList.Add(ImageResources.parallel);
-            sImageList.Add(ImageResources.vierge);
-            sImageList.Add(ImageResources.base_cog_32);
-            sImageList.Add(ImageResources.SeriousWarning);
-            sImageList.Add(ImageResources.musicbytags);
-            sImageList.Add(ImageResources.WebRadio);
-
-            sImageList.Add(ImageResources.random_music_list_ref);
-            sImageList.Add(ImageResources.sequential_music_list_ref);
-            sImageList.Add(ImageResources.randomsounds_ref);
-            sImageList.Add(ImageResources.parallelsounds_ref);
-            sImageList.Add(ImageResources.aressmall);
-            sImageList.Add(ImageResources.random_ref);
-            sImageList.Add(ImageResources.sequential_ref);
-            sImageList.Add(ImageResources.parallel_ref);
-            sImageList.Add(ImageResources.vierge);
-            sImageList.Add(ImageResources.base_cog_32_ref);
-            sImageList.Add(ImageResources.SeriousWarning_ref);
-            sImageList.Add(ImageResources.musicbytags_ref);
-            sImageList.Add(ImageResources.WebRadio_Ref);
-        }
+        private static readonly List<IImage> sImageList = ImageResources.CreateProjectTreeIcons();
 
         public ProjectExplorer()
         {

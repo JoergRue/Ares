@@ -1,5 +1,6 @@
 <c:DialogWindow xmlns="https://github.com/avaloniaui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:mi="using:Material.Icons.Avalonia"
                 xmlns:c="using:Ares.CommonGUI"
                 xmlns:p="using:Ares.Editor.Controls"
                 x:Class="Ares.Editor.Controls.FileVolumeDialog"
@@ -33,8 +34,8 @@
     </HeaderedContentControl>
     <HeaderedContentControl Header="{x:Static p:UIStrings.FileVolumeDialog_groupBox2}" Theme="{StaticResource GroupBox}">
       <StackPanel Orientation="Horizontal" Spacing="6">
-        <Button x:Name="playButton"><Image Source="avares://Ares.Editor.Controls/Assets/RunSmall.png" Width="16" Height="16" /></Button>
-        <Button x:Name="stopButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/StopSmall.png" Width="16" Height="16" /></Button>
+        <Button x:Name="playButton"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+        <Button x:Name="stopButton" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
       </StackPanel>
     </HeaderedContentControl>
     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">

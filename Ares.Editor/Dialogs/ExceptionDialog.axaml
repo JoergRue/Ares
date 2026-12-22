@@ -1,5 +1,6 @@
 <c:DialogWindow xmlns="https://github.com/avaloniaui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:mi="using:Material.Icons.Avalonia"
                 xmlns:c="using:Ares.CommonGUI"
                 xmlns:p="using:Ares.Editor"
                 x:Class="Ares.Editor.Dialogs.ExceptionDialog"
@@ -11,7 +12,7 @@
       <Button x:Name="quitButton" Content="{x:Static p:UIStrings.ExceptionDialog_quitButton}" MinWidth="90" />
     </StackPanel>
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-      <Image DockPanel.Dock="Left" Source="avares://Ares.Editor/Assets/error.png" Width="48" Height="48" VerticalAlignment="Top" Margin="0,0,12,0" />
+      <mi:MaterialIcon Kind="AlertCircle" Classes="error" DockPanel.Dock="Left" Width="48" Height="48" VerticalAlignment="Top" Margin="0,0,12,0" />
       <StackPanel Spacing="6">
         <TextBlock Text="{x:Static p:UIStrings.ExceptionDialog_label1}" FontWeight="SemiBold" TextWrapping="Wrap" />
         <TextBlock Text="{x:Static p:UIStrings.ExceptionDialog_label2}" TextWrapping="Wrap" />

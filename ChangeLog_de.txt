@@ -43,6 +43,9 @@ Nächste Version (in Entwicklung)
   das Element bzw. den Ordner hervor, in das abgelegt wird
 - Editor/Player: Neues Aussehen (Semi-Theme). In den Einstellungen kann
   zwischen hellen und dunklen Farben gewählt oder dem System gefolgt werden
+- Editor/Player: Neue Vektor-Icons, gut lesbar in hellen und dunklen Farben
+- Editor: Standardmäßig größeres Fenster (auf kleinen Bildschirmen maximiert)
+  mit mehr Platz für die Explorer rechts
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

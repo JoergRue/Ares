@@ -1,5 +1,6 @@
 <e:EditorBase xmlns="https://github.com/avaloniaui"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:mi="using:Material.Icons.Avalonia"
               xmlns:p="using:Ares.Editor"
               xmlns:e="using:Ares.Editor.ElementEditors"
               x:Class="Ares.Editor.ElementEditors.TriggerEditor">
@@ -28,7 +29,7 @@
               <TextBlock Text="{x:Static p:UIStrings.TriggerEditor_label3}" VerticalAlignment="Center" />
               <NumericUpDown x:Name="crossFadingUpDown" Minimum="0" Maximum="30000" Increment="100" FormatString="0" Value="0" MinWidth="130" />
               <TextBlock Text="{x:Static p:UIStrings.TriggerEditor_label2}" VerticalAlignment="Center" />
-              <Button x:Name="allCrossFadeButton"><Image Source="/Assets/forall.png" Width="16" Height="16" /></Button>
+              <Button x:Name="allCrossFadeButton"><mi:MaterialIcon Kind="CheckAll" /></Button>
             </StackPanel>
           </StackPanel>
           <CheckBox x:Name="stopSoundsBox" Content="{x:Static p:UIStrings.TriggerEditor_stopSoundsBox}" Margin="0,6,0,0" />
@@ -38,7 +39,7 @@
               <TextBlock Text="{x:Static p:UIStrings.TriggerEditor_label4}" VerticalAlignment="Center" />
               <NumericUpDown x:Name="fadeOutSoundsUpDown" Minimum="0" Maximum="30000" Increment="100" FormatString="0" Value="0" MinWidth="130" />
               <TextBlock Text="{x:Static p:UIStrings.TriggerEditor_label5}" VerticalAlignment="Center" />
-              <Button x:Name="allSoundsFadeButton"><Image Source="/Assets/forall.png" Width="16" Height="16" /></Button>
+              <Button x:Name="allSoundsFadeButton"><mi:MaterialIcon Kind="CheckAll" /></Button>
             </StackPanel>
           </StackPanel>
         </StackPanel>

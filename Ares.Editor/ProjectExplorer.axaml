@@ -1,5 +1,6 @@
 <p:DockContent xmlns="https://github.com/avaloniaui"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mi="using:Material.Icons.Avalonia"
                xmlns:p="using:Ares.Editor"
                x:Class="Ares.Editor.ProjectExplorer">
   <UserControl.Styles>
@@ -7,18 +8,14 @@
       <Setter Property="Padding" Value="4" />
       <Setter Property="Background" Value="Transparent" />
     </Style>
-    <Style Selector="StackPanel.toolbar Image">
-      <Setter Property="Width" Value="16" />
-      <Setter Property="Height" Value="16" />
-    </Style>
   </UserControl.Styles>
   <DockPanel>
     <StackPanel Classes="toolbar" DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="2">
-      <Button x:Name="playButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_playButton}" IsEnabled="False"><Image Source="/Assets/RunSmall.png" /></Button>
-      <Button x:Name="stopButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_stopButton}" IsEnabled="False"><Image Source="/Assets/StopSmall.png" /></Button>
-      <Button x:Name="setKeyButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_setKeyButton}" IsEnabled="False"><Image Source="/Assets/interrogation.png" /></Button>
-      <Button x:Name="moveDownButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_moveDownButton}" IsEnabled="False"><Image Source="/Assets/movedown.png" /></Button>
-      <Button x:Name="moveUpButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_moveUpButton}" IsEnabled="False"><Image Source="/Assets/moveup.png" /></Button>
+      <Button x:Name="playButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_playButton}" IsEnabled="False"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+      <Button x:Name="stopButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_stopButton}" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+      <Button x:Name="setKeyButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_setKeyButton}" IsEnabled="False"><mi:MaterialIcon Kind="KeyboardOutline" /></Button>
+      <Button x:Name="moveDownButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_moveDownButton}" IsEnabled="False"><mi:MaterialIcon Kind="ArrowDown" /></Button>
+      <Button x:Name="moveUpButton" ToolTip.Tip="{x:Static p:UIStrings.ProjectExplorer_moveUpButton}" IsEnabled="False"><mi:MaterialIcon Kind="ArrowUp" /></Button>
     </StackPanel>
     <!-- holders of the node context menus; the nodes share these menus -->
     <Panel DockPanel.Dock="Bottom" IsVisible="False">

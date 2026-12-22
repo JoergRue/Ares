@@ -27,7 +27,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Ares.CommonGUI;
 using Ares.Editor.Actions;
@@ -36,12 +36,12 @@ namespace Ares.Editor
 {
     partial class FileExplorer : DockContent
     {
-        private static readonly List<Bitmap> sImageList = new List<Bitmap>
+        private static readonly List<IImage> sImageList = new List<IImage>
         {
             ImageResources.Folder,
-            ImageResources.sounds1,
-            ImageResources.music1,
-            ImageResources.eventlogError,
+            ImageResources.SoundFile,
+            ImageResources.MusicFile,
+            ImageResources.Error,
         };
 
         private bool updatePending = false;

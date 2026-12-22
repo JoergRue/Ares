@@ -59,6 +59,23 @@ namespace Ares.Editor
             m_Instance.ActivateAction = () => Ui.Post(() => Activate());
             m_ProjectName = projectName;
             WireEvents();
+            FitIntoScreen();
+        }
+
+        /// <summary>
+        /// The default size (see MainForm.axaml) leaves room for the editors and the explorers' tabs;
+        /// on a smaller screen the window starts maximized instead.
+        /// </summary>
+        private void FitIntoScreen()
+        {
+            var screen = Screens?.Primary;
+            if (screen == null)
+                return;
+            var area = screen.WorkingArea.ToRect(screen.Scaling);
+            if (area.Width < Width || area.Height < Height)
+            {
+                WindowState = WindowState.Maximized;
+            }
         }
 
         private void WireEvents()

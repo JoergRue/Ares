@@ -67,7 +67,7 @@ namespace Ares.Editor
             {
                 entries.Add(new ErrorEntry
                 {
-                    Icon = error.Severity == ModelInfo.ModelError.ErrorSeverity.Error ? ImageResources.eventlogError : ImageResources.eventlogWarn,
+                    Icon = error.Severity == ModelInfo.ModelError.ErrorSeverity.Error ? ImageResources.Error : ImageResources.Warning,
                     Message = error.Message,
                     Element = error.Element
                 });
@@ -91,7 +91,7 @@ namespace Ares.Editor
     /// <summary>A line in the error window.</summary>
     public class ErrorEntry
     {
-        public Avalonia.Media.Imaging.Bitmap Icon { get; set; }
+        public Avalonia.Media.IImage Icon { get; set; }
         public String Message { get; set; }
         public Object Element { get; set; }
     }

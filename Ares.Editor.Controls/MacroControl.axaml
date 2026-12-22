@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:p="using:Ares.Editor.Controls"
              x:Class="Ares.Editor.Controls.MacroControl">
   <UserControl.Styles>
@@ -9,11 +10,11 @@
   <HeaderedContentControl Header="{x:Static p:UIStrings.MacroControl_groupBox1}" Theme="{StaticResource GroupBox}">
     <DockPanel>
       <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0">
-        <Button x:Name="addButton"><Image Source="avares://Ares.Editor.Controls/Assets/increase.png" Width="16" Height="16" /></Button>
-        <Button x:Name="upButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/MoveUp.png" Width="16" Height="16" /></Button>
-        <Button x:Name="downButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/MoveDown.png" Width="16" Height="16" /></Button>
-        <Button x:Name="editButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/edit.png" Width="16" Height="16" /></Button>
-        <Button x:Name="deleteButton" IsEnabled="False"><Image Source="avares://Ares.Editor.Controls/Assets/decrease_enabled.png" Width="16" Height="16" /></Button>
+        <Button x:Name="addButton"><mi:MaterialIcon Kind="Plus" Classes="add" /></Button>
+        <Button x:Name="upButton" IsEnabled="False"><mi:MaterialIcon Kind="ArrowUp" /></Button>
+        <Button x:Name="downButton" IsEnabled="False"><mi:MaterialIcon Kind="ArrowDown" /></Button>
+        <Button x:Name="editButton" IsEnabled="False"><mi:MaterialIcon Kind="PencilOutline" /></Button>
+        <Button x:Name="deleteButton" IsEnabled="False"><mi:MaterialIcon Kind="Minus" Classes="remove" /></Button>
       </StackPanel>
       <DataGrid x:Name="elementsGrid" x:DataType="p:ContainerRow" SelectionMode="Extended" CanUserReorderColumns="False" CanUserResizeColumns="True"
                 GridLinesVisibility="Horizontal" HeadersVisibility="Column" DragDrop.AllowDrop="True" CanUserSortColumns="False">

@@ -1,12 +1,13 @@
 <c:DialogWindow xmlns="https://github.com/avaloniaui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:mi="using:Material.Icons.Avalonia"
                 xmlns:c="using:Ares.CommonGUI"
                 xmlns:p="using:Ares.Editor"
                 x:Class="Ares.Editor.Dialogs.OnlineDbResultDialog"
                 Title="{x:Static p:UIStrings.OnlineDbResultDialog_Title}"
                 SizeToContent="WidthAndHeight" CanResize="False">
   <DockPanel Margin="12">
-    <Image DockPanel.Dock="Left" Source="avares://Ares.Editor/Assets/Information.gif" Width="32" Height="32" VerticalAlignment="Top" Margin="0,0,12,0" />
+    <mi:MaterialIcon Kind="Information" Classes="info" DockPanel.Dock="Left" Width="32" Height="32" VerticalAlignment="Top" Margin="0,0,12,0" />
     <StackPanel Spacing="6" MinWidth="320">
       <TextBlock x:Name="resultLabel" Text="{x:Static p:UIStrings.OnlineDbResultDialog_resultLabel}" TextWrapping="Wrap" />
       <TextBlock x:Name="musicIdsLabel" TextWrapping="Wrap" />

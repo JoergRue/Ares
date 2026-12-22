@@ -1,11 +1,14 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:semi="https://irihi.tech/semi"
+             xmlns:mi="using:Material.Icons.Avalonia"
              x:Class="Ares.Editor.App"
              RequestedThemeVariant="Light">
   <Application.Styles>
-    <!-- the variant (light, dark, system) comes from the settings: Ares.CommonGUI.Ui.ApplyThemeVariant -->
+    <!-- the variant (light, dark, system) comes from the settings: Ares.CommonGUI.Ui.ApplyAppearance -->
     <semi:SemiTheme />
+    <mi:MaterialIconStyles />
+    <StyleInclude Source="avares://Ares.CommonGUI/IconStyles.axaml" />
     <semi:DataGridSemiTheme />
     <semi:DockSemiTheme />
   </Application.Styles>

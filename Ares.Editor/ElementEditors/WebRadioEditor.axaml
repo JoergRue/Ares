@@ -1,5 +1,6 @@
 <e:EditorBase xmlns="https://github.com/avaloniaui"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:mi="using:Material.Icons.Avalonia"
               xmlns:p="using:Ares.Editor"
               xmlns:e="using:Ares.Editor.ElementEditors"
               xmlns:ctl="using:Ares.Editor.Controls"
@@ -19,8 +20,8 @@
         <ctl:VolumeControl x:Name="volumeControl" />
         <HeaderedContentControl Header="{x:Static p:UIStrings.WebRadioEditor_groupBox3}" Theme="{StaticResource GroupBox}">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button x:Name="playButton"><Image Source="/Assets/RunSmall.png" Width="16" Height="16" /></Button>
-            <Button x:Name="stopButton" IsEnabled="False"><Image Source="/Assets/StopSmall.png" Width="16" Height="16" /></Button>
+            <Button x:Name="playButton"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+            <Button x:Name="stopButton" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
           </StackPanel>
         </HeaderedContentControl>
       </StackPanel>

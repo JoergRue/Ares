@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mi="using:Material.Icons.Avalonia"
         xmlns:p="using:Ares.Player"
         x:Class="Ares.Player.Player"
         Title="{x:Static p:UIStrings.Player_Title}"
@@ -29,7 +30,7 @@
     <Menu DockPanel.Dock="Top">
       <MenuItem Header="{x:Static p:UIStrings.Player_projectToolStripMenuItem}">
         <MenuItem Header="{x:Static p:UIStrings.Player_openToolStripMenuItem}" Click="OpenButton_Click">
-          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/open.png" /></MenuItem.Icon>
+          <MenuItem.Icon><mi:MaterialIcon Kind="FolderOpenOutline" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Header="{x:Static p:UIStrings.Player_importToolStripMenuItem}" Click="ImportMenuItem_Click" />
         <MenuItem x:Name="recentMenuItem" Header="{x:Static p:UIStrings.Player_recentToolStripMenuItem}" SubmenuOpened="RecentMenuItem_SubmenuOpened">
@@ -40,26 +41,26 @@
       </MenuItem>
       <MenuItem Header="{x:Static p:UIStrings.Player_playToolStripMenuItem}">
         <MenuItem Header="{x:Static p:UIStrings.Player_stopAllToolStripMenuItem}" Click="StopButton_Click">
-          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/stop.png" /></MenuItem.Icon>
+          <MenuItem.Icon><mi:MaterialIcon Kind="Stop" Classes="stop" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Header="{x:Static p:UIStrings.Player_previousMusicToolStripMenuItem}" Click="PreviousButton_Click">
-          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/previous.png" /></MenuItem.Icon>
+          <MenuItem.Icon><mi:MaterialIcon Kind="SkipPrevious" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Header="{x:Static p:UIStrings.Player_nextMusicTitleToolStripMenuItem}" Click="NextButton_Click">
-          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/next.png" /></MenuItem.Icon>
+          <MenuItem.Icon><mi:MaterialIcon Kind="SkipNext" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem x:Name="repeatMenuItem" Header="{x:Static p:UIStrings.Player_repeatCurrentMusicToolStripMenuItem}" ToggleType="CheckBox" Click="RepeatButton_Click" />
       </MenuItem>
       <MenuItem Header="{x:Static p:UIStrings.Player_extrasToolStripMenuItem}" SubmenuOpened="ExtrasMenuItem_SubmenuOpened">
         <MenuItem Header="{x:Static p:UIStrings.Player_startEditorToolStripMenuItem}" Click="EditorButton_Click">
-          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/editor.png" /></MenuItem.Icon>
+          <MenuItem.Icon><mi:MaterialIcon Kind="FileEditOutline" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem x:Name="messagesMenuItem" Header="{x:Static p:UIStrings.Player_messagesToolStripMenuItem}" ToggleType="CheckBox" Click="MessagesMenuItem_Click" />
         <Separator />
         <MenuItem x:Name="showKeysMenuItem" Header="{x:Static p:UIStrings.Player_showKeysMenuItem}" ToggleType="CheckBox" Click="ShowKeysMenuItem_Click" />
         <MenuItem x:Name="globalKeyHookItem" Header="{x:Static p:UIStrings.Player_globalKeyHookItem}" ToggleType="CheckBox" Click="GlobalKeyHookItem_Click" />
         <MenuItem Header="{x:Static p:UIStrings.Player_settingsToolStripMenuItem1}" Click="SettingsButton_Click">
-          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/settings.png" /></MenuItem.Icon>
+          <MenuItem.Icon><mi:MaterialIcon Kind="CogOutline" /></MenuItem.Icon>
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static p:UIStrings.Player_helpToolStripMenuItem}">
@@ -67,7 +68,7 @@
         <MenuItem Header="{x:Static p:UIStrings.Player_checkForUpdateToolStripMenuItem}" Click="CheckForUpdateMenuItem_Click" />
         <Separator />
         <MenuItem Header="{x:Static p:UIStrings.Player_aboutToolStripMenuItem}" Click="AboutButton_Click">
-          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/about.png" /></MenuItem.Icon>
+          <MenuItem.Icon><mi:MaterialIcon Kind="InformationOutline" /></MenuItem.Icon>
         </MenuItem>
       </MenuItem>
     </Menu>
@@ -75,32 +76,32 @@
     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="0,0,0,1">
       <StackPanel Orientation="Horizontal" Margin="4,2" Spacing="2">
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_openButton}" Click="OpenButton_Click">
-          <Image Source="avares://Ares.Player/Assets/open.png" />
+          <mi:MaterialIcon Kind="FolderOpenOutline" />
         </Button>
         <ToggleButton x:Name="messagesButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_messagesButton}" Click="MessagesButton_Click">
-          <Image Source="avares://Ares.Player/Assets/messages.png" />
+          <mi:MaterialIcon Kind="MessageTextOutline" />
         </ToggleButton>
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_editorButton}" Click="EditorButton_Click">
-          <Image Source="avares://Ares.Player/Assets/editor.png" />
+          <mi:MaterialIcon Kind="FileEditOutline" />
         </Button>
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_settingsButton}" Click="SettingsButton_Click">
-          <Image Source="avares://Ares.Player/Assets/settings.png" />
+          <mi:MaterialIcon Kind="CogOutline" />
         </Button>
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_aboutButton}" Click="AboutButton_Click">
-          <Image Source="avares://Ares.Player/Assets/about.png" />
+          <mi:MaterialIcon Kind="InformationOutline" />
         </Button>
         <Separator Width="1" Height="18" Margin="4,0" Background="{DynamicResource SemiColorBorder}" />
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_stopButton}" Click="StopButton_Click">
-          <Image Source="avares://Ares.Player/Assets/stop.png" />
+          <mi:MaterialIcon Kind="Stop" Classes="stop" />
         </Button>
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_previousButton}" Click="PreviousButton_Click">
-          <Image Source="avares://Ares.Player/Assets/previous.png" />
+          <mi:MaterialIcon Kind="SkipPrevious" />
         </Button>
         <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_nextButton}" Click="NextButton_Click">
-          <Image Source="avares://Ares.Player/Assets/next.png" />
+          <mi:MaterialIcon Kind="SkipNext" />
         </Button>
         <ToggleButton x:Name="repeatButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_repeatButton}" Click="RepeatButton_Click">
-          <Image Source="avares://Ares.Player/Assets/repeat.png" />
+          <mi:MaterialIcon Kind="Repeat" />
         </ToggleButton>
       </StackPanel>
     </Border>
