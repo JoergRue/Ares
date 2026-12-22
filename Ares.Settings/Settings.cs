@@ -285,22 +285,21 @@ namespace Ares.Settings
 			InitDefaults();
 			success = Read(context);
 			#endif
+            // The stored address must still belong to this computer (it may have changed,
+            // or be the loopback address that resolving the host name yields on Linux).
+            var addresses = LocalAddresses.Get();
             bool hasIP = !String.IsNullOrEmpty(IPAddress);
             if (hasIP)
             {
-                try
-                {
-                    System.Net.IPAddress addr = System.Net.IPAddress.Parse(IPAddress);
-                }
-                catch (Exception)
-                {
+                System.Net.IPAddress addr;
+                if (!System.Net.IPAddress.TryParse(IPAddress, out addr))
                     hasIP = false;
-                }
+                else if (addresses.Count > 0 && !addresses.Contains(addr))
+                    hasIP = false;
             }
             if (!hasIP)
             {
-                var addresses = System.Net.Dns.GetHostAddresses(String.Empty);
-                if (addresses.Length > 0)
+                if (addresses.Count > 0)
                 {
                     IPAddress = addresses[0].ToString();
                     hasIP = true;

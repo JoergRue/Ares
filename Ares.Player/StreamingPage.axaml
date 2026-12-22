@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Player"
+             x:Class="Ares.Player.StreamingPage">
+  <StackPanel Spacing="10" Margin="8">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+      <TextBlock Text="{x:Static p:UIStrings.StreamingPage_label9}" VerticalAlignment="Center" />
+      <ComboBox x:Name="outputDeviceCombo" Grid.Column="1" HorizontalAlignment="Stretch" />
+    </Grid>
+    <CheckBox x:Name="streamingBox" Content="{x:Static p:UIStrings.StreamingPage_streamingBox}" />
+    <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="8" Margin="24,0,0,0">
+      <TextBlock Text="{x:Static p:UIStrings.StreamingPage_label1}" VerticalAlignment="Center" />
+      <TextBox x:Name="serverAddressBox" Grid.Column="1" Grid.ColumnSpan="3" TextChanged="UrlPart_Changed" />
+      <TextBlock Grid.Row="1" Text="{x:Static p:UIStrings.StreamingPage_label2}" VerticalAlignment="Center" />
+      <NumericUpDown x:Name="serverPortUpDown" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="15000" FormatString="0" ValueChanged="ServerPortUpDown_ValueChanged" />
+      <TextBlock Grid.Row="2" Text="{x:Static p:UIStrings.StreamingPage_label8}" VerticalAlignment="Center" />
+      <TextBox x:Name="userNameBox" Grid.Row="2" Grid.Column="1" />
+      <TextBlock Grid.Row="2" Grid.Column="2" Text="{x:Static p:UIStrings.StreamingPage_label3}" VerticalAlignment="Center" />
+      <TextBox x:Name="passwordBox" Grid.Row="2" Grid.Column="3" PasswordChar="*" />
+      <TextBlock Grid.Row="3" Text="{x:Static p:UIStrings.StreamingPage_label4}" VerticalAlignment="Center" />
+      <ComboBox x:Name="encodingBox" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="EncodingBox_SelectionChanged">
+        <ComboBoxItem Content="{x:Static p:UIStrings.StreamingPage_encodingBox_Items}" />
+        <ComboBoxItem Content="{x:Static p:UIStrings.StreamingPage_encodingBox_Items1}" />
+        <ComboBoxItem Content="{x:Static p:UIStrings.StreamingPage_encodingBox_Items2}" />
+      </ComboBox>
+      <TextBlock Grid.Row="3" Grid.Column="2" Text="{x:Static p:UIStrings.StreamingPage_label6}" VerticalAlignment="Center" />
+      <ComboBox x:Name="bitrateBox" Grid.Row="3" Grid.Column="3" HorizontalAlignment="Stretch">
+        <ComboBoxItem Content="32" />
+        <ComboBoxItem Content="48" />
+        <ComboBoxItem Content="64" />
+        <ComboBoxItem Content="96" />
+        <ComboBoxItem Content="128" />
+        <ComboBoxItem Content="144" />
+        <ComboBoxItem Content="192" />
+      </ComboBox>
+      <TextBlock Grid.Row="4" Text="{x:Static p:UIStrings.StreamingPage_label7}" VerticalAlignment="Center" />
+      <TextBox x:Name="streamNameBox" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" TextChanged="UrlPart_Changed" />
+    </Grid>
+    <SelectableTextBlock x:Name="urlLabel" />
+    <TextBlock Text="{x:Static p:UIStrings.StreamingPage_label5}" FontStyle="Italic" />
+  </StackPanel>
+</UserControl>

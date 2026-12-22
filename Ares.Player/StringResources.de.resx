@@ -239,4 +239,7 @@ Sie sollten zuerst ein paar Einstellungen vornehmen.</value>
     <value>Einstellungen konnten nicht gespeichert werden. Grund:
 {0}</value>
   </data>
+  <data name="GlobalKeyHookError" xml:space="preserve">
+    <value>Globale Tasten sind nicht verfügbar ({0}). Der Player reagiert nur auf Tasten, solange sein Fenster aktiv ist.</value>
+  </data>
 </root>

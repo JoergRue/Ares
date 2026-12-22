@@ -1,14 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(AresWindowsTargetFramework)</TargetFramework>
+    <TargetFramework>$(AresTargetFramework)</TargetFramework>
     <OutputType>WinExe</OutputType>
     <RootNamespace>Ares.Player</RootNamespace>
-    <ApplicationIcon>Resources\Ares.ico</ApplicationIcon>
-    <UseWindowsForms>true</UseWindowsForms>
-    <!-- .resx files contain images and other non-string resources. -->
-    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+    <ApplicationIcon>Assets\Ares.ico</ApplicationIcon>
     <AresCopyNativeBass>true</AresCopyNativeBass>
+    <AresGenerateStringResources>true</AresGenerateStringResources>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,13 +22,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Resources.Extensions" Version="10.0.16" />
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="SharpHook" Version="$(SharpHookVersion)" />
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="MouseKeyboardActivityMonitor">
-      <HintPath>..\Libraries\MouseKeyboardActivityMonitor.dll</HintPath>
-    </Reference>
+    <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
+
+  <Import Project="..\UIStrings.targets" />
 
 </Project>

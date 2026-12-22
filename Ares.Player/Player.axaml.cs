@@ -19,12 +19,16 @@
  */
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.Linq;
 using System.Text;
-using System.Windows.Forms;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Threading;
 
 using Ares.Data;
 using Ares.Players;
@@ -33,7 +37,7 @@ using Ares.CommonGUI;
 
 namespace Ares.Player
 {
-	public partial class Player : Ares.CommonGUI.InvokableForm, INetworkClient
+    public partial class Player : Window, INetworkClient
     {
         private Ares.Ipc.ApplicationInstance m_Instance;
 
@@ -41,100 +45,141 @@ namespace Ares.Player
 
         private Ares.Playing.BassInit m_BassInit;
 
+        private PlayerArguments m_Arguments;
+
         private bool m_HideToTray = false;
         private bool m_FirstShow = true;
+        private bool m_Closed = false;
+        private bool m_ShutdownDone = false;
 
-        private readonly MouseKeyboardActivityMonitor.KeyboardHookListener m_KeyboardHookManager;
+        /// <summary>System-wide key capture (optional, see the Extras menu).</summary>
+        private GlobalKeyHook m_GlobalKeyHook;
+        /// <summary>False while a dialog is open: keys are not passed to the player then.</summary>
+        private bool m_KeysEnabled = true;
 
-        public Player(Ares.Playing.BassInit init)
+        private System.IO.FileSystemWatcher m_FileSystemWatcher;
+        private DispatcherTimer m_BroadCastTimer;
+        private DispatcherTimer m_UpdateTimer;
+
+        public Player()
         {
-            m_BassInit = init;
-            String projectName = Environment.GetCommandLineArgs().Length > 1 ? Environment.GetCommandLineArgs()[1] : String.Empty;
-            if (projectName.StartsWith("Language="))
-            {
-                projectName = Environment.GetCommandLineArgs().Length > 2 ? Environment.GetCommandLineArgs()[2] : String.Empty;
-            }
-            if (projectName.StartsWith("--minimized"))
-            {
-                m_HideToTray = true;
-                projectName = Environment.GetCommandLineArgs().Length > 3 ? Environment.GetCommandLineArgs()[3] : String.Empty;
-            }
-            if (String.IsNullOrEmpty(projectName))
-            {
-                m_Instance = Ares.Ipc.ApplicationInstance.CreateOrActivate("Ares.Player");
-            }
-            else
-            {
-                m_Instance = Ares.Ipc.ApplicationInstance.CreateOrActivate("Ares.Player", projectName);
-            }
-            if (m_Instance == null)
-            {
-                throw new Ares.Ipc.ApplicationAlreadyStartedException();
-            }
-            m_KeyboardHookManager = new MouseKeyboardActivityMonitor.KeyboardHookListener(new MouseKeyboardActivityMonitor.WinApi.AppHooker());
-            m_KeyboardHookManager.Enabled = true;
-            m_KeyboardHookManager.KeyDown += new KeyEventHandler(m_KeyboardHookManager_KeyDown);
+            // For the XAML previewer only.
             InitializeComponent();
-            if (!m_HideToTray)
-            {
-                notifyIcon.Visible = false;
-            }
-            else
-            {
-                Visible = false;
-                WindowState = FormWindowState.Minimized;
-            }
-            m_Instance.SetWindowHandle(Handle);
-            m_Instance.ProjectOpenAction = (projectName2, projectPath) => OpenProjectFromRequest(projectName2, projectPath);
-            PrepareModelChecks();
-            m_PlayingControl = new PlayingControl();
         }
 
-        void m_KeyboardHookManager_KeyDown(object sender, KeyEventArgs e)
+        internal Player(Ares.Playing.BassInit init, Ares.Ipc.ApplicationInstance instance, PlayerArguments arguments)
         {
-            if (!tagFadeUpDown.ContainsFocus)
+            m_BassInit = init;
+            m_Instance = instance;
+            m_Arguments = arguments;
+            m_HideToTray = arguments.Minimized;
+            InitializeComponent();
+            if (m_HideToTray)
             {
-                m_PlayingControl.KeyReceived(GetPlayersKey(e.KeyData));
+                ShowActivated = false;
+                WindowState = WindowState.Minimized;
             }
+            m_Instance.ProjectOpenAction = (projectName2, projectPath) => OpenProjectFromRequest(projectName2, projectPath);
+            m_Instance.ActivateAction = () => Ui.Post(() => RestoreFromTray());
+            m_GlobalKeyHook = new GlobalKeyHook(GlobalKeyReceived);
+            PrepareModelChecks();
+            m_PlayingControl = new PlayingControl();
+
+            m_FileSystemWatcher = new System.IO.FileSystemWatcher();
+            m_FileSystemWatcher.Filter = "*.ares";
+            m_FileSystemWatcher.NotifyFilter = System.IO.NotifyFilters.LastWrite;
+            m_BroadCastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+
+            overallVolumeBar.ValueChanged += OverallVolumeBar_ValueChanged;
+            musicVolumeBar.ValueChanged += MusicVolumeBar_ValueChanged;
+            soundVolumeBar.ValueChanged += SoundVolumeBar_ValueChanged;
+
+            AddHandler(KeyDownEvent, Window_KeyDown, RoutingStrategies.Tunnel, true);
+            Opened += Player_Opened;
+            Closing += Player_Closing;
+            PropertyChanged += (s, e) =>
+            {
+                if (e.Property == WindowStateProperty && m_HideToTray && WindowState == WindowState.Minimized)
+                {
+                    Hide();
+                }
+            };
+        }
+
+        /// <summary>Shows the window again (tray icon clicked, or another start of the player).</summary>
+        public void RestoreFromTray()
+        {
+            Show();
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+            Activate();
+        }
+
+        /// <summary>
+        /// Keys pressed in the player's windows. The player is controlled by the keyboard,
+        /// so the keys go to the player instead of to the focused control (except in
+        /// the fade time box, and except Tab and keys with modifiers).
+        /// </summary>
+        internal void Window_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (!m_KeysEnabled || m_PlayingControl == null)
+                return;
+            if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta | KeyModifiers.Shift)) != 0)
+                return;
+            if (tagFadeUpDown.IsKeyboardFocusWithin)
+                return;
+            int keyCode = KeyCodes.FromKeyEvent(e);
+            if (keyCode == 0)
+                return;
+            m_PlayingControl.KeyReceived(keyCode);
+            if (keyCode != KeyCodes.Tab)
+                e.Handled = true;
+        }
+
+        private void GlobalKeyReceived(int keyCode)
+        {
+            Ui.Post(() =>
+            {
+                // While a player window is active, its own key handling gets the key.
+                if (!m_KeysEnabled || m_Closed || IsActive || (m_MessagesWindow != null && m_MessagesWindow.IsActive))
+                    return;
+                m_PlayingControl.KeyReceived(keyCode);
+            });
         }
 
         private void MessageReceived(Ares.Players.Message m)
         {
             if (m.Type >= MessageType.Warning && (int)m.Type >= Ares.Settings.Settings.Instance.MessageFilterLevel)
             {
-				if (this.IsInvokeRequired())
-                {
-                    BeginInvoke(new MethodInvoker(() => ShowMessagesForm()));
-                }
-                else
-                {
-                    ShowMessagesForm();
-                }
+                Ui.InvokeOrPost(() => ShowMessagesWindow());
             }
         }
 
         private bool listen = true;
 
-        private void ShowMessagesForm()
+        private void ShowMessagesWindow()
         {
-            if (!listen)
+            if (!listen || m_Closed)
                 return;
-            if (WindowState == FormWindowState.Minimized && m_HideToTray)
+            if (!IsVisible && m_HideToTray)
                 return;
-            if (m_MessagesForm == null)
+            if (m_MessagesWindow == null)
             {
-                m_MessagesForm = new MessagesForm();
-                m_MessagesForm.Location = new Point(Location.X + Size.Width, Location.Y);
-                m_MessagesForm.FormClosed += new FormClosedEventHandler(m_MessagesForm_FormClosed);
-                m_MessagesForm.Show(this);
+                m_MessagesWindow = new MessagesWindow();
+                m_MessagesWindow.AddHandler(KeyDownEvent, Window_KeyDown, RoutingStrategies.Tunnel, true);
+                m_MessagesWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+                m_MessagesWindow.Position = new PixelPoint(Position.X + (int)(Bounds.Width * RenderScaling), Position.Y);
+                m_MessagesWindow.Closed += MessagesWindow_Closed;
+                m_MessagesWindow.Show(this);
             }
+            messagesButton.IsChecked = true;
         }
 
-        void m_MessagesForm_FormClosed(object sender, FormClosedEventArgs e)
+        void MessagesWindow_Closed(object sender, EventArgs e)
         {
             listen = false;
-            messagesButton.Checked = false;
-            m_MessagesForm = null;
+            messagesButton.IsChecked = false;
+            m_MessagesWindow = null;
             listen = true;
         }
 
@@ -149,15 +194,20 @@ namespace Ares.Player
             }
         }
 
-        private void fileSystemWatcher1_Changed(object sender, System.IO.FileSystemEventArgs e)
+        private void FileSystemWatcher_Changed(object sender, System.IO.FileSystemEventArgs e)
+        {
+            Ui.Post(() => ProjectFileChanged(e.FullPath));
+        }
+
+        private async void ProjectFileChanged(String fullPath)
         {
             if (m_Project == null || m_InFileSystemWatcherHandler)
                 return;
             m_InFileSystemWatcherHandler = true;
             String path = m_Project.FileName;
-            if (e.FullPath == path)
+            if (fullPath == path)
             {
-                if (MessageBox.Show(this, StringResources.ReloadProject, StringResources.Ares, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == System.Windows.Forms.DialogResult.Yes)
+                if (await ShowMessage(StringResources.ReloadProject, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     StopAllPlaying();
                     OpenProject(path, false);
@@ -166,54 +216,76 @@ namespace Ares.Player
             m_InFileSystemWatcherHandler = false;
         }
 
-        void updateTimer_Tick(object sender, EventArgs e)
+        private Task<DialogResult> ShowMessage(String text, MessageBoxButtons buttons, MessageBoxIcon icon)
+        {
+            return MessageBoxes.Show(IsVisible ? this : null, text, StringResources.Ares, buttons, icon);
+        }
+
+        private Task<DialogResult> ShowError(String text)
+        {
+            return ShowMessage(text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        void UpdateTimer_Tick(object sender, EventArgs e)
         {
             UpdateStatus();
         }
 
-        private void settingsButton_Click(object sender, EventArgs e)
+        private void SettingsButton_Click(object sender, RoutedEventArgs e)
         {
-            ShowSettingsDialog(-1);
+            _ = ShowSettingsDialog(-1);
         }
 
-        private void ShowSettingsDialog(int pageIndex)
+        private async Task ShowSettingsDialog(int pageIndex)
         {
             StopAllPlaying();
-            m_KeyboardHookManager.Enabled = false; 
-            Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
-            Ares.CommonGUI.SettingsDialog dialog = new Ares.CommonGUI.SettingsDialog(Ares.Settings.Settings.Instance, m_BasicSettings);
-            dialog.AddPage(new NetworkPageHost());
-            dialog.AddPage(new StreamingPageHost());
-            dialog.AddPage(new MusicPageHost());
-            dialog.SetVisiblePage(pageIndex);
-            if (dialog.ShowDialog(this) == System.Windows.Forms.DialogResult.OK)
+            m_KeysEnabled = false;
+            try
             {
-                m_PlayingControl.UpdateDirectories();
-                LoadTagsDB();
-                SetOutputDevice();
-                m_PlayingControl.SetPlayMusicOnAllSpeakers(settings.PlayMusicOnAllSpeakers);
-                m_PlayingControl.SetFadingOnPreviousNext(settings.ButtonMusicFadeMode != 0, settings.ButtonMusicFadeMode == 2, settings.ButtonMusicFadeTime);
-                if (m_Network != null)
+                Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+                Ares.CommonGUI.SettingsDialog dialog = new Ares.CommonGUI.SettingsDialog(Ares.Settings.Settings.Instance, m_BasicSettings);
+                dialog.AddPage(new NetworkPageHost());
+                dialog.AddPage(new StreamingPageHost());
+                dialog.AddPage(new MusicPageHost());
+                dialog.SetVisiblePage(pageIndex);
+                if (await dialog.ShowModal(this) == DialogResult.OK)
                 {
-                    if (m_Network.ClientConnected)
+                    m_PlayingControl.UpdateDirectories();
+                    await LoadTagsDB();
+                    await SetOutputDevice();
+                    m_PlayingControl.SetPlayMusicOnAllSpeakers(settings.PlayMusicOnAllSpeakers);
+                    m_PlayingControl.SetFadingOnPreviousNext(settings.ButtonMusicFadeMode != 0, settings.ButtonMusicFadeMode == 2, settings.ButtonMusicFadeTime);
+                    if (m_Network != null)
                     {
-                        m_Network.DisconnectClient(false);
+                        RestartNetwork();
                     }
-                    m_Network.Shutdown();
-                    m_Network = new Networks(this, settings.UseLegacyNetwork, settings.UseWebNetwork);
-                    m_Network.InitConnectionData();
-                    if (Settings.Settings.Instance.UseWebNetwork || Settings.Settings.Instance.UseLegacyNetwork)
-                    {
-                        m_Network.StartUdpBroadcast();
-                        m_Network.ListenForClient();
-                    }
-                    UpdateClientState();
                 }
             }
-            m_KeyboardHookManager.Enabled = true;
+            finally
+            {
+                m_KeysEnabled = true;
+            }
         }
 
-        private void SetOutputDevice()
+        private void RestartNetwork()
+        {
+            Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+            if (m_Network.ClientConnected)
+            {
+                m_Network.DisconnectClient(false);
+            }
+            m_Network.Shutdown();
+            m_Network = new Networks(this, settings.UseLegacyNetwork, settings.UseWebNetwork);
+            m_Network.InitConnectionData();
+            if (settings.UseWebNetwork || settings.UseLegacyNetwork)
+            {
+                m_Network.StartUdpBroadcast();
+                m_Network.ListenForClient();
+            }
+            UpdateClientState();
+        }
+
+        private async Task SetOutputDevice()
         {
             try
             {
@@ -221,45 +293,42 @@ namespace Ares.Player
             }
             catch (Ares.Playing.BassInitException)
             {
-                MessageBox.Show(this, String.Format(StringResources.DeviceInitError), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Ares.Settings.Settings.Instance.OutputDeviceIndex = -1;
+                await ShowError(String.Format(StringResources.DeviceInitError));
             }
         }
 
-        private void openButton_Click(object sender, EventArgs e)
+        private void OpenButton_Click(object sender, RoutedEventArgs e)
         {
             OpenProject();
         }
 
-        private void OpenProject()
+        private async void OpenProject()
         {
             StopAllPlaying();
-            DialogResult result = openFileDialog1.ShowDialog(this);
-            if (result != System.Windows.Forms.DialogResult.OK)
+            String startPath = m_Project != null ? m_Project.FileName : null;
+            String fileName = await Ui.OpenFile(this, null, UIStrings.Player_openFileDialog1_Filter, startPath);
+            if (fileName == null)
                 return;
-            OpenProject(openFileDialog1.FileName, false);
+            OpenProject(fileName, false);
         }
 
         private void OpenProjectFromRequest(String projectName, String projectPath)
         {
-            if (this.IsInvokeRequired ())
+            Ui.Post(async () =>
             {
-                Invoke(new MethodInvoker(() => OpenProjectFromRequest(projectName, projectPath)));
-            }
-            else
-            {
-                if (MessageBox.Show(this, String.Format(StringResources.OpenProjectQuestion, projectName), StringResources.Ares, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == System.Windows.Forms.DialogResult.Yes)
+                if (await ShowMessage(String.Format(StringResources.OpenProjectQuestion, projectName), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     OpenProject(projectPath, false);
                 }
-            }
+            });
         }
 
         private void OpenProjectFromController(String fileName)
         {
-            if (this.IsInvokeRequired ())
+            if (Ui.InvokeRequired)
             {
-                Invoke(new MethodInvoker(() => OpenProjectFromController(fileName)));
+                Ui.Invoke(() => OpenProjectFromController(fileName));
                 return;
             }
             String path = fileName;
@@ -323,7 +392,7 @@ namespace Ares.Player
             {
                 if (!onControllerRequest)
                 {
-                    MessageBox.Show(this, String.Format(StringResources.LoadError, e.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    _ = ShowError(String.Format(StringResources.LoadError, e.Message));
                 }
                 else
                 {
@@ -333,12 +402,20 @@ namespace Ares.Player
                 m_CurrentProjectPath = String.Empty;
             }
             projectNameLabel.Text = m_Project != null ? m_Project.Title : StringResources.NoOpenedProject;
-            this.Text = String.Format(StringResources.AresPlayer, projectNameLabel.Text);
+            this.Title = String.Format(StringResources.AresPlayer, projectNameLabel.Text);
             Ares.Playing.PlayingModule.ProjectPlayer.SetProject(m_Project);
             DoModelChecks();
             if (m_Project != null)
             {
-                fileSystemWatcher1.Path = System.IO.Path.GetDirectoryName(m_Project.FileName);
+                try
+                {
+                    m_FileSystemWatcher.Path = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(m_Project.FileName));
+                    m_FileSystemWatcher.EnableRaisingEvents = true;
+                }
+                catch (Exception ex) when (ex is ArgumentException || ex is System.IO.IOException || ex is PlatformNotSupportedException)
+                {
+                    m_FileSystemWatcher.EnableRaisingEvents = false;
+                }
             }
             m_Instance.SetLoadedProject(filePath);
             if (m_Network != null)
@@ -356,105 +433,94 @@ namespace Ares.Player
 
         private void UpdateModesList()
         {
-            foreach (CheckBox box in m_CurrentButtons.Keys)
-            {
-                box.CheckedChanged -= m_CurrentButtons[box];
-            }
-            m_CurrentButtons.Clear();
-            foreach (CheckBox box in m_CurrentTagButtons.Keys)
-            {
-                box.CheckedChanged -= m_CurrentTagButtons[box];
-            }
             m_ButtonsForIds.Clear();
 
-            modesList.BeginUpdate();
-            modesList.Items.Clear();
+            bool oldListen = m_Listen;
             m_Listen = false;
+            var items = new List<String>();
+            int currentMode = -1;
             if (m_Project != null)
             {
                 IList<Ares.Data.IMode> modes = m_Project.GetModes();
-                if (modes.Count == 0)
-                    return;
-                modesList.Items.Add(StringResources.MusicList);
-                modesList.Items.Add(StringResources.MusicTags);
-                int i = 2;
-                int currentMode = 0;
-                bool showKeys = Settings.Settings.Instance.ShowKeysInButtons;
-                KeysConverter converter = new KeysConverter();
-                foreach (Ares.Data.IMode mode in modes)
+                if (modes.Count > 0)
                 {
-                    String title = mode.Title;
-                    if (showKeys && mode.KeyCode != 0)
+                    items.Add(StringResources.MusicList);
+                    items.Add(StringResources.MusicTags);
+                    int i = 2;
+                    currentMode = 0;
+                    bool showKeys = Settings.Settings.Instance.ShowKeysInButtons;
+                    foreach (Ares.Data.IMode mode in modes)
                     {
-                        title += " (" + converter.ConvertToString((System.Windows.Forms.Keys)mode.KeyCode) + ")";
+                        String title = mode.Title;
+                        if (showKeys && mode.KeyCode != 0)
+                        {
+                            title += " (" + KeyCodes.GetName(mode.KeyCode) + ")";
+                        }
+                        items.Add(title);
+                        if (mode == m_PlayingControl.CurrentMode)
+                        {
+                            currentMode = i;
+                        }
+                        ++i;
                     }
-                    modesList.Items.Add(title);
-                    if (mode == m_PlayingControl.CurrentMode)
-                    {
-                        currentMode = i;
-                    }
-                    ++i;
                 }
-                modesList.SelectedIndex = currentMode;
             }
-            modesList.EndUpdate();
+            modesList.ItemsSource = items;
+            modesList.SelectedIndex = currentMode;
             UpdateElementsPanel();
-            m_Listen = true;
+            m_Listen = oldListen;
         }
 
-        private Dictionary<CheckBox, EventHandler> m_CurrentButtons = new Dictionary<CheckBox, EventHandler>();
-        private Dictionary<CheckBox, EventHandler> m_CurrentTagButtons = new Dictionary<CheckBox, EventHandler>();
-        private Dictionary<int, CheckBox> m_ButtonsForIds = new Dictionary<int, CheckBox>();
+        private Dictionary<int, ToggleButton> m_ButtonsForIds = new Dictionary<int, ToggleButton>();
         private bool m_ButtonsActive = true;
         private bool m_TagsControlsActive = false;
 
         private int m_TagLanguageId;
         private int m_LastTagCategoryId = -1;
         IList<Ares.Tags.CategoryForLanguage> m_MusicTagCategories;
-        
+
+        private static Control CreateInfoLabel(String text)
+        {
+            return new TextBlock { Text = text, Margin = new Thickness(4) };
+        }
+
         private void UpdateElementsPanel()
         {
             int modeIndex = modesList.SelectedIndex;
             if (modeIndex == -1)
+            {
+                elementsPanel.Children.Clear();
                 return;
+            }
             if (modeIndex == 0)
             {
-                musicList.BeginUpdate();
-                musicList.Items.Clear();
+                var titles = new List<String>();
+                int selIndex = -1;
                 Ares.Data.IElement element = Ares.Data.DataModule.ElementRepository.GetElement(m_PlayingControl.CurrentMusicList);
                 if (element != null && element is Ares.Data.IMusicList)
                 {
                     Ares.Data.IMusicList currentMusicList = (Ares.Data.IMusicList)element;
                     var fileElements = currentMusicList.GetFileElements();
-                    int selIndex = -1;
                     for (int i = 0; i < fileElements.Count; ++i)
                     {
-                        musicList.Items.Add(fileElements[i].Title);
+                        titles.Add(fileElements[i].Title);
                         if (fileElements[i].Id == m_PlayingControl.CurrentMusicElement)
                             selIndex = i;
                     }
-                    if (selIndex != -1)
-                        musicList.SelectedIndex = selIndex;
                 }
-                musicList.EndUpdate();
-                elementsPanel.Visible = false;
-                tagsPanel.Visible = false;
+                musicList.ItemsSource = titles;
+                musicList.SelectedIndex = selIndex;
+                elementsScroller.IsVisible = false;
+                tagsPanel.IsVisible = false;
                 m_ButtonsActive = false;
                 m_TagsControlsActive = false;
-                musicList.Visible = true;
+                musicList.IsVisible = true;
             }
             else if (modeIndex == 1)
             {
-                foreach (CheckBox box in m_CurrentTagButtons.Keys)
-                {
-                    box.CheckedChanged -= m_CurrentTagButtons[box];
-                }
-                m_CurrentTagButtons.Clear();
-
                 m_TagsControlsActive = false;
                 Ares.Tags.ITagsDBReadByLanguage dbRead = Ares.Tags.TagsModule.GetTagsDB().GetReadInterfaceByLanguage(m_TagLanguageId);
 
-                musicTagCategoryBox.Items.Clear();
                 int selIndex = -1;
                 try
                 {
@@ -468,39 +534,32 @@ namespace Ares.Player
                 if (m_Project != null && m_Project.GetHiddenTagCategories().Count > 0)
                 {
                     HashSet<int> hiddenCategories = m_Project.GetHiddenTagCategories();
-                    List<Ares.Tags.CategoryForLanguage> filteredCategories = new List<Tags.CategoryForLanguage>();
-                    foreach (var category in m_MusicTagCategories)
-                    {
-                        if (!hiddenCategories.Contains(category.Id))
-                            filteredCategories.Add(category);
-                    }
-                    m_MusicTagCategories = filteredCategories;
+                    m_MusicTagCategories = m_MusicTagCategories.Where(category => !hiddenCategories.Contains(category.Id)).ToList();
                 }
+                var categoryNames = new List<String>();
                 foreach (var category in m_MusicTagCategories)
                 {
-                    musicTagCategoryBox.Items.Add(category.Name);
+                    categoryNames.Add(category.Name);
                     if (category.Id == m_LastTagCategoryId)
-                        selIndex = musicTagCategoryBox.Items.Count - 1;
+                        selIndex = categoryNames.Count - 1;
                 }
-                if (selIndex == -1 && musicTagCategoryBox.Items.Count > 0)
+                if (selIndex == -1 && categoryNames.Count > 0)
                 {
                     selIndex = 0;
                     m_LastTagCategoryId = m_MusicTagCategories[0].Id;
                 }
-                if (selIndex != -1)
-                {
-                    musicTagCategoryBox.SelectedIndex = selIndex;
-                }
-                if (musicTagCategoryBox.Items.Count == 0)
+                musicTagCategoryBox.ItemsSource = categoryNames;
+                musicTagCategoryBox.SelectedIndex = selIndex;
+                if (categoryNames.Count == 0)
                     m_LastTagCategoryId = -1;
 
                 HashSet<int> currentTags = m_PlayingControl.GetCurrentMusicTags();
 
-                tagSelectionPanel.Controls.Clear();
+                tagSelectionPanel.Children.Clear();
                 if (m_LastTagCategoryId != -1)
                 {
                     IList<Ares.Tags.TagForLanguage> tags;
-                    try 
+                    try
                     {
                         tags = dbRead.GetAllTags(m_LastTagCategoryId);
                     }
@@ -512,48 +571,26 @@ namespace Ares.Player
                     if (m_Project != null && m_Project.GetHiddenTags().Count > 0)
                     {
                         HashSet<int> hiddenTags = m_Project.GetHiddenTags();
-                        List<Tags.TagForLanguage> filteredTags = new List<Tags.TagForLanguage>();
-                        foreach (var tag in tags)
-                        {
-                            if (!hiddenTags.Contains(tag.Id))
-                                filteredTags.Add(tag);
-                        }
-                        tags = filteredTags;
+                        tags = tags.Where(tag => !hiddenTags.Contains(tag.Id)).ToList();
                     }
 
-                    int maxWidth = 0;
-                    CheckBox checkBox = new CheckBox();
-                    checkBox.Appearance = Appearance.Button;
-                    for (int i = 0; i < tags.Count; ++i)
+                    foreach (var tag in tags)
                     {
-                        String text = tags[i].Name;
-                        checkBox.Text = text;
-                        int width = checkBox.PreferredSize.Width;
-                        if (width > maxWidth)
-                            maxWidth = width;
-                    }
-                    checkBox.Dispose();
-                    int count = 0;
-                    for (int i = 0; i < tags.Count; ++i)
-                    {
-                        ++count;
-                        int row = count / 4;
-                        int column = count % 4;
-                        checkBox = new CheckBox();
-                        String text = tags[i].Name;
-                        checkBox.Text = text;
-                        checkBox.Appearance = Appearance.Button;
-                        Size size = checkBox.PreferredSize;
-                        size.Width = maxWidth;
-                        checkBox.SetBounds(0, 0, size.Width, size.Height);
-                        checkBox.Checked = currentTags.Contains(tags[i].Id);
-                        int tagId = tags[i].Id;
+                        var button = new ToggleButton
+                        {
+                            Content = tag.Name,
+                            IsChecked = currentTags.Contains(tag.Id),
+                            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+                            HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                            Focusable = false,
+                        };
+                        int tagId = tag.Id;
                         int categoryId = m_LastTagCategoryId;
-                        EventHandler handler = new EventHandler((Object sender, EventArgs args) =>
+                        button.IsCheckedChanged += (sender, args) =>
                         {
                             if (m_Listen && m_TagsControlsActive)
                             {
-                                if ((sender as CheckBox).Checked)
+                                if ((sender as ToggleButton).IsChecked == true)
                                 {
                                     m_PlayingControl.AddMusicTag(categoryId, tagId);
                                 }
@@ -562,17 +599,12 @@ namespace Ares.Player
                                     m_PlayingControl.RemoveMusicTag(categoryId, tagId);
                                 }
                             }
-                        });
-                        checkBox.CheckedChanged += handler;
-                        m_CurrentTagButtons.Add(checkBox, handler);
-                        tagSelectionPanel.Controls.Add(checkBox);
+                        };
+                        tagSelectionPanel.Children.Add(button);
                     }
-                    if (count == 0)
+                    if (tags.Count == 0)
                     {
-                        Label label = new Label();
-                        label.Text = StringResources.NoTags;
-                        label.SetBounds(0, 0, label.PreferredSize.Width, label.PreferredSize.Height);
-                        tagSelectionPanel.Controls.Add(label);
+                        tagSelectionPanel.Children.Add(CreateInfoLabel(StringResources.NoTags));
                     }
                 }
 
@@ -583,8 +615,8 @@ namespace Ares.Player
 
                 StringBuilder currentTagsBuilder = new StringBuilder();
                 IList<Ares.Tags.TagInfoForLanguage> currentTagInfos;
-                try 
-                { 
+                try
+                {
                     currentTagInfos = dbRead.GetTagInfos(currentTags);
                 }
                 catch (Ares.Tags.TagsDbException ex)
@@ -613,102 +645,67 @@ namespace Ares.Player
                 }
                 currentTagsLabel.Text = currentTagsBuilder.ToString();
 
-                elementsPanel.Visible = false;
-                tagsPanel.Visible = true;
+                elementsScroller.IsVisible = false;
+                tagsPanel.IsVisible = true;
                 m_TagsControlsActive = true;
                 m_ButtonsActive = false;
-                musicList.Visible = false;
+                musicList.IsVisible = false;
             }
             else
             {
-                foreach (CheckBox box in m_CurrentButtons.Keys)
-                {
-                    box.CheckedChanged -= m_CurrentButtons[box];
-                }
-                m_CurrentButtons.Clear();
                 m_ButtonsForIds.Clear();
-                elementsPanel.Controls.Clear();
+                elementsPanel.Children.Clear();
 
                 if (m_Project != null && m_Project.GetModes().Count > modeIndex - 2)
                 {
                     bool showKeys = Settings.Settings.Instance.ShowKeysInButtons;
-                    KeysConverter converter = new KeysConverter();
                     IList<Ares.Data.IModeElement> elements = m_Project.GetModes()[modeIndex - 2].GetElements();
-                    int maxWidth = 0;
-                    CheckBox checkBox = new CheckBox();
-                    checkBox.Appearance = Appearance.Button;
-                    for (int i = 0; i < elements.Count; ++i)
-                    {
-                        if (!elements[i].IsVisibleInPlayer)
-                            continue;
-                        String text = elements[i].Title;
-                        if (showKeys && elements[i].Trigger != null && elements[i].Trigger.TriggerType == TriggerType.Key)
-                        {
-                            int keyCode = (elements[i].Trigger as IKeyTrigger).KeyCode;
-                            if (keyCode != 0)
-                                text += " (" + converter.ConvertToString((System.Windows.Forms.Keys)keyCode) + ")";
-                        }
-                        checkBox.Text = text;
-                        int width = checkBox.PreferredSize.Width;
-                        if (width > maxWidth)
-                            maxWidth = width;
-                    }
-                    checkBox.Dispose();
                     int count = 0;
-                    for (int i = 0; i < elements.Count; ++i)
+                    foreach (IModeElement modeElement in elements)
                     {
-                        if (!elements[i].IsVisibleInPlayer)
+                        if (!modeElement.IsVisibleInPlayer)
                             continue;
                         ++count;
-                        int row = count / 4;
-                        int column = count % 4;
-                        checkBox = new CheckBox();
-                        String text = elements[i].Title;
-                        if (showKeys && elements[i].Trigger != null && elements[i].Trigger.TriggerType == TriggerType.Key)
+                        String text = modeElement.Title;
+                        if (showKeys && modeElement.Trigger != null && modeElement.Trigger.TriggerType == TriggerType.Key)
                         {
-                            int keyCode = (elements[i].Trigger as IKeyTrigger).KeyCode;
+                            int keyCode = (modeElement.Trigger as IKeyTrigger).KeyCode;
                             if (keyCode != 0)
-                                text += " (" + converter.ConvertToString((System.Windows.Forms.Keys)keyCode) + ")";
+                                text += " (" + KeyCodes.GetName(keyCode) + ")";
                         }
-                        checkBox.Text = text;
-                        checkBox.Appearance = Appearance.Button;
-                        Size size = checkBox.PreferredSize;
-                        size.Width = maxWidth;
-                        checkBox.SetBounds(0, 0, size.Width, size.Height);
-                        checkBox.Checked = m_PlayingControl.CurrentModeElements.Contains(elements[i]);
-                        int id = elements[i].Id;
-                        EventHandler handler = new EventHandler((Object, EventArgs) =>
+                        var button = new ToggleButton
+                        {
+                            Content = text,
+                            IsChecked = m_PlayingControl.CurrentModeElements.Contains(modeElement),
+                            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+                            HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                            Focusable = false,
+                        };
+                        int id = modeElement.Id;
+                        button.IsCheckedChanged += (sender, args) =>
                         {
                             if (m_Listen && m_ButtonsActive)
                             {
                                 m_PlayingControl.SwitchElement(id);
                             }
-                        });
-                        checkBox.CheckedChanged += handler;
-                        m_CurrentButtons.Add(checkBox, handler);
-                        m_ButtonsForIds.Add(id, checkBox);
-                        elementsPanel.Controls.Add(checkBox);
+                        };
+                        m_ButtonsForIds[id] = button;
+                        elementsPanel.Children.Add(button);
                     }
                     if (count == 0)
                     {
-                        Label label = new Label();
-                        label.Text = StringResources.NoElements;
-                        label.SetBounds(0, 0, label.PreferredSize.Width, label.PreferredSize.Height);
-                        elementsPanel.Controls.Add(label);
+                        elementsPanel.Children.Add(CreateInfoLabel(StringResources.NoElements));
                     }
                 }
                 else
                 {
-                    Label label = new Label();
-                    label.Text = StringResources.NoElements;
-                    label.SetBounds(0, 0, label.PreferredSize.Width, label.PreferredSize.Height);
-                    elementsPanel.Controls.Add(label);
+                    elementsPanel.Children.Add(CreateInfoLabel(StringResources.NoElements));
                 }
                 m_ButtonsActive = true;
-                musicList.Visible = false;
-                tagsPanel.Visible = false;
+                musicList.IsVisible = false;
+                tagsPanel.IsVisible = false;
                 m_TagsControlsActive = false;
-                elementsPanel.Visible = true;
+                elementsScroller.IsVisible = true;
             }
         }
 
@@ -727,22 +724,6 @@ namespace Ares.Player
             }
         }
 
-        private int GetPlayersKey(System.Windows.Forms.Keys key)
-        {
-            return (int)key;
-        }
-
-        protected override bool ProcessCmdKey(ref System.Windows.Forms.Message msg, System.Windows.Forms.Keys keyData)
-        {
-            if (keyData == (System.Windows.Forms.Keys.F4 | System.Windows.Forms.Keys.Alt))
-            {
-                StopAllPlaying();
-                Close();
-                return true;
-            }
-            return false;
-        }
-
         private int lastMusicElementId = -1;
         private String lastMode = String.Empty;
         private int lastMusicListId = -1;
@@ -754,7 +735,7 @@ namespace Ares.Player
             m_Listen = false;
             IMode mode = control.CurrentMode;
             modeLabel.Text = mode != null ? mode.Title : String.Empty;
-            if (m_Project != null && mode.Title != lastMode)
+            if (m_Project != null && mode != null && mode.Title != lastMode)
             {
                 for (int i = 0; i < m_Project.GetModes().Count; ++i)
                 {
@@ -778,7 +759,7 @@ namespace Ares.Player
             }
             foreach (int id in m_ButtonsForIds.Keys)
             {
-                m_ButtonsForIds[id].Checked = currentModeElementIds.Contains(id);
+                m_ButtonsForIds[id].IsChecked = currentModeElementIds.Contains(id);
             }
             elementsLabel.Text = modeElementsText.ToString();
             StringBuilder soundElementsText = new StringBuilder();
@@ -796,13 +777,13 @@ namespace Ares.Player
                 lastMusicElementId = musicElementId;
                 var currentMusicList = Ares.Data.DataModule.ElementRepository.GetElement(m_PlayingControl.CurrentMusicList) as IMusicList;
                 var elements = currentMusicList != null ? currentMusicList.GetFileElements() : null;
-                if (elements != null && musicList.Items.Count > 0)
+                if (elements != null && musicList.ItemCount > 0)
                 {
                     for (int i = 0; i < elements.Count; ++i)
                     {
                         if (elements[i].Id == musicElementId)
                         {
-                            if (musicList.Items.Count > i)
+                            if (musicList.ItemCount > i)
                                 musicList.SelectedIndex = i;
                             break;
                         }
@@ -814,7 +795,8 @@ namespace Ares.Player
             {
                 repeat = false;
             }
-            repeatButton.Checked = repeat;
+            repeatButton.IsChecked = repeat;
+            repeatMenuItem.IsChecked = repeat;
             bool settingsChanged = false;
             bool onAllSpeakers = m_PlayingControl.MusicOnAllSpeakers;
             if (onAllSpeakers != Ares.Settings.Settings.Instance.PlayMusicOnAllSpeakers)
@@ -834,7 +816,6 @@ namespace Ares.Player
                 Ares.Settings.Settings.Instance.ButtonMusicFadeTime = previousNextFadeTime;
                 settingsChanged = true;
             }
-            repeatCurrentMusicToolStripMenuItem.Checked = repeat;
             if (control.CurrentMusicList != lastMusicListId && modesList.SelectedIndex == 0)
             {
                 UpdateElementsPanel();
@@ -862,45 +843,48 @@ namespace Ares.Player
             }
             lastMusicListId = control.CurrentMusicList;
             m_Listen = true;
-            if (overallVolumeBar.Value != control.GlobalVolume)
+            commitVolumes = false;
+            if ((int)overallVolumeBar.Value != control.GlobalVolume)
             {
                 overallVolumeBar.Value = control.GlobalVolume;
                 m_Network.InformClientOfVolume(Ares.Playing.VolumeTarget.Both, control.GlobalVolume);
                 Settings.Settings.Instance.GlobalVolume = control.GlobalVolume;
                 settingsChanged = true;
             }
-            if (musicVolumeBar.Value != control.MusicVolume)
+            if ((int)musicVolumeBar.Value != control.MusicVolume)
             {
                 musicVolumeBar.Value = control.MusicVolume;
                 m_Network.InformClientOfVolume(Ares.Playing.VolumeTarget.Music, control.MusicVolume);
                 Settings.Settings.Instance.MusicVolume = control.MusicVolume;
                 settingsChanged = true;
             }
-            if (soundVolumeBar.Value != control.SoundVolume)
+            if ((int)soundVolumeBar.Value != control.SoundVolume)
             {
                 soundVolumeBar.Value = control.SoundVolume;
                 m_Network.InformClientOfVolume(Ares.Playing.VolumeTarget.Sounds, control.SoundVolume);
                 Settings.Settings.Instance.SoundVolume = control.SoundVolume;
                 settingsChanged = true;
             }
+            commitVolumes = true;
             int musicFadeTime; bool fadeOnlyOnChange;
-            int oldValue = (int)tagFadeUpDown.Value; // reading the value may update the value -- and fire a valueChange!
             control.GetMusicTagsFading(out musicFadeTime, out fadeOnlyOnChange);
             bool fadeChanged = false;
-            if (musicFadeTime != oldValue)
+            commitFading = false;
+            if (musicFadeTime != (int)(tagFadeUpDown.Value ?? 0) && !tagFadeUpDown.IsKeyboardFocusWithin)
             {
                 tagFadeUpDown.Value = musicFadeTime;
                 Settings.Settings.Instance.TagMusicFadeTime = musicFadeTime;
                 fadeChanged = true;
                 settingsChanged = true;
             }
-            if (fadeOnlyOnChange != fadeOnlyOnChangeBox.Checked)
+            if (fadeOnlyOnChange != (fadeOnlyOnChangeBox.IsChecked == true))
             {
-                fadeOnlyOnChangeBox.Checked = fadeOnlyOnChange;
+                fadeOnlyOnChangeBox.IsChecked = fadeOnlyOnChange;
                 Settings.Settings.Instance.TagMusicFadeOnlyOnChange = fadeOnlyOnChange;
                 fadeChanged = true;
                 settingsChanged = true;
             }
+            commitFading = true;
             if (fadeChanged)
             {
                 m_Network.InformClientOfFading(musicFadeTime, fadeOnlyOnChange);
@@ -916,46 +900,61 @@ namespace Ares.Player
         private PlayingControl m_PlayingControl;
         private bool commitVolumes = true;
 
-        private void overallVolumeBar_Scroll(object sender, EventArgs e)
+        private void OverallVolumeBar_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
         {
-            m_PlayingControl.GlobalVolume = overallVolumeBar.Value;
-            m_Network.InformClientOfVolume(Ares.Playing.VolumeTarget.Both, overallVolumeBar.Value);
-            if (!commitVolumes) return;
-            Settings.Settings.Instance.GlobalVolume = overallVolumeBar.Value;
+            if (!commitVolumes || m_Network == null) return;
+            int value = (int)overallVolumeBar.Value;
+            m_PlayingControl.GlobalVolume = value;
+            m_Network.InformClientOfVolume(Ares.Playing.VolumeTarget.Both, value);
+            Settings.Settings.Instance.GlobalVolume = value;
             Settings.Settings.Instance.Commit();
         }
 
-        private void musicVolumeBar_Scroll(object sender, EventArgs e)
+        private void MusicVolumeBar_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
         {
-            m_PlayingControl.MusicVolume = musicVolumeBar.Value;
-            m_Network.InformClientOfVolume(Ares.Playing.VolumeTarget.Music, musicVolumeBar.Value);
-            if (!commitVolumes) return;
-            Settings.Settings.Instance.MusicVolume = musicVolumeBar.Value;
+            if (!commitVolumes || m_Network == null) return;
+            int value = (int)musicVolumeBar.Value;
+            m_PlayingControl.MusicVolume = value;
+            m_Network.InformClientOfVolume(Ares.Playing.VolumeTarget.Music, value);
+            Settings.Settings.Instance.MusicVolume = value;
             Settings.Settings.Instance.Commit();
         }
 
-        private void soundVolumeBar_Scroll(object sender, EventArgs e)
+        private void SoundVolumeBar_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
         {
-            m_PlayingControl.SoundVolume = soundVolumeBar.Value;
-            m_Network.InformClientOfVolume(Ares.Playing.VolumeTarget.Sounds, soundVolumeBar.Value);
-            if (!commitVolumes) return;
-            Settings.Settings.Instance.SoundVolume = soundVolumeBar.Value;
+            if (!commitVolumes || m_Network == null) return;
+            int value = (int)soundVolumeBar.Value;
+            m_PlayingControl.SoundVolume = value;
+            m_Network.InformClientOfVolume(Ares.Playing.VolumeTarget.Sounds, value);
+            Settings.Settings.Instance.SoundVolume = value;
             Settings.Settings.Instance.Commit();
         }
 
-        private void aboutButton_Click(object sender, EventArgs e)
+        private async void AboutButton_Click(object sender, RoutedEventArgs e)
         {
-            CommonGUI.AboutDialog dialog = new CommonGUI.AboutDialog();
-            dialog.ShowDialog(this);
+            m_KeysEnabled = false;
+            await new CommonGUI.AboutDialog().ShowModal(this);
+            m_KeysEnabled = true;
         }
 
-        private void Player_FormClosing(object sender, FormClosingEventArgs e)
+        private async void Player_Closing(object sender, WindowClosingEventArgs e)
         {
-            Shutdown();
+            if (m_ShutdownDone)
+                return;
+            e.Cancel = true;
+            m_ShutdownDone = true;
+            StopAllPlaying();
+            await Shutdown();
+            m_Closed = true;
+            Close();
         }
 
-        private void Shutdown()
+        private async Task Shutdown()
         {
+            m_UpdateTimer?.Stop();
+            m_BroadCastTimer.Stop();
+            m_FileSystemWatcher.EnableRaisingEvents = false;
+            m_FileSystemWatcher.Dispose();
             if (m_Network != null)
             {
                 if (m_Network.ClientConnected)
@@ -965,25 +964,28 @@ namespace Ares.Player
                 else
                 {
                     m_Network.StopListenForClient();
-                    System.Threading.Thread.Sleep(400);
+                    await Task.Delay(400);
                     if (m_Network.ClientConnected)
                     {
                         m_Network.DisconnectClient(false);
                     }
                 }
-                broadCastTimer.Enabled = false;
                 m_Network.StopUdpBroadcast();
                 m_Network.Shutdown();
             }
+            m_MessagesWindow?.Close();
             m_PlayingControl.Dispose();
-            m_KeyboardHookManager.Dispose();
-            WriteSettings();
-            Settings.Settings.Instance.Shutdown();
+            m_GlobalKeyHook.Dispose();
+            if (m_BasicSettings != null)
+            {
+                await WriteSettings();
+                Settings.Settings.Instance.Shutdown();
+            }
         }
 
         private bool warnOnNetworkFail = true;
-        
-        void broadCastTimer_Tick(object sender, EventArgs e)
+
+        void BroadCastTimer_Tick(object sender, EventArgs e)
         {
             if (m_Network != null)
             {
@@ -992,13 +994,13 @@ namespace Ares.Player
                     if (warnOnNetworkFail)
                     {
                         warnOnNetworkFail = false;
-                        MessageBox.Show(this, StringResources.NoStatusInfoError, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        _ = ShowError(StringResources.NoStatusInfoError);
                     }
                 }
             }
         }
 
-        private void WriteSettings()
+        private async Task WriteSettings()
         {
             try
             {
@@ -1007,36 +1009,33 @@ namespace Ares.Player
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, String.Format(StringResources.WriteSettingsError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                await ShowError(String.Format(StringResources.WriteSettingsError, ex.Message));
             }
-
         }
 
-        private void ReadSettings()
+        private async Task ReadSettings()
         {
             bool foundSettings = m_BasicSettings.ReadFromFile();
             bool hasSettings = Ares.Settings.Settings.Instance.Initialize(Ares.Settings.Settings.PlayerID, foundSettings ? m_BasicSettings.GetSettingsDir() : null);
             if (!hasSettings)
             {
-                MessageBox.Show(this, StringResources.NoSettings, StringResources.Ares);
-                ShowSettingsDialog(-1);
-                SettingsChanged(true);
+                await ShowMessage(StringResources.NoSettings, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                await ShowSettingsDialog(-1);
             }
-            else
-            {
-                SettingsChanged(true);
-            }
+            await SettingsChanged(true);
             Ares.Settings.Settings.Instance.SettingsChanged += new EventHandler<Settings.Settings.SettingsEventArgs>(SettingsChanged);
         }
-		
+
         void SettingsChanged(object sender, Settings.Settings.SettingsEventArgs e)
         {
-            SettingsChanged(e.FundamentalChange);
+            bool fundamentalChange = e.FundamentalChange;
+            Ui.Post(() => { _ = SettingsChanged(fundamentalChange); });
         }
 
         private void UpdateClientState()
         {
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+            String webAddress = String.Empty;
             if (settings.UseWebNetwork)
             {
                 System.Net.IPAddress address = null;
@@ -1046,59 +1045,47 @@ namespace Ares.Player
                     int index = ipaddress.IndexOf('%');
                     if (index != -1)
                         ipaddress = ipaddress.Substring(0, index);
-                    webAddressLabel.Text = "http://[" + ipaddress + "]:" + settings.WebTcpPort + "/";
+                    webAddress = "http://[" + ipaddress + "]:" + settings.WebTcpPort + "/";
                 }
                 else
                 {
-                    webAddressLabel.Text = "http://" + settings.IPAddress + ":" + settings.WebTcpPort + "/";
+                    webAddress = "http://" + settings.IPAddress + ":" + settings.WebTcpPort + "/";
                 }
             }
-            else
-            {
-                webAddressLabel.Text = "";
-            }
-            if (settings.UseLegacyNetwork)
-            {
-                controllerPortLabel.Text = "" + settings.TcpPort;
-            }
-            else
-            {
-                controllerPortLabel.Text = "";
-            }
+            webAddressLabel.Content = webAddress;
+            webAddressLabel.IsVisible = !String.IsNullOrEmpty(webAddress);
+            controllerPortLabel.Text = settings.UseLegacyNetwork ? "" + settings.TcpPort : "";
             if (settings.UseLegacyNetwork || settings.UseWebNetwork)
             {
                 if (m_Network.ClientConnected)
                 {
                     clientStateLabel.Text = StringResources.ConnectedWith + m_Network.ClientName;
-                    clientStateLabel.ForeColor = System.Drawing.Color.DarkGreen;
+                    clientStateLabel.Foreground = Brushes.Green;
                 }
                 else
                 {
                     clientStateLabel.Text = StringResources.NotConnected;
-                    clientStateLabel.ForeColor = System.Drawing.Color.Red;
+                    clientStateLabel.Foreground = Brushes.Red;
                 }
             }
             else
             {
                 clientStateLabel.Text = StringResources.Disabled;
-                clientStateLabel.ForeColor = System.Drawing.Color.Red;
+                clientStateLabel.Foreground = Brushes.Red;
             }
         }
 
-        private void SettingsChanged(bool fundamentalChange)
+        private async Task SettingsChanged(bool fundamentalChange)
         {
-            if (this.IsInvokeRequired ())
-            {
-                Invoke(new MethodInvoker(() => SettingsChanged(fundamentalChange)));
+            if (m_Closed)
                 return;
-            }
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             if (fundamentalChange)
             {
                 m_PlayingControl.KeyReceived((int)Ares.Data.Keys.Escape);
                 m_PlayingControl.UpdateDirectories();
-                LoadTagsDB();
-                SetOutputDevice();
+                await LoadTagsDB();
+                await SetOutputDevice();
             }
             commitVolumes = false;
             overallVolumeBar.Value = settings.GlobalVolume;
@@ -1110,30 +1097,18 @@ namespace Ares.Player
             commitVolumes = true;
             commitFading = false;
             tagFadeUpDown.Value = settings.TagMusicFadeTime;
-            fadeOnlyOnChangeBox.Checked = settings.TagMusicFadeOnlyOnChange;
+            fadeOnlyOnChangeBox.IsChecked = settings.TagMusicFadeOnlyOnChange;
             m_PlayingControl.SetMusicTagFading(settings.TagMusicFadeTime, settings.TagMusicFadeOnlyOnChange);
             m_PlayingControl.SetPlayMusicOnAllSpeakers(settings.PlayMusicOnAllSpeakers);
             m_PlayingControl.SetFadingOnPreviousNext(settings.ButtonMusicFadeMode != 0, settings.ButtonMusicFadeMode == 2, settings.ButtonMusicFadeTime);
             commitFading = true;
             if (fundamentalChange && m_Network != null)
             {
-                if (m_Network.ClientConnected)
-                {
-                    m_Network.DisconnectClient(false);
-                }
-                m_Network.Shutdown();
-                m_Network = new Networks(this, settings.UseLegacyNetwork, settings.UseWebNetwork);
-                m_Network.InitConnectionData();
-                if (Settings.Settings.Instance.UseWebNetwork || Settings.Settings.Instance.UseLegacyNetwork)
-                {
-                    m_Network.StartUdpBroadcast();
-                    m_Network.ListenForClient();
-                }
-                UpdateClientState();
+                RestartNetwork();
             }
         }
 
-        private void LoadTagsDB()
+        private async Task LoadTagsDB()
         {
             try
             {
@@ -1143,34 +1118,38 @@ namespace Ares.Player
             }
             catch (Ares.Tags.TagsDbException ex)
             {
-                MessageBox.Show(this, String.Format(StringResources.TagsDbError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                await ShowError(String.Format(StringResources.TagsDbError, ex.Message));
             }
         }
 
-        private MessagesForm m_MessagesForm;
+        private MessagesWindow m_MessagesWindow;
 
-        private void messagesButton_CheckedChanged(object sender, EventArgs e)
+        private void MessagesButton_Click(object sender, RoutedEventArgs e)
         {
-            if (m_MessagesForm != null)
+            ToggleMessagesWindow();
+        }
+
+        private void ToggleMessagesWindow()
+        {
+            if (m_MessagesWindow != null)
             {
-                m_MessagesForm.Close();
-                m_MessagesForm = null;
+                m_MessagesWindow.Close();
             }
             else
             {
-                ShowMessagesForm();
+                ShowMessagesWindow();
             }
         }
 
-        private void editorButton_Click(object sender, EventArgs e)
+        private void EditorButton_Click(object sender, RoutedEventArgs e)
         {
             StartEditor();
         }
 
         private void StartEditor()
         {
-            String appDir = System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath);
-            String commandLine = System.IO.Path.Combine(appDir, "Ares.Editor.exe");
+            String appDir = AppContext.BaseDirectory;
+            String commandLine = System.IO.Path.Combine(appDir, OperatingSystem.IsWindows() ? "Ares.Editor.exe" : "Ares.Editor");
             try
             {
                 Ares.Ipc.ApplicationInstance.CreateOrActivate("Ares.Editor", commandLine,
@@ -1178,21 +1157,21 @@ namespace Ares.Player
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, String.Format(StringResources.EditorStartError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _ = ShowError(String.Format(StringResources.EditorStartError, ex.Message));
             }
         }
 
-        private void stopButton_Click(object sender, EventArgs e)
+        private void StopButton_Click(object sender, RoutedEventArgs e)
         {
             m_PlayingControl.KeyReceived((int)Ares.Data.Keys.Escape);
         }
 
-        private void previousButton_Click(object sender, EventArgs e)
+        private void PreviousButton_Click(object sender, RoutedEventArgs e)
         {
             m_PlayingControl.KeyReceived((int)Ares.Data.Keys.Left);
         }
 
-        private void nextButton_Click(object sender, EventArgs e)
+        private void NextButton_Click(object sender, RoutedEventArgs e)
         {
             m_PlayingControl.KeyReceived((int)Ares.Data.Keys.Right);
         }
@@ -1229,15 +1208,17 @@ namespace Ares.Player
         {
             if (listenAgainAfterDisconnect)
                 m_Network.StartUdpBroadcast();
-            if (this.IsDisposed)
+            if (m_Closed)
                 return;
-            this.Invoke(new MethodInvoker(UpdateClientData));
+            Ui.Invoke(() => UpdateClientData());
         }
 
         public void ClientConnected()
         {
             m_Network.StopUdpBroadcast();
-            this.Invoke(new MethodInvoker(UpdateClientData));
+            if (m_Closed)
+                return;
+            Ui.Invoke(() => UpdateClientData());
         }
 
         public String GetProjectsDirectory()
@@ -1321,16 +1302,18 @@ namespace Ares.Player
 
         private void UpdateClientData()
         {
+            if (m_Closed)
+                return;
             UpdateClientState();
             if (m_Network.ClientConnected)
             {
                 m_Network.InformClientOfEverything(m_PlayingControl.GlobalVolume, m_PlayingControl.MusicVolume,
                     m_PlayingControl.SoundVolume, m_PlayingControl.CurrentMode, MusicInfo.GetInfo(m_PlayingControl.CurrentMusicElement),
-                    m_PlayingControl.CurrentModeElements, m_Project, 
+                    m_PlayingControl.CurrentModeElements, m_Project,
                     m_PlayingControl.CurrentMusicList, m_PlayingControl.MusicRepeat,
                     m_TagLanguageId, new List<int>(m_PlayingControl.GetCurrentMusicTags()), m_PlayingControl.GetMusicTagCategoriesCombination(),
                     Settings.Settings.Instance.TagMusicFadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange,
-                    Settings.Settings.Instance.PlayMusicOnAllSpeakers, 
+                    Settings.Settings.Instance.PlayMusicOnAllSpeakers,
                     Settings.Settings.Instance.ButtonMusicFadeMode, Settings.Settings.Instance.ButtonMusicFadeTime);
                 m_WasConnected = true;
             }
@@ -1343,105 +1326,81 @@ namespace Ares.Player
             }
         }
 
-        private void networkSettingsButton_Click(object sender, EventArgs e)
+        private void NetworkSettingsButton_Click(object sender, RoutedEventArgs e)
         {
-            ShowSettingsDialog(1);
+            _ = ShowSettingsDialog(1);
         }
 
-        private void exitToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ExitMenuItem_Click(object sender, RoutedEventArgs e)
         {
             Close();
         }
 
-        private void extrasToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        private void ExtrasMenuItem_SubmenuOpened(object sender, RoutedEventArgs e)
         {
-            messagesToolStripMenuItem.Checked = messagesButton.Checked;
+            messagesMenuItem.IsChecked = m_MessagesWindow != null;
         }
 
-        private void messagesToolStripMenuItem_Click(object sender, EventArgs e)
+        private void MessagesMenuItem_Click(object sender, RoutedEventArgs e)
         {
-            messagesButton.PerformClick();
+            ToggleMessagesWindow();
         }
 
-        private void recentToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        private void RecentMenuItem_SubmenuOpened(object sender, RoutedEventArgs e)
         {
-            recentToolStripMenuItem.DropDownItems.Clear();
+            var items = new List<MenuItem>();
             foreach (RecentFiles.ProjectEntry projectEntry in Ares.Settings.Settings.Instance.RecentFiles.GetFiles())
             {
-                ToolStripMenuItem item = new ToolStripMenuItem(projectEntry.ProjectName);
-                item.ToolTipText = projectEntry.FilePath;
-                item.Tag = projectEntry;
-                item.Click += new EventHandler(recentItem_Click);
-
-                recentToolStripMenuItem.DropDownItems.Add(item);
+                var item = new MenuItem { Header = projectEntry.ProjectName, Tag = projectEntry };
+                ToolTip.SetTip(item, projectEntry.FilePath);
+                item.Click += RecentItem_Click;
+                items.Add(item);
             }
+            recentMenuItem.ItemsSource = items;
         }
 
-        void recentItem_Click(object sender, EventArgs e)
+        void RecentItem_Click(object sender, RoutedEventArgs e)
         {
-            OpenProject(((sender as ToolStripMenuItem).Tag as RecentFiles.ProjectEntry).FilePath, false);
+            OpenProject(((sender as MenuItem).Tag as RecentFiles.ProjectEntry).FilePath, false);
         }
 
-        private void Player_Load(object sender, EventArgs e)
+        private async void Player_Opened(object sender, EventArgs e)
         {
+            if (m_HideToTray && m_FirstShow)
+            {
+                Hide();
+            }
+            m_FirstShow = false;
+
+            foreach (String warning in Program.StartupWarnings)
+            {
+                await ShowMessage(warning, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
             m_BasicSettings = new BasicSettings();
-            ReadSettings();
-            showKeysMenuItem.Checked = Settings.Settings.Instance.ShowKeysInButtons;
-            globalKeyHookItem.Checked = Settings.Settings.Instance.GlobalKeyHook;
+            await ReadSettings();
+            showKeysMenuItem.IsChecked = Settings.Settings.Instance.ShowKeysInButtons;
+            globalKeyHookItem.IsChecked = Settings.Settings.Instance.GlobalKeyHook;
             if (Settings.Settings.Instance.GlobalKeyHook)
             {
-                m_KeyboardHookManager.Replace(new MouseKeyboardActivityMonitor.WinApi.GlobalHooker());
+                if (!m_GlobalKeyHook.Start())
+                    globalKeyHookItem.IsChecked = false;
             }
             Messages.Instance.MessageReceived += new MessageReceivedHandler(MessageReceived);
-            int argIndex = 1;
-            String projectName = Environment.GetCommandLineArgs().Length > argIndex ? Environment.GetCommandLineArgs()[argIndex] : String.Empty;
-            if (projectName.StartsWith("Language="))
-            {
-                argIndex++;
-                projectName = Environment.GetCommandLineArgs().Length > argIndex ? Environment.GetCommandLineArgs()[argIndex] : String.Empty;
-            }
-            if (projectName.StartsWith("--minimized"))
-            {
-                m_HideToTray = true;
-                argIndex++;
-                projectName = Environment.GetCommandLineArgs().Length > argIndex ? Environment.GetCommandLineArgs()[argIndex] : String.Empty;
-            }
-            if (projectName.StartsWith("--udpPort="))
-            {
-                int udpPort = 0;
-                if (Int32.TryParse(projectName.Substring("--udpPort=".Length), out udpPort))
-                {
-                    Settings.Settings.Instance.UdpPort = udpPort;
-                }
-                argIndex++;
-                projectName = Environment.GetCommandLineArgs().Length > argIndex ? Environment.GetCommandLineArgs()[argIndex] : String.Empty;
-            }
-            if (projectName.StartsWith("--tcpPort="))
-            {
-                int tcpPort = 0;
-                if (Int32.TryParse(projectName.Substring("--tcpPort=".Length), out tcpPort))
-                {
-                    Settings.Settings.Instance.TcpPort = tcpPort;
-                }
-                argIndex++;
-                projectName = Environment.GetCommandLineArgs().Length > argIndex ? Environment.GetCommandLineArgs()[argIndex] : String.Empty;
-            }
-            if (projectName.StartsWith("--deviceIndex="))
-            {
-                int deviceIndex = -1;
-                if (Int32.TryParse(projectName.Substring("--deviceIndex=".Length), out deviceIndex))
-                {
-                    Settings.Settings.Instance.OutputDeviceIndex = deviceIndex;
-                }
-                argIndex++;
-                projectName = Environment.GetCommandLineArgs().Length > argIndex ? Environment.GetCommandLineArgs()[argIndex] : String.Empty;
-            }
+
+            if (m_Arguments.UdpPort > 0)
+                Settings.Settings.Instance.UdpPort = m_Arguments.UdpPort;
+            if (m_Arguments.TcpPort > 0)
+                Settings.Settings.Instance.TcpPort = m_Arguments.TcpPort;
+            if (m_Arguments.DeviceIndex != -2)
+                Settings.Settings.Instance.OutputDeviceIndex = m_Arguments.DeviceIndex;
 
             if (Settings.Settings.Instance.OutputDeviceIndex != -1)
             {
-                SetOutputDevice();
+                await SetOutputDevice();
             }
 
+            String projectName = m_Arguments.ProjectName;
             if (!String.IsNullOrEmpty(projectName))
             {
                 if (projectName.EndsWith(".apkg", StringComparison.InvariantCultureIgnoreCase))
@@ -1456,7 +1415,7 @@ namespace Ares.Player
             else
             {
                 projectNameLabel.Text = m_Project != null ? m_Project.Title : StringResources.NoOpenedProject;
-                this.Text = String.Format(StringResources.AresPlayer, projectNameLabel.Text);
+                this.Title = String.Format(StringResources.AresPlayer, projectNameLabel.Text);
             }
             m_Network = new Networks(this, Settings.Settings.Instance.UseLegacyNetwork, Settings.Settings.Instance.UseWebNetwork);
             m_Network.InitConnectionData();
@@ -1465,69 +1424,50 @@ namespace Ares.Player
                 m_Network.StartUdpBroadcast();
             }
             UpdateClientState();
-            broadCastTimer.Tick += new EventHandler(broadCastTimer_Tick);
-            broadCastTimer.Enabled = true;
+            m_BroadCastTimer.Tick += BroadCastTimer_Tick;
+            m_BroadCastTimer.Start();
             m_Network.ListenForClient();
-            Timer updateTimer = new Timer();
-            updateTimer.Interval = 50;
-            updateTimer.Tick += new EventHandler(updateTimer_Tick);
-            updateTimer.Start();
-            fileSystemWatcher1.Changed += new System.IO.FileSystemEventHandler(fileSystemWatcher1_Changed);
+            m_UpdateTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+            m_UpdateTimer.Tick += UpdateTimer_Tick;
+            m_UpdateTimer.Start();
+            m_FileSystemWatcher.Changed += FileSystemWatcher_Changed;
             if (Settings.Settings.Instance.CheckForUpdate)
             {
                 Ares.Online.OnlineOperations.CheckForUpdate(this, false);
             }
         }
 
-        private void helpOnlineToolStripMenuItem_Click(object sender, EventArgs e)
+        private void HelpOnlineMenuItem_Click(object sender, RoutedEventArgs e)
         {
             Ares.Online.OnlineOperations.ShowHelppage(StringResources.HelpPage, this);
         }
 
-        private void checkForUpdateToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CheckForUpdateMenuItem_Click(object sender, RoutedEventArgs e)
         {
             Ares.Online.OnlineOperations.CheckForUpdate(this, true);
         }
 
-        private void notifyIcon_DoubleClick(object sender, EventArgs e)
-        {
-            Show();
-            WindowState = FormWindowState.Normal;
-        }
-
-        private void Player_Resize(object sender, EventArgs e)
-        {
-            if (m_HideToTray && WindowState == FormWindowState.Minimized)
-            {
-                Hide();
-            }
-        }
-
-        private void Player_Shown(object sender, EventArgs e)
-        {
-            if (m_HideToTray && m_FirstShow)
-            {
-                Visible = false;
-                WindowState = FormWindowState.Minimized;
-            }
-            m_FirstShow = false;
-        }
-
-        private void importToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void ImportMenuItem_Click(object sender, RoutedEventArgs e)
         {
             StopAllPlaying();
-
-            DialogResult result = importFileDialog.ShowDialog(this);
-            if (result != System.Windows.Forms.DialogResult.OK)
+            String fileName = await Ui.OpenFile(this, null, UIStrings.Player_importFileDialog_Filter, null);
+            if (fileName == null)
                 return;
-            ImportProject(importFileDialog.FileName, false);
+            ImportProject(fileName, false);
         }
 
         private class MessageBoxProvider : Ares.ModelInfo.IMessageBoxProvider
         {
-            public Ares.ModelInfo.MessageBoxResult ShowYesNoCancelBox(string prompt)
+            private readonly Window m_Owner;
+
+            public MessageBoxProvider(Window owner)
             {
-                switch (MessageBox.Show(prompt, StringResources.Ares, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question))
+                m_Owner = owner;
+            }
+
+            public async Task<Ares.ModelInfo.MessageBoxResult> ShowYesNoCancelBox(string prompt)
+            {
+                switch (await MessageBoxes.Show(m_Owner, prompt, StringResources.Ares, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question))
                 {
                     case DialogResult.Yes:
                         return Ares.ModelInfo.MessageBoxResult.Yes;
@@ -1588,8 +1528,13 @@ namespace Ares.Player
             }
         }
 
-        private void ImportProject(String fileName, bool controllerRequest)
+        private async void ImportProject(String fileName, bool controllerRequest)
         {
+            if (Ui.InvokeRequired)
+            {
+                Ui.Post(() => ImportProject(fileName, controllerRequest));
+                return;
+            }
             String defaultProjectName = fileName;
             if (defaultProjectName.EndsWith(".apkg"))
             {
@@ -1599,16 +1544,14 @@ namespace Ares.Player
             String projectFileName = defaultProjectName;
             if (!controllerRequest)
             {
-                saveFileDialog.FileName = defaultProjectName;
-                DialogResult result = saveFileDialog.ShowDialog(this);
-                if (result != System.Windows.Forms.DialogResult.OK)
+                projectFileName = await Ui.SaveFile(this, null, UIStrings.Player_saveFileDialog_Filter, "ares", defaultProjectName);
+                if (projectFileName == null)
                     return;
-                projectFileName = saveFileDialog.FileName;
             }
 
             Ares.CommonGUI.ProgressMonitor monitor = new Ares.CommonGUI.ProgressMonitor(this, StringResources.Importing);
             GUIAndNetworkProgressMonitor monitor2 = new GUIAndNetworkProgressMonitor(monitor, m_Network);
-            Ares.ModelInfo.Importer.Import(monitor2, fileName, projectFileName, controllerRequest, new MessageBoxProvider(), (error, cancelled) => 
+            Ares.ModelInfo.Importer.Import(monitor2, fileName, projectFileName, controllerRequest, new MessageBoxProvider(this), (error, cancelled) =>
             {
                 monitor.Close();
                 if (error != null)
@@ -1619,8 +1562,7 @@ namespace Ares.Player
                     }
                     else
                     {
-                        System.Windows.Forms.MessageBox.Show(String.Format(StringResources.ImportError, error.Message), StringResources.Ares,
-                            System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
+                        _ = ShowError(String.Format(StringResources.ImportError, error.Message));
                     }
                 }
                 else if (!cancelled)
@@ -1630,7 +1572,7 @@ namespace Ares.Player
             });
         }
 
-        private void modesList_SelectedIndexChanged(object sender, EventArgs e)
+        private void ModesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!m_Listen)
                 return;
@@ -1643,9 +1585,9 @@ namespace Ares.Player
             m_Listen = true;
         }
 
-        private void musicList_SelectedIndexChanged(object sender, EventArgs e)
+        private void MusicList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (!m_Listen)
+            if (!m_Listen || musicList.SelectedIndex < 0)
                 return;
             IMusicList list = Ares.Data.DataModule.ElementRepository.GetElement(m_PlayingControl.CurrentMusicList) as IMusicList;
             var elements = list != null ? list.GetFileElements() : null;
@@ -1655,49 +1597,46 @@ namespace Ares.Player
             }
         }
 
-        private void showKeysMenuItem_CheckedChanged(object sender, EventArgs e)
+        private void ShowKeysMenuItem_Click(object sender, RoutedEventArgs e)
         {
-            Settings.Settings.Instance.ShowKeysInButtons = showKeysMenuItem.Checked;
+            Settings.Settings.Instance.ShowKeysInButtons = showKeysMenuItem.IsChecked;
             Settings.Settings.Instance.Commit();
             m_Listen = false;
             UpdateModesList();
             m_Listen = true;
         }
 
-        private void globalKeyHookItem_CheckedChanged(object sender, EventArgs e)
+        private void GlobalKeyHookItem_Click(object sender, RoutedEventArgs e)
         {
-            Settings.Settings.Instance.GlobalKeyHook = globalKeyHookItem.Checked;
-            Settings.Settings.Instance.Commit();
-            MouseKeyboardActivityMonitor.WinApi.Hooker hook;
-
-            if (!globalKeyHookItem.Checked)
+            bool global = globalKeyHookItem.IsChecked;
+            if (global)
             {
-                hook = new MouseKeyboardActivityMonitor.WinApi.AppHooker();
+                global = m_GlobalKeyHook.Start();
+                globalKeyHookItem.IsChecked = global;
             }
             else
             {
-                hook = new MouseKeyboardActivityMonitor.WinApi.GlobalHooker();
+                m_GlobalKeyHook.Stop();
             }
-
-            m_KeyboardHookManager.Replace(hook);
-            
+            Settings.Settings.Instance.GlobalKeyHook = global;
+            Settings.Settings.Instance.Commit();
         }
 
-        private void repeatButton_Click(object sender, EventArgs e)
+        private void RepeatButton_Click(object sender, RoutedEventArgs e)
         {
             m_PlayingControl.SetRepeatCurrentMusic(!m_PlayingControl.MusicRepeat);
         }
 
-        private void musicTagCategoryBox_SelectedIndexChanged(object sender, EventArgs e)
+        private void MusicTagCategoryBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (m_TagsControlsActive)
+            if (m_TagsControlsActive && musicTagCategoryBox.SelectedIndex >= 0)
             {
                 m_LastTagCategoryId = m_MusicTagCategories[musicTagCategoryBox.SelectedIndex].Id;
                 UpdateElementsPanel();
             }
         }
 
-        private void clearTagsButton_Click(object sender, EventArgs e)
+        private void ClearTagsButton_Click(object sender, RoutedEventArgs e)
         {
             if (m_TagsControlsActive)
             {
@@ -1707,37 +1646,37 @@ namespace Ares.Player
 
         private bool commitFading = true;
 
-        private void tagFadeUpDown_ValueChanged(object sender, EventArgs e)
+        private void TagFadeUpDown_ValueChanged(object sender, NumericUpDownValueChangedEventArgs e)
         {
-            int fadeTime = (int)tagFadeUpDown.Value;
+            int fadeTime = (int)(tagFadeUpDown.Value ?? 0);
             if (commitFading)
             {
                 Settings.Settings.Instance.TagMusicFadeTime = fadeTime;
                 Settings.Settings.Instance.Commit();
-            }
-            if (m_PlayingControl != null)
-            {
-                m_PlayingControl.SetMusicTagFading(fadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange);
+                if (m_PlayingControl != null)
+                {
+                    m_PlayingControl.SetMusicTagFading(fadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange);
+                }
             }
         }
 
-        private void fadeOnlyOnChangeBox_CheckedChanged(object sender, EventArgs e)
+        private void FadeOnlyOnChangeBox_IsCheckedChanged(object sender, RoutedEventArgs e)
         {
-            bool value = fadeOnlyOnChangeBox.Checked;
+            bool value = fadeOnlyOnChangeBox.IsChecked == true;
             if (commitFading)
             {
                 Settings.Settings.Instance.TagMusicFadeOnlyOnChange = value;
                 Settings.Settings.Instance.Commit();
-            }
-            if (m_PlayingControl != null)
-            {
-                m_PlayingControl.SetMusicTagFading(Settings.Settings.Instance.TagMusicFadeTime, value);
+                if (m_PlayingControl != null)
+                {
+                    m_PlayingControl.SetMusicTagFading(Settings.Settings.Instance.TagMusicFadeTime, value);
+                }
             }
         }
 
-        private void tagCategoryCombinationBox_SelectedIndexChanged(object sender, EventArgs e)
+        private void TagCategoryCombinationBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (m_TagsControlsActive && m_PlayingControl != null)
+            if (m_TagsControlsActive && m_PlayingControl != null && tagCategoryCombinationBox.SelectedIndex >= 0)
             {
                 m_PlayingControl.SetMusicTagCategoriesCombination((Data.TagCategoryCombination)tagCategoryCombinationBox.SelectedIndex);
             }
@@ -1745,27 +1684,23 @@ namespace Ares.Player
 
         private bool m_UpdateCategoryCombinationBox = true;
 
-        private void tagCategoryCombinationBox_DropDown(object sender, EventArgs e)
+        private void TagCategoryCombinationBox_DropDownOpened(object sender, EventArgs e)
         {
             m_UpdateCategoryCombinationBox = false;
         }
 
-        private void tagCategoryCombinationBox_DropDownClosed(object sender, EventArgs e)
+        private void TagCategoryCombinationBox_DropDownClosed(object sender, EventArgs e)
         {
             m_UpdateCategoryCombinationBox = true;
         }
 
-        private void webAddressLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void WebAddressLabel_Click(object sender, RoutedEventArgs e)
         {
-            try
+            String url = webAddressLabel.Content as String;
+            if (!String.IsNullOrEmpty(url))
             {
-                System.Diagnostics.Process.Start(webAddressLabel.Text);
+                _ = Ares.Online.OnlineOperations.OpenUrl(this, url, StringResources.OpenUrlError);
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, String.Format(StringResources.OpenUrlError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-
         }
     }
 }

@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Player"
+             x:Class="Ares.Player.NetworkPage">
+  <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="8" Margin="8">
+    <TextBlock Text="{x:Static p:UIStrings.NetworkPage_label1}" VerticalAlignment="Center" />
+    <ComboBox x:Name="ipAddressBox" Grid.Column="1" MinWidth="220" />
+    <CheckBox x:Name="enableWebBox" Grid.Row="1" Grid.ColumnSpan="2" Content="{x:Static p:UIStrings.NetworkPage_enableWebBox}" IsCheckedChanged="EnableWebBox_IsCheckedChanged" />
+    <TextBlock Grid.Row="2" Text="{x:Static p:UIStrings.NetworkPage_label2}" VerticalAlignment="Center" Margin="24,0,0,0" />
+    <NumericUpDown x:Name="webPortUpDown" Grid.Row="2" Grid.Column="1" Minimum="1000" Maximum="50000" FormatString="0" Width="140" HorizontalAlignment="Left" />
+    <CheckBox x:Name="enableCustomIpBox" Grid.Row="3" Grid.ColumnSpan="2" Content="{x:Static p:UIStrings.NetworkPage_enableCustomIpBox}" IsCheckedChanged="EnableCustomIpBox_IsCheckedChanged" />
+    <TextBlock Grid.Row="4" Text="{x:Static p:UIStrings.NetworkPage_label3}" VerticalAlignment="Center" Margin="24,0,0,0" />
+    <NumericUpDown x:Name="customIpPortUpDown" Grid.Row="4" Grid.Column="1" Minimum="1000" Maximum="50000" FormatString="0" Width="140" HorizontalAlignment="Left" />
+    <TextBlock Grid.Row="5" Text="{x:Static p:UIStrings.NetworkPage_label4}" VerticalAlignment="Center" />
+    <NumericUpDown x:Name="udpPortUpDown" Grid.Row="5" Grid.Column="1" Minimum="1000" Maximum="50000" FormatString="0" Width="140" HorizontalAlignment="Left" />
+  </Grid>
+</UserControl>

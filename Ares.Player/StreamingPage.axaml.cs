@@ -19,17 +19,16 @@
  */
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Ares.CommonGUI;
 
 namespace Ares.Player
 {
     public partial class StreamingPage : UserControl
     {
+        private static readonly int[] s_Bitrates = { 32, 48, 64, 96, 128, 144, 192 };
+
         public StreamingPage()
         {
             InitializeComponent();
@@ -46,47 +45,24 @@ namespace Ares.Player
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             m_OutputDevices = Ares.Playing.BassInit.GetDevices();
             int outputDeviceIndex = 0;
+            var names = new List<String>();
             for (int i = 0; i < m_OutputDevices.Count; ++i)
             {
                 var device = m_OutputDevices[i];
-                outputDeviceCombo.Items.Add(device.Name);
+                names.Add(device.Name);
                 if (device.Index == settings.OutputDeviceIndex)
                     outputDeviceIndex = i;
             }
-            outputDeviceCombo.SelectedIndex = outputDeviceIndex;
-            streamingBox.Checked = settings.UseStreaming; ;
+            outputDeviceCombo.ItemsSource = names;
+            outputDeviceCombo.SelectedIndex = names.Count > 0 ? outputDeviceIndex : -1;
+            streamingBox.IsChecked = settings.UseStreaming;
             serverAddressBox.Text = settings.StreamingServerAddress;
             serverPortUpDown.Value = settings.StreamingServerPort;
             passwordBox.Text = settings.StreamingPassword;
-            encodingBox.SelectedIndex = (settings.StreamingEncoder == (int)Playing.StreamEncoding.Ogg) ? 0 : 
+            encodingBox.SelectedIndex = (settings.StreamingEncoder == (int)Playing.StreamEncoding.Ogg) ? 0 :
                 ((settings.StreamingEncoder == (int)Playing.StreamEncoding.Opus) ? 2 : 1);
-            switch (settings.StreamingBitrate)
-            {
-                case 32:
-                    bitrateBox.SelectedIndex = 0;
-                    break;
-                case 48:
-                    bitrateBox.SelectedIndex = 1;
-                    break;
-                case 64:
-                    bitrateBox.SelectedIndex = 2;
-                    break;
-                case 96:
-                    bitrateBox.SelectedIndex = 3;
-                    break;
-                case 128:
-                    bitrateBox.SelectedIndex = 4;
-                    break;
-                case 144:
-                    bitrateBox.SelectedIndex = 5;
-                    break;
-                case 192:
-                    bitrateBox.SelectedIndex = 6;
-                    break;
-                default:
-                    bitrateBox.SelectedIndex = 4;
-                    break;
-            }
+            int bitrateIndex = Array.IndexOf(s_Bitrates, settings.StreamingBitrate);
+            bitrateBox.SelectedIndex = bitrateIndex != -1 ? bitrateIndex : 4;
             streamNameBox.Text = settings.StreamingStreamName;
             userNameBox.Text = settings.StreamingUserName;
             UpdateUrl();
@@ -106,10 +82,11 @@ namespace Ares.Player
         private void SaveData()
         {
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
-            settings.OutputDeviceIndex = m_OutputDevices[outputDeviceCombo.SelectedIndex].Index;
-            settings.UseStreaming = streamingBox.Checked;
+            if (outputDeviceCombo.SelectedIndex >= 0)
+                settings.OutputDeviceIndex = m_OutputDevices[outputDeviceCombo.SelectedIndex].Index;
+            settings.UseStreaming = streamingBox.IsChecked == true;
             settings.StreamingServerAddress = serverAddressBox.Text;
-            settings.StreamingServerPort = (int)serverPortUpDown.Value;
+            settings.StreamingServerPort = (int)(serverPortUpDown.Value ?? settings.StreamingServerPort);
             settings.StreamingPassword = passwordBox.Text;
             if (encodingBox.SelectedIndex == 1)
                 settings.StreamingEncoder = (int)Playing.StreamEncoding.Lame;
@@ -117,43 +94,17 @@ namespace Ares.Player
                 settings.StreamingEncoder = (int)Playing.StreamEncoding.Opus;
             else
                 settings.StreamingEncoder = (int)Playing.StreamEncoding.Ogg;
-            switch (bitrateBox.SelectedIndex)
-            {
-                case 0:
-                    settings.StreamingBitrate = 32;
-                    break;
-                case 1:
-                    settings.StreamingBitrate = 48;
-                    break;
-                case 2:
-                    settings.StreamingBitrate = 64;
-                    break;
-                case 3:
-                    settings.StreamingBitrate = 96;
-                    break;
-                case 4:
-                    settings.StreamingBitrate = 128;
-                    break;
-                case 5:
-                    settings.StreamingBitrate = 144;
-                    break;
-                case 6:
-                    settings.StreamingBitrate = 192;
-                    break;
-                default:
-                    settings.StreamingBitrate = 128;
-                    break;
-            }
+            settings.StreamingBitrate = bitrateBox.SelectedIndex >= 0 ? s_Bitrates[bitrateBox.SelectedIndex] : 128;
             settings.StreamingStreamName = String.IsNullOrEmpty(streamNameBox.Text) ? "Ares" : streamNameBox.Text;
             settings.StreamingUserName = userNameBox.Text;
         }
 
-        private void encodingBox_SelectedIndexChanged(object sender, EventArgs e)
+        private void EncodingBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!listen) return;
             if (encodingBox.SelectedIndex == 1)
             {
-                MessageBox.Show(this, StringResources.GetLameYourself, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                _ = MessageBoxes.Show(TopLevel.GetTopLevel(this) as Window, StringResources.GetLameYourself, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             UpdateUrl();
         }
@@ -163,19 +114,13 @@ namespace Ares.Player
             SaveData();
         }
 
-        private void serverAddressBox_TextChanged(object sender, EventArgs e)
+        private void UrlPart_Changed(object sender, TextChangedEventArgs e)
         {
             if (!listen) return;
             UpdateUrl();
         }
 
-        private void serverPortUpDown_ValueChanged(object sender, EventArgs e)
-        {
-            if (!listen) return;
-            UpdateUrl();
-        }
-
-        private void streamNameBox_TextChanged(object sender, EventArgs e)
+        private void ServerPortUpDown_ValueChanged(object sender, NumericUpDownValueChangedEventArgs e)
         {
             if (!listen) return;
             UpdateUrl();

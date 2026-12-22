@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:Ares.Player"
+        x:Class="Ares.Player.MessagesWindow"
+        Title="{x:Static p:UIStrings.MessagesForm_Title}"
+        Icon="avares://Ares.Player/Assets/Ares.ico"
+        Width="560" Height="300" MinWidth="300" MinHeight="150">
+  <DockPanel Margin="8">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+      <Button Content="{x:Static p:UIStrings.MessagesForm_clearButton}" Click="ClearButton_Click" />
+      <TextBlock Text="{x:Static p:UIStrings.MessagesForm_label1}" VerticalAlignment="Center" Margin="8,0,0,0" />
+      <ComboBox x:Name="filterBox" MinWidth="140" SelectionChanged="FilterBox_SelectionChanged">
+        <ComboBoxItem Content="{x:Static p:UIStrings.MessagesForm_filterBox_Items}" />
+        <ComboBoxItem Content="{x:Static p:UIStrings.MessagesForm_filterBox_Items1}" />
+        <ComboBoxItem Content="{x:Static p:UIStrings.MessagesForm_filterBox_Items2}" />
+        <ComboBoxItem Content="{x:Static p:UIStrings.MessagesForm_filterBox_Items3}" />
+      </ComboBox>
+    </StackPanel>
+    <ListBox x:Name="messagesList" Focusable="False">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="p:MessageItem">
+          <DockPanel>
+            <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Top" />
+            <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+          </DockPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

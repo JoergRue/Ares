@@ -15,4 +15,18 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <!--
+    With AresGenerateStringResources=true, the internal class StringResources (messages
+    used in code) is generated from StringResources.resx at build time, too, instead of
+    a checked-in StringResources.Designer.cs.
+  -->
+  <ItemGroup Condition="'$(AresGenerateStringResources)' == 'true'">
+    <EmbeddedResource Update="StringResources.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)StringResources.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>$(RootNamespace)</StronglyTypedNamespace>
+      <StronglyTypedClassName>StringResources</StronglyTypedClassName>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>

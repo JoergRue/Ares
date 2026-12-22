@@ -42,7 +42,7 @@ namespace Ares.ModelInfo
 
     public interface IMessageBoxProvider
     {
-        MessageBoxResult ShowYesNoCancelBox(String prompt);
+        System.Threading.Tasks.Task<MessageBoxResult> ShowYesNoCancelBox(String prompt);
     }
 
     public class Importer
@@ -69,7 +69,7 @@ namespace Ares.ModelInfo
 			return new ZipFile(FileHelpers.GetFileContentStream(importFileName));
 		}
 
-        private void DoImport(IProgressMonitor monitor, 
+        private async void DoImport(IProgressMonitor monitor, 
 		                      String importFileName, String targetFileName,
                               bool silent, IMessageBoxProvider messageBoxProvider,
             				  System.Action<Exception, bool> dataLoaded)
@@ -111,7 +111,7 @@ namespace Ares.ModelInfo
                         {
                             if (!hasAskedForOverwrite)
                             {
-                                switch (messageBoxProvider.ShowYesNoCancelBox(StringResources.ImportOverwrite))
+                                switch (await messageBoxProvider.ShowYesNoCancelBox(StringResources.ImportOverwrite))
                                 {
                                     case MessageBoxResult.Yes:
                                         overWrite = true;

@@ -1,0 +1,202 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:Ares.Player"
+        x:Class="Ares.Player.Player"
+        Title="{x:Static p:UIStrings.Player_Title}"
+        Icon="avares://Ares.Player/Assets/Ares.ico"
+        Width="1100" Height="640" MinWidth="640" MinHeight="480">
+  <Window.Styles>
+    <Style Selector="Button.tool, ToggleButton.tool">
+      <Setter Property="Padding" Value="5" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.tool Image, ToggleButton.tool Image">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Stretch" Value="Uniform" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="MenuItem Image">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+  </Window.Styles>
+  <DockPanel>
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="{x:Static p:UIStrings.Player_projectToolStripMenuItem}">
+        <MenuItem Header="{x:Static p:UIStrings.Player_openToolStripMenuItem}" Click="OpenButton_Click">
+          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/open.png" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static p:UIStrings.Player_importToolStripMenuItem}" Click="ImportMenuItem_Click" />
+        <MenuItem x:Name="recentMenuItem" Header="{x:Static p:UIStrings.Player_recentToolStripMenuItem}" SubmenuOpened="RecentMenuItem_SubmenuOpened">
+          <MenuItem Header="{x:Static p:UIStrings.Player_dummyToolStripMenuItem}" />
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{x:Static p:UIStrings.Player_exitToolStripMenuItem}" InputGesture="Alt+F4" Click="ExitMenuItem_Click" />
+      </MenuItem>
+      <MenuItem Header="{x:Static p:UIStrings.Player_playToolStripMenuItem}">
+        <MenuItem Header="{x:Static p:UIStrings.Player_stopAllToolStripMenuItem}" Click="StopButton_Click">
+          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/stop.png" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static p:UIStrings.Player_previousMusicToolStripMenuItem}" Click="PreviousButton_Click">
+          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/previous.png" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static p:UIStrings.Player_nextMusicTitleToolStripMenuItem}" Click="NextButton_Click">
+          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/next.png" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="repeatMenuItem" Header="{x:Static p:UIStrings.Player_repeatCurrentMusicToolStripMenuItem}" ToggleType="CheckBox" Click="RepeatButton_Click" />
+      </MenuItem>
+      <MenuItem Header="{x:Static p:UIStrings.Player_extrasToolStripMenuItem}" SubmenuOpened="ExtrasMenuItem_SubmenuOpened">
+        <MenuItem Header="{x:Static p:UIStrings.Player_startEditorToolStripMenuItem}" Click="EditorButton_Click">
+          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/editor.png" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="messagesMenuItem" Header="{x:Static p:UIStrings.Player_messagesToolStripMenuItem}" ToggleType="CheckBox" Click="MessagesMenuItem_Click" />
+        <Separator />
+        <MenuItem x:Name="showKeysMenuItem" Header="{x:Static p:UIStrings.Player_showKeysMenuItem}" ToggleType="CheckBox" Click="ShowKeysMenuItem_Click" />
+        <MenuItem x:Name="globalKeyHookItem" Header="{x:Static p:UIStrings.Player_globalKeyHookItem}" ToggleType="CheckBox" Click="GlobalKeyHookItem_Click" />
+        <MenuItem Header="{x:Static p:UIStrings.Player_settingsToolStripMenuItem1}" Click="SettingsButton_Click">
+          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/settings.png" /></MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{x:Static p:UIStrings.Player_helpToolStripMenuItem}">
+        <MenuItem Header="{x:Static p:UIStrings.Player_helpOnlineToolStripMenuItem}" Click="HelpOnlineMenuItem_Click" />
+        <MenuItem Header="{x:Static p:UIStrings.Player_checkForUpdateToolStripMenuItem}" Click="CheckForUpdateMenuItem_Click" />
+        <Separator />
+        <MenuItem Header="{x:Static p:UIStrings.Player_aboutToolStripMenuItem}" Click="AboutButton_Click">
+          <MenuItem.Icon><Image Source="avares://Ares.Player/Assets/about.png" /></MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+    </Menu>
+
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1">
+      <StackPanel Orientation="Horizontal" Margin="4,2" Spacing="2">
+        <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_openButton}" Click="OpenButton_Click">
+          <Image Source="avares://Ares.Player/Assets/open.png" />
+        </Button>
+        <ToggleButton x:Name="messagesButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_messagesButton}" Click="MessagesButton_Click">
+          <Image Source="avares://Ares.Player/Assets/messages.png" />
+        </ToggleButton>
+        <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_editorButton}" Click="EditorButton_Click">
+          <Image Source="avares://Ares.Player/Assets/editor.png" />
+        </Button>
+        <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_settingsButton}" Click="SettingsButton_Click">
+          <Image Source="avares://Ares.Player/Assets/settings.png" />
+        </Button>
+        <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_aboutButton}" Click="AboutButton_Click">
+          <Image Source="avares://Ares.Player/Assets/about.png" />
+        </Button>
+        <Separator Width="1" Height="18" Margin="4,0" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+        <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_stopButton}" Click="StopButton_Click">
+          <Image Source="avares://Ares.Player/Assets/stop.png" />
+        </Button>
+        <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_previousButton}" Click="PreviousButton_Click">
+          <Image Source="avares://Ares.Player/Assets/previous.png" />
+        </Button>
+        <Button Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_nextButton}" Click="NextButton_Click">
+          <Image Source="avares://Ares.Player/Assets/next.png" />
+        </Button>
+        <ToggleButton x:Name="repeatButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.Player_repeatButton}" Click="RepeatButton_Click">
+          <Image Source="avares://Ares.Player/Assets/repeat.png" />
+        </ToggleButton>
+      </StackPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="400,250,*" Margin="8" ColumnSpacing="8">
+      <!-- Left column: volume, state, network -->
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+        <HeaderedContentControl Header="{x:Static p:UIStrings.Player_groupBox2}" Theme="{StaticResource GroupBox}">
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Text="{x:Static p:UIStrings.Player_label2}" VerticalAlignment="Center" />
+            <Slider x:Name="overallVolumeBar" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" />
+            <TextBlock Grid.Row="1" Text="{x:Static p:UIStrings.Player_label3}" VerticalAlignment="Center" />
+            <Slider x:Name="musicVolumeBar" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" />
+            <TextBlock Grid.Row="2" Text="{x:Static p:UIStrings.Player_label4}" VerticalAlignment="Center" />
+            <Slider x:Name="soundVolumeBar" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" />
+          </Grid>
+        </HeaderedContentControl>
+        <HeaderedContentControl Grid.Row="1" Header="{x:Static p:UIStrings.Player_groupBox3}" Theme="{StaticResource GroupBox}">
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Classes="caption" Text="{x:Static p:UIStrings.Player_label9}" />
+            <TextBlock x:Name="projectNameLabel" Grid.Column="1" TextWrapping="Wrap" />
+            <TextBlock Classes="caption" Grid.Row="1" Text="{x:Static p:UIStrings.Player_label5}" />
+            <TextBlock x:Name="modeLabel" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" />
+            <TextBlock Classes="caption" Grid.Row="2" Text="{x:Static p:UIStrings.Player_label6}" />
+            <TextBlock x:Name="elementsLabel" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" />
+            <TextBlock Classes="caption" Grid.Row="3" Text="{x:Static p:UIStrings.Player_label7}" />
+            <TextBlock x:Name="musicLabel" Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" />
+            <TextBlock Classes="caption" Grid.Row="4" Text="{x:Static p:UIStrings.Player_label8}" />
+            <TextBlock x:Name="soundsLabel" Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" />
+          </Grid>
+        </HeaderedContentControl>
+        <HeaderedContentControl Grid.Row="2" Header="{x:Static p:UIStrings.Player_groupBox1}" Theme="{StaticResource GroupBox}">
+          <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="8">
+            <TextBlock Classes="caption" Text="{x:Static p:UIStrings.Player_label1}" />
+            <TextBlock x:Name="clientStateLabel" Grid.Column="1" TextWrapping="Wrap" />
+            <Button Grid.Column="2" Content="{x:Static p:UIStrings.Player_networkSettingsButton}" Click="NetworkSettingsButton_Click" />
+            <TextBlock x:Name="webAddressCaption" Classes="caption" Grid.Row="1" Text="{x:Static p:UIStrings.Player_label10}" IsVisible="{Binding #webAddressLabel.IsVisible}" />
+            <HyperlinkButton x:Name="webAddressLabel" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Padding="0" Click="WebAddressLabel_Click" />
+            <TextBlock Classes="caption" Grid.Row="2" Text="{x:Static p:UIStrings.Player_label12}" />
+            <TextBlock x:Name="controllerPortLabel" Grid.Row="2" Grid.Column="1" />
+          </Grid>
+        </HeaderedContentControl>
+      </Grid>
+
+      <!-- Middle column: modes -->
+      <HeaderedContentControl Grid.Column="1" Header="{x:Static p:UIStrings.Player_groupBox4}" Theme="{StaticResource GroupBox}" Padding="2">
+        <ListBox x:Name="modesList" SelectionMode="Single" SelectionChanged="ModesList_SelectionChanged" />
+      </HeaderedContentControl>
+
+      <!-- Right column: elements of the mode, music list or tags -->
+      <HeaderedContentControl Grid.Column="2" Header="{x:Static p:UIStrings.Player_groupBox5}" Theme="{StaticResource GroupBox}" Padding="4">
+        <Panel>
+          <ListBox x:Name="musicList" IsVisible="False" SelectionMode="Single" SelectionChanged="MusicList_SelectionChanged" />
+          <ScrollViewer x:Name="elementsScroller" HorizontalScrollBarVisibility="Disabled">
+            <p:UniformWrapPanel x:Name="elementsPanel" Spacing="4" />
+          </ScrollViewer>
+          <Grid x:Name="tagsPanel" IsVisible="False" RowDefinitions="Auto,*" RowSpacing="8">
+            <HeaderedContentControl Header="{x:Static p:UIStrings.Player_groupBox6}" Theme="{StaticResource GroupBox}">
+              <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="8">
+                <TextBlock Text="{x:Static p:UIStrings.Player_label14}" VerticalAlignment="Center" />
+                <ComboBox x:Name="musicTagCategoryBox" Grid.Column="1" MinWidth="180" SelectionChanged="MusicTagCategoryBox_SelectionChanged" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{x:Static p:UIStrings.Player_label13}" TextWrapping="Wrap" />
+                <ComboBox x:Name="tagCategoryCombinationBox" Grid.Row="2" Grid.ColumnSpan="2" HorizontalAlignment="Stretch"
+                          SelectionChanged="TagCategoryCombinationBox_SelectionChanged"
+                          DropDownOpened="TagCategoryCombinationBox_DropDownOpened" DropDownClosed="TagCategoryCombinationBox_DropDownClosed">
+                  <ComboBoxItem Content="{x:Static p:UIStrings.Player_tagCategoryCombinationBox_Items}" />
+                  <ComboBoxItem Content="{x:Static p:UIStrings.Player_tagCategoryCombinationBox_Items1}" />
+                  <ComboBoxItem Content="{x:Static p:UIStrings.Player_tagCategoryCombinationBox_Items2}" />
+                </ComboBox>
+                <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal">
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,0">
+                    <TextBlock Text="{x:Static p:UIStrings.Player_label16}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="tagFadeUpDown" Minimum="0" Maximum="50000" Increment="100" FormatString="0" Width="130"
+                                   ValueChanged="TagFadeUpDown_ValueChanged" />
+                    <TextBlock Text="{x:Static p:UIStrings.Player_label17}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <CheckBox x:Name="fadeOnlyOnChangeBox" Content="{x:Static p:UIStrings.Player_fadeOnlyOnChangeBox}"
+                            IsCheckedChanged="FadeOnlyOnChangeBox_IsCheckedChanged" />
+                </WrapPanel>
+              </Grid>
+            </HeaderedContentControl>
+            <HeaderedContentControl Grid.Row="1" Header="{x:Static p:UIStrings.Player_groupBox7}" Theme="{StaticResource GroupBox}">
+              <DockPanel>
+                <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,8,0,0">
+                  <TextBlock Text="{x:Static p:UIStrings.Player_label15}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Content="{x:Static p:UIStrings.Player_clearTagsButton}" Click="ClearTagsButton_Click" />
+                  <TextBlock x:Name="currentTagsLabel" Grid.Row="1" Grid.ColumnSpan="2" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </Grid>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                  <p:UniformWrapPanel x:Name="tagSelectionPanel" Spacing="4" />
+                </ScrollViewer>
+              </DockPanel>
+            </HeaderedContentControl>
+          </Grid>
+        </Panel>
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</Window>
