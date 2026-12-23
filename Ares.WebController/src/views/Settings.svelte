@@ -112,8 +112,3 @@
     </select>
   </label>
 </section>
-
-<section class="card">
-  <h2>{t('about')}</h2>
-  <p class="about">{t('aboutText', __ARES_VERSION__)}</p>
-</section>

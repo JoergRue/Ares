@@ -71,7 +71,7 @@ The controller for browsers on phones, tablets and computers: a [Svelte](https:/
 
 ### Ares.WebController/android
 
-The Android app: the same web controller, bundled with [Capacitor](https://capacitorjs.com/). A Kotlin plugin (`AresNativePlugin`) finds players through mDNS and the players' UDP broadcast, asks for the local network permission (Android 17) and passes the volume keys to the web controller. In the app, the controller's settings page also chooses the player.
+The Android app: the same web controller, bundled with [Capacitor](https://capacitorjs.com/). A Kotlin plugin (`AresNativePlugin`) finds players through mDNS and the players' UDP broadcast, asks for the local network permission (Android 17) and passes the volume keys to the web controller, and opens web pages (the privacy policy) in the phone's browser. In the app, the controller's settings page also chooses the player.
 
 ## .NET modules (assemblies) for the Editor
 

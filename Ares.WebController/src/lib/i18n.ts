@@ -74,8 +74,12 @@ const en = {
   invalidAddress: 'The player address is invalid. Use “auto” or an address such as 192.168.1.20:11113.',
   apply: 'Apply',
   localNetworkDenied: 'Without access to the local network the app cannot find or control a player. Allow it in the app’s system settings.',
-  about: 'About',
-  aboutText: 'Ares Controller {0} – controls the Ares player (Aural RPG Experience System). Free software under the GNU GPL.',
+  about: 'About Ares Controller',
+  aboutText: 'Controls the Ares player (Aural RPG Experience System).',
+  aboutVersion: 'Version {0}',
+  aboutLicence: 'Free software under the GNU General Public License.',
+  privacyPolicy: 'Privacy policy',
+  menu: 'Menu',
   close: 'Close',
 };
 
@@ -155,8 +159,12 @@ const de: Record<TextKey, string> = {
   invalidAddress: 'Die Player-Adresse ist ungültig. „auto“ oder eine Adresse wie 192.168.1.20:11113 verwenden.',
   apply: 'Übernehmen',
   localNetworkDenied: 'Ohne Zugriff auf das lokale Netzwerk kann die App keinen Player finden oder steuern. Bitte in den Systemeinstellungen der App erlauben.',
-  about: 'Über',
-  aboutText: 'Ares Controller {0} – steuert den Ares-Player (Aural RPG Experience System). Freie Software unter der GNU GPL.',
+  about: 'Über Ares Controller',
+  aboutText: 'Steuert den Ares-Player (Aural RPG Experience System).',
+  aboutVersion: 'Version {0}',
+  aboutLicence: 'Freie Software unter der GNU General Public License.',
+  privacyPolicy: 'Datenschutzerklärung',
+  menu: 'Menü',
   close: 'Schließen',
 };
 

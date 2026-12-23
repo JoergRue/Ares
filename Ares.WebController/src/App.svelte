@@ -8,7 +8,8 @@
   import Tags from './views/Tags.svelte';
   import Project from './views/Project.svelte';
   import Settings from './views/Settings.svelte';
-  import { isApp } from './lib/platform';
+  import AboutDialog from './lib/AboutDialog.svelte';
+  import { isApp, openExternal, PRIVACY_URL } from './lib/platform';
   import { fly } from 'svelte/transition';
   import { swipe } from './lib/swipe';
 
@@ -73,6 +74,14 @@
     return view === 'modes' ? `modes/${currentPage()}` : view;
   }
 
+  let menu: HTMLElement;
+  let about: AboutDialog;
+
+  function menuAction(action: () => void) {
+    menu.hidePopover();
+    action();
+  }
+
   $effect(() => {
     document.title = data?.project ? `${data.project.title} – Ares` : 'Ares';
   });
@@ -83,12 +92,29 @@
     <h1>{data?.project?.title ?? (data ? t('noProject') : 'Ares')}</h1>
     {#if data}<span class="player-name">{data.player.name}</span>{/if}
   </div>
-  <a class={["settings-link", { active: view === 'settings' }]} href="#/settings" aria-label={t('settings')} title={t('settings')}>
-    <Icon name="settings" size={22} />
-  </a>
   <span class={["status", { online: player.connected }]} role="img"
     aria-label={player.connected ? t('connected') : t('disconnected')} title={player.connected ? t('connected') : t('disconnected')}></span>
+  <button class={["icon menu-button", { active: view === 'settings' }]} popovertarget="main-menu"
+    aria-haspopup="menu" aria-label={t('menu')} title={t('menu')}>
+    <Icon name="more" size={22} />
+  </button>
 </header>
+
+<div id="main-menu" class="menu" popover="auto" role="menu" bind:this={menu}>
+  <button role="menuitem" onclick={() => menuAction(() => (location.hash = '#/settings'))}>
+    <Icon name="settings" size={20} /><span>{t('settings')}</span>
+  </button>
+  {#if isApp}
+    <button role="menuitem" onclick={() => menuAction(() => openExternal(PRIVACY_URL))}>
+      <Icon name="privacy" size={20} /><span>{t('privacyPolicy')}</span>
+    </button>
+  {/if}
+  <button role="menuitem" onclick={() => menuAction(() => about.open())}>
+    <Icon name="info" size={20} /><span>{t('about')}</span>
+  </button>
+</div>
+
+<AboutDialog bind:this={about} />
 
 {#if data?.importProgress}
   <div class="import">

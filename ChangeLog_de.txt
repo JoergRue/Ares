@@ -15,7 +15,8 @@ Nächste Version (in Entwicklung)
   neuer
 - Web-Controller: Wischen nach links und rechts blättert durch die Seiten, mit
   einer Seite pro Modus; neue Einstellungsseite (Meldungsstufe, in der App auch
-  die Verbindung zum Player und die Lautstärketasten)
+  die Verbindung zum Player und die Lautstärketasten); Menü in der Kopfzeile
+  mit Einstellungen, Info-Dialog und, in der App, der Datenschutzerklärung
 - Player: Das alte Controller-Protokoll (TCP-Port 11112) wurde entfernt; die
   Option --TcpPort wird ignoriert. Ältere Versionen des Android-Controllers
   können sich nicht mehr verbinden

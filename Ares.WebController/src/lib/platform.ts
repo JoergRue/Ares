@@ -17,8 +17,19 @@ interface AresNativePlugin {
   /** While enabled, the hardware volume keys are reported as volumeKey events instead of changing the phone's volume. */
   setVolumeKeys(options: { enabled: boolean }): Promise<void>;
   getAppInfo(): Promise<{ version: string }>;
+  /** Opens a web page in the phone's browser. */
+  openUrl(options: { url: string }): Promise<void>;
   addListener(event: 'playerFound', listener: (player: FoundPlayer) => void): Promise<PluginListenerHandle>;
   addListener(event: 'volumeKey', listener: (key: { direction: 'up' | 'down' }) => void): Promise<PluginListenerHandle>;
 }
 
 export const AresNative = registerPlugin<AresNativePlugin>('AresNative');
+
+/** The app's privacy policy (docs/datenschutz.md on GitHub Pages). */
+export const PRIVACY_URL = 'https://joergrue.github.io/Ares/datenschutz.html';
+
+/** Opens a web page outside the controller: the phone's browser in the app, a new tab in the browser. */
+export function openExternal(url: string) {
+  if (isApp) void AresNative.openUrl({ url });
+  else window.open(url, '_blank', 'noopener');
+}

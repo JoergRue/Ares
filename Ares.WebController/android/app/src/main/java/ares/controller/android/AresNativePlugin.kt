@@ -19,7 +19,10 @@
  */
 package ares.controller.android
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.net.wifi.WifiManager
@@ -249,5 +252,21 @@ class AresNativePlugin : Plugin() {
     fun getAppInfo(call: PluginCall) {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         call.resolve(JSObject().put("version", info.versionName ?: ""))
+    }
+
+    /** Opens a web page in the phone's browser (the WebView only shows the bundled UI). */
+    @PluginMethod
+    fun openUrl(call: PluginCall) {
+        val url = call.getString("url")
+        if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) {
+            call.reject("invalid url")
+            return
+        }
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            call.resolve()
+        } catch (e: ActivityNotFoundException) {
+            call.reject("no browser", e)
+        }
     }
 }
