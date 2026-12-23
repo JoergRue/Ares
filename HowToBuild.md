@@ -62,21 +62,22 @@ You need Node.js 24 or newer (for the Capacitor CLI), the Android SDK (platform 
 ```
 cd Ares.WebController
 npm run android:debug      # app-debug.apk
-npm run android:release    # app-release(-unsigned).apk
+npm run android:release    # app-release.apk (signed)
+npm run android:bundle     # app-release.aab (signed), for Google Play
 ```
 
-Both build the web controller, copy it into the Android project (`cap sync android`) and run Gradle; the APKs are in `android/app/build/outputs/apk`. To open the project in Android Studio, run `npm run android:sync` and open the `android` folder.
+All three build the web controller, copy it into the Android project (`cap sync android`) and run Gradle; the APKs are in `android/app/build/outputs/apk`, the bundle in `android/app/build/outputs/bundle/release`. To open the project in Android Studio, run `npm run android:sync` and open the `android` folder.
 
-A signed release needs the key store `android/ares_keystore` and its passwords in `android/keystore.properties` (not in the repository):
+Release builds are signed with the key store `android/ares_keystore.p12` (PKCS#12, alias `ares`, the old app's key). Copy `android/keystore.properties.example` to `android/keystore.properties` (not in the repository) and enter the passwords:
 
 ```
-storeFile=ares_keystore
+storeFile=ares_keystore.p12
 storePassword=...
-keyAlias=...
+keyAlias=ares
 keyPassword=...
 ```
 
-Without that file the release APK is unsigned. The app is not built by the build scripts.
+Without that file the release builds stop with an error. The app is not built by the build scripts.
 
 ## Build Scripts
 
