@@ -81,6 +81,9 @@ namespace Ares.Settings
         public String OnlineDBUserId { get; set; }
         public bool ShowDialogAfterUpload { get; set; }
         public bool ShowDialogAfterDownload { get; set; }
+        /// <summary>Server of the online tags database: 0 production, 1 test, 2 OnlineDBCustomUrl</summary>
+        public int OnlineDBTarget { get; set; }
+        public String OnlineDBCustomUrl { get; set; }
 
         public int TagMusicFadeTime { get; set; }
         public bool TagMusicFadeOnlyOnChange { get; set; }
@@ -172,6 +175,8 @@ namespace Ares.Settings
         public String OnlineDBUserId { get { return Data.OnlineDBUserId; } set { Data.OnlineDBUserId = value; } }
         public bool ShowDialogAfterUpload { get { return Data.ShowDialogAfterUpload; }  set { Data.ShowDialogAfterUpload = value; } }
         public bool ShowDialogAfterDownload { get { return Data.ShowDialogAfterDownload; } set { Data.ShowDialogAfterDownload = value; } }
+        public int OnlineDBTarget { get { return Data.OnlineDBTarget; } set { Data.OnlineDBTarget = value; } }
+        public String OnlineDBCustomUrl { get { return Data.OnlineDBCustomUrl; } set { Data.OnlineDBCustomUrl = value; } }
 
         public int TagMusicFadeTime { get { return Data.TagMusicFadeTime; } set { Data.TagMusicFadeTime = value; } }
         public bool TagMusicFadeOnlyOnChange { get { return Data.TagMusicFadeOnlyOnChange; } set { Data.TagMusicFadeOnlyOnChange = value; } }
@@ -387,6 +392,8 @@ namespace Ares.Settings
             OnlineDBUserId = String.Empty;
             ShowDialogAfterDownload = true;
             ShowDialogAfterUpload = true;
+            OnlineDBTarget = 0;
+            OnlineDBCustomUrl = String.Empty;
             TagMusicFadeTime = 0;
             TagMusicFadeOnlyOnChange = false;
             PlayMusicOnAllSpeakers = false;
@@ -446,6 +453,8 @@ namespace Ares.Settings
             writer.WriteAttributeString("UserId", OnlineDBUserId);
             writer.WriteAttributeString("DialogAfterDownload", ShowDialogAfterDownload ? "true" : "false");
             writer.WriteAttributeString("DialogAfterUpload", ShowDialogAfterUpload ? "true" : "false");
+            writer.WriteAttributeString("Target", OnlineDBTarget.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("CustomUrl", OnlineDBCustomUrl);
             writer.WriteEndElement();
             writer.WriteStartElement("TagMusicFading");
             writer.WriteAttributeString("FadeTime", TagMusicFadeTime.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -606,6 +615,8 @@ namespace Ares.Settings
                     OnlineDBUserId = reader.GetAttribute("UserId");
                     ShowDialogAfterUpload = reader.GetBooleanAttributeOrDefault("DialogAfterUpload", true);
                     ShowDialogAfterDownload = reader.GetBooleanAttributeOrDefault("DialogAfterDownload", true);
+                    OnlineDBTarget = reader.GetIntegerAttributeOrDefault("Target", 0);
+                    OnlineDBCustomUrl = reader.GetAttribute("CustomUrl") ?? String.Empty;
                     if (reader.IsEmptyElement)
                         reader.Read();
                     else

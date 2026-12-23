@@ -1,0 +1,98 @@
+# Deploys the tags service (Ares.TagsService) to Azure App Service.
+#
+# - A push to AresNext that changes the service deploys it to the test service.
+# - A tag "tags-service-v<anything>" (e.g. tags-service-v1) deploys to the production service.
+# - "Run workflow" (manual) deploys to the test or the production service. GitHub offers it
+#   only when this file is on the repository's default branch.
+#
+# Each target is a GitHub environment, "tags-test" and "tags-production" (give the
+# production one required reviewers if wanted), with these environment variables:
+#   AZURE_CLIENT_ID        app registration with a federated credential for the environment
+#   AZURE_TENANT_ID        (login through OpenID Connect: no secret is stored)
+#   AZURE_SUBSCRIPTION_ID
+#   AZURE_WEBAPP_NAME      name of the App Service app
+# Without AZURE_CLIENT_ID the deployment is skipped. Setup: see Ares.TagsService/README.md.
+
+name: Tags service
+
+on:
+  push:
+    branches: [AresNext]
+    paths:
+      - 'Ares.TagsService/**'
+      - 'Ares.Tags/**'
+      - 'Directory.Build.props'
+      - '.github/workflows/tags-service.yml'
+    tags: ['tags-service-v*']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Deploy to'
+        type: choice
+        options: [test, production]
+        default: test
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish
+        run: dotnet publish Ares.TagsService/Ares.TagsService.csproj -c Release -o publish -p:DebugType=none
+      - uses: actions/upload-artifact@v5
+        with:
+          name: tags-service
+          path: publish
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ ((github.event_name == 'workflow_dispatch' && inputs.target == 'production') || startsWith(github.ref, 'refs/tags/tags-service-v')) && 'tags-production' || 'tags-test' }}
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "${{ vars.AZURE_CLIENT_ID }}" ] || [ -z "${{ vars.AZURE_WEBAPP_NAME }}" ]; then
+            echo "::notice::AZURE_CLIENT_ID or AZURE_WEBAPP_NAME not set for this environment, not deploying"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v5
+        if: steps.config.outputs.skip != 'true'
+        with:
+          name: tags-service
+          path: publish
+      - uses: azure/login@v2
+        if: steps.config.outputs.skip != 'true'
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/webapps-deploy@v3
+        if: steps.config.outputs.skip != 'true'
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: publish
+      - name: Check the service
+        if: steps.config.outputs.skip != 'true'
+        run: |
+          host=$(az webapp list --query "[?name=='${{ vars.AZURE_WEBAPP_NAME }}'].defaultHostName | [0]" -o tsv 2>/dev/null || true)
+          if [ -z "$host" ]; then echo "::warning::could not look up the host name"; exit 0; fi
+          for i in $(seq 1 20); do
+            if curl -fsS "https://$host/health"; then echo; curl -fsS "https://$host/"; exit 0; fi
+            sleep 6
+          done
+          echo "::error::the service doesn't answer at https://$host/health"
+          exit 1

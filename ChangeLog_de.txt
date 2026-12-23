@@ -10,6 +10,9 @@ Nächste Version (in Entwicklung)
   arm) mit Menüeinträgen, Dateitypen und einem Dienst für den
   Kommandozeilen-Player; portable Archive für Windows und Linux
 - Allgemein: Die Update-Prüfung sucht neue Versionen auf GitHub
+- Editor: Hoch- und Herunterladen von Tags nutzen die neue Ares-Tag-Datenbank,
+  weil es rpgmusictags.org nicht mehr gibt. In den Einstellungen (Seite
+  "Online Tags DB") kann man auf die Test-Datenbank oder einen anderen Server umstellen
 - Portabel: Musik- und Geräusche-Ordner werden relativ zum Programmordner
   gefunden, auch wenn Ares aus einem anderen Ordner gestartet wird
 - Player: Neuer Web-Controller: den Player im Browser von Handy, Tablet oder

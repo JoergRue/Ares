@@ -31,6 +31,10 @@ namespace Ares.Editor.Dialogs
             mailAddressBox.Text = settings.OnlineDBUserId;
             downloadDialogBox.IsChecked = settings.ShowDialogAfterDownload;
             uploadDialogBox.IsChecked = settings.ShowDialogAfterUpload;
+            productionButton.IsChecked = settings.OnlineDBTarget != 1 && settings.OnlineDBTarget != 2;
+            testButton.IsChecked = settings.OnlineDBTarget == 1;
+            customButton.IsChecked = settings.OnlineDBTarget == 2;
+            customUrlBox.Text = settings.OnlineDBCustomUrl;
         }
 
         public void OnConfirm()
@@ -39,6 +43,8 @@ namespace Ares.Editor.Dialogs
             settings.OnlineDBUserId = mailAddressBox.Text ?? String.Empty;
             settings.ShowDialogAfterDownload = downloadDialogBox.IsChecked == true;
             settings.ShowDialogAfterUpload = uploadDialogBox.IsChecked == true;
+            settings.OnlineDBTarget = testButton.IsChecked == true ? 1 : (customButton.IsChecked == true ? 2 : 0);
+            settings.OnlineDBCustomUrl = (customUrlBox.Text ?? String.Empty).Trim();
         }
     }
 

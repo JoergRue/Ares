@@ -10,4 +10,10 @@
     <ProjectReference Include="..\Ares.Tags\Ares.Tags.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="$(SqlClientVersion)" />
+    <PackageReference Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="$(SqlClientVersion)" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
 </Project>

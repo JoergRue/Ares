@@ -73,6 +73,10 @@ keyPassword=...
 
 Without that file the release builds stop with an error. `dotnet msbuild Setup/Release.proj -t:Android` builds the bundle into the release folder (see [Releases](#releases)).
 
+### Tags service
+
+The tags service (`Ares.TagsService`) hosts the online tags database for the Editor's "Upload tags" / "Download tags". `dotnet build` builds it into `bin/<Configuration>/TagsService`; `dotnet run --project Ares.TagsService --urls http://localhost:5000` runs it locally with a SQLite file. It runs in Azure (App Service and Azure SQL, a test and a production instance) and is deployed by the GitHub workflow `.github/workflows/tags-service.yml`. Setup, configuration and tests: [Ares.TagsService/README.md](Ares.TagsService/README.md).
+
 ## Releases
 
 `Setup/Release.proj` builds all release files into `build/release/output`. It publishes Editor, Player and command line player self-contained (with the .NET and ASP.NET Core runtimes, so users need no .NET installation) into one folder per platform (`build/release/publish/<runtime>`), and packages those folders. The version is the `<Version>` in `Directory.Build.props`; change it there before a release (the web controller and the Android app read it too).

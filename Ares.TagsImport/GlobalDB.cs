@@ -43,40 +43,89 @@ namespace Ares.TagsImport
         }
     }
 
-    class GlobalDb
+    /// <summary>
+    /// Client of the tags service (Ares.TagsService), which hosts the global tags
+    /// database (formerly rpgmusictags.org). The settings choose the production or
+    /// the test service, or another address (e.g. a service running locally).
+    /// </summary>
+    public static class GlobalDb
     {
-        public static String BaseUrl { get { return Settings.Default.GlobalDbUrl; } }
-        public static String UploadPath { get { return Settings.Default.UploadPath; } }
-        public static String DownloadPath { get { return Settings.Default.DownloadPath; } }
+        // The default domains of the App Service apps ares-tags and ares-tags-test; they stay
+        // as long as the apps exist (see Ares.TagsService/README.md). Don't recreate the apps.
+        public const String ProductionUrl = "https://ares-tags-gudrbca2adhudehm.swedencentral-01.azurewebsites.net/";
+        public const String TestUrl = "https://ares-tags-test-fechardthugva2fk.swedencentral-01.azurewebsites.net/";
 
-        private static readonly System.Net.Http.HttpClient s_HttpClient = new System.Net.Http.HttpClient() { Timeout = TimeSpan.FromSeconds(20) };
+        public static String BaseUrl
+        {
+            get
+            {
+                var settings = Ares.Settings.Settings.Instance;
+                switch (settings.OnlineDBTarget)
+                {
+                    case 1:
+                        return TestUrl;
+                    case 2:
+                        if (String.IsNullOrWhiteSpace(settings.OnlineDBCustomUrl))
+                            throw new GlobalDbException(StringResources.NoOnlineDbUrl);
+                        return settings.OnlineDBCustomUrl.Trim();
+                    default:
+                        return ProductionUrl;
+                }
+            }
+        }
+
+        // An Azure SQL serverless database needs up to a minute to resume after a pause.
+        private static readonly System.Net.Http.HttpClient s_HttpClient = CreateHttpClient();
+
+        private static System.Net.Http.HttpClient CreateHttpClient()
+        {
+            var client = new System.Net.Http.HttpClient() { Timeout = TimeSpan.FromSeconds(150) };
+            String version = typeof(GlobalDb).Assembly.GetName().Version?.ToString(3) ?? "0";
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Ares/" + version);
+            return client;
+        }
 
         private static readonly System.Text.Json.JsonSerializerOptions s_JsonOptions =
-            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
 
         /// <summary>
-        /// Posts a form to the global DB and deserializes the JSON response (replaces RestSharp).
-        /// Throws GlobalDbException on network errors or if no data arrives.
+        /// Posts a request as JSON to the tags service and deserializes its JSON response.
+        /// Throws GlobalDbException on network errors, error responses or if no data arrives.
         /// </summary>
-        public static T PostForm<T>(String path, IDictionary<String, String> parameters, CancellationToken token) where T : class
+        public static TResponse Post<TRequest, TResponse>(String path, TRequest request, CancellationToken token) where TResponse : class
         {
             String url = BaseUrl.TrimEnd('/') + "/" + path.TrimStart('/');
             String json;
             try
             {
-                using (var content = new System.Net.Http.FormUrlEncodedContent(parameters))
-                using (var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, url) { Content = content })
+                using (var content = System.Net.Http.Json.JsonContent.Create(request, options: s_JsonOptions))
+                using (var message = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, url) { Content = content })
                 {
-                    request.Headers.Accept.ParseAdd("application/json");
-                    using (var response = s_HttpClient.SendAsync(request, token).GetAwaiter().GetResult())
+                    message.Headers.Accept.ParseAdd("application/json");
+                    using (var response = s_HttpClient.SendAsync(message, token).GetAwaiter().GetResult())
                     {
-                        json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                        if (!response.IsSuccessStatusCode && String.IsNullOrEmpty(json))
-                            throw new GlobalDbException(response.ReasonPhrase ?? response.StatusCode.ToString());
+                        json = response.Content.ReadAsStringAsync(token).GetAwaiter().GetResult();
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            String error = null;
+                            try
+                            {
+                                error = String.IsNullOrEmpty(json) ? null : System.Text.Json.JsonSerializer.Deserialize<Ares.Tags.TagsServiceError>(json, s_JsonOptions)?.Error;
+                            }
+                            catch (System.Text.Json.JsonException)
+                            {
+                            }
+                            throw new GlobalDbException(String.Format(StringResources.OnlineDbError, (int)response.StatusCode,
+                                error ?? response.ReasonPhrase ?? response.StatusCode.ToString()));
+                        }
                     }
                 }
             }
             catch (System.Net.Http.HttpRequestException ex)
+            {
+                throw new GlobalDbException(ex);
+            }
+            catch (UriFormatException ex)
             {
                 throw new GlobalDbException(ex);
             }
@@ -85,10 +134,10 @@ namespace Ares.TagsImport
                 token.ThrowIfCancellationRequested();
                 throw new GlobalDbException(ex); // timeout
             }
-            T data = null;
+            TResponse data = null;
             try
             {
-                data = String.IsNullOrEmpty(json) ? null : System.Text.Json.JsonSerializer.Deserialize<T>(json, s_JsonOptions);
+                data = String.IsNullOrEmpty(json) ? null : System.Text.Json.JsonSerializer.Deserialize<TResponse>(json, s_JsonOptions);
             }
             catch (System.Text.Json.JsonException ex)
             {
@@ -134,7 +183,7 @@ namespace Ares.TagsImport
 
 
             // upload in chunks; otherwise request size gets too large
-            const int MAX_FILES_PER_REQUEST = 50;
+            const int MAX_FILES_PER_REQUEST = 50; // the service takes up to TagsServiceApi.MaxFilesPerRequest
             int nrOfRequests = (files.Count + MAX_FILES_PER_REQUEST - 1) / MAX_FILES_PER_REQUEST;
             StringBuilder logBuilder = new StringBuilder();
             for (int i = 0; i < nrOfRequests; ++i)
@@ -148,22 +197,10 @@ namespace Ares.TagsImport
                 }
                 var exportedData = Ares.Tags.TagsModule.GetTagsDB().FilesInterface.ExportDatabaseForGlobalDB(filesInRequest);
 
-                var parameters = new Dictionary<String, String>();
-                String serializedTagsData = ServiceStack.Text.TypeSerializer.SerializeToString<Ares.Tags.TagsExportedData<Ares.Tags.FileIdentification>>(exportedData);
-                parameters["TagsData"] = serializedTagsData;
-                parameters["User"] = ObfuscateUser(user);
-                parameters["IncludeLog"] = includeLog.ToString();
-                if (Settings.Default.UseTestDB)
-                {
-                    parameters["Test"] = true.ToString();
-                }
-                var response = GlobalDb.PostForm<UploadResponse>(GlobalDb.UploadPath, parameters, m_Token);
+                var request = new Ares.Tags.TagsUploadRequest { TagsData = exportedData, User = ObfuscateUser(user), IncludeLog = includeLog };
+                var response = GlobalDb.Post<Ares.Tags.TagsUploadRequest, Ares.Tags.TagsUploadResponse>(Ares.Tags.TagsServiceApi.UploadPath, request, m_Token);
 
                 m_Token.ThrowIfCancellationRequested();
-                if (response.Status != 0)
-                {
-                    throw new GlobalDbException(response.ErrorMessage);
-                }
                 if (i > 0)
                 {
                     logBuilder.AppendLine("---------------------------------------------------------");
@@ -230,25 +267,15 @@ namespace Ares.TagsImport
                         break;
                     idsInRequest.Add(usableIds[j]);
                 }
-                var parameters = new Dictionary<String, String>();
-                String serializedFileIds = ServiceStack.Text.TypeSerializer.SerializeToString<List<Ares.Tags.FileIdentification>>(idsInRequest);
-                parameters["FileIdentification"] = serializedFileIds;
-                if (Settings.Default.UseTestDB)
-                {
-                    parameters["Test"] = true.ToString();
-                }
-                var response = GlobalDb.PostForm<DownloadResponse>(GlobalDb.DownloadPath, parameters, m_Token);
+                var request = new Ares.Tags.TagsDownloadRequest { Files = idsInRequest };
+                var response = GlobalDb.Post<Ares.Tags.TagsDownloadRequest, Ares.Tags.TagsDownloadResponse>(Ares.Tags.TagsServiceApi.DownloadPath, request, m_Token);
                 m_Token.ThrowIfCancellationRequested();
-                if (response.Status != 0)
-                {
-                    throw new GlobalDbException(response.ErrorMessage);
-                }
                 if (response.TagsData == null)
                 {
                     throw new GlobalDbException("No data received");
                 }
 
-                nrOfFoundFiles += response.NrOfFoundFiles;
+                nrOfFoundFiles += response.FoundFiles;
                 m_Monitor.SetIndeterminate(StringResources.AddingTags);
                 using (System.IO.StringWriter writer = new System.IO.StringWriter())
                 {
@@ -266,21 +293,4 @@ namespace Ares.TagsImport
             return logBuilder.ToString();
         }
     }
-
-    class UploadResponse
-    {
-        public String ErrorMessage { get; set; }
-        public int Status { get; set; }
-        public String Log { get; set; }
-    }
-
-    class DownloadResponse
-    {
-        public int Status { get; set; }
-        public String ErrorMessage { get; set; }
-        public Ares.Tags.TagsExportedData<Ares.Tags.FileIdentification> TagsData { get; set; }
-        public int NrOfFoundFiles { get; set; }
-    }
-
-
 }

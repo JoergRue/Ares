@@ -31,14 +31,19 @@ namespace Ares.Tags
     /// Wraps a command so that parameters without a value (or with a null value) are
     /// bound as SQL NULL, as System.Data.SQLite did. Microsoft.Data.Sqlite throws
     /// "Must add values for the following parameters" instead.
+    /// On SQL Server connections (the global tags database) it also adapts the SQLite
+    /// statements, see AdaptForSqlServer.
     /// </summary>
     sealed class NullTolerantCommand : DbCommand
     {
         private readonly DbCommand m_Inner;
+        private readonly bool m_SqlServer;
+        private String m_CommandText;
 
-        public NullTolerantCommand(DbCommand inner)
+        public NullTolerantCommand(DbCommand inner, bool sqlServer)
         {
             m_Inner = inner;
+            m_SqlServer = sqlServer;
         }
 
         private static readonly System.Text.RegularExpressions.Regex s_ParameterRegex =
@@ -58,7 +63,7 @@ namespace Ares.Tags
                 if (sqlNames == null)
                 {
                     sqlNames = new HashSet<String>();
-                    foreach (System.Text.RegularExpressions.Match match in s_ParameterRegex.Matches(m_Inner.CommandText ?? String.Empty))
+                    foreach (System.Text.RegularExpressions.Match match in s_ParameterRegex.Matches(m_CommandText ?? String.Empty))
                         sqlNames.Add(match.Value);
                 }
                 if (!sqlNames.Contains(param.ParameterName))
@@ -75,7 +80,50 @@ namespace Ares.Tags
             }
         }
 
-        public override string CommandText { get { return m_Inner.CommandText; } set { m_Inner.CommandText = value; } }
+        // SQLite: "INSERT INTO t (id, a, b) VALUES (@Id, @A, @B)" with a null @Id assigns a new id.
+        private static readonly System.Text.RegularExpressions.Regex s_InsertWithIdRegex =
+            new System.Text.RegularExpressions.Regex(@"^\s*INSERT INTO (\w+) \(id(?:, (?<cols>[^)]*))?\) VALUES \((?<id>@\w+)(?:, (?<vals>.*))?\)\s*;?\s*$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline);
+
+        /// <summary>
+        /// SQL Server differences to SQLite that the statements of Ares.Tags rely on:
+        /// id columns are IDENTITY columns there, which don't accept NULL to get a new id,
+        /// so the id column is left out of such inserts; a NULL parameter without a type
+        /// (DbType.Object, sql_variant) can't be converted to the column type.
+        /// </summary>
+        private String AdaptForSqlServer(String sql)
+        {
+            foreach (DbParameter param in m_Inner.Parameters)
+            {
+                if (param.DbType == System.Data.DbType.Object && (param.Value == null || param.Value == DBNull.Value))
+                    param.DbType = System.Data.DbType.String;
+            }
+            var match = s_InsertWithIdRegex.Match(sql ?? String.Empty);
+            if (!match.Success)
+                return sql;
+            String idName = match.Groups["id"].Value;
+            foreach (DbParameter param in m_Inner.Parameters)
+            {
+                if (String.Equals(param.ParameterName, idName, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (param.Value != null && param.Value != DBNull.Value)
+                        return sql; // explicit id
+                    break;
+                }
+            }
+            String table = match.Groups[1].Value;
+            if (!match.Groups["cols"].Success)
+                return "INSERT INTO " + table + " DEFAULT VALUES";
+            return "INSERT INTO " + table + " (" + match.Groups["cols"].Value + ") VALUES (" + match.Groups["vals"].Value + ")";
+        }
+
+        private void PrepareExecution()
+        {
+            FixNullParameters();
+            m_Inner.CommandText = m_SqlServer ? AdaptForSqlServer(m_CommandText) : m_CommandText;
+        }
+
+        public override string CommandText { get { return m_CommandText; } set { m_CommandText = value; m_Inner.CommandText = value; } }
         public override int CommandTimeout { get { return m_Inner.CommandTimeout; } set { m_Inner.CommandTimeout = value; } }
         public override System.Data.CommandType CommandType { get { return m_Inner.CommandType; } set { m_Inner.CommandType = value; } }
         public override bool DesignTimeVisible { get { return m_Inner.DesignTimeVisible; } set { m_Inner.DesignTimeVisible = value; } }
@@ -90,19 +138,23 @@ namespace Ares.Tags
 
         public override int ExecuteNonQuery()
         {
-            FixNullParameters();
+            PrepareExecution();
             return m_Inner.ExecuteNonQuery();
         }
 
         public override object ExecuteScalar()
         {
-            FixNullParameters();
-            return m_Inner.ExecuteScalar();
+            PrepareExecution();
+            object result = m_Inner.ExecuteScalar();
+            // count(*) is an int in SQL Server; the code expects SQLite's 64-bit integers
+            if (result is Int32)
+                result = (Int64)(Int32)result;
+            return result;
         }
 
         protected override DbDataReader ExecuteDbDataReader(System.Data.CommandBehavior behavior)
         {
-            FixNullParameters();
+            PrepareExecution();
             return m_Inner.ExecuteReader(behavior);
         }
 
@@ -137,9 +189,18 @@ namespace Ares.Tags
             return null;
         }
 
+        /// <summary>
+        /// The tags database is SQLite, except for the global database of the tags
+        /// service, which may be SQL Server (any connection that isn't SQLite).
+        /// </summary>
+        public static bool IsSqlServer(this DbConnection connection)
+        {
+            return !(connection is SqliteConnection);
+        }
+
         public static DbCommand CreateDbCommand(String commandString, DbConnection connection)
         {
-            var command = new NullTolerantCommand(connection.CreateCommand());
+            var command = new NullTolerantCommand(connection.CreateCommand(), connection.IsSqlServer());
             command.Transaction = GetActiveTransaction(connection);
             command.CommandText = commandString;
             command.CommandType = System.Data.CommandType.Text;
@@ -148,7 +209,7 @@ namespace Ares.Tags
 
         public static DbCommand CreateDbCommand(String commandString, DbConnection connection, DbTransaction transaction)
         {
-            var command = new NullTolerantCommand(connection.CreateCommand());
+            var command = new NullTolerantCommand(connection.CreateCommand(), connection.IsSqlServer());
             command.Transaction = transaction ?? GetActiveTransaction(connection);
             command.CommandText = commandString;
             command.CommandType = System.Data.CommandType.Text;
@@ -201,7 +262,9 @@ namespace Ares.Tags
 
         public static Int64 LastInsertRowId(this DbConnection connection)
         {
-            using (DbCommand command = CreateDbCommand("select last_insert_rowid()", connection))
+            // @@IDENTITY, not SCOPE_IDENTITY(): each command is a batch and scope of its own
+            String query = connection.IsSqlServer() ? "SELECT CAST(@@IDENTITY AS BIGINT)" : "select last_insert_rowid()";
+            using (DbCommand command = CreateDbCommand(query, connection))
             {
                 return (Int64)command.ExecuteScalar();
             }

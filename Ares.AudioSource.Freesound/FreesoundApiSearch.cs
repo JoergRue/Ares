@@ -60,7 +60,7 @@ namespace Ares.AudioSource.Freesound
             parameters["query"] = query;
             parameters["token"] = Freesound.ApiKey.Key;
 
-            return ExecuteSearch(Settings.Default.TextSearchPath, parameters, out totalNumberOfResults);
+            return ExecuteSearch(Settings.TextSearchPath, parameters, out totalNumberOfResults);
         }
 
         internal IEnumerable<ISearchResult> GetSimilarSearchResults(string id, int pageSize, int pageIndex, out int? totalNumberOfResults)
@@ -76,7 +76,7 @@ namespace Ares.AudioSource.Freesound
             parameters["target"] = id;
             parameters["token"] = Freesound.ApiKey.Key;
 
-            return ExecuteSearch(Settings.Default.SimilarSearchPath, parameters, out totalNumberOfResults);
+            return ExecuteSearch(Settings.SimilarSearchPath, parameters, out totalNumberOfResults);
         }
 
         private IEnumerable<ISearchResult> ExecuteSearch(string path, Dictionary<string, string> parameters, out int? totalNumberOfResults)
