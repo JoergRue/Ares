@@ -1,6 +1,6 @@
 # How to build Ares
 
-Ares consists of several different applications (Editor, Player, Controller) for several different platforms (Windows, Linux, Android) and built with several different technologies (.NET, TypeScript, Kotlin). Therefore, you'll need different programs to build the various applications and plugins. There are also some scripts (described below) to build most of the applications / plugins automatically in preparation for a release.
+Ares consists of several different applications (Editor, Player, Controller) for several different platforms (Windows, Linux, Android) and built with several different technologies (.NET, TypeScript, Kotlin). Therefore, you'll need different programs to build the various applications and plugins. The release files (Windows setup, Linux packages, portable archives, Android bundle) are built by `Setup/Release.proj`, locally or by a GitHub workflow (see [Releases](#releases)).
 
 ## Applications
 
@@ -47,12 +47,6 @@ Optional files that are not in the repository:
 
 The tag fingerprinting in the Editor needs the [Chromaprint](https://acoustid.org/chromaprint) library: on Windows `Libraries/native/win-x64/chromaprint.dll` (copied automatically; rebuild it with `Libraries/native/build_chromaprint.sh`), on Linux the system's `libchromaprint.so.1` (package `libchromaprint1`).
 
-### Setup for Windows
-
-The Setup program for Windows is built with [InnoSetup](http://www.jrsoftware.org/isinfo.php). If you don't have a certificate to sign the setup, you'll have to adapt the Setup script (Setup/Ares_Setup.iss) and remove the SignTool setting. If you do have a certificate, include it in the CodeSigning directory as described at the end of this document.
-
-The Setup can only be built / tested by using the build scripts (see below).
-
 ### Controller for Android
 
 The Android app (`Ares.WebController/android`) is the web controller packaged with [Capacitor](https://capacitorjs.com/), plus a small Kotlin plugin for finding players (mDNS and UDP broadcast), the local network permission and the volume keys. It keeps the old app's package name `ares.controller.android`, so it installs as an update of the old Java app; its version comes from `Directory.Build.props` (versionCode = major × 10000 + minor × 100 + patch).
@@ -77,30 +71,51 @@ keyAlias=ares
 keyPassword=...
 ```
 
-Without that file the release builds stop with an error. The app is not built by the build scripts.
+Without that file the release builds stop with an error. `dotnet msbuild Setup/Release.proj -t:Android` builds the bundle into the release folder (see [Releases](#releases)).
 
-## Build Scripts
+## Releases
 
-**Note:** the build scripts below still use the old Visual Studio / NAnt build and do not work with the .NET 10 projects. They will be replaced together with the setup in a later step of the modernization.
+`Setup/Release.proj` builds all release files into `build/release/output`. It publishes Editor, Player and command line player self-contained (with the .NET and ASP.NET Core runtimes, so users need no .NET installation) into one folder per platform (`build/release/publish/<runtime>`), and packages those folders. The version is the `<Version>` in `Directory.Build.props`; change it there before a release (the web controller and the Android app read it too).
 
-### Build\_All.cmd
+```
+dotnet msbuild Setup/Release.proj -t:Linux      # .deb, .rpm, portable .tar.gz for linux-x64, linux-arm64, linux-arm
+dotnet msbuild Setup/Release.proj -t:Windows    # setup and portable .zip for win-x64
+dotnet msbuild Setup/Release.proj -t:Android    # signed .aab (see Controller for Android)
+dotnet msbuild Setup/Release.proj -t:Publish -p:Rids=linux-x64   # only the publish folder, e.g. for a quick test
+dotnet msbuild Setup/Release.proj -t:Clean
+```
 
-The Build\_All.cmd builds most of the applications in preparations for a release. For it to work, you need to have several build tools installed (see also above). Adapt the paths to those tools in the top part of the build script. Additionally, you'll need some more build tools:
+`-p:LinuxRids=linux-x64` limits the Linux target to one platform. All targets need Node.js for the web controller.
 
-- [Apache Ant](https://ant.apache.org/) and a JDK, used by build.xml to stamp the version numbers into the sources (Directory.Build.props and the setup script; the web controller and the Android app read Directory.Build.props).
-- [Nant](http://sourceforge.net/projects/nant/). Note: Under Windows 10, you need to install the Windows SDK for Windows __8__ (in particular, the .NET Framework 4.5 SDK, strange as that sounds) for Nant to work correctly.
-- [Git for Windows](https://desktop.github.com/)
+| File | Contents |
+|---|---|
+| `Ares-<version>-Setup.exe` | Windows setup ([Inno Setup](https://jrsoftware.org/isinfo.php) 7, `Setup/Ares_Setup.iss`): "Editor and Player" or "Player only", for all users or only the current one, file types `.ares`/`.apkg`, optional firewall rule for the web controller (Ares.WinSecurity). It replaces an installed Ares 3.x. |
+| `ares_<version>_<arch>.deb`, `ares-<version>-1.<arch>.rpm` | Linux packages ([nfpm](https://nfpm.goreleaser.com/), `Setup/linux`): everything in `/opt/ares`, commands `ares-editor`, `ares-player`, `ares-cmdlineplayer`, menu entries, file types, and a systemd user service for the command line player (`systemctl --user enable --now ares-player`; with `loginctl enable-linger` it starts at boot, e.g. on a Raspberry Pi). They need ICU and OpenSSL from the distribution. |
+| `Ares-<version>-<runtime>-portable.zip` / `.tar.gz` | Ares Portable: `Ares/` with the settings next to the programs (template `Ares_Portable/Ares`), plus `Music/` and `Sounds/` |
+| `Ares-Controller-<version>.aab` | Android app for Google Play |
 
-The script needs as parameter the version of the release (three version numbers) and will adapt file versions if necessary. If everything works, it will generate a Windows setup program, several zip files for Ares Portable (one per OS / architecture) and a zip of the sources in the directory build/output.
+Tools:
 
-### Prepare\_Setup.cmd
+- Windows setup: Inno Setup 7. On Windows it's found in the program folders; on Linux it runs through [Wine](https://www.winehq.org/) (install Inno Setup into Wine, and pass `-p:InnoSetupCompiler=<Windows path of ISCC.exe>` if it isn't in `C:\Program Files\Inno Setup 7`).
+- Linux packages: nfpm in the `PATH` (or `-p:Nfpm=<path>`), and `file` (checks that the packages contain the programs of the right architecture). They are built on Linux; publishing itself works for every platform on Windows and Linux.
 
-The Prepare\_Setup.cmd is similar to the Build\_All.cmd except that it doesn't create the zip files and the setup. I.e., it already builds everything in preparation for the setup. Then the setup script can be edited and manually tested.
+### GitHub workflow
+
+`.github/workflows/release.yml` runs the same targets on GitHub's runners: Linux packages on Ubuntu, the setup on Windows (Inno Setup from Chocolatey), the Android bundle on Ubuntu.
+
+- A tag `v<version>` (matching `Directory.Build.props`) builds everything and creates a **draft** release with all files; check and publish it on GitHub. The update check of Editor and Player looks for the latest published release.
+- "Run workflow" on the Actions page builds everything without a release; the files are attached to the run as artifacts.
+
+Optional repository secrets: `FREESOUND_API_KEY`; `SIGNPATH_API_TOKEN` for signing the Windows files (see Signing); `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_PASSWORD` for the Android bundle (skipped without them).
 
 ## Signing
 
-The Ares.WinSecurity.exe and the setup can be signed with a digital certificate so that Windows presents the known origin in the dialog asking for elevated rights. If you don't have a certificate, the Ares.WinSecurity project should build without problems, but the setup script must be adapted (see above). If you do have a certificate, copy it into the CodeSigning directory with the name ares\_code\_signing\_certificate.pfx. Also, create a script CodeSigning\\signing\_password.cmd which just temporarily puts the password for the certificate into an environment variable called SIGNPASS:
-```
-@echo off
-set SIGNPASS=MyPassword
-```
+Release builds on GitHub are signed through [SignPath](https://signpath.org), which signs open-source projects for free (the certificate belongs to the SignPath Foundation, which Windows shows as the publisher). The Windows job uploads Ares's own programs and libraries, signs them, builds the setup and the portable zip from the signed files and then signs the setup. Set up once:
+
+1. Apply for the SignPath Foundation's open-source programme and install SignPath's GitHub app for the repository.
+2. In SignPath, create the project (slug `Ares`) with this repository as trusted build system, and two artifact configurations with the slugs `programs` and `setup`, using the contents of `Setup/signpath/programs.xml` and `setup.xml`.
+3. In the GitHub repository, add the secret `SIGNPATH_API_TOKEN` (a CI user's token) and the variable `SIGNPATH_ORGANIZATION_ID`; `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_SIGNING_POLICY_SLUG` (default `release-signing`) only if they differ.
+
+Without the token the files stay unsigned. With the `release-signing` policy, each request waits for approval in SignPath (the job waits up to 10 minutes). The setup's uninstaller isn't signed this way.
+
+Local builds are unsigned. A sign command can be passed as `-p:SignCommand=...` (or the environment variable `SignCommand`); Inno Setup then signs the setup and its uninstaller with it (Inno Setup syntax: `$q` for quotes, `$f` for the file).

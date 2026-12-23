@@ -3,7 +3,7 @@
   <!-- Settings shared by all Ares projects. -->
 
   <PropertyGroup>
-    <!-- Product version: stamped by build.xml (ant -DProductVersion=x.y.z). -->
+    <!-- Product version of all apps, the setups and the Android app (see HowToBuild.md, Releases). -->
     <Version>3.4.0</Version>
     <Product>Ares</Product>
     <Company>Jörg Rüdenauer</Company>

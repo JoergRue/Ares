@@ -31,10 +31,19 @@ namespace Ares.Online
     {
         private static readonly HttpClient s_HttpClient = CreateHttpClient();
 
+        // releases are published on GitHub, tagged v<version> (see .github/workflows/release.yml)
+        private const String GitHubRepository = "JoergRue/Ares";
+        private const String LatestReleaseApiUrl = "https://api.github.com/repos/" + GitHubRepository + "/releases/latest";
+        private const String ReleasesUrl = "https://github.com/" + GitHubRepository + "/releases";
+        private const String RawFilesUrl = "https://raw.githubusercontent.com/" + GitHubRepository + "/";
+
         private static HttpClient CreateHttpClient()
         {
             var client = new HttpClient();
             client.Timeout = TimeSpan.FromSeconds(30);
+            // GitHub's API refuses requests without a user agent
+            String version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0";
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Ares/" + version);
             return client;
         }
 
@@ -87,8 +96,7 @@ namespace Ares.Online
 
         private static async void DoCheckForUpdate(Window parent, bool verbose, bool directDownload)
         {
-            String url = GetUrlBase() + "ares_version.txt";
-            DownloadResult result = await Download(parent, url, StringResources.SearchingVersion, verbose);
+            DownloadResult result = await Download(parent, LatestReleaseApiUrl, StringResources.SearchingVersion, verbose);
             if (directDownload)
                 await DownloadSetupDirectly(result, parent);
             else
@@ -107,18 +115,11 @@ namespace Ares.Online
 
         private static async Task DoDownloadSetup(Window parent, String version, bool askForClose)
         {
-            String urlBase = "http://sourceforge.net/projects/aresrpg/files/";
-            String urlAppendix = "/download";
-            String windowsPart = "-Setup.exe";
-            String url = urlBase + version;
-            if (OperatingSystem.IsWindows())
-            {
-                url += "/Ares-" + version + windowsPart + urlAppendix;
-            }
-            else
-            {
-                url += "/Ares_Portable_Linux_x" + (Environment.Is64BitOperatingSystem ? "64_" : "86_") + version + ".zip" + urlAppendix;
-            }
+            // Windows: the setup itself; elsewhere the release page, which lists the
+            // packages (.deb, .rpm) and portable archives per architecture
+            String url = OperatingSystem.IsWindows()
+                ? ReleasesUrl + "/download/v" + version + "/Ares-" + version + "-Setup.exe"
+                : ReleasesUrl + "/tag/v" + version;
             if (await OpenUrl(parent, url, StringResources.DownloadError))
             {
                 if (askForClose && parent != null && await MessageBoxes.Show(parent, StringResources.CloseAres, StringResources.Ares, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
@@ -135,7 +136,9 @@ namespace Ares.Online
                 return null;
             try
             {
-                return new Version(result.Text.Trim() + ".0");
+                Version version = Version.Parse(ReleaseVersionText(result.Text));
+                // the assemblies have four parts (3.4.0.0)
+                return new Version(version.Major, version.Minor, Math.Max(version.Build, 0), Math.Max(version.Revision, 0));
             }
             catch (Exception e)
             {
@@ -154,7 +157,7 @@ namespace Ares.Online
                 await MessageBoxes.Show(parent, String.Format(StringResources.DownloadError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            await DoDownloadSetup(parent, result.Text.Trim(), false);
+            await DoDownloadSetup(parent, ReleaseVersionText(result.Text), false);
         }
 
         private static async void NewsDownloaded(DownloadResult result, Window parent, bool manual)
@@ -239,13 +242,23 @@ namespace Ares.Online
         {
             if (result.Cancelled)
                 return;
+            // no release published yet
+            if (result.Error is HttpRequestException { StatusCode: System.Net.HttpStatusCode.NotFound })
+            {
+                if (verbose)
+                    await MessageBoxes.Show(parent, StringResources.NoNewVersion, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             Version newVersion = ParseVersion(result, out Exception ex);
-            if (ex != null)
+            // the automatic check at start-up stays quiet when offline or GitHub doesn't answer
+            if (ex != null && verbose)
             {
                 await MessageBoxes.Show(parent, String.Format(StringResources.DownloadError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            String versionText = result.Text.Trim();
+            if (ex != null)
+                return;
+            String versionText = ReleaseVersionText(result.Text);
             Version currentVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             if (currentVersion < newVersion)
             {
@@ -255,8 +268,11 @@ namespace Ares.Online
                     return;
                 if (dialog.ShowChangeLog)
                 {
-                    String url = GetUrlBase() + StringResources.ChangeLogFile;
-                    DownloadResult changeLog = await Download(parent, url, StringResources.GettingChangeLog, true);
+                    // the change log of the release's tag; the German one is Latin-1
+                    String url = RawFilesUrl + "v" + versionText + "/" + StringResources.ChangeLogFile;
+                    System.Text.Encoding encoding = StringResources.ChangeLogFile.EndsWith("_de.txt", StringComparison.OrdinalIgnoreCase)
+                        ? System.Text.Encoding.Latin1 : System.Text.Encoding.UTF8;
+                    DownloadResult changeLog = await Download(parent, url, StringResources.GettingChangeLog, true, encoding);
                     await ChangeLogDownloaded(changeLog, parent, versionText);
                 }
                 else
@@ -267,6 +283,18 @@ namespace Ares.Online
             else if (verbose)
             {
                 await MessageBoxes.Show(parent, StringResources.NoNewVersion, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        /// <summary>
+        /// The version of the latest release from GitHub's answer (tag "v3.5.0" -> "3.5.0").
+        /// </summary>
+        private static String ReleaseVersionText(String releaseJson)
+        {
+            using (var document = System.Text.Json.JsonDocument.Parse(releaseJson))
+            {
+                String tag = document.RootElement.GetProperty("tag_name").GetString() ?? String.Empty;
+                return tag.Trim().TrimStart('v', 'V');
             }
         }
 
@@ -281,7 +309,7 @@ namespace Ares.Online
         /// Downloads a text file. With showDialog, a cancelable progress dialog opens
         /// if the download takes longer than half a second.
         /// </summary>
-        private static async Task<DownloadResult> Download(Window parent, String url, String text, bool showDialog)
+        private static async Task<DownloadResult> Download(Window parent, String url, String text, bool showDialog, System.Text.Encoding encoding = null)
         {
             var result = new DownloadResult();
             using (var cancellation = new CancellationTokenSource())
@@ -290,7 +318,10 @@ namespace Ares.Online
                 monitor?.SetIndeterminate(text);
                 try
                 {
-                    result.Text = await s_HttpClient.GetStringAsync(url, cancellation.Token);
+                    if (encoding != null)
+                        result.Text = encoding.GetString(await s_HttpClient.GetByteArrayAsync(url, cancellation.Token));
+                    else
+                        result.Text = await s_HttpClient.GetStringAsync(url, cancellation.Token);
                 }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
                 {

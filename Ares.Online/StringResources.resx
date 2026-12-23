@@ -125,7 +125,7 @@
 {0}</value>
   </data>
   <data name="ChangeLogFile" xml:space="preserve">
-    <value>en/ChangeLog.txt</value>
+    <value>ChangeLog.txt</value>
   </data>
   <data name="CloseAres" xml:space="preserve">
     <value>Ares must be closed for the update. Close Ares now?</value>

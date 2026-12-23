@@ -1,0 +1,16 @@
+# Command line player as a systemd user service, e.g. on a Raspberry Pi without a desktop:
+#   systemctl --user enable --now ares-player
+#   loginctl enable-linger $USER     # start at boot, without logging in
+# It opens the most recently used project; the web controller runs on port 11113.
+[Unit]
+Description=Ares command line player
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/ares/Ares.CmdLinePlayer --Daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

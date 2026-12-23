@@ -102,8 +102,23 @@ namespace Ares.Settings
     {
         private SettingsData Data { get; set; }
 
-        public String MusicDirectory { get { return Data.MusicDirectory; } set { Data.MusicDirectory = value; } }
-        public String SoundDirectory { get { return Data.SoundDirectory; } set { Data.SoundDirectory = value; } }
+        // folder of the settings file that was read
+        private String m_SettingsDirectory;
+
+        /// <summary>
+        /// Relative folders (portable settings: ../Music) are relative to the settings file,
+        /// not to the current directory. They stay relative in the file, so a portable
+        /// installation can move.
+        /// </summary>
+        private String ResolveDirectory(String path)
+        {
+            if (String.IsNullOrEmpty(path) || String.IsNullOrEmpty(m_SettingsDirectory) || System.IO.Path.IsPathRooted(path))
+                return path;
+            return System.IO.Path.GetFullPath(System.IO.Path.Combine(m_SettingsDirectory, path));
+        }
+
+        public String MusicDirectory { get { return ResolveDirectory(Data.MusicDirectory); } set { if (value != MusicDirectory) Data.MusicDirectory = value; } }
+        public String SoundDirectory { get { return ResolveDirectory(Data.SoundDirectory); } set { if (value != SoundDirectory) Data.SoundDirectory = value; } }
 
         public String LastDownloadLocation { get { return Data.LastDownloadLocation; } set { Data.LastDownloadLocation = value; } }
 
@@ -209,6 +224,8 @@ namespace Ares.Settings
 
         public bool InitializeWithoutSharedMemory(String directory)
         {
+            if (!String.IsNullOrEmpty(directory))
+                m_SettingsDirectory = System.IO.Path.GetFullPath(directory);
             bool success = String.IsNullOrEmpty(directory) ? false : ReadFromFile(directory);
             if (!success)
             {
@@ -220,6 +237,8 @@ namespace Ares.Settings
         public bool Initialize(String id, String directory)
         {
             m_ID = id;
+            if (!String.IsNullOrEmpty(directory))
+                m_SettingsDirectory = System.IO.Path.GetFullPath(directory);
             bool success = ReadFromOtherApplication();
             if (!success && !String.IsNullOrEmpty(directory))
             {
@@ -307,6 +326,7 @@ namespace Ares.Settings
 
         public bool ReadFromFile(String directory)
         {
+            m_SettingsDirectory = System.IO.Path.GetFullPath(directory);
             String fileName = System.IO.Path.Combine(directory, settingsFileName);
             try
             {

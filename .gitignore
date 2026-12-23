@@ -1,8 +1,6 @@
 **/bin/
 **/obj/
 *.suo
-/CodeSigning/signing_password.cmd
-/CodeSigning/ares_code_signing_certificate.pfx
 /Ares.AudioSource.Freesound/ApiKey.cs
 Ares.AudioSource.Freesound/Visual Studio 2015/
 Ares.AudioSource.Test/Resources/music.mp3

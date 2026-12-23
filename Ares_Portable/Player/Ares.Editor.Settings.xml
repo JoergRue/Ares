@@ -1,6 +1,0 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Settings Version="1">
-  <MusicDirectory>../Music</MusicDirectory>
-  <SoundsDirectory>../Sounds</SoundsDirectory>
-  <Network WebTcpPort="11113" UdpPort="8009" />
-</Settings>
