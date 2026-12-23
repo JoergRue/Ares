@@ -7,12 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Android-only sources (Android player, see roadmap step 6). -->
-    <Compile Remove="AndroidStringResources.cs" />
-    <Compile Remove="Resources\Resource.designer.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />
     <ProjectReference Include="..\Ares.Settings\Ares.Settings.csproj" />
     <ProjectReference Include="..\Ares.Tags\Ares.Tags.csproj" />

@@ -40,7 +40,7 @@ Contains code to communicate with a web server (sourceforge) in particular for t
 
 ### Ares.WinSecurity
 
-Contains a small executable to change Windows security settings (e.g. firewall) for the web server. This must be a separate executable because it needs elevated rights. It receives the input through command-line parameters and writes output (if there are errors) to a temporary file.
+Contains a small executable that opens the web port in the Windows firewall. This must be a separate executable because it needs elevated rights. It receives the input through command-line parameters and writes output (if there are errors) to a temporary file.
 
 ### Ares.Playing
 
@@ -50,7 +50,11 @@ Contains all the logic to actually play the elements in the projects. The low-le
 
 ### Ares.Players
 
-Contains common code for the players, in particular the communication with the Controller. Communication with the specialized Controllers is made through a simple custom protocol based on TCP. (The web server for controlling the player in a browser was removed during the move to .NET 10; a new one will follow.)
+Contains common code for the players, in particular the communication with the Controllers:
+
+- the web API (REST commands plus Server-Sent Events, see [WebApi.md](WebApi.md)), hosted with ASP.NET Core (Kestrel) in `Web/`. The same server delivers the web controller. The player announces itself over mDNS (service `_ares-web._tcp`);
+- the old custom TCP protocol, still used by the Android Controller;
+- the UDP broadcast with which controllers find players.
 
 ### Ares.Player
 
@@ -59,6 +63,12 @@ Contains the Player GUI, an [Avalonia](https://avaloniaui.net/) program. Global 
 ### Ares.CmdLinePlayer
 
 Contains the command line player executable. Based on Ares.Players. Handles input (mainly command line parameters) and output (to the console).
+
+## Web controller
+
+### Ares.WebController
+
+The controller for browsers on phones, tablets and computers: a [Svelte](https://svelte.dev/) app (TypeScript, built with [Vite](https://vite.dev/)). The players serve it from their folder `WebController`; it talks to the player through the web API only.
 
 ## .NET modules (assemblies) for the Editor
 

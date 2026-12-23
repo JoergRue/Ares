@@ -222,12 +222,6 @@ namespace Ares.WinSecurity
             }
         }
 
-        public static void AddUrlPrefix(String urlPrefix)
-        {
-            String args = String.Format("http add urlacl url={0} user={1}\\{2} listen=yes", urlPrefix, Environment.UserDomainName, Environment.UserName);
-            RunNetSh(args);
-        }
-
         public static void RemoveUrlPrefix(String urlPrefix)
         {
             String args = String.Format("http delete urlacl url={0}", urlPrefix);

@@ -211,15 +211,14 @@
   <data name="Warning" xml:space="preserve">
     <value>Warning: </value>
   </data>
-  <data name="WebControllerUnavailable" xml:space="preserve">
-    <value>The web controller is currently not available; the network for the controller app is used instead.</value>
-  </data>
-  <data name="WinSecurityError" xml:space="preserve">
-    <value>Windows security settings could not be adapted. Reason:
-{0}</value>
-  </data>
   <data name="WriteSettingsError" xml:space="preserve">
     <value>Settings could not be saved. Reason:
 {0}</value>
+  </data>
+  <data name="ScanForWebController" xml:space="preserve">
+    <value>Scan the code to open the web controller:</value>
+  </data>
+  <data name="WebControllerAddress" xml:space="preserve">
+    <value>Web controller: {0}</value>
   </data>
 </root>

@@ -6,14 +6,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Android-only sources (Android player, see roadmap step 6). -->
-    <Compile Remove="AndroidStringResources.cs" />
-    <Compile Remove="Resources\Resource.designer.cs" />
-    <Compile Remove="Folders.cs" />
-    <Compile Remove="Samba.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Ares.Ipc\Ares.Ipc.csproj" />
   </ItemGroup>
 

@@ -25,6 +25,21 @@ dotnet publish Ares.CmdLinePlayer -c Release -r linux-arm64 --self-contained
 
 Supported runtimes for the native libraries are `win-x64`, `linux-x64`, `linux-arm64` and `linux-arm`.
 
+Player and command line player need the ASP.NET Core runtime besides the .NET runtime (it is part of the .NET SDK, and of self-contained builds).
+
+### Web controller
+
+The web controller (`Ares.WebController`, Svelte and Vite) needs [Node.js](https://nodejs.org/) 20.19 or newer. `dotnet build` builds it automatically if `node` and `npm` are found (the first time it runs `npm ci`), and copies it to the folder `WebController` in the output and publish folders. Without Node.js the build only warns, and the player shows a hint instead of the controller. `-p:BuildWebController=false` skips the npm build.
+
+To work on the web controller, start a player and run the Vite development server, which forwards `/api` to the player on `localhost:11113` (or to the address in the environment variable `ARES_PLAYER`):
+
+```
+cd Ares.WebController
+npm run dev
+```
+
+`npm run check` checks the types. The API is described in [WebApi.md](WebApi.md).
+
 Optional files that are not in the repository:
 
 - `Ares.AudioSource.Freesound/ApiKey.cs` with your Freesound API key (copy `ApiKey.example.cs`); without it, the template is compiled.
@@ -41,10 +56,6 @@ The Setup can only be built / tested by using the build scripts (see below).
 ### Controller for Android
 
 The Android Controller is built with [Android Studio](https://developer.android.com/sdk/index.html). The project is in the Ares.Controller/Android folder. Note: you'll not be able to create a signed application package since you don't have the passphrase to the key store. The Android Controller is not build with the build scripts.
-
-### Player for Android
-
-The Xamarin Android player (`Ares.Player_Android`) cannot be built at the moment: its project files were removed during the move to .NET 10, and the app will be reworked in a later step of the modernization (see CLAUDE.md). Its sources are still in the repository.
 
 ## Build Scripts
 

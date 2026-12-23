@@ -1,0 +1,51 @@
+<Project>
+  <!--
+    Builds the web controller (Svelte, Vite) with npm and copies it as folder "WebController"
+    into the output and publish folders of the players. Imported by Ares.Players.csproj.
+    Without Node.js the build only warns; the player then serves a hint instead of the app.
+    BuildWebController=false skips npm (an existing dist folder is still copied).
+  -->
+  <PropertyGroup>
+    <WebControllerDir>$(MSBuildThisFileDirectory)</WebControllerDir>
+    <WebControllerDist>$(WebControllerDir)dist/</WebControllerDist>
+    <BuildWebController Condition="'$(BuildWebController)' == ''">true</BuildWebController>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <WebControllerSources Include="$(WebControllerDir)src/**;$(WebControllerDir)public/**" />
+    <WebControllerSources Include="$(WebControllerDir)index.html;$(WebControllerDir)package.json;$(WebControllerDir)vite.config.ts;$(WebControllerDir)svelte.config.js;$(WebControllerDir)tsconfig.json" />
+  </ItemGroup>
+
+  <Target Name="WebControllerCheckNode" Condition="'$(BuildWebController)' == 'true'">
+    <Exec Command="node --version" IgnoreExitCode="true" EchoOff="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="WebControllerNodeExitCode" />
+    </Exec>
+    <Warning Condition="'$(WebControllerNodeExitCode)' != '0'"
+             Text="Node.js was not found, so the web controller (Ares.WebController) is not built. Install Node.js 20.19 or newer." />
+  </Target>
+
+  <Target Name="WebControllerNpmInstall"
+          Condition="'$(WebControllerNodeExitCode)' == '0' and !Exists('$(WebControllerDir)node_modules/.package-lock.json')">
+    <Exec Command="npm ci" WorkingDirectory="$(WebControllerDir)" Condition="Exists('$(WebControllerDir)package-lock.json')" />
+    <Exec Command="npm install" WorkingDirectory="$(WebControllerDir)" Condition="!Exists('$(WebControllerDir)package-lock.json')" />
+  </Target>
+
+  <Target Name="WebControllerNpmBuild" Condition="'$(WebControllerNodeExitCode)' == '0'"
+          Inputs="@(WebControllerSources)" Outputs="$(WebControllerDist)index.html">
+    <Exec Command="npm run build" WorkingDirectory="$(WebControllerDir)" />
+  </Target>
+
+  <Target Name="IncludeWebController" BeforeTargets="AssignTargetPaths"
+          DependsOnTargets="WebControllerCheckNode;WebControllerNpmInstall;WebControllerNpmBuild">
+    <ItemGroup>
+      <_WebControllerFile Include="$(WebControllerDist)**" />
+      <None Include="@(_WebControllerFile)"
+            Link="WebController/%(_WebControllerFile.RecursiveDir)%(_WebControllerFile.Filename)%(_WebControllerFile.Extension)"
+            CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      <!-- files of earlier builds (the asset names contain a hash) -->
+      <_StaleWebControllerFile Include="$(OutDir)WebController/**" Condition="Exists('$(WebControllerDist)index.html')"
+                               Exclude="@(_WebControllerFile->'$(OutDir)WebController/%(RecursiveDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Delete Files="@(_StaleWebControllerFile)" />
+  </Target>
+</Project>

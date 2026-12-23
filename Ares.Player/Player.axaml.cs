@@ -1038,23 +1038,7 @@ namespace Ares.Player
         private void UpdateClientState()
         {
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
-            String webAddress = String.Empty;
-            if (settings.UseWebNetwork)
-            {
-                System.Net.IPAddress address = null;
-                if (System.Net.IPAddress.TryParse(settings.IPAddress, out address) && address != null && address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
-                {
-                    String ipaddress = settings.IPAddress;
-                    int index = ipaddress.IndexOf('%');
-                    if (index != -1)
-                        ipaddress = ipaddress.Substring(0, index);
-                    webAddress = "http://[" + ipaddress + "]:" + settings.WebTcpPort + "/";
-                }
-                else
-                {
-                    webAddress = "http://" + settings.IPAddress + ":" + settings.WebTcpPort + "/";
-                }
-            }
+            String webAddress = settings.UseWebNetwork ? Ares.Players.Web.WebNetwork.GetControllerUrl() : String.Empty;
             webAddressLabel.Content = webAddress;
             webAddressLabel.IsVisible = !String.IsNullOrEmpty(webAddress);
             controllerPortLabel.Text = settings.UseLegacyNetwork ? "" + settings.TcpPort : "";
@@ -1217,7 +1201,8 @@ namespace Ares.Player
                 m_Network.StartUdpBroadcast();
             if (m_Closed)
                 return;
-            Ui.Invoke(() => UpdateClientData());
+            // never wait for the UI thread here: it may be stopping the network
+            Ui.Post(() => UpdateClientData());
         }
 
         public void ClientConnected()
@@ -1225,7 +1210,8 @@ namespace Ares.Player
             m_Network.StopUdpBroadcast();
             if (m_Closed)
                 return;
-            Ui.Invoke(() => UpdateClientData());
+            // never wait for the UI thread here: it may be stopping the network
+            Ui.Post(() => UpdateClientData());
         }
 
         public String GetProjectsDirectory()
@@ -1307,6 +1293,29 @@ namespace Ares.Player
 
         private bool m_WasConnected = false;
 
+        private void InformClientOfEverything()
+        {
+            m_Network.InformClientOfEverything(m_PlayingControl.GlobalVolume, m_PlayingControl.MusicVolume,
+                m_PlayingControl.SoundVolume, m_PlayingControl.CurrentMode, MusicInfo.GetInfo(m_PlayingControl.CurrentMusicElement),
+                m_PlayingControl.CurrentModeElements, m_Project,
+                m_PlayingControl.CurrentMusicList, m_PlayingControl.MusicRepeat,
+                m_TagLanguageId, new List<int>(m_PlayingControl.GetCurrentMusicTags()), m_PlayingControl.GetMusicTagCategoriesCombination(),
+                Settings.Settings.Instance.TagMusicFadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange,
+                Settings.Settings.Instance.PlayMusicOnAllSpeakers,
+                Settings.Settings.Instance.ButtonMusicFadeMode, Settings.Settings.Instance.ButtonMusicFadeTime);
+        }
+
+        public void StateRequested()
+        {
+            if (m_Closed)
+                return;
+            Ui.Post(() =>
+            {
+                if (!m_Closed && m_Network != null)
+                    InformClientOfEverything();
+            });
+        }
+
         private void UpdateClientData()
         {
             if (m_Closed)
@@ -1314,14 +1323,7 @@ namespace Ares.Player
             UpdateClientState();
             if (m_Network.ClientConnected)
             {
-                m_Network.InformClientOfEverything(m_PlayingControl.GlobalVolume, m_PlayingControl.MusicVolume,
-                    m_PlayingControl.SoundVolume, m_PlayingControl.CurrentMode, MusicInfo.GetInfo(m_PlayingControl.CurrentMusicElement),
-                    m_PlayingControl.CurrentModeElements, m_Project,
-                    m_PlayingControl.CurrentMusicList, m_PlayingControl.MusicRepeat,
-                    m_TagLanguageId, new List<int>(m_PlayingControl.GetCurrentMusicTags()), m_PlayingControl.GetMusicTagCategoriesCombination(),
-                    Settings.Settings.Instance.TagMusicFadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange,
-                    Settings.Settings.Instance.PlayMusicOnAllSpeakers,
-                    Settings.Settings.Instance.ButtonMusicFadeMode, Settings.Settings.Instance.ButtonMusicFadeTime);
+                InformClientOfEverything();
                 m_WasConnected = true;
             }
             else
@@ -1330,6 +1332,17 @@ namespace Ares.Player
                 {
                     Close();
                 }
+            }
+        }
+
+        private void QrCodeFlyout_Opening(object sender, EventArgs e)
+        {
+            byte[] png = Ares.Players.Web.WebNetwork.GetControllerQrPng(8);
+            using (var stream = new System.IO.MemoryStream(png))
+            {
+                var old = qrCodeImage.Source as IDisposable;
+                qrCodeImage.Source = new Avalonia.Media.Imaging.Bitmap(stream);
+                old?.Dispose();
             }
         }
 

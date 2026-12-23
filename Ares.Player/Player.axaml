@@ -106,7 +106,7 @@
       </StackPanel>
     </Border>
 
-    <Grid ColumnDefinitions="400,250,*" Margin="8" ColumnSpacing="8">
+    <Grid ColumnDefinitions="460,250,*" Margin="8" ColumnSpacing="8">
       <!-- Left column: volume, state, network -->
       <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
         <HeaderedContentControl Header="{x:Static p:UIStrings.Player_groupBox2}" Theme="{StaticResource GroupBox}">
@@ -137,9 +137,23 @@
           <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="8">
             <TextBlock Classes="caption" Text="{x:Static p:UIStrings.Player_label1}" />
             <TextBlock x:Name="clientStateLabel" Grid.Column="1" TextWrapping="Wrap" />
-            <Button Grid.Column="2" Content="{x:Static p:UIStrings.Player_networkSettingsButton}" Click="NetworkSettingsButton_Click" />
+            <Button Grid.Column="2" Padding="4" VerticalAlignment="Top" ToolTip.Tip="{x:Static p:UIStrings.Player_networkSettingsButton}" Click="NetworkSettingsButton_Click">
+              <mi:MaterialIcon Kind="Cog" />
+            </Button>
             <TextBlock x:Name="webAddressCaption" Classes="caption" Grid.Row="1" Text="{x:Static p:UIStrings.Player_label10}" IsVisible="{Binding #webAddressLabel.IsVisible}" />
-            <HyperlinkButton x:Name="webAddressLabel" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Padding="0" Click="WebAddressLabel_Click" />
+            <HyperlinkButton x:Name="webAddressLabel" Grid.Row="1" Grid.Column="1" Padding="0" Click="WebAddressLabel_Click" />
+            <Button x:Name="qrCodeButton" Grid.Row="1" Grid.Column="2" Padding="4" VerticalAlignment="Top" IsVisible="{Binding #webAddressLabel.IsVisible}"
+                    ToolTip.Tip="{x:Static p:UIStrings.Player_qrCodeButton}">
+              <mi:MaterialIcon Kind="Qrcode" />
+              <Button.Flyout>
+                <Flyout Placement="Right" Opening="QrCodeFlyout_Opening">
+                  <StackPanel Spacing="8" Width="240">
+                    <Image x:Name="qrCodeImage" Width="240" Height="240" RenderOptions.BitmapInterpolationMode="None" />
+                    <TextBlock Text="{x:Static p:UIStrings.Player_qrCodeHint}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
             <TextBlock Classes="caption" Grid.Row="2" Text="{x:Static p:UIStrings.Player_label12}" />
             <TextBlock x:Name="controllerPortLabel" Grid.Row="2" Grid.Column="1" />
           </Grid>

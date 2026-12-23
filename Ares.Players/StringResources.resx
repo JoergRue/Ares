@@ -186,4 +186,20 @@
   <data name="WrongClientLength" xml:space="preserve">
     <value>Length is wrong.</value>
   </data>
+  <data name="WebServerStarted" xml:space="preserve">
+    <value>Web controller: {0}</value>
+  </data>
+  <data name="WebServerError" xml:space="preserve">
+    <value>Could not start the web server: </value>
+  </data>
+  <data name="MdnsError" xml:space="preserve">
+    <value>Could not announce the player in the network (mDNS): </value>
+  </data>
+  <data name="WebControllerMissing" xml:space="preserve">
+    <value>The web controller is not installed. The web API is at /api (see /openapi/v1.json).</value>
+  </data>
+  <data name="WinSecurityError" xml:space="preserve">
+    <value>Windows security settings could not be adapted. Reason:
+{0}</value>
+  </data>
 </root>

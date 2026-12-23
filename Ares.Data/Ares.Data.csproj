@@ -6,10 +6,4 @@
     <Description>Data model of Ares projects</Description>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- Android-only sources (Android player, see roadmap step 6). -->
-    <Compile Remove="AndroidStringResources.cs" />
-    <Compile Remove="Resources\Resource.designer.cs" />
-  </ItemGroup>
-
 </Project>

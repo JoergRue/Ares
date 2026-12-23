@@ -49,6 +49,10 @@
     <SemiAvaloniaDockVersion>12.0.0.2</SemiAvaloniaDockVersion>
     <!-- Icons: Material Design Icons (https://pictogrammers.com/library/mdi/) -->
     <MaterialIconsAvaloniaVersion>3.0.2</MaterialIconsAvaloniaVersion>
+    <!-- Web controller (roadmap steps 4/5): OpenAPI description, mDNS announcement, QR code -->
+    <AspNetCoreOpenApiVersion>10.0.16</AspNetCoreOpenApiVersion>
+    <MdnsVersion>0.38.0</MdnsVersion>
+    <QRCoderVersion>1.10.0</QRCoderVersion>
     <SharpHookVersion>8.0.3</SharpHookVersion>
   </PropertyGroup>
 

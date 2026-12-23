@@ -11,20 +11,9 @@
 		   <include name="Directory.Build.props"/>
 		 </fileset>
 	   </replaceregexp>
-	   <!-- AssemblyInfo.cs now only exists in the Android player (until step 6) -->
-	   <replaceregexp match="AssemblyVersion\(&quot;.\..\..\..&quot;\)" replace="AssemblyVersion(&quot;${ProductVersion}.0&quot;)">
-	     <fileset dir=".">
-		   <include name="**/AssemblyInfo.cs"/>
-		 </fileset>
-	   </replaceregexp>
 	   <replaceregexp match="efine MyAppVersion &quot;.\..\..&quot;" replace="efine MyAppVersion &quot;${ProductVersion}&quot;">
 	     <fileset dir="Setup">
 		   <include name="*.iss"/>
-		 </fileset>
-	   </replaceregexp>
-	   <replaceregexp match="AssemblyFileVersion\(&quot;.\..\..\..&quot;\)" replace="AssemblyFileVersion(&quot;${ProductVersion}.0&quot;)">
-	     <fileset dir=".">
-		   <include name="**/AssemblyInfo.cs"/>
 		 </fileset>
 	   </replaceregexp>
 	   <replaceregexp match="Version\.parse\(&quot;.\..\..&quot;\)" replace="Version.parse(&quot;${ProductVersion}&quot;)">

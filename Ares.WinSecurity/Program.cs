@@ -122,11 +122,7 @@ namespace Ares.WinSecurity
             }
             return WrapExceptions(() =>
             {
-                String newUrl = String.Format("http://+:{0}/", newPort);
-                if (!WinSecurityHelpers.FindUrlPrefix(newUrl))
-                {
-                    WinSecurityHelpers.AddUrlPrefix(newUrl);
-                }
+                // The player's web server (Kestrel) needs no URL ACL, only the firewall rule.
                 if (WinSecurityHelpers.FirewallEnabled)
                 {
                     WinSecurityHelpers.AddFirewallRule(FW_RULE_NAME, newPort);
@@ -155,15 +151,11 @@ namespace Ares.WinSecurity
             }
             return WrapExceptions(() =>
             {
+                // URL ACL of former versions (HttpListener); Kestrel needs none
                 String oldUrl = String.Format("http://+:{0}/", oldPort);
-                String newUrl = String.Format("http://+:{0}/", newPort);
                 if (WinSecurityHelpers.FindUrlPrefix(oldUrl))
                 {
                     WinSecurityHelpers.RemoveUrlPrefix(oldUrl);
-                }
-                if (!WinSecurityHelpers.FindUrlPrefix(newUrl))
-                {
-                    WinSecurityHelpers.AddUrlPrefix(newUrl);
                 }
                 if (WinSecurityHelpers.FirewallEnabled)
                 {

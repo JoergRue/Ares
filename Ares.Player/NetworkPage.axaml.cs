@@ -41,9 +41,7 @@ namespace Ares.Player
             enableWebBox.IsChecked = settings.UseWebNetwork;
             customIpPortUpDown.Value = settings.TcpPort;
             webPortUpDown.Value = settings.WebTcpPort;
-            // The web controller is not available until a new web app replaces it.
-            enableWebBox.IsEnabled = false;
-            webPortUpDown.IsEnabled = false;
+            webPortUpDown.IsEnabled = settings.UseWebNetwork;
             customIpPortUpDown.IsEnabled = settings.UseLegacyNetwork;
             udpPortUpDown.Value = settings.UdpPort;
             bool foundAddress = false;
@@ -77,6 +75,7 @@ namespace Ares.Player
             {
                 ipAddressBox.IsEnabled = false;
                 enableCustomIpBox.IsEnabled = false;
+                enableWebBox.IsEnabled = false;
                 customIpPortUpDown.IsEnabled = false;
                 webPortUpDown.IsEnabled = false;
                 udpPortUpDown.IsEnabled = false;
@@ -89,8 +88,13 @@ namespace Ares.Player
         {
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             settings.UseLegacyNetwork = enableCustomIpBox.IsChecked == true;
-            // The web settings are left alone: the web controller is not available until a
-            // new web app replaces it.
+            settings.UseWebNetwork = enableWebBox.IsChecked == true;
+            int webPort = (int)(webPortUpDown.Value ?? settings.WebTcpPort);
+            if (webPort != settings.WebTcpPort)
+            {
+                Ares.Players.WinSecurity.ChangePort(settings.WebTcpPort, webPort);
+                settings.WebTcpPort = webPort;
+            }
             settings.TcpPort = (int)(customIpPortUpDown.Value ?? settings.TcpPort);
             if (ipAddressBox.SelectedItem != null)
                 settings.IPAddress = ipAddressBox.SelectedItem.ToString();
