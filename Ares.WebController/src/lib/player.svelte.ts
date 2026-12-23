@@ -1,5 +1,7 @@
 // The player's state, kept current through the event stream (Server-Sent Events).
 import type { PlayerMessage, PlayerState } from './types';
+import { apiUrl, setBaseUrl } from './api';
+import { isShown } from './settings.svelte';
 
 /** Parts of the state that the player sends as events of their own. */
 const PARTS = [
@@ -15,12 +17,17 @@ export interface Toast extends PlayerMessage { id: number }
 export const player = $state({
   state: null as PlayerState | null,
   connected: false,
+  /** Whether a connection is wanted (always in the browser; in the app once a player is chosen). */
+  active: false,
+  /** The chosen player's base URL in the app ('' in the browser). */
+  baseUrl: '',
   toasts: [] as Toast[],
 });
 
 let nextToastId = 1;
 
 export function showMessage(message: PlayerMessage): void {
+  if (!isShown(message.type)) return;
   const toast = { ...message, id: nextToastId++ };
   player.toasts.push(toast);
   setTimeout(() => dismissMessage(toast.id), 6000);
@@ -42,10 +49,16 @@ function resetWatchdog(): void {
   }, WATCHDOG_MS);
 }
 
-/** Opens (or renews) the event stream. The browser reconnects by itself after errors. */
-export function connect(): void {
+/** Opens (or renews) the event stream, to the given player or the page's own server. The browser reconnects by itself after errors. */
+export function connect(baseUrl: string = player.baseUrl): void {
   source?.close();
-  const es = new EventSource('api/events');
+  if (baseUrl !== player.baseUrl) {
+    player.state = null;
+    player.baseUrl = baseUrl;
+  }
+  setBaseUrl(baseUrl);
+  player.active = true;
+  const es = new EventSource(apiUrl('events'));
   source = es;
 
   es.onopen = () => {
@@ -75,9 +88,19 @@ export function connect(): void {
   es.addEventListener('ping', resetWatchdog);
 }
 
+/** Closes the event stream (app: back to choosing a player). */
+export function disconnect(): void {
+  source?.close();
+  source = null;
+  clearTimeout(watchdog);
+  player.active = false;
+  player.connected = false;
+  player.state = null;
+}
+
 // A phone that comes back from sleep should see the current state at once
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && (!player.connected || source?.readyState === EventSource.CLOSED)) {
+  if (document.visibilityState === 'visible' && player.active && (!player.connected || source?.readyState === EventSource.CLOSED)) {
     connect();
   }
 });

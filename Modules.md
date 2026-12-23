@@ -53,7 +53,6 @@ Contains all the logic to actually play the elements in the projects. The low-le
 Contains common code for the players, in particular the communication with the Controllers:
 
 - the web API (REST commands plus Server-Sent Events, see [WebApi.md](WebApi.md)), hosted with ASP.NET Core (Kestrel) in `Web/`. The same server delivers the web controller. The player announces itself over mDNS (service `_ares-web._tcp`);
-- the old custom TCP protocol, still used by the Android Controller;
 - the UDP broadcast with which controllers find players.
 
 ### Ares.Player
@@ -68,7 +67,11 @@ Contains the command line player executable. Based on Ares.Players. Handles inpu
 
 ### Ares.WebController
 
-The controller for browsers on phones, tablets and computers: a [Svelte](https://svelte.dev/) app (TypeScript, built with [Vite](https://vite.dev/)). The players serve it from their folder `WebController`; it talks to the player through the web API only.
+The controller for browsers on phones, tablets and computers: a [Svelte](https://svelte.dev/) app (TypeScript, built with [Vite](https://vite.dev/)). The players serve it from their folder `WebController`; it talks to the player through the web API only. Swiping left and right goes through its pages (player, one page per mode, music, tags, project).
+
+### Ares.WebController/android
+
+The Android app: the same web controller, bundled with [Capacitor](https://capacitorjs.com/). A Kotlin plugin (`AresNativePlugin`) finds players through mDNS and the players' UDP broadcast, asks for the local network permission (Android 17) and passes the volume keys to the web controller. In the app, the controller's settings page also chooses the player.
 
 ## .NET modules (assemblies) for the Editor
 
@@ -87,15 +90,3 @@ Contains Avalonia controls to edit the different elements of a Ares project. The
 ### Ares.Editor
 
 Contains the Editor executable, including the main GUI, File and Project Explorer windows, editor windows for the project elements and several dialogs. The main GUI uses [Dock.Avalonia](https://github.com/wieslawsoltes/Dock) for the window management.
-
-## Java modules for the Android Controller
-
-These modules are located in the subdirectory Ares.Controller.
-
-### Ares.Controllers
-
-Contains common code for the controllers. Mainly this concerns the communication with the Player and the state of the Controller.
-
-### Android
-
-Contains the Android Controller app.

@@ -117,48 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ClientConnected" xml:space="preserve">
-    <value>Mit Client {0} verbunden</value>
-  </data>
-  <data name="ClientDisconnected" xml:space="preserve">
-    <value>Verbindung mit Client getrennt.</value>
-  </data>
-  <data name="ClientLengthReceived" xml:space="preserve">
-    <value>Länge vom Client bekommen: </value>
-  </data>
-  <data name="ClientListenError" xml:space="preserve">
-    <value>Fehler beim Warten auf Clients: </value>
-  </data>
-  <data name="ClientSendError" xml:space="preserve">
-    <value>Verbindung mit Client verloren.</value>
-  </data>
-  <data name="CommandReceived" xml:space="preserve">
-    <value>Befehl '{0}' empfangen</value>
-  </data>
-  <data name="DisconnectingClient" xml:space="preserve">
-    <value>Verbindung gemäß Client-Wunsch getrennt.</value>
-  </data>
-  <data name="InvalidKeyCode" xml:space="preserve">
-    <value>Ungültiger Tastencode: {0}</value>
-  </data>
-  <data name="KeyListenError" xml:space="preserve">
-    <value>Fehler beim Empfangen von Tasten: </value>
-  </data>
-  <data name="KeyReceived" xml:space="preserve">
-    <value>Tasten-IDs empfangen: {0} {1}</value>
-  </data>
-  <data name="LengthTooHigh" xml:space="preserve">
-    <value>Länge ist zu groß.</value>
-  </data>
-  <data name="NoClientID" xml:space="preserve">
-    <value>Client hat keine ID gesendet</value>
-  </data>
-  <data name="PingReceived" xml:space="preserve">
-    <value>Ping empfangen.</value>
-  </data>
-  <data name="PingTimeout" xml:space="preserve">
-    <value>Kein Ping empfangen; nehme Netzwerkfehler an.</value>
-  </data>
   <data name="PlayError" xml:space="preserve">
     <value>Bei Element {0}: {1}</value>
   </data>
@@ -176,15 +134,6 @@
   </data>
   <data name="UDPSending" xml:space="preserve">
     <value>Sende UDP-Paket '{0}'</value>
-  </data>
-  <data name="VolumeCommandReceived" xml:space="preserve">
-    <value>Lautstärkebefehl empfangen: Typ {0}, Wert {1}</value>
-  </data>
-  <data name="VolumeOutOfRange" xml:space="preserve">
-    <value>Ungültigen Lautstärkebefehl empfangen.</value>
-  </data>
-  <data name="WrongClientLength" xml:space="preserve">
-    <value>Länge ist ungültig.</value>
   </data>
   <data name="WebServerStarted" xml:space="preserve">
     <value>Web-Controller: {0}</value>

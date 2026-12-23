@@ -43,9 +43,6 @@
   <data name="MusicPage_noFadeButton" xml:space="preserve">
     <value>Kein Blenden</value>
   </data>
-  <data name="NetworkPage_enableCustomIpBox" xml:space="preserve">
-    <value>Spezial-Controller</value>
-  </data>
   <data name="NetworkPage_enableWebBox" xml:space="preserve">
     <value>Web Controller</value>
   </data>

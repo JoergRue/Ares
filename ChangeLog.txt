@@ -8,6 +8,15 @@ Next version (in development)
 - Player: New web API for controllers (REST and Server-Sent Events, see
   WebApi.md); players announce themselves in the network over mDNS
 - Player: The Android player is no longer developed
+- Controller: New Android app, built from the web controller. It replaces the
+  old Android Controller as an update, finds players automatically, and keeps
+  swiping between the pages and the volume keys. Needs Android 8 or newer
+- Web controller: Swiping left and right goes through the pages, with one page
+  per mode; new settings page (message level, in the app also the player
+  connection and the volume keys)
+- Player: The old controller protocol (TCP port 11112) was removed; the
+  option --TcpPort is ignored. Older Android Controller versions can no longer
+  connect
 - Command line player: Bugfix: a project given on the command line was not
   opened
 - Player: Streaming uses built-in Ogg, MP3 and Opus encoders; external encoder

@@ -37,12 +37,9 @@ namespace Ares.Player
         {
             listen = false;
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
-            enableCustomIpBox.IsChecked = settings.UseLegacyNetwork;
             enableWebBox.IsChecked = settings.UseWebNetwork;
-            customIpPortUpDown.Value = settings.TcpPort;
             webPortUpDown.Value = settings.WebTcpPort;
             webPortUpDown.IsEnabled = settings.UseWebNetwork;
-            customIpPortUpDown.IsEnabled = settings.UseLegacyNetwork;
             udpPortUpDown.Value = settings.UdpPort;
             bool foundAddress = false;
             bool foundIPv4Address = false;
@@ -74,9 +71,7 @@ namespace Ares.Player
             else
             {
                 ipAddressBox.IsEnabled = false;
-                enableCustomIpBox.IsEnabled = false;
                 enableWebBox.IsEnabled = false;
-                customIpPortUpDown.IsEnabled = false;
                 webPortUpDown.IsEnabled = false;
                 udpPortUpDown.IsEnabled = false;
             }
@@ -87,7 +82,6 @@ namespace Ares.Player
         private void SaveData()
         {
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
-            settings.UseLegacyNetwork = enableCustomIpBox.IsChecked == true;
             settings.UseWebNetwork = enableWebBox.IsChecked == true;
             int webPort = (int)(webPortUpDown.Value ?? settings.WebTcpPort);
             if (webPort != settings.WebTcpPort)
@@ -95,7 +89,6 @@ namespace Ares.Player
                 Ares.Players.WinSecurity.ChangePort(settings.WebTcpPort, webPort);
                 settings.WebTcpPort = webPort;
             }
-            settings.TcpPort = (int)(customIpPortUpDown.Value ?? settings.TcpPort);
             if (ipAddressBox.SelectedItem != null)
                 settings.IPAddress = ipAddressBox.SelectedItem.ToString();
             settings.UdpPort = (int)(udpPortUpDown.Value ?? settings.UdpPort);
@@ -111,13 +104,6 @@ namespace Ares.Player
             if (!listen)
                 return;
             webPortUpDown.IsEnabled = enableWebBox.IsChecked == true;
-        }
-
-        private void EnableCustomIpBox_IsCheckedChanged(object sender, RoutedEventArgs e)
-        {
-            if (!listen)
-                return;
-            customIpPortUpDown.IsEnabled = enableCustomIpBox.IsChecked == true;
         }
     }
 

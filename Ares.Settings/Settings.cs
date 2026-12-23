@@ -41,9 +41,7 @@ namespace Ares.Settings
         public int SoundVolume { get; set; }
 
         public int UdpPort { get; set; }
-        public int TcpPort { get; set; }
         public int WebTcpPort { get; set; }
-        public bool UseLegacyNetwork { get; set; }
         public bool UseWebNetwork { get; set; }
 
         public String IPAddress { get; set; }
@@ -118,9 +116,7 @@ namespace Ares.Settings
         public int SoundVolume { get { return Data.SoundVolume; } set { Data.SoundVolume = value; } }
 
         public int UdpPort { get { return Data.UdpPort; } set { Data.UdpPort = value; } }
-        public int TcpPort { get { return Data.TcpPort; } set { Data.TcpPort = value; } }
         public int WebTcpPort { get { return Data.WebTcpPort; } set { Data.WebTcpPort = value; } }
-        public bool UseLegacyNetwork { get { return Data.UseLegacyNetwork; } set { Data.UseLegacyNetwork = value; } }
         public bool UseWebNetwork { get { return Data.UseWebNetwork; } set { Data.UseWebNetwork = value; } }
 
         public String IPAddress { get { return Data.IPAddress; } set { Data.IPAddress = value; } }
@@ -255,7 +251,6 @@ namespace Ares.Settings
             }
             if (!hasIP)
             {
-                UseLegacyNetwork = false;
                 UseWebNetwork = false;
             }
             // Editor and Player exchange their settings through a channel (see Ares.Ipc).
@@ -350,9 +345,7 @@ namespace Ares.Settings
             SoundDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "Sounds");
             LastDownloadLocation = SoundDirectory;
             GlobalVolume = MusicVolume = SoundVolume = 100;
-            TcpPort = 11112;
             WebTcpPort = 11113;
-            UseLegacyNetwork = true;
             UseWebNetwork = true;
             UdpPort = 8009;
             IPAddress = String.Empty;
@@ -401,11 +394,9 @@ namespace Ares.Settings
             writer.WriteAttributeString("Sound", SoundVolume.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteEndElement();
             writer.WriteStartElement("Network");
-            writer.WriteAttributeString("TcpPort", TcpPort.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteAttributeString("UdpPort", UdpPort.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteAttributeString("IPAddress", IPAddress);
             writer.WriteAttributeString("CheckForUpdate", CheckForUpdate ? "true" : "false");
-            writer.WriteAttributeString("Enabled", UseLegacyNetwork ? "true" : "false");
             writer.WriteAttributeString("WebTcpPort", WebTcpPort.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteAttributeString("UseWebNetwork", UseWebNetwork ? "true" : "false");
             writer.WriteEndElement();
@@ -517,11 +508,9 @@ namespace Ares.Settings
                 else if (reader.IsStartElement("Network"))
                 {
                     UdpPort = reader.GetIntegerAttribute("UdpPort");
-                    TcpPort = reader.GetIntegerAttribute("TcpPort");
-                    WebTcpPort = reader.GetIntegerAttributeOrDefault("WebTcpPort", TcpPort + 1);
+                    WebTcpPort = reader.GetIntegerAttributeOrDefault("WebTcpPort", 11113);
                     IPAddress = reader.GetAttribute("IPAddress");
                     CheckForUpdate = reader.GetBooleanAttributeOrDefault("CheckForUpdate", true);
-                    UseLegacyNetwork = reader.GetBooleanAttributeOrDefault("Enabled", true);
                     UseWebNetwork = reader.GetBooleanAttributeOrDefault("UseWebNetwork", true);
                     if (IPAddress == null) IPAddress = String.Empty;
                     if (reader.IsEmptyElement)
@@ -677,11 +666,7 @@ namespace Ares.Settings
                 return true;
             if (other.MusicDirectory != this.MusicDirectory)
                 return true;
-            if (other.TcpPort != this.TcpPort)
-                return true;
             if (other.WebTcpPort != this.WebTcpPort)
-                return true;
-            if (other.UseLegacyNetwork != this.UseLegacyNetwork)
                 return true;
             if (other.UseWebNetwork != this.UseWebNetwork)
                 return true;

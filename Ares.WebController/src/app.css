@@ -57,6 +57,8 @@ header {
 }
 
 header .title { flex: 1; min-width: 0; }
+header .settings-link { color: var(--muted); display: flex; padding: 6px; }
+header .settings-link.active { color: var(--primary); }
 header h1 { margin: 0; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 header .player-name { font-size: 0.8rem; color: var(--muted); }
 
@@ -67,6 +69,13 @@ main {
   max-width: 900px;
   margin: 0 auto;
   padding: 12px;
+  /* the whole page area takes swipes, also below short content */
+  min-height: calc(100vh - var(--nav-height) - 60px);
+  touch-action: pan-y;
+  overflow-x: hidden;
+}
+
+main .page {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -111,6 +120,8 @@ button.on { background: var(--primary); border-color: var(--primary); color: var
 button.danger { color: var(--danger); }
 button.icon { border: none; background: transparent; min-height: 36px; padding: 6px; }
 button.wide { width: 100%; }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+input[aria-invalid='true'] { border-color: var(--danger); }
 
 kbd {
   font: inherit;
@@ -149,10 +160,14 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .list button { width: 100%; justify-content: flex-start; text-align: left; }
 .list button span { overflow-wrap: anywhere; }
+.list button .address { margin-left: auto; opacity: 0.7; }
+.connected-player { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hint.small { font-size: 0.85rem; margin: 0 4px; }
+.about { margin: 0; color: var(--muted); }
 
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field span { font-size: 0.9rem; color: var(--muted); }
-select, input[type='number'] {
+select, input[type='number'], input[type='text'] {
   font: inherit;
   color: inherit;
   background: var(--surface);

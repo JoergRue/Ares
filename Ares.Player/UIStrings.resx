@@ -52,9 +52,6 @@
   <data name="MusicPage_noFadeButton" xml:space="preserve">
     <value>No Fading</value>
   </data>
-  <data name="NetworkPage_enableCustomIpBox" xml:space="preserve">
-    <value>Enable Custom Controller</value>
-  </data>
   <data name="NetworkPage_enableWebBox" xml:space="preserve">
     <value>Enable Web Controller</value>
   </data>
@@ -62,9 +59,6 @@
     <value>IP Address:</value>
   </data>
   <data name="NetworkPage_label2" xml:space="preserve">
-    <value>Port:</value>
-  </data>
-  <data name="NetworkPage_label3" xml:space="preserve">
     <value>Port:</value>
   </data>
   <data name="NetworkPage_label4" xml:space="preserve">
@@ -141,9 +135,6 @@
   </data>
   <data name="Player_label10" xml:space="preserve">
     <value>Web Address:</value>
-  </data>
-  <data name="Player_label12" xml:space="preserve">
-    <value>Controller Port:</value>
   </data>
   <data name="Player_label13" xml:space="preserve">
     <value>Tags of different categories are combined by:</value>

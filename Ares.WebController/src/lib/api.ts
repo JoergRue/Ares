@@ -1,6 +1,18 @@
-// Commands to the player. All requests use relative URLs, so the app works
-// wherever the player serves it.
+// Commands to the player. In the browser all requests use relative URLs, so the
+// page works wherever the player serves it; the app sets the player's address.
 import type { FadingMode, TagCombination, VolumeTarget } from './types';
+
+let base = '';
+
+/** Sets the player's base URL ('' = the server of the page, else e.g. 'http://host:11113/'). */
+export function setBaseUrl(url: string): void {
+  base = url;
+}
+
+/** The URL of a path of the player's API. */
+export function apiUrl(path: string): string {
+  return `${base}api/${path}`;
+}
 
 export class CommandError extends Error {
   constructor(public readonly status: number) {
@@ -17,7 +29,7 @@ export function onCommandError(handler: (error: unknown) => void): void {
 
 async function send(method: string, path: string, body?: unknown): Promise<void> {
   try {
-    const response = await fetch(`api/${path}`, {
+    const response = await fetch(apiUrl(path), {
       method,
       headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -48,7 +60,7 @@ export const api = {
 
   async getProjects(): Promise<string[]> {
     try {
-      const response = await fetch('api/projects');
+      const response = await fetch(apiUrl('projects'));
       if (!response.ok) throw new CommandError(response.status);
       const list = (await response.json()) as { files: string[] };
       return list.files;

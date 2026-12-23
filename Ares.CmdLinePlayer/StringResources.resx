@@ -139,7 +139,7 @@
     <value>Non-Interactive: close on disconnect from Controller</value>
   </data>
   <data name="CmdLineOptionTcpPort" xml:space="preserve">
-    <value>Port to connect with special Controller (-1 to turn off)</value>
+    <value>No longer used (the old controller protocol was removed)</value>
   </data>
   <data name="CmdLineOptionUdpPort" xml:space="preserve">
     <value>Port to send udp messages for Player detection</value>

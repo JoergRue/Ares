@@ -6,7 +6,8 @@ The Player (`Ares.Player` and `Ares.CmdLinePlayer`) offers an HTTP interface for
 - No authentication: anybody on the local network can control the player.
 - JSON with camelCase names. Enumerations are strings.
 - The OpenAPI description is at `/openapi/v1.json`.
-- Discovery: the player announces itself over mDNS/DNS-SD as service type `_ares-web._tcp` (instance name = machine name, TXT records `version` and `path=/`). The UDP broadcast of the legacy protocol also carries the web port.
+- Discovery: the player announces itself over mDNS/DNS-SD as service type `_ares-web._tcp` (instance name = machine name, TXT records `version` and `path=/`). It also broadcasts once a second over UDP (port 8009, setting `UdpPort`) the UTF-8 string `machineName|0|ipAddress|5|false|useWeb|webPort`; the `0` and `false` are the fields of the removed legacy protocol (older players send `machineName|tcpPort[|ipAddress]|4|useLegacy|useWeb|webPort`).
+- CORS: requests from the Android app's origins (`http://localhost`, `https://localhost`, `capacitor://localhost`) are allowed; the web controller in the browser uses the player's own origin.
 
 ## State
 

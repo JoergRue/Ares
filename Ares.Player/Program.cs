@@ -92,7 +92,6 @@ namespace Ares.Player
     {
         public bool Minimized { get; private set; }
         public int UdpPort { get; private set; } = -1;
-        public int TcpPort { get; private set; } = -1;
         public int DeviceIndex { get; private set; } = -2;
         public String ProjectName { get; private set; } = String.Empty;
 
@@ -114,12 +113,9 @@ namespace Ares.Player
                     result.UdpPort = udpPort;
                 ++index;
             }
+            // the legacy TCP protocol is gone; the option is still skipped, so it isn't taken for the project
             if (Current().StartsWith("--tcpPort=", StringComparison.Ordinal))
-            {
-                if (Int32.TryParse(Current().Substring("--tcpPort=".Length), out int tcpPort))
-                    result.TcpPort = tcpPort;
                 ++index;
-            }
             if (Current().StartsWith("--deviceIndex=", StringComparison.Ordinal))
             {
                 if (Int32.TryParse(Current().Substring("--deviceIndex=".Length), out int deviceIndex))
