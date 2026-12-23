@@ -88,7 +88,8 @@ namespace Ares.Player
             m_FileSystemWatcher = new System.IO.FileSystemWatcher();
             m_FileSystemWatcher.Filter = "*.ares";
             m_FileSystemWatcher.NotifyFilter = System.IO.NotifyFilters.LastWrite;
-            m_BroadCastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            // controllers may come and go at any time: broadcast as long as the web server runs
+            m_BroadCastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
 
             overallVolumeBar.ValueChanged += OverallVolumeBar_ValueChanged;
             musicVolumeBar.ValueChanged += MusicVolumeBar_ValueChanged;
@@ -277,9 +278,9 @@ namespace Ares.Player
                 m_Network.DisconnectClient(false);
             }
             m_Network.Shutdown();
-            m_Network = new Networks(this, settings.UseLegacyNetwork, settings.UseWebNetwork);
+            m_Network = new Networks(this, settings.UseWebNetwork);
             m_Network.InitConnectionData();
-            if (settings.UseWebNetwork || settings.UseLegacyNetwork)
+            if (settings.UseWebNetwork)
             {
                 m_Network.StartUdpBroadcast();
                 m_Network.ListenForClient();
@@ -1041,8 +1042,7 @@ namespace Ares.Player
             String webAddress = settings.UseWebNetwork ? Ares.Players.Web.WebNetwork.GetControllerUrl() : String.Empty;
             webAddressLabel.Content = webAddress;
             webAddressLabel.IsVisible = !String.IsNullOrEmpty(webAddress);
-            controllerPortLabel.Text = settings.UseLegacyNetwork ? "" + settings.TcpPort : "";
-            if (settings.UseLegacyNetwork || settings.UseWebNetwork)
+            if (settings.UseWebNetwork)
             {
                 if (m_Network.ClientConnected)
                 {
@@ -1205,15 +1205,6 @@ namespace Ares.Player
             Ui.Post(() => UpdateClientData());
         }
 
-        public void ClientConnected()
-        {
-            m_Network.StopUdpBroadcast();
-            if (m_Closed)
-                return;
-            // never wait for the UI thread here: it may be stopping the network
-            Ui.Post(() => UpdateClientData());
-        }
-
         public String GetProjectsDirectory()
         {
             String oldPath = m_Project != null ? m_Project.FileName : System.Environment.CurrentDirectory;
@@ -1224,19 +1215,9 @@ namespace Ares.Player
             return oldPath;
         }
 
-        public Ares.Settings.RecentFiles GetLastUsedProjects()
-        {
-            return Ares.Settings.Settings.Instance.RecentFiles;
-        }
-
         public void ProjectShallChange(String newProjectPath)
         {
             OpenProjectFromController(newProjectPath);
-        }
-
-        public IProject GetCurrentProject()
-        {
-            return m_Project;
         }
 
         public void PlayOtherMusic(Int32 id)
@@ -1410,8 +1391,6 @@ namespace Ares.Player
 
             if (m_Arguments.UdpPort > 0)
                 Settings.Settings.Instance.UdpPort = m_Arguments.UdpPort;
-            if (m_Arguments.TcpPort > 0)
-                Settings.Settings.Instance.TcpPort = m_Arguments.TcpPort;
             if (m_Arguments.DeviceIndex != -2)
                 Settings.Settings.Instance.OutputDeviceIndex = m_Arguments.DeviceIndex;
 
@@ -1437,9 +1416,9 @@ namespace Ares.Player
                 projectNameLabel.Text = m_Project != null ? m_Project.Title : StringResources.NoOpenedProject;
                 this.Title = String.Format(StringResources.AresPlayer, projectNameLabel.Text);
             }
-            m_Network = new Networks(this, Settings.Settings.Instance.UseLegacyNetwork, Settings.Settings.Instance.UseWebNetwork);
+            m_Network = new Networks(this, Settings.Settings.Instance.UseWebNetwork);
             m_Network.InitConnectionData();
-            if (Settings.Settings.Instance.UseWebNetwork || Settings.Settings.Instance.UseLegacyNetwork)
+            if (Settings.Settings.Instance.UseWebNetwork)
             {
                 m_Network.StartUdpBroadcast();
             }

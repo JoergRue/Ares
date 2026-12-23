@@ -1,6 +1,6 @@
 # How to build Ares
 
-Ares consists of several different applications (Editor, Player, Controller) for several different platforms (Windows, Linux, Android) and built with several different technologies (.NET, Java). Therefore, you'll need different programs to build the various applications and plugins. There are also some scripts (described below) to build most of the applications / plugins automatically in preparation for a release.
+Ares consists of several different applications (Editor, Player, Controller) for several different platforms (Windows, Linux, Android) and built with several different technologies (.NET, TypeScript, Kotlin). Therefore, you'll need different programs to build the various applications and plugins. There are also some scripts (described below) to build most of the applications / plugins automatically in preparation for a release.
 
 ## Applications
 
@@ -29,7 +29,7 @@ Player and command line player need the ASP.NET Core runtime besides the .NET ru
 
 ### Web controller
 
-The web controller (`Ares.WebController`, Svelte and Vite) needs [Node.js](https://nodejs.org/) 20.19 or newer. `dotnet build` builds it automatically if `node` and `npm` are found (the first time it runs `npm ci`), and copies it to the folder `WebController` in the output and publish folders. Without Node.js the build only warns, and the player shows a hint instead of the controller. `-p:BuildWebController=false` skips the npm build.
+The web controller (`Ares.WebController`, Svelte and Vite) needs [Node.js](https://nodejs.org/) 20.19 or newer (24 or newer for the Android app, see below). `dotnet build` builds it automatically if `node` and `npm` are found (the first time it runs `npm ci`), and copies it to the folder `WebController` in the output and publish folders. Without Node.js the build only warns, and the player shows a hint instead of the controller. `-p:BuildWebController=false` skips the npm build.
 
 To work on the web controller, start a player and run the Vite development server, which forwards `/api` to the player on `localhost:11113` (or to the address in the environment variable `ARES_PLAYER`):
 
@@ -55,7 +55,29 @@ The Setup can only be built / tested by using the build scripts (see below).
 
 ### Controller for Android
 
-The Android Controller is built with [Android Studio](https://developer.android.com/sdk/index.html). The project is in the Ares.Controller/Android folder. Note: you'll not be able to create a signed application package since you don't have the passphrase to the key store. The Android Controller is not build with the build scripts.
+The Android app (`Ares.WebController/android`) is the web controller packaged with [Capacitor](https://capacitorjs.com/), plus a small Kotlin plugin for finding players (mDNS and UDP broadcast), the local network permission and the volume keys. It keeps the old app's package name `ares.controller.android`, so it installs as an update of the old Java app; its version comes from `Directory.Build.props` (versionCode = major × 10000 + minor × 100 + patch).
+
+You need Node.js 24 or newer (for the Capacitor CLI), the Android SDK (platform 37) and a full JDK (e.g. the one bundled with [Android Studio](https://developer.android.com/studio)). Set `ANDROID_HOME` to the SDK and `JAVA_HOME` to the JDK, then:
+
+```
+cd Ares.WebController
+npm run android:debug      # app-debug.apk
+npm run android:release    # app-release.apk (signed)
+npm run android:bundle     # app-release.aab (signed), for Google Play
+```
+
+All three build the web controller, copy it into the Android project (`cap sync android`) and run Gradle; the APKs are in `android/app/build/outputs/apk`, the bundle in `android/app/build/outputs/bundle/release`. To open the project in Android Studio, run `npm run android:sync` and open the `android` folder.
+
+Release builds are signed with the key store `android/ares_keystore.p12` (PKCS#12, alias `ares`, the old app's key). Copy `android/keystore.properties.example` to `android/keystore.properties` (not in the repository) and enter the passwords:
+
+```
+storeFile=ares_keystore.p12
+storePassword=...
+keyAlias=ares
+keyPassword=...
+```
+
+Without that file the release builds stop with an error. The app is not built by the build scripts.
 
 ## Build Scripts
 
@@ -65,7 +87,7 @@ The Android Controller is built with [Android Studio](https://developer.android.
 
 The Build\_All.cmd builds most of the applications in preparations for a release. For it to work, you need to have several build tools installed (see also above). Adapt the paths to those tools in the top part of the build script. Additionally, you'll need some more build tools:
 
-- [Apache Ant](https://ant.apache.org/) and a JDK, used by build.xml to stamp the version numbers into the sources (Directory.Build.props, the setup script and the Java controller).
+- [Apache Ant](https://ant.apache.org/) and a JDK, used by build.xml to stamp the version numbers into the sources (Directory.Build.props and the setup script; the web controller and the Android app read Directory.Build.props).
 - [Nant](http://sourceforge.net/projects/nant/). Note: Under Windows 10, you need to install the Windows SDK for Windows __8__ (in particular, the .NET Framework 4.5 SDK, strange as that sounds) for Nant to work correctly.
 - [Git for Windows](https://desktop.github.com/)
 

@@ -35,7 +35,6 @@ namespace Ares.CmdLinePlayer
     {
         public String Language { get; set; }
         public int UdpPort { get; set; }
-        public int LegacyTcpPort { get; set; }
         public int WebTcpPort { get; set; }
         public String InitialProject { get; set; }
         public int MessageFilterLevel { get; set; }
@@ -46,7 +45,6 @@ namespace Ares.CmdLinePlayer
         public PlayerOptions()
         {
             UdpPort = -1;
-            LegacyTcpPort = -2;
             WebTcpPort = -2;
             InitialProject = String.Empty;
             Language = String.Empty;
@@ -66,7 +64,8 @@ namespace Ares.CmdLinePlayer
                 { "h|?|help", StringResources.CmdLineOptionHelp, var => ShowHelp = var != null },
                 { "m|MessageLevel=", StringResources.CmdLineOptionMsgLevel, (int var) => MessageFilterLevel = var },
                 { "UdpPort=", StringResources.CmdLineOptionUdpPort, (int var) => UdpPort = var },
-                { "TcpPort=", StringResources.CmdLineOptionTcpPort, (int var) => LegacyTcpPort = var },
+                // the legacy controller protocol is gone; existing scripts may still pass the option
+                { "TcpPort=", StringResources.CmdLineOptionTcpPort, (int var) => { } },
                 { "WebTcpPort=", StringResources.CmdLineOptionWebTcpPort, (int var) => WebTcpPort = var },
                 { "OutputDevice=", StringResources.CmdLineOutputDevice, (int var) => OutputDevice = var },
                 { "Language=", StringResources.CmdLineOptionLanguage, var => Language = var },
@@ -85,11 +84,6 @@ namespace Ares.CmdLinePlayer
             if (UdpPort != -1 && UdpPort < 1)
             {
                 Console.Error.WriteLine(StringResources.InvalidUdpPort);
-                ShowHelp = true;
-            }
-            if (LegacyTcpPort != -1 && LegacyTcpPort < 1 && LegacyTcpPort != -2)
-            {
-                Console.Error.WriteLine(StringResources.InvalidTcpPort);
                 ShowHelp = true;
             }
             if (WebTcpPort != -1 && WebTcpPort < 1 && WebTcpPort != -2)
@@ -206,15 +200,6 @@ namespace Ares.CmdLinePlayer
             {
                 Settings.Settings.Instance.UdpPort = options.UdpPort;
             }
-            if (options.LegacyTcpPort > 0)
-            {
-                Settings.Settings.Instance.TcpPort = options.LegacyTcpPort;
-                Settings.Settings.Instance.UseLegacyNetwork = true;
-            }
-            else
-            {
-                Settings.Settings.Instance.UseLegacyNetwork = (options.LegacyTcpPort != -1);
-            }
             if (options.WebTcpPort > 0)
             {
                 Ares.Players.WinSecurity.ChangePort(Settings.Settings.Instance.WebTcpPort, options.WebTcpPort);
@@ -296,10 +281,11 @@ namespace Ares.CmdLinePlayer
                 Console.WriteLine(StringResources.NoIpAddress);
                 return 2;
             }
-            m_Network = new Networks(this, Settings.Settings.Instance.UseLegacyNetwork, Settings.Settings.Instance.UseWebNetwork);
+            m_Network = new Networks(this, Settings.Settings.Instance.UseWebNetwork);
             m_Network.InitConnectionData();
             m_Network.StartUdpBroadcast();
-            m_BroadcastTimer = new System.Timers.Timer(50);
+            // controllers may come and go at any time: broadcast as long as the player runs
+            m_BroadcastTimer = new System.Timers.Timer(1000);
             m_BroadcastTimer.Elapsed += new System.Timers.ElapsedEventHandler(m_BroadcastTimer_Elapsed);
             m_BroadcastTimer.Enabled = true;
             m_Network.ListenForClient();
@@ -652,12 +638,6 @@ namespace Ares.CmdLinePlayer
 
         }
 
-        public void ClientConnected()
-        {
-            m_Network.StopUdpBroadcast();
-            ClientDataChanged(true);
-        }
-
 
         private void InformClientOfEverything()
         {
@@ -719,19 +699,9 @@ namespace Ares.CmdLinePlayer
             return oldPath;
         }
 
-        public Ares.Settings.RecentFiles GetLastUsedProjects()
-        {
-            return Ares.Settings.Settings.Instance.RecentFiles;
-        }
-
         public void ProjectShallChange(string newProjectFile)
         {
             OpenProjectFromController(newProjectFile);
-        }
-
-        public Data.IProject GetCurrentProject()
-        {
-            return m_Project;
         }
 
         public void PlayOtherMusic(int elementId)

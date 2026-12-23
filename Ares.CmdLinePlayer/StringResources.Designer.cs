@@ -124,7 +124,7 @@ namespace Ares.CmdLinePlayer {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Port to connect with special Controller (-1 to turn off).
+        ///   Looks up a localized string similar to No longer used (the old controller protocol was removed).
         /// </summary>
         internal static string CmdLineOptionTcpPort {
             get {

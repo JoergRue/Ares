@@ -16,11 +16,7 @@
 		   <include name="*.iss"/>
 		 </fileset>
 	   </replaceregexp>
-	   <replaceregexp match="Version\.parse\(&quot;.\..\..&quot;\)" replace="Version.parse(&quot;${ProductVersion}&quot;)">
-	     <fileset dir=".">
-		   <include name="**/Version.java"/>
-		 </fileset>
-	   </replaceregexp>
+	   <!-- the web controller and the Android app read the version from Directory.Build.props -->
 	</target>
 	
 </project>

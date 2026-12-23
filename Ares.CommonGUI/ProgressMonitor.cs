@@ -28,6 +28,8 @@ namespace Ares.CommonGUI
     {
         private System.Timers.Timer timer;
         private bool closed;
+        private bool started;
+        private bool shown;
         private ProgressDialog dialog;
         private Avalonia.Controls.Window parent;
         private double m_Progress;
@@ -54,6 +56,11 @@ namespace Ares.CommonGUI
 
         private void Start()
         {
+            // progress may stay at 0 for several reports; start the timer only once,
+            // otherwise it fires again and shows the already visible dialog a second time
+            if (started)
+                return;
+            started = true;
             Ui.InvokeOrPost(() =>
             {
                 lock (syncObject)
@@ -79,8 +86,9 @@ namespace Ares.CommonGUI
         {
             lock (syncObject)
             {
-                if (closed)
+                if (closed || shown)
                     return;
+                shown = true;
             }
             await dialog.ShowModal(parent);
             DialogClosed();
@@ -125,7 +133,7 @@ namespace Ares.CommonGUI
         {
             Ui.InvokeOrPost(() =>
             {
-                if (m_Progress == 0.0)
+                if (!started)
                     Start();
                 m_Progress += percent;
                 dialog.SetProgress((int)m_Progress);
@@ -136,7 +144,7 @@ namespace Ares.CommonGUI
         {
             Ui.InvokeOrPost(() =>
             {
-                if (m_Progress == 0.0)
+                if (!started)
                     Start();
                 m_Progress += percent;
                 dialog.SetProgress((int)m_Progress, text);
@@ -147,7 +155,7 @@ namespace Ares.CommonGUI
         {
             Ui.InvokeOrPost(() =>
             {
-                if (m_Progress == 0.0)
+                if (!started)
                     Start();
                 m_Progress = percent;
                 dialog.SetProgress(percent, text);
@@ -158,7 +166,7 @@ namespace Ares.CommonGUI
         {
             Ui.InvokeOrPost(() =>
             {
-                if (m_Progress == 0.0)
+                if (!started)
                     Start();
                 m_Progress = 0.1;
                 dialog.SetIndeterminate(text);

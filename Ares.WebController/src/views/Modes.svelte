@@ -3,23 +3,19 @@
   import { api } from '../lib/api';
   import { t } from '../lib/i18n';
 
-  let { data }: { data: PlayerState } = $props();
+  // mode: the index of the mode page (from swiping or a tapped chip); null shows the active mode
+  let { data, mode = null }: { data: PlayerState; mode?: number | null } = $props();
 
-  // The mode the user looks at: the active one, or the one they tapped while it switches
-  let chosen = $state<string | null>(null);
-  const shown = $derived(
-    data.modes.find((m) => m.title === (chosen ?? data.activeMode)) ?? data.modes[0] ?? null,
+  const shownIndex = $derived(
+    data.modes.length === 0 ? -1
+      : mode !== null ? Math.min(mode, data.modes.length - 1)
+      : Math.max(0, data.modes.findIndex((m) => m.title === data.activeMode)),
   );
+  const shown = $derived(shownIndex >= 0 ? data.modes[shownIndex] : null);
 
-  $effect(() => {
-    // the player has switched (or the project changed): follow it
-    void data.activeMode;
-    chosen = null;
-  });
-
-  function selectMode(title: string) {
-    chosen = title;
-    api.setMode(title);
+  function selectMode(index: number) {
+    api.setMode(data.modes[index].title);
+    location.hash = `#/modes/${index}`;
   }
 </script>
 
@@ -27,11 +23,11 @@
   <p class="hint">{t('noModes')}</p>
 {:else}
   <div class="chips" role="tablist">
-    {#each data.modes as mode (mode.title)}
-      <button role="tab" class={["chip", { on: mode.title === data.activeMode, shown: mode.title === shown?.title }]}
-        aria-selected={mode.title === shown?.title} onclick={() => selectMode(mode.title)}>
-        {mode.title}
-        {#if mode.keyName}<kbd>{mode.keyName}</kbd>{/if}
+    {#each data.modes as m, i (m.title)}
+      <button role="tab" class={["chip", { on: m.title === data.activeMode, shown: i === shownIndex }]}
+        aria-selected={i === shownIndex} onclick={() => selectMode(i)}>
+        {m.title}
+        {#if m.keyName}<kbd>{m.keyName}</kbd>{/if}
       </button>
     {/each}
   </div>

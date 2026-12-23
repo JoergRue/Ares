@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ares Controller</string>
+    <string name="title_activity_main">Ares Controller</string>
+    <string name="package_name">ares.controller.android</string>
+    <string name="custom_url_scheme">ares.controller.android</string>
+</resources>

@@ -57,6 +57,8 @@ header {
 }
 
 header .title { flex: 1; min-width: 0; }
+header .menu-button { color: var(--muted); display: flex; margin-right: -6px; }
+header .menu-button.active { color: var(--primary); }
 header h1 { margin: 0; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 header .player-name { font-size: 0.8rem; color: var(--muted); }
 
@@ -67,6 +69,13 @@ main {
   max-width: 900px;
   margin: 0 auto;
   padding: 12px;
+  /* the whole page area takes swipes, also below short content */
+  min-height: calc(100vh - var(--nav-height) - 60px);
+  touch-action: pan-y;
+  overflow-x: hidden;
+}
+
+main .page {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -111,6 +120,8 @@ button.on { background: var(--primary); border-color: var(--primary); color: var
 button.danger { color: var(--danger); }
 button.icon { border: none; background: transparent; min-height: 36px; padding: 6px; }
 button.wide { width: 100%; }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+input[aria-invalid='true'] { border-color: var(--danger); }
 
 kbd {
   font: inherit;
@@ -149,10 +160,60 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .list button { width: 100%; justify-content: flex-start; text-align: left; }
 .list button span { overflow-wrap: anywhere; }
+.list button .address { margin-left: auto; opacity: 0.7; }
+.connected-player { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hint.small { font-size: 0.85rem; margin: 0 4px; }
+
+/* header menu (popover: shown in the top layer, closes on a tap outside) */
+.menu {
+  position: fixed;
+  inset: auto;
+  top: calc(52px + env(safe-area-inset-top));
+  right: max(8px, calc((100% - 900px) / 2));
+  margin: 0;
+  padding: 6px;
+  min-width: 220px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 44px;
+}
+.menu button svg { color: var(--muted); flex: none; }
+.menu button:hover { background: var(--primary-soft); }
+
+.about-dialog {
+  border: none;
+  border-radius: var(--radius);
+  padding: 0;
+  width: min(360px, calc(100% - 32px));
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.3);
+}
+.about-dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.about-dialog .content { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 20px 20px; text-align: center; }
+.about-dialog h2 { margin: 6px 0 0; font-size: 1.2rem; }
+.about-dialog p { margin: 0; }
+.about-dialog .version { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+.about-dialog .hint.small { margin: 4px 0 8px; }
+.about-dialog button.primary { margin-top: 12px; min-width: 120px; }
+button.link { border: none; background: transparent; color: var(--primary); text-decoration: underline; min-height: 36px; padding: 4px 8px; }
 
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field span { font-size: 0.9rem; color: var(--muted); }
-select, input[type='number'] {
+select, input[type='number'], input[type='text'] {
   font: inherit;
   color: inherit;
   background: var(--surface);

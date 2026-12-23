@@ -139,7 +139,7 @@
     <value>Nicht Interaktiv: Beenden, wenn Controller Verbindung trennt</value>
   </data>
   <data name="CmdLineOptionTcpPort" xml:space="preserve">
-    <value>Port für Kommunikation mit den Spezial-Controllern (-1 zum Abschalten)</value>
+    <value>Nicht mehr verwendet (das alte Controller-Protokoll wurde entfernt)</value>
   </data>
   <data name="CmdLineOptionUdpPort" xml:space="preserve">
     <value>Port für Botschaften zur Player-Erkennung</value>

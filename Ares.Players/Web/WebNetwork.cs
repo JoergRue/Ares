@@ -631,6 +631,9 @@ namespace Ares.Players.Web
 
         #region Server
 
+        /// <summary>Origins of the Android app's web view (Capacitor), which may use the API.</summary>
+        private static readonly String[] AppOrigins = { "http://localhost", "https://localhost", "capacitor://localhost" };
+
         private void StartServer()
         {
             int port = Settings.Settings.Instance.WebTcpPort;
@@ -653,6 +656,9 @@ namespace Ares.Players.Web
                 {
                     json.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
                 });
+                // the Android app bundles the web controller and calls the API from its own origin
+                builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
+                    policy.WithOrigins(AppOrigins).AllowAnyHeader().AllowAnyMethod()));
                 builder.Services.AddOpenApi(openApi => openApi.AddDocumentTransformer((document, context, cancellationToken) =>
                 {
                     document.Info.Title = "Ares Player Web API";
@@ -673,6 +679,7 @@ namespace Ares.Players.Web
                         throw;
                     }
                 });
+                app.UseCors();
                 if (hasWebRoot)
                 {
                     app.UseDefaultFiles();
