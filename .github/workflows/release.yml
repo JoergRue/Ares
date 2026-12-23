@@ -1,0 +1,217 @@
+# Builds all release files: Windows setup and portable zip, Linux packages (.deb, .rpm)
+# and portable archives, the Android bundle. The steps are in Setup/Release.proj, so
+# they can also run locally (see HowToBuild.md).
+#
+# - Push a tag v<version> (the <Version> in Directory.Build.props) to create a draft release.
+# - "Run workflow" (manual) builds everything as a test; the files stay as run artifacts.
+#
+# Optional secrets (without them the files are unsigned or skipped):
+#   FREESOUND_API_KEY           Freesound API key for the Editor's plugin
+#   SIGNPATH_API_TOKEN          signs the Windows programs and setup through SignPath, with the
+#                               repository variables SIGNPATH_ORGANIZATION_ID and optionally
+#                               SIGNPATH_PROJECT_SLUG (Ares), SIGNPATH_SIGNING_POLICY_SLUG (release-signing);
+#                               artifact configurations "programs" and "setup": see Setup/signpath/
+#   ANDROID_KEYSTORE_PASSWORD   passwords of Ares.WebController/android/ares_keystore.p12;
+#   ANDROID_KEY_PASSWORD        without them the Android bundle is skipped
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  NFPM_VERSION: 2.49.2
+
+jobs:
+  check:
+    name: Check version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: version
+        name: Version from Directory.Build.props
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in Directory.Build.props"
+            exit 1
+          fi
+
+  linux:
+    name: Linux packages
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Install nfpm
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/nfpm.deb" "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_amd64.deb"
+          sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
+      - name: Freesound API key
+        env:
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+        if: env.FREESOUND_API_KEY != ''
+        run: sed "s/YOUR_KEY_HERE/$FREESOUND_API_KEY/" Ares.AudioSource.Freesound/ApiKey.example.cs > Ares.AudioSource.Freesound/ApiKey.cs
+      - name: Build
+        run: dotnet msbuild Setup/Release.proj -t:Linux
+      - uses: actions/upload-artifact@v5
+        with:
+          name: linux
+          path: build/release/output/*
+          if-no-files-found: error
+
+  windows:
+    name: Windows setup
+    needs: check
+    runs-on: windows-latest
+    env:
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Freesound API key
+        env:
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+        if: env.FREESOUND_API_KEY != ''
+        shell: bash
+        run: sed "s/YOUR_KEY_HERE/$FREESOUND_API_KEY/" Ares.AudioSource.Freesound/ApiKey.example.cs > Ares.AudioSource.Freesound/ApiKey.cs
+      # Signing through SignPath (https://signpath.org): first Ares's own programs and
+      # libraries, then the setup built from them. Without SIGNPATH_API_TOKEN all unsigned.
+      - name: Publish
+        run: dotnet msbuild Setup/Release.proj -t:Publish -p:Rids=win-x64
+      - name: Upload programs to sign
+        id: unsigned-programs
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: actions/upload-artifact@v5
+        with:
+          name: unsigned-programs
+          path: |
+            build/release/publish/win-x64/Ares*.exe
+            build/release/publish/win-x64/Ares*.dll
+            build/release/publish/win-x64/plugins/Ares*.dll
+          if-no-files-found: error
+      - name: Sign programs
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Ares' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: programs
+          github-artifact-id: ${{ steps.unsigned-programs.outputs.artifact-id }}
+          output-artifact-directory: build/release/publish/win-x64
+      - name: Setup and portable zip
+        run: dotnet msbuild Setup/Release.proj "-t:WindowsSetup;WindowsPortable"
+      - name: Upload setup to sign
+        id: unsigned-setup
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: actions/upload-artifact@v5
+        with:
+          name: unsigned-setup
+          path: build/release/output/Ares-*-Setup.exe
+          if-no-files-found: error
+      - name: Sign setup
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Ares' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.unsigned-setup.outputs.artifact-id }}
+          output-artifact-directory: build/release/output
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows
+          path: build/release/output/*
+          if-no-files-found: error
+
+  android:
+    name: Android bundle
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+        if: env.ANDROID_KEYSTORE_PASSWORD != ''
+      - uses: actions/setup-dotnet@v5
+        if: env.ANDROID_KEYSTORE_PASSWORD != ''
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        if: env.ANDROID_KEYSTORE_PASSWORD != ''
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v5
+        if: env.ANDROID_KEYSTORE_PASSWORD != ''
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Signing configuration
+        if: env.ANDROID_KEYSTORE_PASSWORD != ''
+        run: |
+          cat > Ares.WebController/android/keystore.properties <<EOF
+          storeFile=ares_keystore.p12
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=ares
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+      - name: Build
+        if: env.ANDROID_KEYSTORE_PASSWORD != ''
+        run: |
+          npm ci --prefix Ares.WebController
+          dotnet msbuild Setup/Release.proj -t:Android
+      - uses: actions/upload-artifact@v5
+        if: env.ANDROID_KEYSTORE_PASSWORD != ''
+        with:
+          name: android
+          path: build/release/output/*
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: [check, linux, windows, android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: files
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --draft \
+            --title "Ares $VERSION" \
+            --notes "See [ChangeLog.txt](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/ChangeLog.txt) ([deutsch](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/ChangeLog_de.txt))."

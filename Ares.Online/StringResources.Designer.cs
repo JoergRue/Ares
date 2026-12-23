@@ -80,7 +80,7 @@ namespace Ares.Online {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to en/ChangeLog.txt.
+        ///   Looks up a localized string similar to ChangeLog.txt.
         /// </summary>
         internal static string ChangeLogFile {
             get {

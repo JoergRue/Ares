@@ -3,6 +3,15 @@ Nächste Version (in Entwicklung)
 - Allgemein: Ares läuft jetzt auf .NET 10. Der Linux-Player braucht kein Mono
   mehr.
 - Allgemein: Audio-Bibliotheken aktualisiert (BASS 2.4.18)
+- Allgemein: Neues Windows-Setup: keine .NET-Installation mehr nötig,
+  Installation für alle Benutzer oder nur den aktuellen, weiterhin "Editor und
+  Player" oder "Nur Player"
+- Allgemein: Linux-Pakete (.deb, .rpm) für PCs und Raspberry Pi (x64, arm64,
+  arm) mit Menüeinträgen, Dateitypen und einem Dienst für den
+  Kommandozeilen-Player; portable Archive für Windows und Linux
+- Allgemein: Die Update-Prüfung sucht neue Versionen auf GitHub
+- Portabel: Musik- und Geräusche-Ordner werden relativ zum Programmordner
+  gefunden, auch wenn Ares aus einem anderen Ordner gestartet wird
 - Player: Neuer Web-Controller: den Player im Browser von Handy, Tablet oder
   Computer steuern. Der Player zeigt die Adresse und einen QR-Code an. Er
   ersetzt die alte Browser-Steuerung

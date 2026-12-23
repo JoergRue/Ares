@@ -109,7 +109,7 @@ namespace Ares.WinSecurity
             {
                 if (!Int32.TryParse(args[1], out newPort))
                 {
-                    Console.Error.WriteLine("Invalid new port " + args[2]);
+                    Console.Error.WriteLine("Invalid new port " + args[1]);
                     return 4;
                 }
             }

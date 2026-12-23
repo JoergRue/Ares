@@ -573,7 +573,7 @@ namespace Ares.TagsImport
         {
             m_RateGate = new RateGate(1, TimeSpan.FromSeconds(1.5));
             String assemblyVersion = (new System.Reflection.AssemblyName(System.Reflection.Assembly.GetExecutingAssembly().FullName)).Version.ToString();
-            m_UserAgent = "Ares/" + assemblyVersion + "(http://aresrpg.sourceforge.net)";
+            m_UserAgent = "Ares/" + assemblyVersion + " (https://github.com/JoergRue/Ares)";
         }
 
         public void Dispose()
