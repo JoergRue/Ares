@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    The tags service: hosts the global tags database for the Editor's upload and
+    download of tags (see Ares.TagsService/README.md). Runs in Azure App Service
+    against Azure SQL, or locally against a SQLite file.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(AresTargetFramework)</TargetFramework>
+    <RootNamespace>Ares.TagsService</RootNamespace>
+    <Nullable>enable</Nullable>
+    <!-- own folder: its appsettings.json must not be read by the players in bin/<Configuration> -->
+    <OutputPath>$(AresOutputRoot)TagsService\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ares.Tags\Ares.Tags.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="$(SqlClientVersion)" />
+    <PackageReference Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="$(SqlClientVersion)" />
+    <!-- SqlClient 8.0.0 brings 10.0.15, which has a known vulnerability (GHSA-jhxf-6qff-p2jg) -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

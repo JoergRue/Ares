@@ -14,7 +14,7 @@ namespace Ares.AudioSource.Freesound
     {
         public const string AUDIO_SOURCE_ID = "freesound";
 
-        private FreesoundClient m_Client = new FreesoundClient(Settings.Default.FreesoundApiBase);
+        private FreesoundClient m_Client = new FreesoundClient(Settings.FreesoundApiBase);
 
         #region IAudioSource interface implementation
 

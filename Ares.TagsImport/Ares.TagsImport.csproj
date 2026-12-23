@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />
     <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" />
+    <ProjectReference Include="..\Ares.Settings\Ares.Settings.csproj" />
     <ProjectReference Include="..\Ares.Tags\Ares.Tags.csproj" />
   </ItemGroup>
 
@@ -15,7 +16,6 @@
     <PackageReference Include="ManagedBass" Version="4.0.2" />
     <PackageReference Include="ManagedBass.Mix" Version="4.0.2" />
     <PackageReference Include="ServiceStack.Text" Version="10.6.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
   </ItemGroup>
 
 </Project>

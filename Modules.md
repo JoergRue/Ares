@@ -77,7 +77,7 @@ The Android app: the same web controller, bundled with [Capacitor](https://capac
 
 ### Ares.TagsImport
 
-Contains the code for the Editor to communicate with various online services to import tags. Tags can be imported from [MusicBrainz](https://musicbrainz.org/) and from [RPGMusicTags](http://rpgmusictags.org/). In both cases, the music is identified using the [Chromaprint](https://acoustid.org/chromaprint) fingerprinting algorithm.
+Contains the code for the Editor to communicate with various online services to import tags. Tags can be imported from [MusicBrainz](https://musicbrainz.org/), and uploaded to and downloaded from the online tags database of the Ares tags service (`Ares.TagsService`, formerly rpgmusictags.org). The music is identified using the [Chromaprint](https://acoustid.org/chromaprint) fingerprinting algorithm, or by artist and title.
 
 ### Ares.Editor.Actions
 
@@ -90,3 +90,9 @@ Contains Avalonia controls to edit the different elements of a Ares project. The
 ### Ares.Editor
 
 Contains the Editor executable, including the main GUI, File and Project Explorer windows, editor windows for the project elements and several dialogs. The main GUI uses [Dock.Avalonia](https://github.com/wieslawsoltes/Dock) for the window management.
+
+## Server
+
+### Ares.TagsService
+
+The tags service: an ASP.NET Core minimal API that hosts the global tags database, from which Editor users download tags and to which they upload theirs. It runs in Azure App Service against Azure SQL (a test and a production instance), or locally against a SQLite file, and uses the merge logic of Ares.Tags. Setup and API: [Ares.TagsService/README.md](Ares.TagsService/README.md).

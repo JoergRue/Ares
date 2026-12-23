@@ -28,6 +28,9 @@
     <Project Path="Ares.CommonGUI/Ares.CommonGUI.csproj" />
     <Project Path="Ares.Online/Ares.Online.csproj" />
   </Folder>
+  <Folder Name="/Server/">
+    <Project Path="Ares.TagsService/Ares.TagsService.csproj" />
+  </Folder>
   <Folder Name="/Tests/">
     <Project Path="Ares.GlobalDbImportTest/Ares.GlobalDbImportTest.csproj" />
     <Project Path="Ares.GlobalDbUploadTest/Ares.GlobalDbUploadTest.csproj" />

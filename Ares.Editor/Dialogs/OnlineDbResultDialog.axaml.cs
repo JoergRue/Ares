@@ -35,12 +35,26 @@ namespace Ares.Editor.Dialogs
 
         private bool m_IsDownload = false;
 
-        private static readonly String sMusicDb = "rpgmusictags.org";
+        // the server, so that test and production can be told apart
+        private static String MusicDb
+        {
+            get
+            {
+                try
+                {
+                    return new Uri(Ares.TagsImport.GlobalDb.BaseUrl).Host;
+                }
+                catch (Exception)
+                {
+                    return StringResources.OnlineDB;
+                }
+            }
+        }
 
         public void SetIsDownload(int nrOfFiles, int nrOfFoundFiles, int nrOfFilesWithId)
         {
             m_IsDownload = true;
-            resultLabel.Text = String.Format(StringResources.DownloadOperationSuccess, sMusicDb);
+            resultLabel.Text = String.Format(StringResources.DownloadOperationSuccess, MusicDb);
             musicIdsLabel.Text = String.Format(StringResources.MusicIdStats, nrOfFilesWithId, nrOfFiles);
             secondLabel.Text = String.Format(StringResources.TagsDownloadStats, nrOfFoundFiles, nrOfFiles);
             if (nrOfFilesWithId == nrOfFiles)
@@ -52,7 +66,7 @@ namespace Ares.Editor.Dialogs
         public void SetIsUpload(int nrOfFiles, int nrOfFilesWithId)
         {
             m_IsDownload = false;
-            resultLabel.Text = String.Format(StringResources.UploadOperationSuccess, sMusicDb);
+            resultLabel.Text = String.Format(StringResources.UploadOperationSuccess, MusicDb);
             musicIdsLabel.Text = String.Format(StringResources.MusicIdStats, nrOfFilesWithId, nrOfFiles);
             secondLabel.Text = String.Empty;
             secondLabel.IsVisible = false;

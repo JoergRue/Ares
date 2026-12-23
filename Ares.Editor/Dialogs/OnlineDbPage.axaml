@@ -13,6 +13,16 @@
         <TextBlock Text="{x:Static p:UIStrings.OnlineDbPage_label3}" TextWrapping="Wrap" />
       </StackPanel>
     </HeaderedContentControl>
+    <HeaderedContentControl Header="{x:Static p:UIStrings.OnlineDbPage_serverGroup}" Theme="{StaticResource GroupBox}">
+      <StackPanel Spacing="4">
+        <RadioButton x:Name="productionButton" GroupName="OnlineDbTarget" Content="{x:Static p:UIStrings.OnlineDbPage_productionButton}" />
+        <RadioButton x:Name="testButton" GroupName="OnlineDbTarget" Content="{x:Static p:UIStrings.OnlineDbPage_testButton}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <RadioButton x:Name="customButton" GroupName="OnlineDbTarget" Content="{x:Static p:UIStrings.OnlineDbPage_customButton}" VerticalAlignment="Center" />
+          <TextBox x:Name="customUrlBox" Width="280" PlaceholderText="http://localhost:5000/" IsEnabled="{Binding #customButton.IsChecked}" />
+        </StackPanel>
+      </StackPanel>
+    </HeaderedContentControl>
     <HeaderedContentControl Header="{x:Static p:UIStrings.OnlineDbPage_groupBox2}" Theme="{StaticResource GroupBox}">
       <StackPanel Spacing="4">
         <CheckBox x:Name="uploadDialogBox" Content="{x:Static p:UIStrings.OnlineDbPage_uploadDialogBox}" />

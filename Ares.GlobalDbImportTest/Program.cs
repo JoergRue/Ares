@@ -74,7 +74,10 @@ namespace Ares.GlobalDbImportTest
                             var files2 = readInterface.GetIdentificationForFiles(fileIds);
 
                             var globalDb = Ares.Tags.TagsModule.GetNewTagsDB();
-                            globalDb.FilesInterface.OpenOrCreateDatabase(globalDbName);
+                            if (Ares.Tests.SqlServerTestDb.Enabled)
+                                Ares.Tests.SqlServerTestDb.OpenCopy(globalDb, globalDbName);
+                            else
+                                globalDb.FilesInterface.OpenOrCreateDatabase(globalDbName);
                             int nrOfFoundFiles = 0;
                             try
                             {
@@ -150,6 +153,10 @@ namespace Ares.GlobalDbImportTest
 
         private static bool CompareFiles(String file1, String file2)
         {
+            if (Ares.Tests.SqlServerTestDb.Enabled)
+            {
+                return Ares.Tests.SqlServerTestDb.CompareIgnoringOrder(file1, file2);
+            }
             using (System.IO.StreamReader reader1 = new System.IO.StreamReader(file1))
             {
                 using (System.IO.StreamReader reader2 = new System.IO.StreamReader(file2))

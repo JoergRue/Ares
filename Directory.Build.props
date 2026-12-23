@@ -52,6 +52,7 @@
     <!-- Web controller (roadmap steps 4/5): OpenAPI description, mDNS announcement, QR code -->
     <AspNetCoreOpenApiVersion>10.0.16</AspNetCoreOpenApiVersion>
     <MdnsVersion>0.38.0</MdnsVersion>
+    <SqlClientVersion>8.0.0</SqlClientVersion>
     <QRCoderVersion>1.10.0</QRCoderVersion>
     <SharpHookVersion>8.0.3</SharpHookVersion>
   </PropertyGroup>

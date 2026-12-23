@@ -9,6 +9,9 @@ Next version (in development)
   arm) with menu entries, file types and a service for the command line player;
   portable archives for Windows and Linux
 - General: The update check looks for new versions on GitHub
+- Editor: Upload and download of tags use the new Ares tags database, because
+  rpgmusictags.org no longer exists. The settings (page "Online Tags DB") can switch
+  to the test database or another server
 - Portable: the music and sounds folders are found relative to the program
   folder, also when Ares is started from another folder
 - Player: New web controller: control the Player from the browser of a phone,

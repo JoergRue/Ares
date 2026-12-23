@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -927,5 +927,17 @@
   </data>
   <data name="ToolsPage_openFileDialog1_Filter" xml:space="preserve">
     <value>Programme|*.exe|Alle Dateien|*.*</value>
+  </data>
+  <data name="OnlineDbPage_serverGroup" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="OnlineDbPage_productionButton" xml:space="preserve">
+    <value>Ares-Tag-Datenbank</value>
+  </data>
+  <data name="OnlineDbPage_testButton" xml:space="preserve">
+    <value>Test-Datenbank (für die Entwicklung)</value>
+  </data>
+  <data name="OnlineDbPage_customButton" xml:space="preserve">
+    <value>Andere Adresse:</value>
   </data>
 </root>
