@@ -266,5 +266,50 @@ namespace Ares.Players {
                 return ResourceManager.GetString("WrongClientLength", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Web controller: {0}.
+        /// </summary>
+        internal static string WebServerStarted {
+            get {
+                return ResourceManager.GetString("WebServerStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not start the web server: .
+        /// </summary>
+        internal static string WebServerError {
+            get {
+                return ResourceManager.GetString("WebServerError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not announce the player in the network (mDNS): .
+        /// </summary>
+        internal static string MdnsError {
+            get {
+                return ResourceManager.GetString("MdnsError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The web controller is not installed. The web API is at /api (see /openapi/v1.json)..
+        /// </summary>
+        internal static string WebControllerMissing {
+            get {
+                return ResourceManager.GetString("WebControllerMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows security settings could not be adapted. Reason:  {0}.
+        /// </summary>
+        internal static string WinSecurityError {
+            get {
+                return ResourceManager.GetString("WinSecurityError", resourceCulture);
+            }
+        }
+        
     }
 }

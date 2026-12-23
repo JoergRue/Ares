@@ -191,7 +191,7 @@
     <value>Messages ...</value>
   </data>
   <data name="Player_networkSettingsButton" xml:space="preserve">
-    <value>Settings ...</value>
+    <value>Network settings</value>
   </data>
   <data name="Player_nextButton" xml:space="preserve">
     <value>Next Music Title</value>
@@ -303,5 +303,11 @@
   </data>
   <data name="StreamingPage_streamingBox" xml:space="preserve">
     <value>Stream through Icecast</value>
+  </data>
+  <data name="Player_qrCodeButton" xml:space="preserve">
+    <value>Show the address as QR code</value>
+  </data>
+  <data name="Player_qrCodeHint" xml:space="preserve">
+    <value>Scan the code with a phone or tablet to open the web controller.</value>
   </data>
 </root>

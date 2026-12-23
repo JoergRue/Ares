@@ -23,9 +23,6 @@ using System.Linq;
 using System.Text;
 using Ares.Data;
 using System.Threading;
-#if ANDROID
-using Ares.Settings;
-#endif
 
 namespace Ares.ModelInfo
 {
@@ -59,27 +56,6 @@ namespace Ares.ModelInfo
                 Ares.Settings.Settings.Instance.MusicDirectory : Ares.Settings.Settings.Instance.SoundDirectory;
             String fullPath = System.IO.Path.Combine(basePath, fileElement.FilePath);
 			bool found = false;
-			#if ANDROID
-			if (fullPath.IsSmbFile())
-			{
-				// don't check each file from a share; takes too long
-				found = true;
-			    /*
-				try
-				{
-					var smbFile = new Jcifs.Smb.SmbFile(fullPath);
-					if (smbFile.Exists())
-					{
-						found = true;
-					}
-				}
-				catch (Jcifs.Smb.SmbException)
-				{
-				}
-			    */
-			}
-			else
-			#endif
             if (System.IO.File.Exists(fullPath))
 			{
 				found = true;

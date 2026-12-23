@@ -120,7 +120,6 @@ namespace Ares.ModelInfo
             return false;
         }
 
-#if !ANDROID
         private static IFileElement GetFileElement(this IElement element)
         {
             if (element == null) return null;
@@ -168,7 +167,6 @@ namespace Ares.ModelInfo
             }
             return result;
         }
-#endif
     }
 
     public class MusicFileInfo

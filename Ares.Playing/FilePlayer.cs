@@ -22,9 +22,6 @@ using System.Collections.Generic;
 using ManagedBass;
 using ManagedBass.Fx;
 using ManagedBass.Mix;
-#if ANDROID
-using Ares.Settings;
-#endif
 
 namespace Ares.Playing
 {
@@ -51,55 +48,16 @@ namespace Ares.Playing
                         break;
                 }
             }
-#if ANDROID
-			System.Runtime.InteropServices.GCHandle gcHandle = new System.Runtime.InteropServices.GCHandle();
-#endif
             if (file.SoundFileType == SoundFileType.WebRadio)
             {
                 channel = Bass.CreateStream(file.Path, 0, decodeFlag | BassFlags.StreamDownloadBlocks, null, IntPtr.Zero);
             }
             else
             {
-#if ANDROID
-			    byte[] buffer = null;
-			    long length = 0;
-			    try 
-			    {
-#if ANDROID
-					if (file.Path.IsSmbFile())
-					{
-						buffer = SambaHelpers.GetFileContent(file.Path);
-						length = buffer.Length;
-					}
-					else
-					{
-#endif						
-					    System.IO.FileStream fs = System.IO.File.OpenRead(file.Path);
-					    length = fs.Length;
-					    buffer = new byte[length];
-					    fs.Read (buffer, 0, (int)length);
-					    fs.Close ();
-#if ANDROID
-					}
-#endif
-			    }
-			    catch (System.IO.IOException e)
-			    {
-				    ErrorHandling.ErrorOccurred(file.Id, e.Message);
-				    return 0;
-			    }
-			    gcHandle = System.Runtime.InteropServices.GCHandle.Alloc(buffer, System.Runtime.InteropServices.GCHandleType.Pinned);
-			    channel = Bass.CreateStream(gcHandle.AddrOfPinnedObject(), 0L, length, decodeFlag);
-#else // #if ANDROID
                 channel = Bass.CreateStream(file.Path, 0, 0, decodeFlag);
-#endif
             }
             if (channel == 0)
             {
-#if ANDROID
-				if (gcHandle.IsAllocated)
-				  gcHandle.Free();
-#endif
                 ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
                 return 0;
             }
@@ -129,10 +87,6 @@ namespace Ares.Playing
             channel = BassFx.TempoCreate(channel, flags);
             if (channel == 0)
             {
-#if ANDROID
-				if (gcHandle.IsAllocated)
-				  gcHandle.Free();
-#endif
                 ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
                 return 0;
             }
@@ -216,10 +170,6 @@ namespace Ares.Playing
 
                     if (sync == 0)
                     {
-#if ANDROID
-						if (gcHandle.IsAllocated)
-						  gcHandle.Free();
-#endif
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
                         return 0;
                     }
@@ -415,19 +365,11 @@ namespace Ares.Playing
                 {
                     ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
                     Bass.StreamFree(channel);
-#if ANDROID
-					if (gcHandle.IsAllocated)
-                      gcHandle.Free();
-#endif
                     return 0;
                 }
                 lock (m_Mutex)
                 {
                     m_RunningFiles[channel] = info;
-#if ANDROID
-					if (gcHandle.IsAllocated)
-                      m_GCHandles[channel] = gcHandle;
-#endif
                 }
                 return channel;
             }
@@ -812,9 +754,6 @@ namespace Ares.Playing
             m_LoopSync = new SyncProcedure(LoopSync);
             m_StopSync = new SyncProcedure(StopSync);
             m_RunningFiles = new Dictionary<int, RunningFileInfo>();
-#if ANDROID
-            m_GCHandles = new Dictionary<int, System.Runtime.InteropServices.GCHandle>();
-#endif
         }
 
         public void Dispose()
@@ -968,19 +907,6 @@ namespace Ares.Playing
             {
                 endAction();
             }
-#if ANDROID
-            if (deleteMemory)
-            {
-				lock (m_Mutex)
-				{
-	                if (m_GCHandles.ContainsKey(channel))
-	                {
-                        m_GCHandles[channel].Free();
-	                    m_GCHandles.Remove(channel);
-	                }
-				}
-            }
-#endif
         }
 
         private SyncProcedure m_EndSync;
@@ -998,9 +924,6 @@ namespace Ares.Playing
         }
 
         private Dictionary<int, RunningFileInfo> m_RunningFiles;
-#if ANDROID
-        private Dictionary<int, System.Runtime.InteropServices.GCHandle> m_GCHandles { get; set; }
-#endif
         private Object m_Mutex = new Int16();
 
     }

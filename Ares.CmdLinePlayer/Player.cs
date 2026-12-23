@@ -47,7 +47,7 @@ namespace Ares.CmdLinePlayer
         {
             UdpPort = -1;
             LegacyTcpPort = -2;
-            WebTcpPort = -1;
+            WebTcpPort = -2;
             InitialProject = String.Empty;
             Language = String.Empty;
             NonInteractive = false;
@@ -92,7 +92,7 @@ namespace Ares.CmdLinePlayer
                 Console.Error.WriteLine(StringResources.InvalidTcpPort);
                 ShowHelp = true;
             }
-            if (WebTcpPort != -1 && WebTcpPort < 1)
+            if (WebTcpPort != -1 && WebTcpPort < 1 && WebTcpPort != -2)
             {
                 Console.Error.WriteLine(StringResources.InvalidTcpPort);
                 ShowHelp = true;
@@ -111,6 +111,10 @@ namespace Ares.CmdLinePlayer
             {
                 Console.Error.WriteLine(StringResources.MoreThanOneProject);
                 ShowHelp = true;
+            }
+            else if (extra != null && extra.Count == 1)
+            {
+                InitialProject = System.IO.Path.GetFullPath(extra[0]);
             }
             if (ShowHelp)
             {
@@ -189,64 +193,6 @@ namespace Ares.CmdLinePlayer
             return 0;
         }
 
-        private static bool IsLinux
-        {
-            get
-            {
-                int p = (int)Environment.OSVersion.Platform;
-                return (p == 4) || (p == 6) || (p == 128);
-            }
-        }
-
-        private void ChangeSecuritySettings(String args)
-        {
-            String tempFile = Path.GetTempFileName();
-            try
-            {
-                args += " " + tempFile;
-                ProcessStartInfo psi = new ProcessStartInfo("Ares.WinSecurity.exe", args);
-                psi.Verb = "runas";
-                psi.CreateNoWindow = true;
-                psi.WindowStyle = ProcessWindowStyle.Hidden;
-                psi.UseShellExecute = true;
-
-                var res = Process.Start(psi);
-                res.WaitForExit();
-                if (res.ExitCode != 0)
-                {
-                    using (StreamReader reader = new StreamReader(tempFile))
-                    {
-                        string errorMsg = reader.ReadLine();
-                        if (!String.IsNullOrEmpty(errorMsg))
-                        {
-                            Messages.AddMessage(MessageType.Error, String.Format(StringResources.WinSecurityError, errorMsg));
-                            while (!String.IsNullOrEmpty(errorMsg))
-                            {
-                                errorMsg = reader.ReadLine();
-                            }
-                        }
-                        else
-                        {
-                            Messages.AddMessage(MessageType.Error, String.Format(StringResources.WinSecurityError, "Unknown"));
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Messages.AddMessage(MessageType.Error, String.Format(StringResources.WinSecurityError, ex.Message));
-            }
-            finally
-            {
-                try
-                {
-                    File.Delete(tempFile);
-                }
-                catch (IOException)
-                { }
-            }
-        }
-
         private int Initialize(PlayerOptions options)
         {
             m_BasicSettings = new BasicSettings();
@@ -269,14 +215,16 @@ namespace Ares.CmdLinePlayer
             {
                 Settings.Settings.Instance.UseLegacyNetwork = (options.LegacyTcpPort != -1);
             }
-            if (options.WebTcpPort != -1)
+            if (options.WebTcpPort > 0)
             {
-                // The web controller is not available until a new web app replaces it;
-                // use the network for the controller app instead.
-                Console.WriteLine(StringResources.WebControllerUnavailable);
-                Settings.Settings.Instance.UseLegacyNetwork = true;
+                Ares.Players.WinSecurity.ChangePort(Settings.Settings.Instance.WebTcpPort, options.WebTcpPort);
+                Settings.Settings.Instance.WebTcpPort = options.WebTcpPort;
+                Settings.Settings.Instance.UseWebNetwork = true;
             }
-            Settings.Settings.Instance.UseWebNetwork = false;
+            else if (options.WebTcpPort == -1)
+            {
+                Settings.Settings.Instance.UseWebNetwork = false;
+            }
             if (options.OutputDevice == 0)
             {
                 int outputDevice = Settings.Settings.Instance.OutputDeviceIndex;
@@ -355,6 +303,15 @@ namespace Ares.CmdLinePlayer
             m_BroadcastTimer.Elapsed += new System.Timers.ElapsedEventHandler(m_BroadcastTimer_Elapsed);
             m_BroadcastTimer.Enabled = true;
             m_Network.ListenForClient();
+            if (Settings.Settings.Instance.UseWebNetwork)
+            {
+                Console.WriteLine(String.Format(StringResources.WebControllerAddress, Ares.Players.Web.WebNetwork.GetControllerUrl()));
+                if (!Console.IsOutputRedirected)
+                {
+                    Console.WriteLine(StringResources.ScanForWebController);
+                    Console.WriteLine(Ares.Players.Web.WebNetwork.GetControllerQrText());
+                }
+            }
             return 0;
         }
 
@@ -702,19 +659,30 @@ namespace Ares.CmdLinePlayer
         }
 
 
+        private void InformClientOfEverything()
+        {
+            m_Network.InformClientOfEverything(m_PlayingControl.GlobalVolume, m_PlayingControl.MusicVolume,
+                m_PlayingControl.SoundVolume, m_PlayingControl.CurrentMode, MusicInfo.GetInfo(m_PlayingControl.CurrentMusicElement),
+                m_PlayingControl.CurrentModeElements, m_Project,
+                m_PlayingControl.CurrentMusicList, m_PlayingControl.MusicRepeat,
+                m_TagLanguageId, new List<int>(m_PlayingControl.GetCurrentMusicTags()), m_PlayingControl.GetMusicTagCategoriesCombination(),
+                Settings.Settings.Instance.TagMusicFadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange,
+                Settings.Settings.Instance.PlayMusicOnAllSpeakers,
+                Settings.Settings.Instance.ButtonMusicFadeMode, Settings.Settings.Instance.ButtonMusicFadeTime);
+        }
+
+        public void StateRequested()
+        {
+            if (m_Network != null)
+                InformClientOfEverything();
+        }
+
         public void ClientDataChanged(bool listenAgainAfterDisconnect)
         {
             if (m_Network.ClientConnected)
             {
                 Messages.AddMessage(MessageType.Info, StringResources.ConnectedWith + m_Network.ClientName);
-                m_Network.InformClientOfEverything(m_PlayingControl.GlobalVolume, m_PlayingControl.MusicVolume,
-                    m_PlayingControl.SoundVolume, m_PlayingControl.CurrentMode, MusicInfo.GetInfo(m_PlayingControl.CurrentMusicElement),
-                    m_PlayingControl.CurrentModeElements, m_Project,
-                    m_PlayingControl.CurrentMusicList, m_PlayingControl.MusicRepeat,
-                    m_TagLanguageId, new List<int>(m_PlayingControl.GetCurrentMusicTags()), m_PlayingControl.GetMusicTagCategoriesCombination(),
-                    Settings.Settings.Instance.TagMusicFadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange,
-                    Settings.Settings.Instance.PlayMusicOnAllSpeakers,
-                    Settings.Settings.Instance.ButtonMusicFadeMode, Settings.Settings.Instance.ButtonMusicFadeTime);
+                InformClientOfEverything();
             }
             else
             {

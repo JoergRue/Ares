@@ -6,9 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Android-only sources (Android player, see roadmap step 6). -->
-    <Compile Remove="AndroidStringResources.cs" />
-    <Compile Remove="Resources\Resource.designer.cs" />
+    <!-- Web API and web controller host (Kestrel), see WebApi.md -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="$(AspNetCoreOpenApiVersion)" />
+    <PackageReference Include="Makaretu.Dns.Multicast.New" Version="$(MdnsVersion)" />
+    <PackageReference Include="QRCoder" Version="$(QRCoderVersion)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -17,5 +19,7 @@
     <ProjectReference Include="..\Ares.Settings\Ares.Settings.csproj" />
     <ProjectReference Include="..\Ares.Tags\Ares.Tags.csproj" />
   </ItemGroup>
+
+  <Import Project="..\Ares.WebController\WebController.targets" />
 
 </Project>

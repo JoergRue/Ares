@@ -82,10 +82,6 @@ namespace Ares.Playing
 
 		private static bool LoadBassPlugin(String pluginName, out int pluginHandle)
 		{
-			#if ANDROID
-			Java.Lang.JavaSystem.LoadLibrary(pluginName);
-			String libName = "lib" + pluginName + ".so";
-			#else
 			// Native libraries are copied next to the application (see Directory.Build.targets).
 			String fileName = OperatingSystem.IsWindows() ? pluginName + ".dll"
 				: OperatingSystem.IsMacOS() ? "lib" + pluginName + ".dylib"
@@ -96,7 +92,6 @@ namespace Ares.Playing
 				pluginHandle = 0;
 				return false;
 			}
-			#endif
 			pluginHandle = Bass.PluginLoad(libName);
 			return true;
 		}
@@ -112,9 +107,6 @@ namespace Ares.Playing
 
                 Bass.Configure(Configuration.NetPlaylist, 1);
 
-				#if ANDROID
-				Java.Lang.JavaSystem.LoadLibrary("bass_fx");
-				#endif
                 // Querying the version loads bass_fx, which registers its effects with BASS.
                 try
                 {

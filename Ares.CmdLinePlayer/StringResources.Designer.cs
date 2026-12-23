@@ -341,25 +341,6 @@ namespace Ares.CmdLinePlayer {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The web controller is currently not available; the network for the controller app is used instead..
-        /// </summary>
-        internal static string WebControllerUnavailable {
-            get {
-                return ResourceManager.GetString("WebControllerUnavailable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Windows security settings could not be adapted. Reason:
-        ///{0}.
-        /// </summary>
-        internal static string WinSecurityError {
-            get {
-                return ResourceManager.GetString("WinSecurityError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Settings could not be saved. Reason:
         ///{0}.
         /// </summary>
@@ -368,5 +349,23 @@ namespace Ares.CmdLinePlayer {
                 return ResourceManager.GetString("WriteSettingsError", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Scan the code to open the web controller:.
+        /// </summary>
+        internal static string ScanForWebController {
+            get {
+                return ResourceManager.GetString("ScanForWebController", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Web controller: {0}.
+        /// </summary>
+        internal static string WebControllerAddress {
+            get {
+                return ResourceManager.GetString("WebControllerAddress", resourceCulture);
+            }
+        }
+        
     }
 }

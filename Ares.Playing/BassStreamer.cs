@@ -19,11 +19,9 @@
  */
 using System;
 using System.Globalization;
-#if !ANDROID
 using ManagedBass;
 using ManagedBass.Enc;
 using ManagedBass.Mix;
-#endif
 
 namespace Ares.Playing
 {
@@ -39,7 +37,6 @@ namespace Ares.Playing
 
         public void BeginStreaming(StreamingParameters parameters)
         {
-#if !ANDROID
             ErrorSent = false;
             if (IsStreaming)
                 EndStreaming();
@@ -74,10 +71,8 @@ namespace Ares.Playing
                 IsStreaming = true;
                 m_ReconnectTimer = new System.Threading.Timer(CheckConnection, null, ReconnectIntervalMs, ReconnectIntervalMs);
             }
-#endif
         }
 
-#if !ANDROID
         private static String EncoderOptions(StreamingParameters parameters)
         {
             int bitrate = (int)parameters.Bitrate;
@@ -222,13 +217,11 @@ namespace Ares.Playing
                 StartEncoder(false);
             }
         }
-#endif
 
         public void EndStreaming()
         {
             if (!IsStreaming)
                 return;
-#if !ANDROID
             lock (m_SyncObject)
             {
                 if (m_ReconnectTimer != null)
@@ -244,7 +237,6 @@ namespace Ares.Playing
                 IsStreaming = false;
             }
             ErrorHandling.AddMessage(MessageType.Info, "Disconnected from streaming server");
-#endif
             ErrorSent = false;
         }
 
@@ -256,14 +248,10 @@ namespace Ares.Playing
         {
             if (!IsStreaming)
                 return false;
-#if !ANDROID
             bool result = BassMix.MixerAddChannel(m_MixerChannel, channel, BassFlags.MixerChanDownMix | BassFlags.MixerChanNoRampin | BassFlags.AutoFree);
             if (!result)
                 HandleBassError();
             return result;
-#else
-            return false;
-#endif
         }
 
         private Object m_SyncObject = new object();
@@ -272,9 +260,7 @@ namespace Ares.Playing
         {
             if (!IsStreaming)
                 return;
-#if !ANDROID
             BassMix.MixerRemoveChannel(channel);
-#endif
         }
 
         private void HandleBassError()
@@ -295,12 +281,10 @@ namespace Ares.Playing
         }
 
         private int m_MixerChannel;
-#if !ANDROID
         private int m_Encoder;
         private StreamingParameters m_Parameters;
         private EncodeNotifyProcedure m_EncoderNotify;
         private System.Threading.Timer m_ReconnectTimer;
-#endif
         private static BassStreamer s_Instance;
     }
 }

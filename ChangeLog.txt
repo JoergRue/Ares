@@ -2,8 +2,14 @@ Next version (in development)
 ----------------------------------------------------------------------------------
 - General: Ares now runs on .NET 10. The Linux player no longer needs Mono.
 - General: Updated audio libraries (BASS 2.4.18)
-- Player: The web controller (browser control) is temporarily unavailable; it
-  will be replaced by a new web app
+- Player: New web controller: control the Player from the browser of a phone,
+  tablet or computer. The Player shows its address and a QR code. It replaces
+  the old browser control
+- Player: New web API for controllers (REST and Server-Sent Events, see
+  WebApi.md); players announce themselves in the network over mDNS
+- Player: The Android player is no longer developed
+- Command line player: Bugfix: a project given on the command line was not
+  opened
 - Player: Streaming uses built-in Ogg, MP3 and Opus encoders; external encoder
   programs are no longer needed. The connection is re-established automatically
 - Player/Linux: Bugfix: the command line player no longer crashes when started

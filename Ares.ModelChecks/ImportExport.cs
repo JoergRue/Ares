@@ -24,9 +24,6 @@ using Ares.Data;
 using ICSharpCode.SharpZipLib.Zip;
 using ICSharpCode.SharpZipLib.Core;
 
-#if ANDROID
-using Ares.Settings;
-#endif
 
 namespace Ares.ModelInfo
 {
@@ -481,18 +478,6 @@ namespace Ares.ModelInfo
             }
         }
     }
-	
-    /*
-#else
-	
-	public class Exporter
-    {
-        public static String MUSIC_DIR = "Music";
-        public static String SOUND_DIR = "Sounds";
-	}
-	
-#endif
-     */
 
     #endregion
 	

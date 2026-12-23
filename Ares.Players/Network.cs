@@ -49,6 +49,11 @@ namespace Ares.Players
         void SetPlayMusicOnAllSpeakers(bool onAllSpeakers);
         void SetFadingOnPreviousNext(int option, int fadeTime);
         void ChangeMode(String title);
+        /// <summary>
+        /// A network wants the complete state (InformClientOfEverything), e.g. when it starts.
+        /// Unlike ClientDataChanged, it says nothing about connected clients.
+        /// </summary>
+        void StateRequested();
     }
 
     public interface IUDPBroadcast
@@ -144,8 +149,10 @@ namespace Ares.Players
                 mNetworks[1].Shutdown();
                 mNetworks[1] = null;
             }
-            // The ServiceStack web interface was removed in step 2 of the modernization;
-            // a new web interface follows in step 5. Until then, UseWebNetwork has no effect.
+            if (mNetworks[1] == null && useIt)
+            {
+                mNetworks[1] = new Web.WebNetwork(mClient);
+            }
         }
 
         public void ListenForClient()
@@ -221,11 +228,7 @@ namespace Ares.Players
             int tcpPort = Settings.Settings.Instance.TcpPort;
             String ipAddress = Settings.Settings.Instance.IPAddress;
             StringBuilder str = new StringBuilder();
-			#if !ANDROID
             String machineName = Dns.GetHostName();
-			#else
-			String machineName = Settings.Settings.Instance.PlayerName;
-			#endif
             str.Append(machineName);
             str.Append("|");
             str.Append(tcpPort);
@@ -1347,56 +1350,11 @@ namespace Ares.Players
             }
         }
 
-		#if ANDROID
-		private void GetProjectsFromFolder(String folderPath, out String[] files1, out String[] files2)
-		{
-			String[] res1 = null;
-			String[] res2 = null;
-			try 
-			{
-				var folderTask = Ares.Settings.FolderFactory.CreateFromSerialization(folderPath);
-				var task2 = folderTask.ContinueWith((firstTask) =>
-					{
-						var filesTask = firstTask.Result.GetProjectNames();
-						return filesTask;
-					}).Unwrap();
-				var task3 = task2.ContinueWith((secondTask) =>
-					{
-						var files = secondTask.Result;
-						var list1 = new List<String>();
-						var list2 = new List<String>();
-						foreach (var file in files)
-						{
-							if (file.DisplayName.EndsWith(".ares", StringComparison.InvariantCultureIgnoreCase))
-								list1.Add(file.DisplayName);
-							else
-								list2.Add(file.DisplayName);
-						}
-						if (Ares.Settings.Settings.Instance.MusicDirectory.IsSmbFile())
-						{
-							// can't open packed projects if music is on a share because the tags db can't be changed
-							list2.Clear();
-						}
-						res1 = list1.ToArray();
-						res2 = list2.ToArray();
-					});
-				task3.Wait();
-				files1 = res1;
-				files2 = res2;
-			}
-			catch (System.IO.IOException)
-			{
-				files1 = new string[0];
-				files2 = new string[0];
-			}
-		}
-		#else
 		private void GetProjectsFromFolder(String folderPath, out String[] files1, out String[] files2)
 		{
 			files1 = System.IO.Directory.GetFiles(folderPath, "*.ares");
 			files2 = System.IO.Directory.GetFiles(folderPath, "*.apkg");
 		}
-		#endif
 
         private void InformPossibleProjects()
         {
