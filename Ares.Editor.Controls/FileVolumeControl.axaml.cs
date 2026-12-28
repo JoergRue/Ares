@@ -140,8 +140,8 @@ namespace Ares.Editor.Controls
                         (int)volumeBar.Value, 
                         (int)(minRandomUpDown.Value ?? 0),
                         (int)(maxRandomUpDown.Value ?? 0),
-                        TimeConversion.GetTimeInMillis(fadeInUpDown, fadeInUnitBox), 
-                        TimeConversion.GetTimeInMillis(fadeOutUpDown, fadeOutUnitBox),
+                        TimeConversion.GetTimeInMillis(fadeInUpDown, fadeInUnitBox, m_Element.Effects.FadeInTime), 
+                        TimeConversion.GetTimeInMillis(fadeOutUpDown, fadeOutUnitBox, m_Element.Effects.FadeOutTime),
                         (crossFadingBox.IsChecked == true));
                     eeca.Do(m_Project);
                     listen = true;
@@ -155,8 +155,8 @@ namespace Ares.Editor.Controls
                 (int)volumeBar.Value,
                 (int)(minRandomUpDown.Value ?? 0),
                 (int)(maxRandomUpDown.Value ?? 0),
-                TimeConversion.GetTimeInMillis(fadeInUpDown, fadeInUnitBox),
-                TimeConversion.GetTimeInMillis(fadeOutUpDown, fadeOutUnitBox),
+                TimeConversion.GetTimeInMillis(fadeInUpDown, fadeInUnitBox, m_Element.Effects.FadeInTime),
+                TimeConversion.GetTimeInMillis(fadeOutUpDown, fadeOutUnitBox, m_Element.Effects.FadeOutTime),
                 (crossFadingBox.IsChecked == true))
               , m_Project);
             listen = true;
@@ -218,7 +218,7 @@ namespace Ares.Editor.Controls
                 return;
             listen = false;
             Actions.Actions.Instance.AddNew(new Actions.AllFileElementsFadingChangeAction(m_Container,
-                TimeConversion.GetTimeInMillis(fadeInUpDown, fadeInUnitBox), true), m_Project);
+                TimeConversion.GetTimeInMillis(fadeInUpDown, fadeInUnitBox, m_Element.Effects.FadeInTime), true), m_Project);
             listen = true;
         }
 
@@ -228,7 +228,7 @@ namespace Ares.Editor.Controls
                 return;
             listen = false;
             Actions.Actions.Instance.AddNew(new Actions.AllFileElementsFadingChangeAction(m_Container,
-                TimeConversion.GetTimeInMillis(fadeOutUpDown, fadeOutUnitBox), false), m_Project);
+                TimeConversion.GetTimeInMillis(fadeOutUpDown, fadeOutUnitBox, m_Element.Effects.FadeOutTime), false), m_Project);
             listen = true;
         }
 
