@@ -292,6 +292,9 @@ Left      - Previous music title</value>
   <data name="NoDroppableElements" xml:space="preserve">
     <value>None of these elements can be dropped here.</value>
   </data>
+  <data name="LinkStartsItself" xml:space="preserve">
+    <value>Some elements were not added: a link to an element that contains this element (or to the element itself) would start it again without end, which can crash or hang the Player. To repeat an element, use the "Repeating" settings (e.g. "Infinite loop") instead: music lists and background sounds have them, and so has each entry of a parallel list.</value>
+  </data>
   <data name="NoElementsFound" xml:space="preserve">
     <value>The file '{0}' is not currently used in the project.</value>
   </data>

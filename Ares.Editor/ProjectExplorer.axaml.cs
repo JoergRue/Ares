@@ -1731,18 +1731,24 @@ namespace Ares.Editor
             IList<IXmlWritable> elements = Data.DataModule.ProjectManager.ImportElementsFromString(serializedForm);
             TreeNode parentNode = SelectedNode;
             bool hasEnabledElements = false;
+            bool linkCycleRefused = false;
             foreach (IXmlWritable element in elements)
             {
-                bool enabled = IsImportPossible(parentNode.Tag, element);
+                bool enabled = !CreatesLinkCycle(parentNode.Tag, element, false, ref linkCycleRefused) && IsImportPossible(parentNode.Tag, element);
                 if (enabled)
                 {
                     hasEnabledElements = true;
                     AddImportedElement(parentNode, parentNode.Tag, element);
                 }
             }
+            if (linkCycleRefused)
+            {
+                ShowLinkCycleMessage();
+            }
             if (!hasEnabledElements)
             {
-                _ = MessageBoxes.Show(this, StringResources.NoPasteableElements, StringResources.Ares, MessageBoxButtons.OK);
+                if (!linkCycleRefused)
+                    _ = MessageBoxes.Show(this, StringResources.NoPasteableElements, StringResources.Ares, MessageBoxButtons.OK);
                 return;
             }
             else
@@ -1767,9 +1773,10 @@ namespace Ares.Editor
             Ares.ModelInfo.ModelChecks.Instance.CancelChecks();
             TreeNode parentNode = SelectedNode;
             List<IXmlWritable> roots = m_ExportItems;
+            bool linkCycleRefused = false;
             foreach (IXmlWritable element in roots)
             {
-                bool enabled = IsImportPossible(parentNode.Tag, element);
+                bool enabled = !CreatesLinkCycle(parentNode.Tag, element, true, ref linkCycleRefused) && IsImportPossible(parentNode.Tag, element);
                 if (enabled)
                 {
                     if (element is IReferenceElement)
@@ -1786,6 +1793,29 @@ namespace Ares.Editor
                     }
                 }
             }
+            if (linkCycleRefused)
+            {
+                ShowLinkCycleMessage();
+            }
+        }
+
+        /// <summary>
+        /// True if adding the element (as a link or a copy) to the parent would make a link 
+        /// start the element it is in again (T7); sets refused then.
+        /// </summary>
+        private static bool CreatesLinkCycle(object parentElement, IXmlWritable element, bool asLink, ref bool refused)
+        {
+            if (parentElement is IElement parent && ReferenceCycles.WouldCreateCycle(parent, element, asLink))
+            {
+                refused = true;
+                return true;
+            }
+            return false;
+        }
+
+        private void ShowLinkCycleMessage()
+        {
+            Ui.Post(() => MessageBoxes.Show(this, StringResources.LinkStartsItself, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Warning));
         }
 
         private async void SelectTagsForElement()
@@ -2437,11 +2467,12 @@ namespace Ares.Editor
                 IList<IXmlWritable> elements = Data.DataModule.ProjectManager.ImportElementsFromString(serializedForm);
                 TreeNode parentNode = node;
                 bool hasEnabledElements = false;
+                bool linkCycleRefused = false;
                 if (m_DragStartedHere && e.DragEffects == DragDropEffects.Link)
                 {
                     foreach (IXmlWritable element in m_ExportItems)
                     {
-                        bool enabled = IsImportPossible(parentNode.Tag, element);
+                        bool enabled = !CreatesLinkCycle(parentNode.Tag, element, true, ref linkCycleRefused) && IsImportPossible(parentNode.Tag, element);
                         if (enabled)
                         {
                             hasEnabledElements = true;
@@ -2465,7 +2496,7 @@ namespace Ares.Editor
                     List<bool> addedAtDropTarget = new List<bool>();
                     foreach (IXmlWritable element in elements)
                     {
-                        bool enabled = IsImportPossible(parentNode.Tag, element);
+                        bool enabled = !CreatesLinkCycle(parentNode.Tag, element, false, ref linkCycleRefused) && IsImportPossible(parentNode.Tag, element);
                         addedAtDropTarget.Add(enabled);
                         if (enabled)
                         {
@@ -2476,10 +2507,15 @@ namespace Ares.Editor
                     if (m_DragStartedHere)
                         m_AddedAtDropTarget = addedAtDropTarget;
                 }
+                if (linkCycleRefused)
+                {
+                    ShowLinkCycleMessage();
+                }
                 if (!hasEnabledElements)
                 {
                     e.DragEffects = DragDropEffects.None;
-                    Ui.Post(() => MessageBoxes.Show(this, StringResources.NoDroppableElements, StringResources.Ares, MessageBoxButtons.OK));
+                    if (!linkCycleRefused)
+                        Ui.Post(() => MessageBoxes.Show(this, StringResources.NoDroppableElements, StringResources.Ares, MessageBoxButtons.OK));
                     return;
                 }
         }

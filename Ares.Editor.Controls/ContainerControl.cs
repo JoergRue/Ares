@@ -113,6 +113,15 @@ namespace Ares.Editor.Controls
 
         public void AddImportedElements(IList<IXmlWritable> elements, int insertionRow)
         {
+            // a link (also a copied one) that would start this container again is refused (T7)
+            List<IXmlWritable> allowedElements = elements.Where(element => !ReferenceCycles.WouldCreateCycle(ElementsContainer, element, false)).ToList();
+            if (allowedElements.Count < elements.Count)
+            {
+                Ui.Post(() => MessageBoxes.Show(this, StringResources.LinkStartsItself, "Ares", MessageBoxButtons.OK, MessageBoxIcon.Warning));
+                elements = allowedElements;
+                if (elements.Count == 0)
+                    return;
+            }
             bool oldListen = listen;
             listen = false;
             Actions.Actions.Instance.AddNew(new Actions.AddImportedContainerElementsAction(mMassOperationControl, ElementsContainer, elements, insertionRow), m_Project);
