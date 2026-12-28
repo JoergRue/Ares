@@ -760,6 +760,7 @@ namespace Ares.Editor.Controls
             List<IElement> elements = new List<IElement>();
             IList<IContainerElement> containerElements = ElementsContainer.GetGeneralElements();
             List<ContainerRow> selectedRows = SelectedRows;
+            int firstIndex = selectedRows[0].Index;
             foreach (ContainerRow row in selectedRows)
             {
                 elements.Add(containerElements[row.Index]);
@@ -767,6 +768,9 @@ namespace Ares.Editor.Controls
             Grid.SelectedItems.Clear();
             Actions.Actions.Instance.AddNew(new Actions.RemoveContainerElementsAction(mMassOperationControl, ElementsContainer, elements), m_Project);
             RefillGrid();
+            // select the row that took the place of the first removed one, so Delete can be pressed again
+            if (Rows.Count > 0)
+                SelectRows(new int[] { Math.Min(firstIndex, Rows.Count - 1) });
             listen = oldListen;
         }
 
