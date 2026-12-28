@@ -297,11 +297,13 @@ namespace Ares.Editor.Controls
             FireElementDoubleClick(ElementsContainer.GetGeneralElements()[row.Index]);
         }
 
+        private bool m_RefillingRows;
+
         private void Grid_CellEditEnded(object sender, DataGridCellEditEndedEventArgs e)
         {
             ContainerRow row = e.Row.DataContext as ContainerRow;
-            if (row == null)
-                return;
+            if (row == null || m_RefillingRows)
+                return; // during a refill (e.g. by an undo) the edited row no longer matches the container
             bool oldListen = listen;
             listen = false;
             if (e.EditAction == DataGridEditAction.Commit)
@@ -543,7 +545,16 @@ namespace Ares.Editor.Controls
             StartRefillTask();
 
             List<int> selected = SelectedRows.Select(r => r.Index).ToList();
-            Rows.Clear();
+            // clearing the rows ends a running cell edit: its row no longer matches the container
+            m_RefillingRows = true;
+            try
+            {
+                Rows.Clear();
+            }
+            finally
+            {
+                m_RefillingRows = false;
+            }
             foreach (int key in m_ElementsToRows.Keys)
             {
                 Actions.ElementChanges.Instance.RemoveListener(key, Update);
