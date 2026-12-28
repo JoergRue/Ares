@@ -17,7 +17,8 @@ namespace Ares.TagsImport
         private CancellationToken m_Token;
 
         /// <summary>
-        /// True if one of the paths is the music or sounds directory itself.
+        /// True if one of the paths is the music or sounds directory itself, or a folder that
+        /// contains one of them (if one library lies deeper inside the other).
         /// The library roots must never be deleted, cut or moved.
         /// </summary>
         public static bool ContainsLibraryRoot(IEnumerable<String> paths, String musicDir, String soundsDir)
@@ -27,7 +28,7 @@ namespace Ares.TagsImport
                 .Select(TrimTrailingSeparators)
                 .ToArray();
             return paths.Select(TrimTrailingSeparators)
-                .Any(path => roots.Contains(path, StringComparer.OrdinalIgnoreCase));
+                .Any(path => roots.Any(root => IsInDirectory(root, path)));
         }
 
         /// <summary>

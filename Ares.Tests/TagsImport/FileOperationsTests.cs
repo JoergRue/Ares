@@ -79,6 +79,20 @@ namespace Ares.Tests.TagsImport
         }
 
         [TestMethod]
+        public void ContainsLibraryRoot_FolderThatContainsTheNestedSoundsLibrary_IsTrue()
+        {
+            string nestedSoundDir = P("Lib", "Music", "Audio", "Sounds");
+            Assert.IsTrue(FileOperations.ContainsLibraryRoot(new[] { P("Lib", "Music", "Audio") }, MusicDir, nestedSoundDir));
+        }
+
+        [TestMethod]
+        public void ContainsLibraryRoot_FolderBesideTheNestedSoundsLibrary_IsFalse()
+        {
+            string nestedSoundDir = P("Lib", "Music", "Audio", "Sounds");
+            Assert.IsFalse(FileOperations.ContainsLibraryRoot(new[] { P("Lib", "Music", "Audio", "Sounds2"), P("Lib", "Music", "Aud") }, MusicDir, nestedSoundDir));
+        }
+
+        [TestMethod]
         public void IsMoveAcrossLibraries_MusicFileIntoSoundsRoot_IsTrue()
         {
             Assert.IsTrue(FileOperations.IsMoveAcrossLibraries(new[] { P("Lib", "Music", "AlbumA", "a.mp3") }, SoundDir, MusicDir, SoundDir));
