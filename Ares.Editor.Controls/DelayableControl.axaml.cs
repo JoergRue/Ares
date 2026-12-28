@@ -93,16 +93,16 @@ namespace Ares.Editor.ElementEditors
                 if (deca.Element == m_Element)
                 {
                     deca.SetData(
-                        TimeConversion.GetTimeInMillis(fixedDelayUpDown, fixedUnitBox),
-                        TimeConversion.GetTimeInMillis(maxDelayUpDown, randomUnitBox));
+                        TimeConversion.GetTimeInMillis(fixedDelayUpDown, fixedUnitBox, m_Element.FixedStartDelay),
+                        TimeConversion.GetTimeInMillis(maxDelayUpDown, randomUnitBox, m_Element.MaximumRandomStartDelay));
                     deca.Do(m_Project);
                     listen = true;
                     return;
                 }
             }
             Actions.Actions.Instance.AddNew(new Actions.DelayableElementChangeAction(m_Element, 
-                TimeConversion.GetTimeInMillis(fixedDelayUpDown, fixedUnitBox),
-                TimeConversion.GetTimeInMillis(maxDelayUpDown, randomUnitBox)), m_Project);
+                TimeConversion.GetTimeInMillis(fixedDelayUpDown, fixedUnitBox, m_Element.FixedStartDelay),
+                TimeConversion.GetTimeInMillis(maxDelayUpDown, randomUnitBox, m_Element.MaximumRandomStartDelay)), m_Project);
             listen = true;
         }
 

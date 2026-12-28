@@ -49,6 +49,43 @@ Nächste Version (in Entwicklung)
     Dateien mehr; OK in einem Effekt-Dialog während der Vorschau behält die
     Änderung
 - Editor/Player: Der Info-Dialog nennt die Änderungen von Norbert Langermann
+- Editor/Player: Import und Export gepackter Projekte (.apkg): Einträge können
+  nicht mehr außerhalb der Musik- und Geräusche-Ordner geschrieben werden;
+  Projekte, deren Dateiname mit "Music" oder "Sounds" beginnt, lassen sich
+  wieder importieren; ein abgebrochener oder fehlgeschlagener Import hinterlässt
+  keine abgeschnittenen Dateien, ein abgebrochener oder fehlgeschlagener Export
+  kein unvollständiges Paket; es bleiben keine temporären Dateien zurück
+- Editor: Weitere Bugfixes für Probleme, die in Pull Request #18 gemeldet
+  wurden:
+  - Exportieren speichert ungespeicherte Änderungen zuerst, so dass das Paket
+    sie enthält
+  - Ein Ordner, der die andere Bibliothek enthält (verschachtelte
+    Bibliotheken), kann nicht gelöscht oder verschoben werden; Tags und Pfade
+    von Dateien in einem Ordner neben dem Musikordner, dessen Name gleich
+    beginnt, werden nicht mehr vertauscht; nach einem Fehler beim Löschen
+    verlieren die schon gelöschten Dateien ihre Tags; ausgeschnittene Dateien
+    werden nur einmal eingefügt
+  - Mit dem Filter nach im Projekt verwendeten Dateien folgt der Datei-Explorer
+    dem geöffneten Projekt und behält seine Auswahl
+  - Die Tastenkürzel für Löschen, Ausschneiden, Einfügen und Umbenennen im
+    Projekt-Explorer tun nichts, während das Element spielt
+  - Rückgängigmachen einer URL-Änderung aktualisiert den Webradio-Editor
+  - Wartezeiten über 1000 s in Makros bleiben beim Bearbeiten des Befehls
+    erhalten
+  - Verzögerungen und Blenden, die in Sekunden oder Minuten angezeigt werden,
+    behalten ihren genauen Wert, wenn ein anderes Feld geändert wird
+  - Der Dateilautstärke-Dialog hält das Zufallsminimum unter dem Maximum
+  - Verweise auf Elemente in einem Container, der über einen Element-Editor
+    hinzugefügt oder dessen Entfernen rückgängig gemacht wurde, funktionieren
+    wieder ohne neu zu laden
+  - Ändern der Tag-Sprache markiert das Projekt als geändert, so dass sie
+    gespeichert wird; das Fenster "Tags für Dateien" fügt vorhandene Tags hinzu
+    und zeigt Datenbankfehler an
+  - Ein Link, der das Element, in dem er liegt, erneut starten würde (z.B.
+    eine sequentielle Liste mit einem Link auf sich selbst), wird mit einem
+    Hinweis auf die Wiederholungs-Einstellungen abgelehnt; die
+    Projektprüfung warnt vor solchen Links in bestehenden Projekten, und die
+    Player überspringen sie, statt abzustürzen oder zu hängen
 - Kommandozeilen-Player: Beendet man ihn mit einem Signal (Strg+C, Schließen
   des Terminals, Stoppen des Dienstes), speichert er jetzt die Einstellungen;
   der Dienst öffnet so wieder das zuletzt im Controller gewählte Projekt

@@ -171,4 +171,7 @@ Lautstärken einzelner Geräusche sind relativ zur globalen Lautstärke.</value>
   <data name="WaitTimeCommand" xml:space="preserve">
     <value>Warte {0} ms</value>
   </data>
+  <data name="LinkStartsItself" xml:space="preserve">
+    <value>Einige Elemente wurden nicht hinzugefügt: Ein Link auf ein Element, das dieses Element enthält (oder auf das Element selbst), würde es endlos neu starten; das kann den Player abstürzen lassen oder blockieren. Um ein Element zu wiederholen, verwenden Sie stattdessen die Einstellungen unter "Wiederholungen" (z.B. "Endlosschleife"): Musiklisten und Hintergrundgeräusche haben sie, ebenso jeder Eintrag einer parallelen Liste.</value>
+  </data>
 </root>

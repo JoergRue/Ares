@@ -229,7 +229,9 @@ namespace Ares.Playing
         public virtual void VisitReference(IReferenceElement reference)
         {
             IElement referencedElement = DataModule.ElementRepository.GetElement(reference.ReferencedId);
-            if (referencedElement != null)
+            // a link that starts the element it is in again would recurse without end 
+            // (stack overflow, or ever more players in a parallel container): skip it
+            if (referencedElement != null && !ReferenceCycles.IsInCycle(reference))
             {
                 referencedElement.Visit(this);
             }

@@ -45,26 +45,24 @@ namespace Ares.Editor
         };
 
         private bool updatePending = false;
+        private bool refillPending = false;
 
         private void ElementChanged(int elementId, Ares.Editor.Actions.ElementChanges.ChangeType changeType)
         {
+            // one update for a burst of changes, but any change or removal in it refills the tree
+            if (changeType == Actions.ElementChanges.ChangeType.Changed || changeType == Actions.ElementChanges.ChangeType.Removed)
+                refillPending = true;
             if (updatePending) return;
             updatePending = true;
             Ui.Post(new System.Action(() =>
             {
                 updatePending = false;
+                bool refill = refillPending;
+                refillPending = false;
                 updateInformationPanel();
-                if (m_ProjectUseFilter.FilterMode != ProjectUseFilterMode.NoFilter && m_ProjectUseFilter.AutoUpdate)
+                if (refill && m_ProjectUseFilter.FilterMode != ProjectUseFilterMode.NoFilter && m_ProjectUseFilter.AutoUpdate)
                 {
-                    switch (changeType)
-                    {
-                        case Actions.ElementChanges.ChangeType.Changed:
-                        case Actions.ElementChanges.ChangeType.Removed:
-                            ReFillTree();
-                            break;
-                        default:
-                            break;
-                    }
+                    ReFillTree();
                 }
             }));
         }
@@ -164,7 +162,13 @@ namespace Ares.Editor
 
         public void SetProject(Ares.Data.IProject project)
         {
+            if (project == m_Project)
+                return;
             m_Project = project;
+            // the "used" / "unused" filter and the information panel depend on the project
+            if (m_ProjectUseFilter.FilterMode != ProjectUseFilterMode.NoFilter && m_Root != null)
+                ReFillTree();
+            updateInformationPanel();
         }
 
         private void  DirChanged(object sender, EventArgs e)
@@ -205,6 +209,7 @@ namespace Ares.Editor
             {
                 Dictionary<String, bool> states = new Dictionary<string, bool>();
                 GetTreeStates(m_Root, states);
+                DraggedItem selectedItem = treeView1.SelectedNode != null ? treeView1.SelectedNode.Tag as DraggedItem : null;
 
                 treeView1.Nodes.Clear();
                 m_Root = new TreeNode(m_FileType == FileType.Music ? StringResources.Music : StringResources.Sounds);
@@ -215,7 +220,7 @@ namespace Ares.Editor
                 FillTreeNode(m_Root, directory, directory, m_FileType, states, new ModelInfo.FileSearch());
                 treeView1.Nodes.Add(m_Root);
                 m_Root.Expand();
-                treeView1.SelectedNode = m_Root;
+                treeView1.SelectedNode = (selectedItem != null ? FindNode(m_Root, selectedItem.RelativePath) : null) ?? m_Root;
                 if (m_FileType == FileType.Music && m_Parent != null)
                 {
                     m_Parent.SetSelectedFiles(GetSelectedFiles());
@@ -225,6 +230,19 @@ namespace Ares.Editor
             {
                 Cursor = Cursor.Default;
             }
+        }
+
+        private static TreeNode FindNode(TreeNode node, String relativePath)
+        {
+            if (node.Tag is DraggedItem item && item.RelativePath == relativePath)
+                return node;
+            foreach (TreeNode child in node.Nodes)
+            {
+                TreeNode found = FindNode(child, relativePath);
+                if (found != null)
+                    return found;
+            }
+            return null;
         }
 
         private void GetTreeStates(TreeNode rootNode, Dictionary<String, bool> states)
@@ -900,21 +918,22 @@ namespace Ares.Editor
             }
         }
 
-        private void DropFiles(List<String> files, bool move, TreeNode targetNode)
+        /// <returns>false if nothing is copied or moved</returns>
+        private bool DropFiles(List<String> files, bool move, TreeNode targetNode)
         {
             String targetPath = GetDropTargetPath(targetNode);
             if (targetPath == null)
             {
-                return;
+                return false;
             }
 
             if (move && ContainsLibraryRoot(files))
-                return;
+                return false;
 
             if (move && IsMoveAcrossLibraries(files, targetPath))
             {
                 MessageBoxes.Show(this, StringResources.MoveAcrossLibraries, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
+                return false;
             }
 
             Dictionary<String, object> uniqueElements = GetUniqueParents(files);
@@ -925,12 +944,12 @@ namespace Ares.Editor
                 if (targetPath.Equals(file, StringComparison.InvariantCultureIgnoreCase))
                 {
                     // special case didn't really move (source == target)
-                    return;
+                    return false;
                 }
-                if (targetPath.StartsWith(file, StringComparison.InvariantCultureIgnoreCase))
+                if (Ares.TagsImport.FileOperations.GetRelativePath(targetPath, file) != null)
                 {
                     MessageBoxes.Show(this, StringResources.CopyOrMoveParentIntoChild, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
+                    return false;
                 }
             }
 
@@ -957,6 +976,7 @@ namespace Ares.Editor
                     ReFillTree();
                 }
             }, System.Threading.CancellationToken.None, System.Threading.Tasks.TaskContinuationOptions.None, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+            return true;
         }
 
         /// <summary>
@@ -1093,6 +1113,7 @@ namespace Ares.Editor
             {
                 Dictionary<String, object> uniqueParents = GetUniqueParents(files);
                 List<String> deletedFiles = new List<string>();
+                Exception deleteError = null;
                 try
                 {
                     foreach (String file in uniqueParents.Keys)
@@ -1108,25 +1129,34 @@ namespace Ares.Editor
                             System.IO.File.Delete(file);
                         }
                     }
+                }
+                catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException)
+                {
+                    deleteError = ex;
+                }
+                try
+                {
+                    // also if a deletion failed: the files that are gone lose their tags
                     String basePath = Ares.Settings.Settings.Instance.MusicDirectory;
                     List<string> adaptedFiles = new List<string>();
                     foreach (string file in deletedFiles)
                     {
-                        if (file.StartsWith(basePath, StringComparison.OrdinalIgnoreCase))
-                            adaptedFiles.Add(file.Substring(basePath.Length + 1));
+                        String relativePath = Ares.TagsImport.FileOperations.GetRelativePath(file, basePath);
+                        if (relativePath != null && !System.IO.File.Exists(file))
+                            adaptedFiles.Add(relativePath);
                     }
                     if (adaptedFiles.Count > 0)
                     {
                         Ares.Tags.TagsModule.GetTagsDB().WriteInterface.RemoveFiles(adaptedFiles);
                     }
                 }
-                catch (System.IO.IOException ex)
-                {
-                    _ = MessageBoxes.Show(this, String.Format(StringResources.DeleteError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
                 catch (Ares.Tags.TagsDbException ex)
                 {
                     _ = MessageBoxes.Show(this, String.Format(StringResources.TagsDbError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                if (deleteError != null)
+                {
+                    _ = MessageBoxes.Show(this, String.Format(StringResources.DeleteError, deleteError.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 treeView1.SelectedNode = m_Root;
             }
@@ -1236,7 +1266,13 @@ namespace Ares.Editor
             TreeNode target = treeView1.SelectedNode ?? m_Root;
             if (filesList.Files.Count > 0 && target != null)
             {
-                DropFiles(filesList.Files, filesList.FilesAreCut, target);
+                if (DropFiles(filesList.Files, filesList.FilesAreCut, target) && filesList.FilesAreCut)
+                {
+                    // the files are moved: a second paste would try to move them again
+                    IClipboard clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+                    if (clipboard != null)
+                        await clipboard.ClearAsync();
+                }
             }
         }
 
@@ -1352,10 +1388,7 @@ namespace Ares.Editor
             tagFilterButton.IsChecked = m_TagsFilter.FilterMode != TagsFilterMode.NoFilter;
             if (accepted)
             {
-                if (m_Project != null)
-                {
-                    m_Project.TagLanguageId = dialog.LanguageId;
-                }
+                Actions.ProjectTagLanguage.Set(m_Project, dialog.LanguageId);
                 m_TagsFilter.TagCategoryCombination = dialog.TagCategoryCombination;
                 m_TagsFilter.TagsByCategories = dialog.TagsByCategory;
                 m_TagsFilter.FilterMode = dialog.FilterMode;

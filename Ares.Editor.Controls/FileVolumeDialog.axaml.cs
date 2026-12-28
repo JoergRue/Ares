@@ -97,7 +97,10 @@ namespace Ares.Editor.Controls
 
         private void minRandomUpDown_ValueChanged(object sender, EventArgs e)
         {
-
+            if (maxRandomUpDown.Value < minRandomUpDown.Value)
+            {
+                maxRandomUpDown.Value = minRandomUpDown.Value;
+            }
         }
 
         private void maxRandomUpDown_ValueChanged(object sender, EventArgs e)

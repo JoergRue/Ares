@@ -48,22 +48,42 @@ namespace Ares.Editor.Controls
 
         public static int GetTimeInMillis(int time, TimeUnit unit)
         {
+            long factor;
             switch (unit)
             {
-                case TimeUnit.Milliseconds:
-                    return time;
                 case TimeUnit.Seconds:
-                    return time * 1000;
+                    factor = 1000;
+                    break;
                 case TimeUnit.Minutes:
-                    return time * 60000;
+                    factor = 60000;
+                    break;
                 default:
-                    return time;
+                    factor = 1;
+                    break;
             }
+            return (int)Math.Clamp(time * factor, int.MinValue, int.MaxValue);
         }
 
         public static int GetTimeInMillis(NumericUpDown upDown, ComboBox combo)
         {
             return GetTimeInMillis((int)(upDown.Value ?? 0), GetUnit(combo));
+        }
+
+        /// <summary>
+        /// The time shown in the up-down, or the stored time if the up-down still shows it: 
+        /// a time shown in s or min is rounded down, and saving the shown value would change it 
+        /// (1500 ms shown as 1 s would become 1000 ms when another field is edited).
+        /// </summary>
+        public static int GetTimeInMillis(NumericUpDown upDown, ComboBox combo, int storedMillis)
+        {
+            if ((int)(upDown.Value ?? 0) == GetTimeInUnit(storedMillis, combo))
+                return storedMillis;
+            return GetTimeInMillis(upDown, combo);
+        }
+
+        public static int GetTimeInMillis(NumericUpDown upDown, ComboBox combo, TimeSpan storedTime)
+        {
+            return GetTimeInMillis(upDown, combo, (int)Math.Min(storedTime.TotalMilliseconds, int.MaxValue));
         }
 
         public static int GetTimeInUnit(int milliseconds, ComboBox combo)

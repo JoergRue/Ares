@@ -105,6 +105,10 @@ namespace Ares.ModelInfo
             {
                 AddError(m_ModelErrors, ModelError.ErrorSeverity.Error, StringResources.ReferencedElementNotFound, reference);
             }
+            else if (ReferenceCycles.IsInCycle(reference))
+            {
+                AddError(m_ModelErrors, ModelError.ErrorSeverity.Warning, StringResources.ReferenceStartsItself, reference);
+            }
             // no need to follow the reference, referenced element will be checked through its 'default' path
         }
 

@@ -1493,10 +1493,12 @@ namespace Ares.Editor
                 return;
             }
             bool control = (e.KeyModifiers & KeyModifiers.Control) != 0;
+            // as in the context menu: a playing element can't be renamed, deleted, cut or pasted into
+            bool playing = projectTree.SelectedNodes.Any(IsNodePlaying);
             if (e.Key == Key.F2)
             {
                 e.Handled = true;
-                if (SelectedNode != null)
+                if (SelectedNode != null && !playing)
                 {
                     if (SelectedNode == projectTree.Nodes[0])
                         RenameProject();
@@ -1529,6 +1531,8 @@ namespace Ares.Editor
             else if (e.Key == Key.Delete && SelectedNode != null)
             {
                 e.Handled = true;
+                if (playing)
+                    return;
                 TreeNode parent = SelectedNode.Parent;
                 DeleteElements();
                 if (parent != null)
@@ -1544,12 +1548,13 @@ namespace Ares.Editor
             else if (control && e.Key == Key.X)
             {
                 e.Handled = true;
-                CutElements();
+                if (!playing)
+                    CutElements();
             }
             else if (control && e.Key == Key.V)
             {
                 e.Handled = true;
-                if (projectTree.SelectedNodes.Count == 1 && !(projectTree.SelectedNode.Tag is IBackgroundSoundChoice))
+                if (projectTree.SelectedNodes.Count == 1 && !playing && !(projectTree.SelectedNode.Tag is IBackgroundSoundChoice))
                 {
                     PasteElements();
                 }
@@ -1603,13 +1608,14 @@ namespace Ares.Editor
                 {
                     if (exportFileName.EndsWith(".apkg", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        String tempFileName = System.IO.Path.GetTempFileName() + ".ares";
+                        String tempFileName = CreateTempProjectFileName();
                         Data.DataModule.ProjectManager.ExportElements(exportItems, tempFileName);
                         Ares.CommonGUI.ProgressMonitor monitor = new Ares.CommonGUI.ProgressMonitor(Ui.GetWindow(this), StringResources.Exporting);
                         Ares.ModelInfo.Exporter.Export(monitor, exportItems, tempFileName, exportFileName, error =>
                         {
                             Ui.InvokeOrPost(() =>
                             {
+                                DeleteTempFile(tempFileName);
                                 monitor.Close();
                                 if (error != null)
                                 {
@@ -1725,18 +1731,24 @@ namespace Ares.Editor
             IList<IXmlWritable> elements = Data.DataModule.ProjectManager.ImportElementsFromString(serializedForm);
             TreeNode parentNode = SelectedNode;
             bool hasEnabledElements = false;
+            bool linkCycleRefused = false;
             foreach (IXmlWritable element in elements)
             {
-                bool enabled = IsImportPossible(parentNode.Tag, element);
+                bool enabled = !CreatesLinkCycle(parentNode.Tag, element, false, ref linkCycleRefused) && IsImportPossible(parentNode.Tag, element);
                 if (enabled)
                 {
                     hasEnabledElements = true;
                     AddImportedElement(parentNode, parentNode.Tag, element);
                 }
             }
+            if (linkCycleRefused)
+            {
+                ShowLinkCycleMessage();
+            }
             if (!hasEnabledElements)
             {
-                _ = MessageBoxes.Show(this, StringResources.NoPasteableElements, StringResources.Ares, MessageBoxButtons.OK);
+                if (!linkCycleRefused)
+                    _ = MessageBoxes.Show(this, StringResources.NoPasteableElements, StringResources.Ares, MessageBoxButtons.OK);
                 return;
             }
             else
@@ -1761,9 +1773,10 @@ namespace Ares.Editor
             Ares.ModelInfo.ModelChecks.Instance.CancelChecks();
             TreeNode parentNode = SelectedNode;
             List<IXmlWritable> roots = m_ExportItems;
+            bool linkCycleRefused = false;
             foreach (IXmlWritable element in roots)
             {
-                bool enabled = IsImportPossible(parentNode.Tag, element);
+                bool enabled = !CreatesLinkCycle(parentNode.Tag, element, true, ref linkCycleRefused) && IsImportPossible(parentNode.Tag, element);
                 if (enabled)
                 {
                     if (element is IReferenceElement)
@@ -1780,6 +1793,29 @@ namespace Ares.Editor
                     }
                 }
             }
+            if (linkCycleRefused)
+            {
+                ShowLinkCycleMessage();
+            }
+        }
+
+        /// <summary>
+        /// True if adding the element (as a link or a copy) to the parent would make a link 
+        /// start the element it is in again (T7); sets refused then.
+        /// </summary>
+        private static bool CreatesLinkCycle(object parentElement, IXmlWritable element, bool asLink, ref bool refused)
+        {
+            if (parentElement is IElement parent && ReferenceCycles.WouldCreateCycle(parent, element, asLink))
+            {
+                refused = true;
+                return true;
+            }
+            return false;
+        }
+
+        private void ShowLinkCycleMessage()
+        {
+            Ui.Post(() => MessageBoxes.Show(this, StringResources.LinkStartsItself, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Warning));
         }
 
         private async void SelectTagsForElement()
@@ -1833,7 +1869,7 @@ namespace Ares.Editor
                 if (await dialog.ShowModal(this) == DialogResult.OK)
                 {
                     ChangeTagsForFiles(pathList, dialog.AddedTags, dialog.RemovedTags, languageId);
-                    m_Project.TagLanguageId = dialog.LanguageId;
+                    Actions.ProjectTagLanguage.Set(m_Project, dialog.LanguageId);
                 }
             }
         }
@@ -2038,6 +2074,28 @@ namespace Ares.Editor
             }
         }
 
+        // a unique name for a project file in the temp folder (GetTempFileName creates a file without the extension)
+        private static String CreateTempProjectFileName()
+        {
+            String tempFileName = System.IO.Path.GetTempFileName();
+            DeleteTempFile(tempFileName);
+            return tempFileName + ".ares";
+        }
+
+        private static void DeleteTempFile(String fileName)
+        {
+            try
+            {
+                System.IO.File.Delete(fileName);
+            }
+            catch (System.IO.IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+        }
+
         private async void Import()
         {
             String importFileName = await Ui.OpenFile(this, null, UIStrings.ProjectExplorer_importDialog_Filter, null);
@@ -2048,7 +2106,7 @@ namespace Ares.Editor
                     String fileName = importFileName;
                     if (fileName.EndsWith(".apkg", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        String tempFileName = System.IO.Path.GetTempFileName() + ".ares";
+                        String tempFileName = CreateTempProjectFileName();
                         Ares.CommonGUI.ProgressMonitor monitor = new Ares.CommonGUI.ProgressMonitor(Ui.GetWindow(this), StringResources.Importing);
                         Ares.ModelInfo.Importer.Import(monitor, fileName, tempFileName, false, new MessageBoxProvider(this), (error, cancelled) =>
                         {
@@ -2062,8 +2120,9 @@ namespace Ares.Editor
                                 }
                                 else if (!cancelled)
                                 {
-                                    DoImport(tempFileName);
+                                    DoImport(tempFileName); // reads the file before it awaits anything
                                 }
+                                DeleteTempFile(tempFileName);
                             });
                         });
                     }
@@ -2408,11 +2467,12 @@ namespace Ares.Editor
                 IList<IXmlWritable> elements = Data.DataModule.ProjectManager.ImportElementsFromString(serializedForm);
                 TreeNode parentNode = node;
                 bool hasEnabledElements = false;
+                bool linkCycleRefused = false;
                 if (m_DragStartedHere && e.DragEffects == DragDropEffects.Link)
                 {
                     foreach (IXmlWritable element in m_ExportItems)
                     {
-                        bool enabled = IsImportPossible(parentNode.Tag, element);
+                        bool enabled = !CreatesLinkCycle(parentNode.Tag, element, true, ref linkCycleRefused) && IsImportPossible(parentNode.Tag, element);
                         if (enabled)
                         {
                             hasEnabledElements = true;
@@ -2436,7 +2496,7 @@ namespace Ares.Editor
                     List<bool> addedAtDropTarget = new List<bool>();
                     foreach (IXmlWritable element in elements)
                     {
-                        bool enabled = IsImportPossible(parentNode.Tag, element);
+                        bool enabled = !CreatesLinkCycle(parentNode.Tag, element, false, ref linkCycleRefused) && IsImportPossible(parentNode.Tag, element);
                         addedAtDropTarget.Add(enabled);
                         if (enabled)
                         {
@@ -2447,10 +2507,15 @@ namespace Ares.Editor
                     if (m_DragStartedHere)
                         m_AddedAtDropTarget = addedAtDropTarget;
                 }
+                if (linkCycleRefused)
+                {
+                    ShowLinkCycleMessage();
+                }
                 if (!hasEnabledElements)
                 {
                     e.DragEffects = DragDropEffects.None;
-                    Ui.Post(() => MessageBoxes.Show(this, StringResources.NoDroppableElements, StringResources.Ares, MessageBoxButtons.OK));
+                    if (!linkCycleRefused)
+                        Ui.Post(() => MessageBoxes.Show(this, StringResources.NoDroppableElements, StringResources.Ares, MessageBoxButtons.OK));
                     return;
                 }
         }

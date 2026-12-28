@@ -284,7 +284,7 @@ namespace Ares.Editor.ElementEditors
                 m_LanguageId = m_Languages[languageBox.SelectedIndex].Id;
                 if (m_Project != null)
                 {
-                    m_Project.TagLanguageId = m_LanguageId;
+                    Actions.ProjectTagLanguage.Set(m_Project, m_LanguageId);
                     Ares.Editor.Actions.TagChanges.Instance.FireTagsDBChanged(this);
                 }
                 UpdateControls();

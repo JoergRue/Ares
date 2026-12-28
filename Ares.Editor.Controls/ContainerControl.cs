@@ -113,6 +113,15 @@ namespace Ares.Editor.Controls
 
         public void AddImportedElements(IList<IXmlWritable> elements, int insertionRow)
         {
+            // a link (also a copied one) that would start this container again is refused (T7)
+            List<IXmlWritable> allowedElements = elements.Where(element => !ReferenceCycles.WouldCreateCycle(ElementsContainer, element, false)).ToList();
+            if (allowedElements.Count < elements.Count)
+            {
+                Ui.Post(() => MessageBoxes.Show(this, StringResources.LinkStartsItself, "Ares", MessageBoxButtons.OK, MessageBoxIcon.Warning));
+                elements = allowedElements;
+                if (elements.Count == 0)
+                    return;
+            }
             bool oldListen = listen;
             listen = false;
             Actions.Actions.Instance.AddNew(new Actions.AddImportedContainerElementsAction(mMassOperationControl, ElementsContainer, elements, insertionRow), m_Project);
@@ -507,10 +516,13 @@ namespace Ares.Editor.Controls
 
         protected void StartRefillTask()
         {
+            // a drop or paste refills the grid (starting a task) and then starts the task again
+            CancelRefillTask();
             if (HasAdditionalElementData())
             {
-                tokenSource = new CancellationTokenSource();
-                var token = tokenSource.Token;
+                CancellationTokenSource source = new CancellationTokenSource();
+                tokenSource = source;
+                var token = source.Token;
                 var elements = ElementsContainer.GetGeneralElements();
                 refillGridTask = Task.Factory.StartNew(() =>
                 {
@@ -524,7 +536,8 @@ namespace Ares.Editor.Controls
                 }, token);
                 refillGridTask.ContinueWith((result) =>
                 {
-                    if (result.Status == TaskStatus.RanToCompletion && tokenSource != null)
+                    // only the current task may write its results and clean up
+                    if (result.Status == TaskStatus.RanToCompletion && tokenSource == source)
                     {
                         bool cancel = tokenSource.IsCancellationRequested;
                         refillGridTask = null;

@@ -106,8 +106,8 @@ namespace Ares.Editor.ElementEditors
                 if (reca.Element == m_Element)
                 {
                     reca.SetData(repeatCount, 
-                        TimeConversion.GetTimeInMillis(fixedDelayUpDown, fixedUnitBox),
-                        TimeConversion.GetTimeInMillis(maxDelayUpDown, randomUnitBox));
+                        TimeConversion.GetTimeInMillis(fixedDelayUpDown, fixedUnitBox, m_Element.FixedIntermediateDelay),
+                        TimeConversion.GetTimeInMillis(maxDelayUpDown, randomUnitBox, m_Element.MaximumRandomIntermediateDelay));
                     reca.Do(m_Project);
                     listen = true;
                     return;
@@ -115,8 +115,8 @@ namespace Ares.Editor.ElementEditors
             }
             Actions.Actions.Instance.AddNew(new Actions.RepeatableElementChangeAction(m_Element,
                 repeatCount,
-                TimeConversion.GetTimeInMillis(fixedDelayUpDown, fixedUnitBox),
-                TimeConversion.GetTimeInMillis(maxDelayUpDown, randomUnitBox)), m_Project);
+                TimeConversion.GetTimeInMillis(fixedDelayUpDown, fixedUnitBox, m_Element.FixedIntermediateDelay),
+                TimeConversion.GetTimeInMillis(maxDelayUpDown, randomUnitBox, m_Element.MaximumRandomIntermediateDelay)), m_Project);
             listen = true;
         }
 

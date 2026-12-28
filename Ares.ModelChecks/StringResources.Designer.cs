@@ -151,6 +151,15 @@ namespace Ares.ModelInfo {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The link starts the element it is in again ....
+        /// </summary>
+        internal static string ReferenceStartsItself {
+            get {
+                return ResourceManager.GetString("ReferenceStartsItself", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Element to start not found..
         /// </summary>
         internal static string StartedElementNotFound {

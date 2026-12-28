@@ -25,6 +25,21 @@ using Ares.Tags;
 
 namespace Ares.Editor.Actions
 {
+    public static class ProjectTagLanguage
+    {
+        /// <summary>
+        /// Sets the language the project shows tags in. It is saved with the project, so a change
+        /// marks the project as changed (it can't be undone).
+        /// </summary>
+        public static void Set(Ares.Data.IProject project, int languageId)
+        {
+            if (project == null || project.TagLanguageId == languageId)
+                return;
+            project.TagLanguageId = languageId;
+            Actions.Instance.SetChangedNotUndoable();
+        }
+    }
+
     public class TagChanges
     {
         public event EventHandler<EventArgs> TagsDBChanged;
