@@ -507,10 +507,13 @@ namespace Ares.Editor.Controls
 
         protected void StartRefillTask()
         {
+            // a drop or paste refills the grid (starting a task) and then starts the task again
+            CancelRefillTask();
             if (HasAdditionalElementData())
             {
-                tokenSource = new CancellationTokenSource();
-                var token = tokenSource.Token;
+                CancellationTokenSource source = new CancellationTokenSource();
+                tokenSource = source;
+                var token = source.Token;
                 var elements = ElementsContainer.GetGeneralElements();
                 refillGridTask = Task.Factory.StartNew(() =>
                 {
@@ -524,7 +527,8 @@ namespace Ares.Editor.Controls
                 }, token);
                 refillGridTask.ContinueWith((result) =>
                 {
-                    if (result.Status == TaskStatus.RanToCompletion && tokenSource != null)
+                    // only the current task may write its results and clean up
+                    if (result.Status == TaskStatus.RanToCompletion && tokenSource == source)
                     {
                         bool cancel = tokenSource.IsCancellationRequested;
                         refillGridTask = null;
