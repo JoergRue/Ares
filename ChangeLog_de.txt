@@ -19,6 +19,9 @@ Nächste Version (in Entwicklung)
 - Editor: Neue Einstellung (Seite "Werkzeuge"), mit der man das Verschieben
   von Dateien durch Ziehen im Musik- und Geräusche-Explorer abschalten kann
   (Pull Request #19 von Martin Ried)
+- Editor: Dateien und Ordner können aus dem Dateimanager des Systems (z.B.
+  Windows-Explorer) in Elementlisten gezogen werden, wenn sie im Musik- oder
+  Geräusche-Ordner liegen
 - Player: Elemente "Musikauswahl über Tags" haben die Tags falsch verknüpft:
   "ODER" und "Kategorie-UND" waren vertauscht (Korrektur aus Pull Request #20
   von Pedro Castro)

@@ -17,6 +17,8 @@ Next version (in development)
   to the test database or another server
 - Editor: New setting (page "Tools") to turn off moving files by dragging them
   inside the music and sound file explorers (pull request #19 by Martin Ried)
+- Editor: Files and folders can be dropped from the system's file manager (e.g.
+  Windows Explorer) into element lists, if they lie in the music or sounds folder
 - Player: "Music By Tags" elements combined the tags wrongly: "OR" and
   "Category-AND" were swapped (fix from pull request #20 by Pedro Castro)
 - Editor: Bugfixes from pull request #18 by Norbert Langermann:

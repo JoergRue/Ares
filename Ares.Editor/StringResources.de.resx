@@ -486,6 +486,9 @@ Soll es jetzt gespeichert werden?</value>
   <data name="OpenProjectError" xml:space="preserve">
     <value>Die Datei enthält kein gültiges Ares-Projekt. Falls sie ein Projekt-Element (z.B. ein Szenario) enthält, importieren Sie die Datei an einem Modus im Projekt-Explorer.</value>
   </data>
+  <data name="DroppedFilesNotInLibrary" xml:space="preserve">
+    <value>Diese Dateien können nicht hinzugefügt werden, weil sie nicht im Musik- oder Geräusche-Ordner liegen (oder keine Audiodateien sind):{0}{0}{1}{0}{0}Füge sie zuerst im Musik- oder Geräusche-Explorer hinzu und ziehe sie dann von dort.</value>
+  </data>
   <data name="AddingFiles" xml:space="preserve">
     <value>Füge Dateien hinzu ...</value>
   </data>

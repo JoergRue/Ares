@@ -22,6 +22,7 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Ares.CommonGUI;
 using Ares.Editor.Controls;
 
 namespace Ares.Editor.ElementEditors
@@ -210,11 +211,17 @@ namespace Ares.Editor.ElementEditors
 
         private bool m_AcceptDrop;
 
+        // files from a File Explorer, or from the system's file manager
+        private bool CanAcceptFiles(DragEventArgs e)
+        {
+            return ContainerControl.IsEnabled && (e.DataTransfer.Contains(DragAndDrop.FileDragFormat) || e.DataTransfer.Contains(DataFormat.File));
+        }
+
         private void Editor_DragEnter(object sender, DragEventArgs e)
         {
             if (ContainerControl.PerformDragEnter(e))
                 return;
-            m_AcceptDrop = ContainerControl.IsEnabled && e.DataTransfer.Contains(DragAndDrop.FileDragFormat);
+            m_AcceptDrop = CanAcceptFiles(e);
         }
 
         private void Editor_DragLeave(object sender, RoutedEventArgs e)
@@ -228,7 +235,7 @@ namespace Ares.Editor.ElementEditors
             if (ContainerControl.PerformDragOver(e))
                 return;
             if (!m_AcceptDrop)
-                m_AcceptDrop = ContainerControl.IsEnabled && e.DataTransfer.Contains(DragAndDrop.FileDragFormat);
+                m_AcceptDrop = CanAcceptFiles(e);
             if (m_AcceptDrop)
                 e.DragEffects = e.DragEffects & DragDropEffects.Copy;
             else
@@ -244,7 +251,25 @@ namespace Ares.Editor.ElementEditors
                 return;
             }
             e.Handled = true;
-            FileDragInfo info = e.DataTransfer.TryGetValue(DragAndDrop.FileDragFormat);
+            m_AcceptDrop = false;
+            if (!CanAcceptFiles(e))
+            {
+                e.DragEffects = DragDropEffects.None;
+                return;
+            }
+            // only copy: the source (e.g. Windows Explorer) must never delete the dropped files
+            e.DragEffects = DragDropEffects.Copy;
+            List<String> unusableFiles = new List<String>();
+            FileDragInfo info = DragAndDrop.GetFileDragInfo(e.DataTransfer, unusableFiles);
+            if (unusableFiles.Count > 0)
+            {
+                // files outside the libraries can't be referenced by the project
+                const int maxListed = 10;
+                String list = String.Join(Environment.NewLine, unusableFiles.GetRange(0, Math.Min(maxListed, unusableFiles.Count)));
+                if (unusableFiles.Count > maxListed)
+                    list += Environment.NewLine + "...";
+                _ = MessageBoxes.Show(this, String.Format(StringResources.DroppedFilesNotInLibrary, Environment.NewLine, list), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             if (info != null && info.DraggedItems != null && info.DraggedItems.Count > 0)
             {
                 if (info.DraggedItems.Count > 1 || info.DraggedItems[0].NodeType == DraggedItemType.Directory)

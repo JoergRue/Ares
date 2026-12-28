@@ -1510,6 +1510,17 @@ namespace Ares.Editor
 
         private static readonly System.IO.EnumerationOptions sCaseInsensitive = new System.IO.EnumerationOptions { MatchCasing = System.IO.MatchCasing.CaseInsensitive };
 
+        /// <summary>Whether the file has one of the types the library shows.</summary>
+        public static bool HasSupportedExtension(FileType dirType, String file)
+        {
+            foreach (String pattern in GetPatterns(dirType))
+            {
+                if (file.EndsWith(pattern.Substring(1), StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
         public static IEnumerable<string> GetFilesInDirectory(FileType dirType, String directory, bool descendToSubDirs)
         {
             String[] patterns = GetPatterns(dirType);
