@@ -31,7 +31,7 @@ The setup asks whether to install Editor and Player or only the Player, and whet
 
 So that you can control the Player from other devices, the Windows Firewall has to allow the access. The setup offers to add the rule; if you change the port later in the Player's settings, the Player adds the rule again (Windows asks for administrator rights).
 
-The project uses the [SignPath Foundation](https://signpath.org/) to sign the Windows setup program.
+The setup program isn't digitally signed: a cost-free code signing certificate isn't available for small projects like Ares. So Windows (SmartScreen) may warn when you start it that the app comes from an unknown publisher. To install Ares anyway, click "More info" and then "Run anyway". To be safe, download the setup only from the [GitHub releases](https://github.com/JoergRue/Ares/releases) that this page links to.
 
 ### Linux
 

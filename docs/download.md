@@ -31,7 +31,7 @@ Die Installation fragt, ob Editor und Player oder nur der Player installiert wer
 
 Damit man den Player von anderen Geräten aus steuern kann, muss die Windows-Firewall den Zugriff erlauben. Die Installation bietet an, die Freigabe einzurichten; ändert man den Port später in den Einstellungen des Players, richtet der Player die Freigabe neu ein (Windows fragt dabei nach Administratorrechten).
 
-Das Projekt verwendet die [SignPath Foundation](https://signpath.org) zur Signierung des Windows-Installationsprogramms.
+Das Installationsprogramm ist nicht digital signiert: Ein Zertifikat zur Codesignierung gibt es nicht kostenlos für kleine Projekte wie Ares. Deshalb warnt Windows (SmartScreen) beim Start möglicherweise, dass die App von einem unbekannten Herausgeber stammt. Um Ares trotzdem zu installieren, klickt man auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Wer sichergehen will, lädt das Installationsprogramm nur von den [GitHub-Releases](https://github.com/JoergRue/Ares/releases) herunter, auf die diese Seite verweist.
 
 ### Linux
 
