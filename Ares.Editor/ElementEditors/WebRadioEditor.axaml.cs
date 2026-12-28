@@ -87,6 +87,13 @@ namespace Ares.Editor.ElementEditors
                 {
                     Close();
                 }
+                else if (changeType == Actions.ElementChanges.ChangeType.Changed && urlBox.Text != m_Element.Url)
+                {
+                    // e.g. an undo of a URL change: else the next keystroke brings back the undone URL
+                    listen = false;
+                    urlBox.Text = m_Element.Url;
+                    listen = true;
+                }
                 else if (changeType == Actions.ElementChanges.ChangeType.Played)
                 {
                     DisableControls(false);
