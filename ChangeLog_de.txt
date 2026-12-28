@@ -10,6 +10,9 @@ Nächste Version (in Entwicklung)
   arm) mit Menüeinträgen, Dateitypen und einem Dienst für den
   Kommandozeilen-Player; portable Archive für Windows und Linux
 - Allgemein: Die Update-Prüfung sucht neue Versionen auf GitHub
+- Allgemein: Neue Homepage bei GitHub Pages (https://joergrue.github.io/Ares/)
+  mit den Hilfeseiten und den Neuigkeiten; Fragen und Fehlermeldungen gehen an
+  GitHub Issues (Menü "Fragen und Fehler (Online)", Fehlerdialog des Editors)
 - Editor: Hoch- und Herunterladen von Tags nutzen die neue Ares-Tag-Datenbank,
   weil es rpgmusictags.org nicht mehr gibt. In den Einstellungen (Seite
   "Online Tags DB") kann man auf die Test-Datenbank oder einen anderen Server umstellen

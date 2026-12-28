@@ -74,7 +74,7 @@ namespace Ares.Online
 
         public static void ShowHomepage(Window owner)
         {
-            _ = OpenUrl(owner, GetUrlBase(), StringResources.OpenHomepageError);
+            _ = OpenUrl(owner, GetLocalizedUrlBase(), StringResources.OpenHomepageError);
         }
 
         public static void CheckForUpdate(Window parent, bool verbose)
@@ -84,12 +84,7 @@ namespace Ares.Online
 
         public static async void CheckForNews(Window parent, bool manual)
         {
-            String url = GetUrlBase();
-            if (!System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.StartsWith("de", StringComparison.InvariantCultureIgnoreCase))
-            {
-                url += "en/";
-            }
-            url += "ares_news.html";
+            String url = GetLocalizedUrlBase() + "ares_news.html";
             DownloadResult result = await Download(parent, url, StringResources.SearchingNews, manual);
             NewsDownloaded(result, parent, manual);
         }
@@ -233,9 +228,15 @@ namespace Ares.Online
             }
         }
 
-        private static String GetUrlBase()
+        // the homepage on GitHub Pages (docs/ on master): German at the root, English under en/
+        private static String GetLocalizedUrlBase()
         {
-            return "http://aresrpg.sourceforge.net/";
+            String url = "https://joergrue.github.io/Ares/";
+            if (!System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.StartsWith("de", StringComparison.InvariantCultureIgnoreCase))
+            {
+                url += "en/";
+            }
+            return url;
         }
 
         private static async Task VersionDownloaded(DownloadResult result, Window parent, bool verbose)

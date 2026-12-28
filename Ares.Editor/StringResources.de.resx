@@ -191,7 +191,7 @@ Pfeil nach rechts - Nächstes Musikstück
 Pfeil nach links  - Vorheriges Musikstück</value>
   </data>
   <data name="HelpPage" xml:space="preserve">
-    <value>http://aresrpg.sourceforge.net/hilfe/Editor.html</value>
+    <value>https://joergrue.github.io/Ares/hilfe/Editor.html</value>
   </data>
   <data name="ImportError" xml:space="preserve">
     <value>Fehler beim Importieren des Projektes: {0}</value>
@@ -490,7 +490,7 @@ Soll es jetzt gespeichert werden?</value>
     <value>Tag-Datenbasis wurde gesäubert. Log anzeigen?</value>
   </data>
   <data name="ForumPage" xml:space="preserve">
-    <value>http://sourceforge.net/p/aresrpg/discussion/allgemein/</value>
+    <value>https://github.com/JoergRue/Ares/issues</value>
   </data>
   <data name="TipsFile" xml:space="preserve">
     <value>TipsOfTheDay_de.xml</value>

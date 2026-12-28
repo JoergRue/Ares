@@ -191,7 +191,7 @@ Right     - Next music title
 Left      - Previous music title</value>
   </data>
   <data name="HelpPage" xml:space="preserve">
-    <value>http://aresrpg.sourceforge.net/en/hilfe/Editor.html</value>
+    <value>https://joergrue.github.io/Ares/en/hilfe/Editor.html</value>
   </data>
   <data name="ImportError" xml:space="preserve">
     <value>Error importing the project: {0}</value>
@@ -489,7 +489,7 @@ You should adapt some settings first.</value>
     <value>Tags database has been cleaned up. Show log?</value>
   </data>
   <data name="ForumPage" xml:space="preserve">
-    <value>http://sourceforge.net/p/aresrpg/discussion/English/</value>
+    <value>https://github.com/JoergRue/Ares/issues</value>
   </data>
   <data name="TipsFile" xml:space="preserve">
     <value>TipsOfTheDay.xml</value>

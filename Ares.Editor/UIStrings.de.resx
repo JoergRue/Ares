@@ -104,13 +104,13 @@
     <value>Sie können versuchen weiterzuarbeiten, aber es wird empfohlen, dass Sie Ihr Projekt in einer neuen Datei speichern und den Ares Editor neu starten.</value>
   </data>
   <data name="ExceptionDialog_label3" xml:space="preserve">
-    <value>Bitte senden Sie eine E-Mail an</value>
+    <value>Bitte melden Sie den Fehler auf</value>
   </data>
   <data name="ExceptionDialog_label4" xml:space="preserve">
     <value>und</value>
   </data>
   <data name="ExceptionDialog_label5" xml:space="preserve">
-    <value>beschreiben Sie, was sie zuletzt im Programm getan haben.  Fügen Sie bitte auch folgende Information hinzu:</value>
+    <value>beschreiben Sie, was Sie zuletzt im Programm getan haben. Fügen Sie bitte auch folgende Information hinzu:</value>
   </data>
   <data name="ExceptionDialog_quitButton" xml:space="preserve">
     <value>Beenden</value>
@@ -404,7 +404,7 @@
     <value>Neuigkeiten zeigen</value>
   </data>
   <data name="MainForm_toolStripMenuItem2" xml:space="preserve">
-    <value>Foren (Online) ...</value>
+    <value>Fragen und Fehler (Online) ...</value>
   </data>
   <data name="MainForm_undoButton" xml:space="preserve">
     <value>Rückgängig</value>

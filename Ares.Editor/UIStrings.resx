@@ -152,7 +152,7 @@
     <value>You can try to continue working, but it is recommended that you save your project in a new file and restart the Ares Editor.</value>
   </data>
   <data name="ExceptionDialog_label3" xml:space="preserve">
-    <value>Please send an e-mail to </value>
+    <value>Please report the error on</value>
   </data>
   <data name="ExceptionDialog_label4" xml:space="preserve">
     <value>and describe what</value>
@@ -161,7 +161,7 @@
     <value>you last did in the program. Also, please include the following information:</value>
   </data>
   <data name="ExceptionDialog_mailLabel" xml:space="preserve">
-    <value>aresrpg-bugs@lists.sourceforge.net</value>
+    <value>GitHub</value>
   </data>
   <data name="ExceptionDialog_quitButton" xml:space="preserve">
     <value>Quit</value>
@@ -530,7 +530,7 @@
     <value>Show News</value>
   </data>
   <data name="MainForm_toolStripMenuItem2" xml:space="preserve">
-    <value>Forums (Online) ...</value>
+    <value>Questions and Issues (Online) ...</value>
   </data>
   <data name="MainForm_undoButton" xml:space="preserve">
     <value>Undo</value>

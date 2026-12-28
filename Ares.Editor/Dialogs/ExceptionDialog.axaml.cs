@@ -64,9 +64,9 @@ namespace Ares.Editor.Dialogs
 
         private async void mailLabel_LinkClicked(object sender, RoutedEventArgs e)
         {
-            String linkTarget = "mailto:aresrpg-bugs@lists.sourceforge.net";
-            linkTarget += "?subject=" + Uri.EscapeDataString("Exception in Ares Editor ");
-            linkTarget += (new System.Reflection.AssemblyName(System.Reflection.Assembly.GetExecutingAssembly().FullName)).Version.ToString();
+            // a new issue on GitHub, with the version in its title
+            String title = "Exception in Ares Editor " + (new System.Reflection.AssemblyName(System.Reflection.Assembly.GetExecutingAssembly().FullName)).Version.ToString();
+            String linkTarget = "https://github.com/JoergRue/Ares/issues/new?title=" + Uri.EscapeDataString(title);
             await Launcher.LaunchUriAsync(new Uri(linkTarget));
         }
     }

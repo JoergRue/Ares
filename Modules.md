@@ -36,7 +36,7 @@ Contains checks which test the model for errors which are shown in the Editor er
 
 ### Ares.Online
 
-Contains code to communicate with a web server (sourceforge) in particular for the update mechanism (new versions) and the news.
+Contains code to communicate with web servers: GitHub releases for the update mechanism (new versions), and the news page on the homepage (GitHub Pages).
 
 ### Ares.WinSecurity
 
