@@ -45,26 +45,24 @@ namespace Ares.Editor
         };
 
         private bool updatePending = false;
+        private bool refillPending = false;
 
         private void ElementChanged(int elementId, Ares.Editor.Actions.ElementChanges.ChangeType changeType)
         {
+            // one update for a burst of changes, but any change or removal in it refills the tree
+            if (changeType == Actions.ElementChanges.ChangeType.Changed || changeType == Actions.ElementChanges.ChangeType.Removed)
+                refillPending = true;
             if (updatePending) return;
             updatePending = true;
             Ui.Post(new System.Action(() =>
             {
                 updatePending = false;
+                bool refill = refillPending;
+                refillPending = false;
                 updateInformationPanel();
-                if (m_ProjectUseFilter.FilterMode != ProjectUseFilterMode.NoFilter && m_ProjectUseFilter.AutoUpdate)
+                if (refill && m_ProjectUseFilter.FilterMode != ProjectUseFilterMode.NoFilter && m_ProjectUseFilter.AutoUpdate)
                 {
-                    switch (changeType)
-                    {
-                        case Actions.ElementChanges.ChangeType.Changed:
-                        case Actions.ElementChanges.ChangeType.Removed:
-                            ReFillTree();
-                            break;
-                        default:
-                            break;
-                    }
+                    ReFillTree();
                 }
             }));
         }
@@ -164,7 +162,13 @@ namespace Ares.Editor
 
         public void SetProject(Ares.Data.IProject project)
         {
+            if (project == m_Project)
+                return;
             m_Project = project;
+            // the "used" / "unused" filter and the information panel depend on the project
+            if (m_ProjectUseFilter.FilterMode != ProjectUseFilterMode.NoFilter && m_Root != null)
+                ReFillTree();
+            updateInformationPanel();
         }
 
         private void  DirChanged(object sender, EventArgs e)
@@ -205,6 +209,7 @@ namespace Ares.Editor
             {
                 Dictionary<String, bool> states = new Dictionary<string, bool>();
                 GetTreeStates(m_Root, states);
+                DraggedItem selectedItem = treeView1.SelectedNode != null ? treeView1.SelectedNode.Tag as DraggedItem : null;
 
                 treeView1.Nodes.Clear();
                 m_Root = new TreeNode(m_FileType == FileType.Music ? StringResources.Music : StringResources.Sounds);
@@ -215,7 +220,7 @@ namespace Ares.Editor
                 FillTreeNode(m_Root, directory, directory, m_FileType, states, new ModelInfo.FileSearch());
                 treeView1.Nodes.Add(m_Root);
                 m_Root.Expand();
-                treeView1.SelectedNode = m_Root;
+                treeView1.SelectedNode = (selectedItem != null ? FindNode(m_Root, selectedItem.RelativePath) : null) ?? m_Root;
                 if (m_FileType == FileType.Music && m_Parent != null)
                 {
                     m_Parent.SetSelectedFiles(GetSelectedFiles());
@@ -225,6 +230,19 @@ namespace Ares.Editor
             {
                 Cursor = Cursor.Default;
             }
+        }
+
+        private static TreeNode FindNode(TreeNode node, String relativePath)
+        {
+            if (node.Tag is DraggedItem item && item.RelativePath == relativePath)
+                return node;
+            foreach (TreeNode child in node.Nodes)
+            {
+                TreeNode found = FindNode(child, relativePath);
+                if (found != null)
+                    return found;
+            }
+            return null;
         }
 
         private void GetTreeStates(TreeNode rootNode, Dictionary<String, bool> states)
