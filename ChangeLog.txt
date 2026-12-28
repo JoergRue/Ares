@@ -39,6 +39,31 @@ Next version (in development)
     longer changes other files; OK in an effect dialog during preview keeps
     the change
 - Editor/Player: The about box credits the modifications by Norbert Langermann
+- Editor/Player: Import and export of packed projects (.apkg): entries can't
+  be written outside the music and sounds folders any more; projects whose
+  file name starts with "Music" or "Sounds" can be imported again; a
+  cancelled or failed import leaves no truncated files, a cancelled or failed
+  export no incomplete package; no temporary files are left behind
+- Editor: Further bugfixes for problems reported in pull request #18:
+  - Export saves unsaved changes first, so the package contains them
+  - A folder that contains the other library (nested libraries) can't be
+    deleted or moved; tags and paths of files in a folder beside the music
+    folder whose name starts with the same name are no longer mixed up;
+    after an error while deleting, the files already deleted lose their
+    tags; files that were cut are pasted only once
+  - With the filter for files used in the project, the File Explorer follows
+    the opened project and keeps its selection
+  - Delete, Cut, Paste and Rename shortcuts in the Project Explorer do
+    nothing while the element plays
+  - Undoing a URL change updates the web radio editor
+  - Macro wait times over 1000 s are kept when the command is edited
+  - Delays and fades shown in seconds or minutes keep their exact value
+    when another field is edited
+  - The file volume dialog keeps the random minimum below the maximum
+  - Links to elements inside a container that was added through an element
+    editor, or whose removal was undone, work again without reloading
+  - Changing the tag language marks the project as changed, so it is saved;
+    the "Tags of Files" window adds existing tags and shows database errors
 - Command line player: stopping it with a signal (Ctrl+C, closing the terminal,
   stopping the service) now saves the settings, so the service opens the
   project last chosen in the controller again
