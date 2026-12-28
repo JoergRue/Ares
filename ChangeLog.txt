@@ -17,6 +17,8 @@ Next version (in development)
   to the test database or another server
 - Editor: New setting (page "Tools") to turn off moving files by dragging them
   inside the music and sound file explorers (pull request #19 by Martin Ried)
+- Player: "Music By Tags" elements combined the tags wrongly: "OR" and
+  "Category-AND" were swapped (fix from pull request #20 by Pedro Castro)
 - Portable: the music and sounds folders are found relative to the program
   folder, also when Ares is started from another folder
 - Player: New web controller: control the Player from the browser of a phone,
