@@ -463,13 +463,14 @@ namespace Ares.ModelInfo
                             Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
                         foreach (String playlistFile in filesInPlaylist)
                         {
-                            if (playlistFile.StartsWith(pathStart, StringComparison.InvariantCultureIgnoreCase))
+                            String relativePath = GetRelativePath(playlistFile, pathStart);
+                            if (relativePath != null)
                             {
                                 name = element.SoundFileType == SoundFileType.Music ? MUSIC_DIR : SOUND_DIR;
-                                name = System.IO.Path.Combine(name, playlistFile.Substring(pathStart.Length + 1));
+                                name = System.IO.Path.Combine(name, relativePath);
                                 if (element.SoundFileType == SoundFileType.Music)
                                 {
-                                    musicFiles.Add(playlistFile.Substring(pathStart.Length + 1));
+                                    musicFiles.Add(relativePath);
                                 }
                                 ZipEntry playlistFileEntry = new ZipEntry(ZipEntry.CleanName(name));
                                 SetZipEntryAttributes(playlistFileEntry, playlistFile, out size);
@@ -517,6 +518,19 @@ namespace Ares.ModelInfo
             {
                 Importer.TryDelete(tagFileName);
             }
+        }
+
+        // null if the path doesn't lie in the directory ("C:\Music2\a.mp3" doesn't lie in "C:\Music"); 
+        // the directory may end with a separator
+        private static String GetRelativePath(String path, String directory)
+        {
+            directory = directory.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+            if (path.Length <= directory.Length + 1 || !path.StartsWith(directory, StringComparison.InvariantCultureIgnoreCase))
+                return null;
+            char separator = path[directory.Length];
+            if (separator != System.IO.Path.DirectorySeparatorChar && separator != System.IO.Path.AltDirectorySeparatorChar)
+                return null;
+            return path.Substring(directory.Length + 1);
         }
 
         private void WritePackage(String fileName, Dictionary<ZipEntry, String> zipEntries, Dictionary<ZipEntry, long> zipSizes, long overallSize, 
