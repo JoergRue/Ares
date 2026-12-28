@@ -1023,7 +1023,8 @@ namespace Ares.Editor
         {
             if (m_CurrentProject == null)
                 return;
-            if (m_CurrentProject.Changed && !await SaveProject())
+            // the package takes the project file from disk, so save unsaved changes first
+            if ((m_CurrentProject.Changed || Actions.Actions.Instance.IsChanged) && !await SaveProject())
                 return;
             if (String.IsNullOrEmpty(m_CurrentProject.FileName))
                 return;
