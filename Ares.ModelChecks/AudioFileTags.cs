@@ -57,11 +57,21 @@ namespace Ares.ModelInfo
                 AudioFileTags result = new AudioFileTags();
                 if (reader != null)
                 {
-                    result.Title = reader.Title;
-                    result.Artist = reader.Artist;
-                    result.Album = reader.Album;
-                    result.Genre = reader.Genre;
-                    result.Mood = reader.Mood;
+                    result.Title = Clean(reader.Title);
+                    result.Artist = Clean(reader.Artist);
+                    result.Album = Clean(reader.Album);
+                    result.Genre = Clean(reader.Genre);
+                    result.Mood = Clean(reader.Mood);
+                }
+                // TagReader garbles UTF-16 ID3v2 frames: read them directly where they exist
+                System.Collections.Generic.Dictionary<String, String> id3 = Id3v2Text.Read(channel);
+                if (id3 != null)
+                {
+                    result.Title = Frame(id3, "TIT2") ?? result.Title;
+                    result.Artist = Frame(id3, "TPE1") ?? result.Artist;
+                    result.Album = Frame(id3, "TALB") ?? result.Album;
+                    result.Genre = MergeGenre(Frame(id3, "TCON"), result.Genre);
+                    result.Mood = Frame(id3, "TMOO") ?? Frame(id3, "TXXX:MOOD") ?? result.Mood;
                 }
                 if (String.IsNullOrEmpty(result.Title) && useFileNameAsDefaultTitle)
                     result.Title = System.IO.Path.GetFileNameWithoutExtension(path);
@@ -73,6 +83,55 @@ namespace Ares.ModelInfo
             {
                 ManagedBass.Bass.StreamFree(channel);
             }
+        }
+
+        private static String Frame(System.Collections.Generic.Dictionary<String, String> frames, String id)
+        {
+            return frames.TryGetValue(id, out String value) ? Clean(value) : null;
+        }
+
+        // the genres of ID3v1 (0 to 79)
+        private static readonly String[] s_Id3v1Genres =
+        {
+            "Blues", "Classic Rock", "Country", "Dance", "Disco", "Funk", "Grunge", "Hip-Hop",
+            "Jazz", "Metal", "New Age", "Oldies", "Other", "Pop", "R&B", "Rap", "Reggae", "Rock",
+            "Techno", "Industrial", "Alternative", "Ska", "Death Metal", "Pranks", "Soundtrack",
+            "Euro-Techno", "Ambient", "Trip-Hop", "Vocal", "Jazz+Funk", "Fusion", "Trance",
+            "Classical", "Instrumental", "Acid", "House", "Game", "Sound Clip", "Gospel", "Noise",
+            "AlternRock", "Bass", "Soul", "Punk", "Space", "Meditative", "Instrumental Pop",
+            "Instrumental Rock", "Ethnic", "Gothic", "Darkwave", "Techno-Industrial", "Electronic",
+            "Pop-Folk", "Eurodance", "Dream", "Southern Rock", "Comedy", "Cult", "Gangsta",
+            "Top 40", "Christian Rap", "Pop/Funk", "Jungle", "Native American", "Cabaret",
+            "New Wave", "Psychadelic", "Rave", "Showtunes", "Trailer", "Lo-Fi", "Tribal",
+            "Acid Punk", "Acid Jazz", "Polka", "Retro", "Musical", "Rock & Roll", "Hard Rock",
+        };
+
+        // ID3v2 genres may be references to the ID3v1 list: "(17)", "17" or "(17)Rock".
+        private static String MergeGenre(String id3Genre, String readerGenre)
+        {
+            if (id3Genre == null)
+                return readerGenre;
+            String text = id3Genre;
+            String reference = null;
+            while (text.StartsWith("(") && text.IndexOf(')') > 1 && !text.StartsWith("(("))
+            {
+                reference ??= text.Substring(1, text.IndexOf(')') - 1);
+                text = text.Substring(text.IndexOf(')') + 1);
+            }
+            if (text.Length == 0)
+                text = reference ?? String.Empty;
+            if (int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number))
+                return number < s_Id3v1Genres.Length ? s_Id3v1Genres[number] : (readerGenre ?? id3Genre);
+            return text.Length > 0 ? text : (readerGenre ?? id3Genre);
+        }
+
+        // Removes byte order marks and terminating zeros that some readers leave in the text.
+        private static String Clean(String text)
+        {
+            if (text == null)
+                return null;
+            text = text.Replace("\uFEFF", String.Empty).Replace("\uFFFE", String.Empty).TrimEnd('\0', ' ').TrimStart();
+            return text.Length > 0 ? text.Replace('\0', '/') : null;
         }
     }
 }
