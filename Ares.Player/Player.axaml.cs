@@ -374,7 +374,7 @@ namespace Ares.Player
                 }
                 Ares.Data.DataModule.ProjectManager.UnloadProject(m_Project);
                 m_Project = null;
-                m_TagLanguageId = Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
+                m_TagLanguageId = CurrentTagLanguageId();
                 m_Instance.SetLoadedProject("-");
             }
             try
@@ -387,7 +387,7 @@ namespace Ares.Player
                 }
                 else
                 {
-                    m_TagLanguageId = Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
+                    m_TagLanguageId = CurrentTagLanguageId();
                 }
                 Ares.Settings.Settings.Instance.RecentFiles.AddFile(new RecentFiles.ProjectEntry(m_Project.FileName, m_Project.Title));
             }
@@ -1099,10 +1099,25 @@ namespace Ares.Player
             }
         }
 
+        // The id of the UI language in the tags database; -1 if the database can't be read
+        // (e.g. its folder is missing): the project opens anyway.
+        private static int CurrentTagLanguageId()
+        {
+            try
+            {
+                return Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
+            }
+            catch (Exception e) when (e is Ares.Tags.TagsDbException || e is InvalidOperationException)
+            {
+                return -1;
+            }
+        }
+
         private async Task LoadTagsDB()
         {
             try
             {
+                Ares.Settings.Settings.Instance.CreateDefaultMusicDirectory();
                 Ares.Tags.ITagsDBFiles tagsDBFiles = Ares.Tags.TagsModule.GetTagsDB().FilesInterface;
                 String path = System.IO.Path.Combine(Ares.Settings.Settings.Instance.MusicDirectory, tagsDBFiles.DefaultFileName);
                 tagsDBFiles.OpenOrCreateDatabase(path);

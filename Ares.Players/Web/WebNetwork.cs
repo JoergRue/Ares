@@ -676,6 +676,7 @@ namespace Ares.Players.Web
                     catch (Exception e) when (e is not OperationCanceledException)
                     {
                         Messages.AddMessage(MessageType.Error, context.Request.Method + " " + context.Request.Path + ": " + e.Message);
+                        Messages.AddMessage(MessageType.Debug, e.ToString());
                         throw;
                     }
                 });

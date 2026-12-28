@@ -142,10 +142,10 @@ namespace Ares.CmdLinePlayer
         private System.Timers.Timer m_BroadcastTimer;
         private bool warnOnNetworkFail = true;
 
-        private System.Threading.AutoResetEvent m_NonInteractiveWaitEvent = null;
-        private bool m_Shutdown = false;
+        // set when the player shall end: key press, signal, or the controller disconnected
+        private readonly ManualResetEventSlim m_StopRequested = new ManualResetEventSlim(false);
+        private bool m_NonInteractive = false;
         private bool m_IsDaemon = false;
-        private Object m_LockObject = new Object();
 
         public int Run(PlayerOptions options)
         {
@@ -154,37 +154,62 @@ namespace Ares.CmdLinePlayer
             if (res != 0)
                 return res;
 
+            // SIGTERM (systemd stopping the service), Ctrl+C, closed terminal: end normally,
+            // so the settings (e.g. the last project) are saved
+            List<System.Runtime.InteropServices.PosixSignalRegistration> signals = RegisterStopSignals();
             if (!options.NonInteractive)
             {
                 Console.WriteLine(StringResources.PressKeyToExit);
-                if (!Console.IsInputRedirected)
+                Thread keyThread = new Thread(() =>
                 {
-                    Console.ReadKey();
-                }
-                else if (Console.In.Read() == -1)
-                {
-                    // Input redirected and already at its end (e.g. started by a service
-                    // manager): .NET cannot read keys then, so run until the process is stopped.
-                    Thread.Sleep(Timeout.Infinite);
-                }
+                    if (!Console.IsInputRedirected)
+                    {
+                        Console.ReadKey(true);
+                    }
+                    else if (Console.In.Read() == -1)
+                    {
+                        // Input redirected and already at its end (e.g. started by a service
+                        // manager): .NET cannot read keys then, so run until a signal comes.
+                        return;
+                    }
+                    m_StopRequested.Set();
+                });
+                keyThread.IsBackground = true;
+                keyThread.Start();
             }
             else
             {
                 m_IsDaemon = options.Daemon;
-                m_NonInteractiveWaitEvent = new System.Threading.AutoResetEvent(false);
-                bool shutdown = false;
-                while (!shutdown)
-                {
-                    m_NonInteractiveWaitEvent.WaitOne(200);
-                    lock (m_LockObject)
-                    {
-                        shutdown = m_Shutdown;
-                    }
-                }
+                m_NonInteractive = true;
             }
+            m_StopRequested.Wait();
 
             Shutdown();
+            foreach (var signal in signals)
+                signal.Dispose();
             return 0;
+        }
+
+        private List<System.Runtime.InteropServices.PosixSignalRegistration> RegisterStopSignals()
+        {
+            var registrations = new List<System.Runtime.InteropServices.PosixSignalRegistration>();
+            foreach (var signal in new[] { System.Runtime.InteropServices.PosixSignal.SIGTERM,
+                System.Runtime.InteropServices.PosixSignal.SIGINT, System.Runtime.InteropServices.PosixSignal.SIGHUP })
+            {
+                try
+                {
+                    registrations.Add(System.Runtime.InteropServices.PosixSignalRegistration.Create(signal, context =>
+                    {
+                        // a second signal while shutting down ends the process at once
+                        context.Cancel = !m_StopRequested.IsSet;
+                        m_StopRequested.Set();
+                    }));
+                }
+                catch (PlatformNotSupportedException)
+                {
+                }
+            }
+            return registrations;
         }
 
         private int Initialize(PlayerOptions options)
@@ -391,10 +416,25 @@ namespace Ares.CmdLinePlayer
             }
         }
 
+        // The id of the UI language in the tags database; -1 if the database can't be read
+        // (e.g. its folder is missing): the project opens anyway.
+        private static int CurrentTagLanguageId()
+        {
+            try
+            {
+                return Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
+            }
+            catch (Exception e) when (e is Ares.Tags.TagsDbException || e is InvalidOperationException)
+            {
+                return -1;
+            }
+        }
+
         private void LoadTagsDB()
         {
             try
             {
+                Ares.Settings.Settings.Instance.CreateDefaultMusicDirectory();
                 Ares.Tags.ITagsDBFiles tagsDBFiles = Ares.Tags.TagsModule.GetTagsDB().FilesInterface;
                 String path = System.IO.Path.Combine(Ares.Settings.Settings.Instance.MusicDirectory, tagsDBFiles.DefaultFileName);
                 tagsDBFiles.OpenOrCreateDatabase(path);
@@ -454,7 +494,7 @@ namespace Ares.CmdLinePlayer
                 }
                 Ares.Data.DataModule.ProjectManager.UnloadProject(m_Project);
                 m_Project = null;
-                m_TagLanguageId = Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
+                m_TagLanguageId = CurrentTagLanguageId();
             }
             try
             {
@@ -466,7 +506,7 @@ namespace Ares.CmdLinePlayer
                 }
                 else
                 {
-                    m_TagLanguageId = Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
+                    m_TagLanguageId = CurrentTagLanguageId();
                 }
                 Ares.Settings.Settings.Instance.RecentFiles.AddFile(new Ares.Settings.RecentFiles.ProjectEntry(m_Project.FileName, m_Project.Title));
             }
@@ -667,15 +707,11 @@ namespace Ares.CmdLinePlayer
             else
             {
                 Messages.AddMessage(MessageType.Info, StringResources.NotConnected);
-                if (m_NonInteractiveWaitEvent != null)
+                if (m_NonInteractive)
                 {
                     if (!m_IsDaemon)
                     {
-                        lock (m_LockObject)
-                        {
-                            m_Shutdown = true;
-                        }
-                        m_NonInteractiveWaitEvent.Set();
+                        m_StopRequested.Set();
                     }
                     else if (listenAgainAfterDisconnect)
                     {

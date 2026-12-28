@@ -366,13 +366,47 @@ namespace Ares.Settings
             }
         }
 
+        // The system's music folder. Without a desktop (no XDG user folders, e.g. a Raspberry Pi
+        // without one) .NET knows none: then ~/Music.
+        private static String DefaultMusicDirectory()
+        {
+            String music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+            if (String.IsNullOrEmpty(music))
+                music = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Music");
+            return music;
+        }
+
+        private static String DefaultSoundDirectory()
+        {
+            return System.IO.Path.Combine(DefaultMusicDirectory(), "Sounds");
+        }
+
+        /// <summary>
+        /// Creates the music folder if it is the default one and doesn't exist yet (e.g. ~/Music on a
+        /// system without a desktop), so the tags database can be created in it. A folder the user
+        /// chose is left alone: it may be on a drive that isn't mounted.
+        /// </summary>
+        public void CreateDefaultMusicDirectory()
+        {
+            String music = MusicDirectory;
+            if (String.IsNullOrEmpty(music) || System.IO.Directory.Exists(music) || music != DefaultMusicDirectory())
+                return;
+            try
+            {
+                System.IO.Directory.CreateDirectory(music);
+            }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+            }
+        }
+
         private void InitDefaults()
         {
             Version = 1;
             WindowLayout = null;
             RecentFiles = new RecentFiles();
-            MusicDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
-            SoundDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "Sounds");
+            MusicDirectory = DefaultMusicDirectory();
+            SoundDirectory = DefaultSoundDirectory();
             LastDownloadLocation = SoundDirectory;
             GlobalVolume = MusicVolume = SoundVolume = 100;
             WebTcpPort = 11113;
@@ -696,6 +730,15 @@ namespace Ares.Settings
                 }
             }
             reader.ReadEndElement();
+            // settings saved without a music folder (by versions which found none, see DefaultMusicDirectory)
+            if (String.IsNullOrEmpty(Data.MusicDirectory))
+            {
+                MusicDirectory = DefaultMusicDirectory();
+            }
+            if (String.IsNullOrEmpty(Data.SoundDirectory))
+            {
+                SoundDirectory = DefaultSoundDirectory();
+            }
             if (LastDownloadLocation == String.Empty)
             {
                 LastDownloadLocation = SoundDirectory;

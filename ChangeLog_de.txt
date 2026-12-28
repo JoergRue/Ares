@@ -22,6 +22,15 @@ Nächste Version (in Entwicklung)
 - Player: Elemente "Musikauswahl über Tags" haben die Tags falsch verknüpft:
   "ODER" und "Kategorie-UND" waren vertauscht (Korrektur aus Pull Request #20
   von Pedro Castro)
+- Kommandozeilen-Player: Beendet man ihn mit einem Signal (Strg+C, Schließen
+  des Terminals, Stoppen des Dienstes), speichert er jetzt die Einstellungen;
+  der Dienst öffnet so wieder das zuletzt im Controller gewählte Projekt
+- Player: Ohne Desktop (z.B. auf einem Raspberry Pi ohne Desktop) ist der
+  Musikordner jetzt ~/Music, der bei Bedarf angelegt wird; Projekte öffnen auch,
+  wenn die Tag-Datenbank nicht geöffnet werden kann
+- Kommandozeilen-Player: Das Öffnen eines Projekts aus dem Controller schlug
+  manchmal mit einem Fehler fehl (die Projektprüfungen wurden von zwei Threads
+  gleichzeitig abgebrochen)
 - Portabel: Musik- und Geräusche-Ordner werden relativ zum Programmordner
   gefunden, auch wenn Ares aus einem anderen Ordner gestartet wird
 - Player: Neuer Web-Controller: den Player im Browser von Handy, Tablet oder

@@ -19,6 +19,14 @@ Next version (in development)
   inside the music and sound file explorers (pull request #19 by Martin Ried)
 - Player: "Music By Tags" elements combined the tags wrongly: "OR" and
   "Category-AND" were swapped (fix from pull request #20 by Pedro Castro)
+- Command line player: stopping it with a signal (Ctrl+C, closing the terminal,
+  stopping the service) now saves the settings, so the service opens the
+  project last chosen in the controller again
+- Players: without a desktop (e.g. on a Raspberry Pi without one) the music
+  folder defaults to ~/Music, which is created if needed; projects open even if
+  the tags database can't be opened
+- Command line player: opening a project from the controller sometimes failed
+  with an error (the project checks were cancelled from two threads at once)
 - Portable: the music and sounds folders are found relative to the program
   folder, also when Ares is started from another folder
 - Player: New web controller: control the Player from the browser of a phone,

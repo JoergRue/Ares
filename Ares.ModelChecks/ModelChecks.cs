@@ -208,15 +208,21 @@ namespace Ares.ModelInfo
 
         public void CancelChecks()
         {
-            List<Task> tasks = new List<Task>();
-            foreach (TaskInfo t in mCheckTasks.Values)
+            // The continuations of the checks remove their entries on the synchronization context,
+            // which may be the thread pool (command line player): take the entries under the lock.
+            List<TaskInfo> running;
+            lock (mCheckTasks)
             {
-                tasks.Add(t.Task);
+                running = new List<TaskInfo>(mCheckTasks.Values);
+                mCheckTasks.Clear();
+            }
+            foreach (TaskInfo t in running)
+            {
                 t.TokenSource.Cancel();
             }
             try
             {
-                Task.WaitAll(tasks.ToArray());
+                Task.WaitAll(running.Select(t => t.Task).ToArray());
             }
             catch (AggregateException ex)
             {
@@ -224,11 +230,10 @@ namespace Ares.ModelInfo
             }
             finally
             {
-                foreach (TaskInfo t in mCheckTasks.Values)
+                foreach (TaskInfo t in running)
                 {
                     t.TokenSource.Dispose();
                 }
-                mCheckTasks.Clear();
             }
         }
 
@@ -270,9 +275,15 @@ namespace Ares.ModelInfo
             {
                 SynchronizationContext.SetSynchronizationContext(new SynchronizationContext());
             }
-            if (mCheckTasks.ContainsKey(checkType))
+            TaskInfo previous;
+            lock (mCheckTasks)
             {
-                TaskInfo ti = mCheckTasks[checkType];
+                if (mCheckTasks.TryGetValue(checkType, out previous))
+                    mCheckTasks.Remove(checkType);
+            }
+            if (previous != null)
+            {
+                TaskInfo ti = previous;
                 ti.TokenSource.Cancel();
                 try
                 {
@@ -283,7 +294,6 @@ namespace Ares.ModelInfo
                     HandleAggregate(ex);
                 }
                 ti.TokenSource.Dispose();
-                mCheckTasks.Remove(checkType);
             }
 
             CancellationTokenSource cts = new CancellationTokenSource();
@@ -313,17 +323,21 @@ namespace Ares.ModelInfo
             int id = mNextId++;
             checkTask.ContinueWith((t) =>
             {
-                if (mCheckTasks.ContainsKey(checkType))
+                TaskInfo finished = null;
+                lock (mCheckTasks)
                 {
-                    var ti = mCheckTasks[checkType];
-                    if (ti.ID == id) // no other code (e.g. restart, cancel) has removed / replaced it
+                    if (mCheckTasks.TryGetValue(checkType, out var ti) && ti.ID == id) // no other code (e.g. restart, cancel) has removed / replaced it
                     {
-                        ti.TokenSource.Dispose();
+                        finished = ti;
                         mCheckTasks.Remove(checkType);
                     }
                 }
+                finished?.TokenSource.Dispose();
             }, TaskScheduler.FromCurrentSynchronizationContext());
-            mCheckTasks[checkType] = new TaskInfo { ID = id, Task = checkTask, TokenSource = cts };
+            lock (mCheckTasks)
+            {
+                mCheckTasks[checkType] = new TaskInfo { ID = id, Task = checkTask, TokenSource = cts };
+            }
             return checkTask;
         }
 
