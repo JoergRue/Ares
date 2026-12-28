@@ -1838,7 +1838,7 @@ namespace Ares.Editor
                 if (await dialog.ShowModal(this) == DialogResult.OK)
                 {
                     ChangeTagsForFiles(pathList, dialog.AddedTags, dialog.RemovedTags, languageId);
-                    m_Project.TagLanguageId = dialog.LanguageId;
+                    Actions.ProjectTagLanguage.Set(m_Project, dialog.LanguageId);
                 }
             }
         }

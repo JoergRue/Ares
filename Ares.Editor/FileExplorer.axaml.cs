@@ -1371,10 +1371,7 @@ namespace Ares.Editor
             tagFilterButton.IsChecked = m_TagsFilter.FilterMode != TagsFilterMode.NoFilter;
             if (accepted)
             {
-                if (m_Project != null)
-                {
-                    m_Project.TagLanguageId = dialog.LanguageId;
-                }
+                Actions.ProjectTagLanguage.Set(m_Project, dialog.LanguageId);
                 m_TagsFilter.TagCategoryCombination = dialog.TagCategoryCombination;
                 m_TagsFilter.TagsByCategories = dialog.TagsByCategory;
                 m_TagsFilter.FilterMode = dialog.FilterMode;
