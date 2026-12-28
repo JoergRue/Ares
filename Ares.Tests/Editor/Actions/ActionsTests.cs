@@ -178,5 +178,91 @@ namespace Ares.Tests.Editor.Actions
 
             Assert.IsTrue(m_Actions.IsChanged);
         }
+
+        [TestMethod]
+        public void SetChangedNotUndoable_AtSavedState_IsChanged()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.SetCurrentAsNoChange();
+
+            m_Actions.SetChangedNotUndoable();
+
+            Assert.IsTrue(m_Actions.IsChanged);
+        }
+
+        [TestMethod]
+        public void SetChangedNotUndoable_ThenUndoAndRedoBackToSavedState_StaysChanged()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.SetCurrentAsNoChange();
+            m_Actions.SetChangedNotUndoable();
+
+            m_Actions.Undo(null);
+            m_Actions.Redo(null);
+
+            Assert.IsTrue(m_Actions.IsChanged);
+        }
+
+        [TestMethod]
+        public void SetChangedNotUndoable_ThenUndoToStart_StaysChanged()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.SetChangedNotUndoable();
+
+            m_Actions.Undo(null);
+
+            Assert.IsTrue(m_Actions.IsChanged);
+        }
+
+        [TestMethod]
+        public void SetChangedNotUndoable_ThenSaved_IsNotChanged()
+        {
+            m_Actions.SetChangedNotUndoable();
+
+            m_Actions.SetCurrentAsNoChange();
+
+            Assert.IsFalse(m_Actions.IsChanged);
+        }
+
+        [TestMethod]
+        public void LastAction_AfterSaveAndSetChangedNotUndoable_IsNullSoTheNextEditIsANewAction()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.SetCurrentAsNoChange();
+
+            m_Actions.SetChangedNotUndoable();
+
+            Assert.IsNull(m_Actions.LastAction);
+        }
+
+        [TestMethod]
+        public void LastAction_AfterSetChangedNotUndoableAndNewEdit_IsTheNewAction()
+        {
+            m_Actions.AddNew(new CountingAction(), null);
+            m_Actions.SetChangedNotUndoable();
+            var newAction = new CountingAction();
+
+            m_Actions.AddNew(newAction, null);
+
+            Assert.AreSame(newAction, m_Actions.LastAction);
+        }
+
+        [TestMethod]
+        public void SetChangedNotUndoable_UpdatesTheGui()
+        {
+            System.Action previousUpdateGui = m_Actions.UpdateGUI;
+            bool guiUpdated = false;
+            m_Actions.UpdateGUI = () => guiUpdated = true;
+            try
+            {
+                m_Actions.SetChangedNotUndoable();
+            }
+            finally
+            {
+                m_Actions.UpdateGUI = previousUpdateGui;
+            }
+
+            Assert.IsTrue(guiUpdated);
+        }
     }
 }

@@ -36,8 +36,10 @@ namespace Ares.TagsImport
         }
 
         public static Task CopyOrMoveAsync(IProgressMonitor monitor, Ares.Data.IProject project, String musicDir, String soundsDir, System.Collections.Generic.Dictionary<String, object> uniqueElements, 
-            bool move, String targetPath, CancellationToken token)
+            bool move, String targetPath, CancellationToken token, ICollection<IFileElement> adaptedElements)
         {
+            if (adaptedElements == null)
+                throw new ArgumentNullException("adaptedElements");
             FileOperations privateInstance = new FileOperations(monitor, token);
             FileOpData data = new FileOpData();
             data.TargetPath = targetPath;
@@ -46,6 +48,7 @@ namespace Ares.TagsImport
             data.Move = move;
             data.MusicDirectory = musicDir;
             data.SoundsDirectory = soundsDir;
+            data.AdaptedElements = adaptedElements;
             return Task.Factory.StartNew(() => { privateInstance.DoCopyOrMove(data); });
         }
 
@@ -57,6 +60,7 @@ namespace Ares.TagsImport
             public Ares.Data.IProject Project { get; set; }
             public String MusicDirectory { get; set; }
             public String SoundsDirectory { get; set; }
+            public ICollection<IFileElement> AdaptedElements { get; set; }
         }
 
         private FileOperations(IProgressMonitor monitor, CancellationToken token)
@@ -136,7 +140,7 @@ namespace Ares.TagsImport
             {
                 if (data.Move)
                 {
-                    AdaptElementPaths(filesMoved, data.MusicDirectory, data.SoundsDirectory, data.Project);
+                    AdaptElementPaths(filesMoved, data.MusicDirectory, data.SoundsDirectory, data.Project, data.AdaptedElements);
                 }
                 AdaptTags(filesMoved, data.MusicDirectory, data.Move);
             }
@@ -210,12 +214,14 @@ namespace Ares.TagsImport
             }
         }
 
-        private static void AdaptElementPaths(Dictionary<String, String> filesMoved, String musicDir, String soundsDir, IProject project)
+        private static void AdaptElementPaths(Dictionary<String, String> filesMoved, String musicDir, String soundsDir, IProject project,
+            ICollection<IFileElement> adaptedElements)
         {
             if (project == null)
                 return;
 
-            FileLists lists = new FileLists();
+            // every element must be adapted, also several elements using the same file
+            FileLists lists = new FileLists(DuplicateRemoval.IdBased);
             IList<IFileElement> elements = lists.GetAllFiles(project);
             foreach (IFileElement element in elements)
             {
@@ -227,6 +233,7 @@ namespace Ares.TagsImport
                     if (newPath.StartsWith(basePath, StringComparison.InvariantCultureIgnoreCase))
                     {
                         element.FilePath = newPath.Substring(basePath.Length + 1);
+                        adaptedElements.Add(element);
                     }
                 }
             }
