@@ -253,32 +253,43 @@ namespace Ares.ModelInfo
 
         private String GetFileName(ZipEntry entry, out bool isTagsDBFile)
         {
-            String fileName = String.Empty;
-            if (entry.Name.StartsWith(Exporter.MUSIC_DIR))
+            String fileName = GetTargetFileName(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, out isTagsDBFile);
+            return isTagsDBFile ? System.IO.Path.GetTempFileName() : fileName;
+        }
+
+        /// <summary>
+        /// Where a package entry is extracted to: a path in the music or sounds directory, 
+        /// String.Empty for the project file (at the root of the package), 
+        /// null for the tags database (isTagsDBFile is set).
+        /// </summary>
+        public static String GetTargetFileName(String entryName, String musicDirectory, String soundDirectory, out bool isTagsDBFile)
+        {
+            isTagsDBFile = false;
+            if (IsInDirectory(entryName, Exporter.MUSIC_DIR))
             {
-                fileName = entry.Name.Substring(Exporter.MUSIC_DIR.Length + 1);
+                String fileName = entryName.Substring(Exporter.MUSIC_DIR.Length + 1);
                 if (fileName.Equals("aresmusictags.jsv", StringComparison.OrdinalIgnoreCase))
                 {
-                    fileName = System.IO.Path.GetTempFileName();
                     isTagsDBFile = true;
+                    return null;
                 }
-                else
-                {
-					fileName = FileHelpers.AppendFileName(Settings.Settings.Instance.MusicDirectory, fileName);
-                    isTagsDBFile = false;
-                }
+                return FileHelpers.AppendFileName(musicDirectory, fileName);
             }
-            else if (entry.Name.StartsWith(Exporter.SOUND_DIR))
+            else if (IsInDirectory(entryName, Exporter.SOUND_DIR))
             {
-                fileName = entry.Name.Substring(Exporter.SOUND_DIR.Length + 1);
-				fileName = FileHelpers.AppendFileName(Settings.Settings.Instance.SoundDirectory, fileName);
-                isTagsDBFile = false;
+                return FileHelpers.AppendFileName(soundDirectory, entryName.Substring(Exporter.SOUND_DIR.Length + 1));
             }
             else
             {
-                isTagsDBFile = false;
+                return String.Empty;
             }
-            return fileName;
+        }
+
+        // the project file lies at the root of the package, so "Music night.ares" is no music file
+        private static bool IsInDirectory(String entryName, String directory)
+        {
+            return entryName.Length > directory.Length + 1 && entryName.StartsWith(directory, StringComparison.Ordinal)
+                && (entryName[directory.Length] == '/' || entryName[directory.Length] == '\\');
         }
     }
 
