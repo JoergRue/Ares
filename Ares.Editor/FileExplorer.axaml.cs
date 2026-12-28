@@ -946,7 +946,7 @@ namespace Ares.Editor
                     // special case didn't really move (source == target)
                     return false;
                 }
-                if (targetPath.StartsWith(file, StringComparison.InvariantCultureIgnoreCase))
+                if (Ares.TagsImport.FileOperations.GetRelativePath(targetPath, file) != null)
                 {
                     MessageBoxes.Show(this, StringResources.CopyOrMoveParentIntoChild, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return false;
