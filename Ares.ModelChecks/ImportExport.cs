@@ -87,7 +87,8 @@ namespace Ares.ModelInfo
                         if (entry.IsDirectory)
                             continue;
                         bool isTagsDbFile;
-                        String fileName = GetFileName(entry, out isTagsDbFile);
+                        // the first pass only looks: no temp file for the tags database
+                        String fileName = GetTargetFileName(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, out isTagsDbFile);
                         if (fileName == String.Empty)
                         {
                             if (hasInnerFile)
@@ -252,9 +253,16 @@ namespace Ares.ModelInfo
             if (!String.IsNullOrEmpty(tagsDbFile))
             {
                 String logFileName = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "arestagsdbimport.log");
-                using (System.IO.StreamWriter writer = new System.IO.StreamWriter(logFileName))
+                try
                 {
-                    Ares.Tags.TagsModule.GetTagsDB().FilesInterface.ImportDatabase(tagsDbFile, writer);
+                    using (System.IO.StreamWriter writer = new System.IO.StreamWriter(logFileName))
+                    {
+                        Ares.Tags.TagsModule.GetTagsDB().FilesInterface.ImportDatabase(tagsDbFile, writer);
+                    }
+                }
+                finally
+                {
+                    TryDelete(tagsDbFile);
                 }
             }
         }

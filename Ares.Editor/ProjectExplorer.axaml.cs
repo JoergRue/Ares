@@ -1608,13 +1608,14 @@ namespace Ares.Editor
                 {
                     if (exportFileName.EndsWith(".apkg", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        String tempFileName = System.IO.Path.GetTempFileName() + ".ares";
+                        String tempFileName = CreateTempProjectFileName();
                         Data.DataModule.ProjectManager.ExportElements(exportItems, tempFileName);
                         Ares.CommonGUI.ProgressMonitor monitor = new Ares.CommonGUI.ProgressMonitor(Ui.GetWindow(this), StringResources.Exporting);
                         Ares.ModelInfo.Exporter.Export(monitor, exportItems, tempFileName, exportFileName, error =>
                         {
                             Ui.InvokeOrPost(() =>
                             {
+                                DeleteTempFile(tempFileName);
                                 monitor.Close();
                                 if (error != null)
                                 {
@@ -2043,6 +2044,28 @@ namespace Ares.Editor
             }
         }
 
+        // a unique name for a project file in the temp folder (GetTempFileName creates a file without the extension)
+        private static String CreateTempProjectFileName()
+        {
+            String tempFileName = System.IO.Path.GetTempFileName();
+            DeleteTempFile(tempFileName);
+            return tempFileName + ".ares";
+        }
+
+        private static void DeleteTempFile(String fileName)
+        {
+            try
+            {
+                System.IO.File.Delete(fileName);
+            }
+            catch (System.IO.IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+        }
+
         private async void Import()
         {
             String importFileName = await Ui.OpenFile(this, null, UIStrings.ProjectExplorer_importDialog_Filter, null);
@@ -2053,7 +2076,7 @@ namespace Ares.Editor
                     String fileName = importFileName;
                     if (fileName.EndsWith(".apkg", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        String tempFileName = System.IO.Path.GetTempFileName() + ".ares";
+                        String tempFileName = CreateTempProjectFileName();
                         Ares.CommonGUI.ProgressMonitor monitor = new Ares.CommonGUI.ProgressMonitor(Ui.GetWindow(this), StringResources.Importing);
                         Ares.ModelInfo.Importer.Import(monitor, fileName, tempFileName, false, new MessageBoxProvider(this), (error, cancelled) =>
                         {
@@ -2067,8 +2090,9 @@ namespace Ares.Editor
                                 }
                                 else if (!cancelled)
                                 {
-                                    DoImport(tempFileName);
+                                    DoImport(tempFileName); // reads the file before it awaits anything
                                 }
+                                DeleteTempFile(tempFileName);
                             });
                         });
                     }
