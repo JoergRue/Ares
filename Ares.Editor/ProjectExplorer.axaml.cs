@@ -1493,10 +1493,12 @@ namespace Ares.Editor
                 return;
             }
             bool control = (e.KeyModifiers & KeyModifiers.Control) != 0;
+            // as in the context menu: a playing element can't be renamed, deleted, cut or pasted into
+            bool playing = projectTree.SelectedNodes.Any(IsNodePlaying);
             if (e.Key == Key.F2)
             {
                 e.Handled = true;
-                if (SelectedNode != null)
+                if (SelectedNode != null && !playing)
                 {
                     if (SelectedNode == projectTree.Nodes[0])
                         RenameProject();
@@ -1529,6 +1531,8 @@ namespace Ares.Editor
             else if (e.Key == Key.Delete && SelectedNode != null)
             {
                 e.Handled = true;
+                if (playing)
+                    return;
                 TreeNode parent = SelectedNode.Parent;
                 DeleteElements();
                 if (parent != null)
@@ -1544,12 +1548,13 @@ namespace Ares.Editor
             else if (control && e.Key == Key.X)
             {
                 e.Handled = true;
-                CutElements();
+                if (!playing)
+                    CutElements();
             }
             else if (control && e.Key == Key.V)
             {
                 e.Handled = true;
-                if (projectTree.SelectedNodes.Count == 1 && !(projectTree.SelectedNode.Tag is IBackgroundSoundChoice))
+                if (projectTree.SelectedNodes.Count == 1 && !playing && !(projectTree.SelectedNode.Tag is IBackgroundSoundChoice))
                 {
                     PasteElements();
                 }
