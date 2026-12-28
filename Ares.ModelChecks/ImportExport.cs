@@ -256,7 +256,7 @@ namespace Ares.ModelInfo
             }
         }
 
-        private static void TryDelete(String fileName)
+        internal static void TryDelete(String fileName)
         {
             try
             {
@@ -494,11 +494,36 @@ namespace Ares.ModelInfo
             overallSize += size;
 
             // now write zip file
+            // write to a temporary file: a cancelled or failed export must not leave a package 
+            // that looks complete but lacks files
+            String partFileName = data.ExportFileName + ".part";
+            try
+            {
+                WritePackage(partFileName, zipEntries, zipSizes, overallSize, e);
+                if (e.Cancel)
+                    System.IO.File.Delete(partFileName);
+                else
+                    System.IO.File.Move(partFileName, data.ExportFileName, true);
+            }
+            catch (Exception)
+            {
+                Importer.TryDelete(partFileName);
+                throw;
+            }
+            finally
+            {
+                Importer.TryDelete(tagFileName);
+            }
+        }
+
+        private void WritePackage(String fileName, Dictionary<ZipEntry, String> zipEntries, Dictionary<ZipEntry, long> zipSizes, long overallSize, 
+            System.ComponentModel.DoWorkEventArgs e)
+        {
             long writtenSize = 0;
             int lastPercent = -1;
             String lastFile = String.Empty;
 
-            using (ZipOutputStream stream = new ZipOutputStream(System.IO.File.Create(data.ExportFileName)))
+            using (ZipOutputStream stream = new ZipOutputStream(System.IO.File.Create(fileName)))
             {
                 stream.SetLevel(7);
                 byte[] buffer = new byte[4096];
