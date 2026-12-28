@@ -210,27 +210,40 @@ namespace Ares.ModelInfo
                     {
                         FileHelpers.CreateDirectory(directoryName);
                     }
-					using (var fileStream = FileHelpers.CreateFileOutputStream(fileName))
+                    // write to a temporary file next to the target: a cancelled or failed import 
+                    // must not leave a truncated file (which a later import wouldn't overwrite)
+                    String partFileName = fileName + ".part";
+                    try
                     {
-                        StreamUtils.Copy(stream, fileStream, buffer, new ProgressHandler((object o, ProgressEventArgs e2) =>
-                            {
-                                long currentSize = writtenSize + e2.Processed;
-                                int currentPercent = (int)(((double)currentSize / (double)data.OverallSize) * 100.0);
-                                if (currentPercent != lastPercent || e2.Name != lastFile)
+                        using (var fileStream = FileHelpers.CreateFileOutputStream(partFileName))
+                        {
+                            StreamUtils.Copy(stream, fileStream, buffer, new ProgressHandler((object o, ProgressEventArgs e2) =>
                                 {
-                                    lastPercent = currentPercent;
-                                    lastFile = e2.Name;
-                                    m_Worker.ReportProgress(currentPercent, lastFile);
-                                    e2.ContinueRunning = !m_Worker.CancellationPending;
-                                }
-                            }), TimeSpan.FromMilliseconds(50), entry, fileName, entry.Size);
+                                    long currentSize = writtenSize + e2.Processed;
+                                    int currentPercent = (int)(((double)currentSize / (double)data.OverallSize) * 100.0);
+                                    if (currentPercent != lastPercent || e2.Name != lastFile)
+                                    {
+                                        lastPercent = currentPercent;
+                                        lastFile = e2.Name;
+                                        m_Worker.ReportProgress(currentPercent, lastFile);
+                                        e2.ContinueRunning = !m_Worker.CancellationPending;
+                                    }
+                                }), TimeSpan.FromMilliseconds(50), entry, fileName, entry.Size);
+                        }
+                        if (m_Worker.CancellationPending)
+                        {
+                            System.IO.File.Delete(partFileName);
+                            e.Cancel = true;
+                            break;
+                        }
+                        System.IO.File.Move(partFileName, fileName, true);
+                    }
+                    catch (Exception)
+                    {
+                        TryDelete(partFileName);
+                        throw;
                     }
                     writtenSize += entry.Size;
-                    if (m_Worker.CancellationPending)
-                    {
-                        e.Cancel = true;
-                        break;
-                    }
                 }
             }
             if (!String.IsNullOrEmpty(tagsDbFile))
@@ -240,6 +253,20 @@ namespace Ares.ModelInfo
                 {
                     Ares.Tags.TagsModule.GetTagsDB().FilesInterface.ImportDatabase(tagsDbFile, writer);
                 }
+            }
+        }
+
+        private static void TryDelete(String fileName)
+        {
+            try
+            {
+                System.IO.File.Delete(fileName);
+            }
+            catch (System.IO.IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
             }
         }
 
