@@ -54,7 +54,7 @@ Wenn Sie in den Einstellungen das Streaming einschalten, sendet der Player die g
 
 ### 4.1 Updates und Neuigkeiten
 
-Editor und Player prüfen beim Start, ob es eine neue Version gibt. Dazu fragen sie bei GitHub die neueste veröffentlichte Version von Ares ab (`api.github.com`) und laden gegebenenfalls die Liste der Änderungen (`raw.githubusercontent.com`). Der Editor lädt außerdem eine Seite mit Neuigkeiten über Ares von SourceForge (`aresrpg.sourceforge.net`). Sie können beides auch über das Menü selbst auslösen.
+Editor und Player prüfen beim Start, ob es eine neue Version gibt. Dazu fragen sie bei GitHub die neueste veröffentlichte Version von Ares ab (`api.github.com`) und laden gegebenenfalls die Liste der Änderungen (`raw.githubusercontent.com`). Der Editor lädt außerdem eine Seite mit Neuigkeiten über Ares von der Homepage von Ares bei GitHub Pages (`joergrue.github.io`). Sie können beides auch über das Menü selbst auslösen.
 
 Übertragen werden dabei nur die technisch nötigen Daten: Ihre IP-Adresse und die Kennung „Ares/“ mit der Versionsnummer des Programms. Es wird keine Kennung Ihres Rechners oder Ihrer Installation übertragen. Wenn Sie ein Update herunterladen, öffnet sich die Download-Seite in Ihrem Browser.
 
@@ -63,7 +63,6 @@ Die automatische Prüfung beim Start können Sie in den Einstellungen abschalten
 Anbieter:
 
 - GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, ein Unternehmen von Microsoft. GitHub verarbeitet die Daten nach seiner [Datenschutzerklärung](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement); die Übermittlung in die USA stützt sich auf das EU-US Data Privacy Framework.
-- SourceForge, betrieben von Slashdot Media, USA ([Datenschutzerklärung](https://slashdotmedia.com/privacy-statement/)).
 
 Rechtsgrundlage ist unser berechtigtes Interesse, Sie über neue Versionen und Fehlerbehebungen zu informieren (Art. 6 Abs. 1 lit. f DSGVO).
 
