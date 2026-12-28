@@ -6,7 +6,9 @@
 # - "Run workflow" (manual) builds everything as a test; the files stay as run artifacts.
 #
 # Optional secrets (without them the files are unsigned or skipped):
-#   FREESOUND_API_KEY           Freesound API key for the Editor's plugin
+#   FREESOUND_API_KEY           Freesound API key for the Editor's plugin: a secret of the
+#                               environment "build" (the Linux and Windows jobs); the plugin's
+#                               project compiles it in (without it, the plugin can't search)
 #   SIGNPATH_API_TOKEN          signs the Windows programs and setup through SignPath, with the
 #                               repository variables SIGNPATH_ORGANIZATION_ID and optionally
 #                               SIGNPATH_PROJECT_SLUG (Ares), SIGNPATH_SIGNING_POLICY_SLUG (release-signing);
@@ -51,6 +53,9 @@ jobs:
     name: Linux packages
     needs: check
     runs-on: ubuntu-latest
+    environment: build
+    env:
+      FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -63,11 +68,6 @@ jobs:
         run: |
           curl -sSfL -o "$RUNNER_TEMP/nfpm.deb" "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_amd64.deb"
           sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
-      - name: Freesound API key
-        env:
-          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
-        if: env.FREESOUND_API_KEY != ''
-        run: sed "s/YOUR_KEY_HERE/$FREESOUND_API_KEY/" Ares.AudioSource.Freesound/ApiKey.example.cs > Ares.AudioSource.Freesound/ApiKey.cs
       - name: Build
         run: dotnet msbuild Setup/Release.proj -t:Linux
       - uses: actions/upload-artifact@v5
@@ -80,8 +80,10 @@ jobs:
     name: Windows setup
     needs: check
     runs-on: windows-latest
+    environment: build
     env:
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+      FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -92,12 +94,6 @@ jobs:
           node-version: '24'
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
-      - name: Freesound API key
-        env:
-          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
-        if: env.FREESOUND_API_KEY != ''
-        shell: bash
-        run: sed "s/YOUR_KEY_HERE/$FREESOUND_API_KEY/" Ares.AudioSource.Freesound/ApiKey.example.cs > Ares.AudioSource.Freesound/ApiKey.cs
       # Signing through SignPath (https://signpath.org): first Ares's own programs and
       # libraries, then the setup built from them. Without SIGNPATH_API_TOKEN all unsigned.
       - name: Publish

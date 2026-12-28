@@ -58,7 +58,7 @@ namespace Ares.AudioSource.Freesound
             parameters["fields"] = "id,url,name,tags,images,description,license,duration,username,previews,num_downloads,avg_rating,num_ratings";
 
             parameters["query"] = query;
-            parameters["token"] = Freesound.ApiKey.Key;
+            parameters["token"] = Token();
 
             return ExecuteSearch(Settings.TextSearchPath, parameters, out totalNumberOfResults);
         }
@@ -74,9 +74,17 @@ namespace Ares.AudioSource.Freesound
             parameters["fields"] = "id,url,name,tags,images,description,license,duration,username,previews,num_downloads,avg_rating,num_ratings";
 
             parameters["target"] = id;
-            parameters["token"] = Freesound.ApiKey.Key;
+            parameters["token"] = Token();
 
             return ExecuteSearch(Settings.SimilarSearchPath, parameters, out totalNumberOfResults);
+        }
+
+        // The API key the build compiled in (see the project file); a build without one can't search.
+        private static string Token()
+        {
+            if (string.IsNullOrEmpty(ApiKey.Key))
+                throw new InvalidOperationException(StringResources.NoApiKey);
+            return ApiKey.Key;
         }
 
         private IEnumerable<ISearchResult> ExecuteSearch(string path, Dictionary<string, string> parameters, out int? totalNumberOfResults)

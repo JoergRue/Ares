@@ -120,6 +120,9 @@
   <data name="ExecutingSearch" xml:space="preserve">
     <value>Suche wird ausgeführt</value>
   </data>
+  <data name="NoApiKey" xml:space="preserve">
+    <value>Diese Version von Ares wurde ohne Freesound-API-Schlüssel erstellt und kann deshalb nicht bei Freesound suchen.</value>
+  </data>
   <data name="FreesoundAudioSourceName" xml:space="preserve">
     <value>Freesound</value>
     <comment>Name der Audio-Quelle</comment>

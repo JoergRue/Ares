@@ -40,9 +40,16 @@ npm run dev
 
 `npm run check` checks the types. The API is described in [WebApi.md](WebApi.md).
 
+The Freesound search plugin needs a Freesound API key (apply for one at https://freesound.org/apiv2/apply/). Freesound doesn't allow the key in the published sources, but in compiled programs, so the build compiles it in. It takes the first of:
+
+- the property `FreesoundApiKey` (`dotnet build -p:FreesoundApiKey=...`),
+- the environment variable `FREESOUND_API_KEY` (the GitHub workflow uses this),
+- the file `freesound-api-key` (just the key) in your Ares folder: `~/.config/Ares/` on Linux, `%APPDATA%\Ares\` on Windows. Save it once; every checkout and worktree uses it.
+
+Without a key the build warns, and the plugin reports the missing key when you search.
+
 Optional files that are not in the repository:
 
-- `Ares.AudioSource.Freesound/ApiKey.cs` with your Freesound API key (copy `ApiKey.example.cs`); without it, the template is compiled.
 - `Ares.AudioSource.Test/Resources/music.mp3` and `sound.mp3`, embedded into the test audio source plugin if present.
 
 The tag fingerprinting in the Editor needs the [Chromaprint](https://acoustid.org/chromaprint) library: on Windows `Libraries/native/win-x64/chromaprint.dll` (copied automatically; rebuild it with `Libraries/native/build_chromaprint.sh`), on Linux the system's `libchromaprint.so.1` (package `libchromaprint1`).
@@ -110,7 +117,7 @@ Tools:
 - A tag `v<version>` (matching `Directory.Build.props`) builds everything and creates a **draft** release with all files; check and publish it on GitHub. The update check of Editor and Player looks for the latest published release.
 - "Run workflow" on the Actions page builds everything without a release; the files are attached to the run as artifacts.
 
-Optional repository secrets: `FREESOUND_API_KEY`; `SIGNPATH_API_TOKEN` for signing the Windows files (see Signing); `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_PASSWORD` for the Android bundle (skipped without them).
+Optional secrets: `FREESOUND_API_KEY` (a secret of the environment `build`, which the Linux and Windows jobs use); repository secrets `SIGNPATH_API_TOKEN` for signing the Windows files (see Signing); `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_PASSWORD` for the Android bundle (skipped without them).
 
 ## Signing
 

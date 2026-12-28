@@ -77,5 +77,14 @@ namespace Ares.AudioSource.Freesound {
                 return ResourceManager.GetString("FreesoundAudioSourceName", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This version of Ares was built without a Freesound API key, so it can&apos;t search Freesound..
+        /// </summary>
+        internal static string NoApiKey {
+            get {
+                return ResourceManager.GetString("NoApiKey", resourceCulture);
+            }
+        }
     }
 }

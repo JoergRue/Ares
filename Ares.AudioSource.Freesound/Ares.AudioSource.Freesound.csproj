@@ -17,9 +17,34 @@
     <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" Private="false" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- ApiKey.cs (gitignored) holds the real Freesound API key; fall back to the template without it. -->
-    <Compile Remove="ApiKey.example.cs" Condition="Exists('ApiKey.cs')" />
-  </ItemGroup>
+  <!--
+    The Freesound API key is compiled into the plugin (Freesound allows that for binaries, but not
+    the key in the published sources). It comes from, in this order:
+    - the property FreesoundApiKey (dotnet build -p:FreesoundApiKey=...),
+    - the environment variable FREESOUND_API_KEY (the GitHub workflow's secret),
+    - the file freesound-api-key in the user's Ares folder: ~/.config/Ares on Linux,
+      %APPDATA%\Ares on Windows (FreesoundApiKeyFile names another file).
+    Without a key the plugin is built anyway and reports the missing key when it searches.
+  -->
+  <PropertyGroup>
+    <FreesoundApiKeyFile Condition="'$(FreesoundApiKeyFile)' == ''">$([System.IO.Path]::Combine($([System.Environment]::GetFolderPath(SpecialFolder.ApplicationData)), 'Ares', 'freesound-api-key'))</FreesoundApiKeyFile>
+    <FreesoundApiKey Condition="'$(FreesoundApiKey)' == ''">$(FREESOUND_API_KEY)</FreesoundApiKey>
+    <FreesoundApiKey Condition="'$(FreesoundApiKey)' == '' and Exists('$(FreesoundApiKeyFile)')">$([System.IO.File]::ReadAllText('$(FreesoundApiKeyFile)'))</FreesoundApiKey>
+    <FreesoundApiKey>$(FreesoundApiKey.Trim())</FreesoundApiKey>
+  </PropertyGroup>
+
+  <Target Name="GenerateFreesoundApiKey" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <FreesoundApiKeyCode>$(IntermediateOutputPath)ApiKey.g.cs</FreesoundApiKeyCode>
+    </PropertyGroup>
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(FreesoundApiKey)', '^[A-Za-z0-9_-]*$'))" Text="The Freesound API key may only contain letters, digits, '-' and '_'." />
+    <Warning Condition="'$(FreesoundApiKey)' == ''" Text="No Freesound API key: the Freesound search won't work. Put the key into $(FreesoundApiKeyFile) or the environment variable FREESOUND_API_KEY (see HowToBuild.md)." />
+    <WriteLinesToFile File="$(FreesoundApiKeyCode)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="// &lt;auto-generated&gt; by GenerateFreesoundApiKey in Ares.AudioSource.Freesound.csproj &lt;/auto-generated&gt;;namespace Ares.AudioSource.Freesound;{;    static class ApiKey { public const string Key = &quot;$(FreesoundApiKey)&quot;%3B };}" />
+    <ItemGroup>
+      <Compile Include="$(FreesoundApiKeyCode)" />
+      <FileWrites Include="$(FreesoundApiKeyCode)" />
+    </ItemGroup>
+  </Target>
 
 </Project>
