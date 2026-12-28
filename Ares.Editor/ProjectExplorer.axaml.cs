@@ -1021,28 +1021,7 @@ namespace Ares.Editor
             if (result != DialogResult.Cancel)
             {
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
-                ITrigger trigger = null;
-                if (keyCode == (int)Ares.Data.Keys.Delete)
-                {
-                    trigger = Data.DataModule.ElementFactory.CreateNoTrigger();
-                }
-                else
-                {
-                    IKeyTrigger keyTrigger = Data.DataModule.ElementFactory.CreateKeyTrigger();
-                    keyTrigger.TargetElementId = modeElement.Id;
-                    keyTrigger.KeyCode = keyCode;
-                    trigger = keyTrigger;
-                }
-                if (modeElement.Trigger != null && modeElement.Trigger.TriggerType == TriggerType.Key)
-                {
-                    IKeyTrigger oldTrigger = modeElement.Trigger as IKeyTrigger;
-                    trigger.StopSounds = oldTrigger.StopSounds;
-                    trigger.StopMusic = oldTrigger.StopMusic;
-                }
-                else
-                {
-                    trigger.StopMusic = trigger.StopSounds = false;
-                }
+                ITrigger trigger = Actions.ModeElementTriggers.CreateForKey(modeElement, keyCode);
                 Actions.Actions.Instance.AddNew(new Actions.SetModeElementTriggerAction(modeElement, trigger), m_Project);
             }
         }
@@ -2295,6 +2274,10 @@ namespace Ares.Editor
         }
 
         private bool m_DragStartedHere = false;
+        // the nodes of a drag that started in this tree
+        private List<TreeNode> m_DragNodes = null;
+        // set by projectTree_DragDrop: per dragged node, whether its copy was added at the target
+        private List<bool> m_AddedAtDropTarget = null;
         private List<IXmlWritable> m_ExportItems = null;
 
         private async void projectTree_ItemDrag(object sender, TreeItemDragEventArgs e)
@@ -2318,6 +2301,8 @@ namespace Ares.Editor
             DataTransfer data = new DataTransfer();
             data.Add(DataTransferItem.Create(ElementsDragFormat, cpElements));
             m_DragStartedHere = true;
+            m_DragNodes = exportNodes;
+            m_AddedAtDropTarget = null;
             DragDropEffects effects = DragDropEffects.None;
             try
             {
@@ -2325,11 +2310,14 @@ namespace Ares.Editor
             }
             finally
             {
+                m_DragNodes = null;
                 m_DragStartedHere = false;
             }
+            List<bool> addedAtDropTarget = m_AddedAtDropTarget;
+            m_AddedAtDropTarget = null;
             if (effects == DragDropEffects.Move)
             {
-                foreach (TreeNode rootNode in exportNodes)
+                foreach (TreeNode rootNode in Ares.Editor.Controls.TreeDropRules.NodesToRemoveAfterMove(exportNodes, addedAtDropTarget))
                 {
                     if (rootNode.Tag is IMode)
                         DeleteMode(rootNode);
@@ -2379,6 +2367,8 @@ namespace Ares.Editor
             {
                 e.DragEffects = DragDropEffects.None;
             }
+            if (e.DragEffects != DragDropEffects.None)
+                e.DragEffects = Ares.Editor.Controls.TreeDropRules.AllowedEffect(e.DragEffects, projectTree.GetNodeAt(e), m_DragNodes);
             e.Handled = true;
             // highlight the node the elements would be added to
             TreeNode target = e.DragEffects != DragDropEffects.None ? projectTree.GetNodeAt(e) : null;
@@ -2398,6 +2388,8 @@ namespace Ares.Editor
                 CheckAllowedDrop(e);
                 projectTree.DropTargetNode = null;
                 e.Handled = true;
+                if (e.DragEffects == DragDropEffects.None)
+                    return; // e.g. a move into the dragged nodes themselves
                 TreeNode node = projectTree.GetNodeAt(e);
                 if (node == null || node.Tag is IBackgroundSoundChoice)
                 {
@@ -2441,15 +2433,19 @@ namespace Ares.Editor
                 }
                 else
                 {
+                    List<bool> addedAtDropTarget = new List<bool>();
                     foreach (IXmlWritable element in elements)
                     {
                         bool enabled = IsImportPossible(parentNode.Tag, element);
+                        addedAtDropTarget.Add(enabled);
                         if (enabled)
                         {
                             hasEnabledElements = true;
                             AddImportedElement(parentNode, parentNode.Tag, element);
                         }
                     }
+                    if (m_DragStartedHere)
+                        m_AddedAtDropTarget = addedAtDropTarget;
                 }
                 if (!hasEnabledElements)
                 {
@@ -2516,7 +2512,7 @@ namespace Ares.Editor
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
                 if (modeElement == null)
                     return;
-                mode = SelectedNode.Parent.Tag as IMode;
+                mode = SelectedNode.Parent != null ? SelectedNode.Parent.Tag as IMode : null; // null: node removed by an undo (X2)
                 if (mode != null)
                 {
                     int index = 0;
@@ -2555,7 +2551,7 @@ namespace Ares.Editor
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
                 if (modeElement == null)
                     return;
-                mode = SelectedNode.Parent.Tag as IMode;
+                mode = SelectedNode.Parent != null ? SelectedNode.Parent.Tag as IMode : null; // null: node removed by an undo (X2)
                 if (mode != null)
                 {
                     int index = 0;
@@ -2605,7 +2601,7 @@ namespace Ares.Editor
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
                 if (modeElement == null)
                     return false;
-                mode = SelectedNode.Parent.Tag as IMode;
+                mode = SelectedNode.Parent != null ? SelectedNode.Parent.Tag as IMode : null; // null: node removed by an undo (X2)
                 if (mode != null)
                 {
                     int index = 0;
@@ -2638,7 +2634,7 @@ namespace Ares.Editor
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
                 if (modeElement == null)
                     return false;
-                mode = SelectedNode.Parent.Tag as IMode;
+                mode = SelectedNode.Parent != null ? SelectedNode.Parent.Tag as IMode : null; // null: node removed by an undo (X2)
                 if (mode != null)
                 {
                     int index = 0;

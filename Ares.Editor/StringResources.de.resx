@@ -235,6 +235,9 @@ Pfeil nach links  - Vorheriges Musikstück</value>
   <data name="ModeIntro" xml:space="preserve">
     <value>Modus "{0}": </value>
   </data>
+  <data name="MoveAcrossLibraries" xml:space="preserve">
+    <value>Dateien können nicht zwischen den Verzeichnissen für Musikdateien und für Geräuschdateien verschoben werden: ihre Tags und ihre Verwendung in Projekten gingen verloren. Kopieren Sie sie stattdessen.</value>
+  </data>
   <data name="Moving" xml:space="preserve">
     <value>Verschiebe ...</value>
   </data>

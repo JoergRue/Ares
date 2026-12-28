@@ -9,6 +9,7 @@
     <TextBlock Text="{x:Static c:UIStrings.AboutDialog_label2}" FontSize="15" HorizontalAlignment="Center" />
     <TextBlock x:Name="versionLabel" HorizontalAlignment="Center" Margin="0,12,0,0" />
     <TextBlock x:Name="copyrightLabel" HorizontalAlignment="Center" />
+    <TextBlock Text="{x:Static c:UIStrings.AboutDialog_modificationsLabel}" HorizontalAlignment="Center" />
     <Button Content="OK" IsDefault="True" IsCancel="True" MinWidth="80" HorizontalAlignment="Center"
             HorizontalContentAlignment="Center" Margin="0,16,0,0" Click="OkButton_Click" />
   </StackPanel>
