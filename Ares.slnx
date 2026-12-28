@@ -35,5 +35,6 @@
     <Project Path="Ares.GlobalDbImportTest/Ares.GlobalDbImportTest.csproj" />
     <Project Path="Ares.GlobalDbUploadTest/Ares.GlobalDbUploadTest.csproj" />
     <Project Path="Ares.TagsImportTest/Ares.TagsImportTest.csproj" />
+    <Project Path="Ares.Tests/Ares.Tests.csproj" />
   </Folder>
 </Solution>
