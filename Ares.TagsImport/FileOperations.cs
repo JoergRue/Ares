@@ -90,6 +90,10 @@ namespace Ares.TagsImport
                     ReportProgress(currentBytes, allBytes, ref lastPercent, fileTargetPath);
                     continue;
                 }
+                if (!data.Move)
+                {
+                    fileTargetPath = GetFreeCopyTargetPath(data.TargetPath, nameOnly, System.IO.Directory.Exists(file));
+                }
                 if (System.IO.Directory.Exists(file))
                 {
                     AddMovedFiles(file, fileTargetPath, filesMoved);
@@ -126,6 +130,28 @@ namespace Ares.TagsImport
                 AdaptElementPaths(filesMoved, data.MusicDirectory, data.SoundsDirectory, data.Project);
             }
             AdaptTags(filesMoved, data.MusicDirectory, data.Move);
+        }
+
+        /// <summary>
+        /// A path in targetDir for a copy of nameOnly that overwrites nothing:
+        /// "name.ext" if it is free, else "name (2).ext", "name (3).ext", ...
+        /// like Windows Explorer's "keep both files". Folder names are numbered as a whole.
+        /// </summary>
+        private static String GetFreeCopyTargetPath(String targetDir, String nameOnly, bool isDirectory)
+        {
+            String path = System.IO.Path.Combine(targetDir, nameOnly);
+            String baseName = isDirectory ? nameOnly : System.IO.Path.GetFileNameWithoutExtension(nameOnly);
+            String extension = isDirectory ? String.Empty : System.IO.Path.GetExtension(nameOnly);
+            for (int number = 2; PathExists(path); ++number)
+            {
+                path = System.IO.Path.Combine(targetDir, String.Format("{0} ({1}){2}", baseName, number, extension));
+            }
+            return path;
+        }
+
+        private static bool PathExists(String path)
+        {
+            return System.IO.File.Exists(path) || System.IO.Directory.Exists(path);
         }
 
         private static void AdaptTags(Dictionary<String, String> files, String basePath, bool filesMoved)
