@@ -90,7 +90,8 @@ namespace Ares.Editor
         {
             get
             {
-                return m_Contents.Where(entry => entry.Key is IDocument).Select(entry => entry.Value).ToList();
+                // Dock's Tool implements IDocument too
+                return m_Contents.Where(entry => entry.Key is IDocument && !(entry.Key is ITool)).Select(entry => entry.Value).ToList();
             }
         }
 
