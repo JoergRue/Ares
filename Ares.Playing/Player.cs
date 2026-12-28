@@ -235,7 +235,17 @@ namespace Ares.Playing
             {
                 referencedElement.Visit(this);
             }
+            else
+            {
+                ElementSkipped();
+            }
         }
+
+        /// <summary>
+        /// Called when an element is not played (a link to a missing element or one that starts
+        /// itself): players that wait for each element to finish continue with the next one.
+        /// </summary>
+        protected virtual void ElementSkipped() { }
 
         public virtual void VisitMusicByTags(IMusicByTags musicByTags) { }
 
@@ -706,6 +716,11 @@ namespace Ares.Playing
             {
                 ErrorHandling.ErrorOccurred(musicByTags.Id, ex.Message);
             }
+        }
+
+        protected override void ElementSkipped()
+        {
+            Next();
         }
 
         // Interface for the mode player
