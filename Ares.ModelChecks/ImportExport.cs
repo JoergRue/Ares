@@ -119,6 +119,9 @@ namespace Ares.ModelInfo
                                         hasAskedForOverwrite = true;
                                         break;
                                     default:
+                                        // cancelled: the caller closes its progress dialog (and re-enables the file watcher)
+                                        if (dataLoaded != null)
+                                            dataLoaded(null, true);
                                         return;
                                 }
                             }
