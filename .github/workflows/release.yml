@@ -9,7 +9,9 @@
 #   FREESOUND_API_KEY           Freesound API key for the Editor's plugin: a secret of the
 #                               environment "build" (the Linux and Windows jobs); the plugin's
 #                               project compiles it in (without it, the plugin can't search)
-#   SIGNPATH_API_TOKEN          signs the Windows programs and setup through SignPath, with the
+#   SIGNPATH_API_TOKEN          signs the Windows programs and setup through SignPath, only if the
+#                               repository variable SIGNPATH_ENABLED is "true" (signing is off for
+#                               now: no SignPath Foundation approval), with the
 #                               repository variables SIGNPATH_ORGANIZATION_ID and optionally
 #                               SIGNPATH_PROJECT_SLUG (Ares), SIGNPATH_SIGNING_POLICY_SLUG (release-signing);
 #                               artifact configurations "programs" and "setup": see Setup/signpath/
@@ -82,7 +84,8 @@ jobs:
     runs-on: windows-latest
     environment: build
     env:
-      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+      # signing is off unless the repository variable SIGNPATH_ENABLED is "true"
+      SIGNPATH_API_TOKEN: ${{ vars.SIGNPATH_ENABLED == 'true' && secrets.SIGNPATH_API_TOKEN || '' }}
       FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
     steps:
       - uses: actions/checkout@v5
@@ -95,7 +98,7 @@ jobs:
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
       # Signing through SignPath (https://signpath.org): first Ares's own programs and
-      # libraries, then the setup built from them. Without SIGNPATH_API_TOKEN all unsigned.
+      # libraries, then the setup built from them. Without SIGNPATH_ENABLED or the token all unsigned.
       - name: Publish
         run: dotnet msbuild Setup/Release.proj -t:Publish -p:Rids=win-x64
       - name: Upload programs to sign

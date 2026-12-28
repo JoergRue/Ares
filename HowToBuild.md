@@ -121,12 +121,16 @@ Optional secrets: `FREESOUND_API_KEY` (a secret of the environment `build`, whic
 
 ## Signing
 
-Release builds on GitHub are signed through [SignPath](https://signpath.org), which signs open-source projects for free (the certificate belongs to the SignPath Foundation, which Windows shows as the publisher). The Windows job uploads Ares's own programs and libraries, signs them, builds the setup and the portable zip from the signed files and then signs the setup. Set up once:
+**Signing is currently off:** the SignPath Foundation didn't approve the project, so the Windows files are unsigned (Windows SmartScreen may warn when the setup is started). The workflow keeps the steps; they only run when the repository variable `SIGNPATH_ENABLED` is `true`.
+
+Release builds on GitHub can be signed through [SignPath](https://signpath.org), which signs open-source projects for free (the certificate belongs to the SignPath Foundation, which Windows shows as the publisher). The Windows job uploads Ares's own programs and libraries, signs them, builds the setup and the portable zip from the signed files and then signs the setup. Set up once:
 
 1. Apply for the SignPath Foundation's open-source programme and install SignPath's GitHub app for the repository.
 2. In SignPath, create the project (slug `Ares`) with this repository as trusted build system, and two artifact configurations with the slugs `programs` and `setup`, using the contents of `Setup/signpath/programs.xml` and `setup.xml`.
 3. In the GitHub repository, add the secret `SIGNPATH_API_TOKEN` (a CI user's token) and the variable `SIGNPATH_ORGANIZATION_ID`; `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_SIGNING_POLICY_SLUG` (default `release-signing`) only if they differ.
 
-Without the token the files stay unsigned. With the `release-signing` policy, each request waits for approval in SignPath (the job waits up to 10 minutes). The setup's uninstaller isn't signed this way.
+4. Set the repository variable `SIGNPATH_ENABLED` to `true`.
+
+Without the variable or the token the files stay unsigned. With the `release-signing` policy, each request waits for approval in SignPath (the job waits up to 10 minutes). The setup's uninstaller isn't signed this way.
 
 Local builds are unsigned. A sign command can be passed as `-p:SignCommand=...` (or the environment variable `SignCommand`); Inno Setup then signs the setup and its uninstaller with it (Inno Setup syntax: `$q` for quotes, `$f` for the file).
