@@ -22,6 +22,33 @@ Nächste Version (in Entwicklung)
 - Player: Elemente "Musikauswahl über Tags" haben die Tags falsch verknüpft:
   "ODER" und "Kategorie-UND" waren vertauscht (Korrektur aus Pull Request #20
   von Pedro Castro)
+- Editor: Bugfixes aus Pull Request #18 von Norbert Langermann:
+  - Die Wurzelordner des Musik- und des Geräusche-Explorers können nicht mehr
+    gelöscht, ausgeschnitten oder verschoben werden
+  - Kopieren überschreibt nie vorhandene Dateien gleichen Namens
+  - Ein fehlgeschlagenes oder abgebrochenes Verschieben behält Tags und
+    Projektpfade der schon verschobenen Dateien; Verschieben markiert das
+    Projekt als geändert
+  - Verschieben von Dateien zwischen Musik- und Geräusch-Verzeichnis wird
+    abgelehnt
+  - Nach dem Löschen von Zeilen einer Elementliste ist die nächste Zeile
+    ausgewählt; Rückgängig während der Bearbeitung einer Wahrscheinlichkeit
+    oder Verzögerung führt nicht mehr zum Absturz
+  - Ziehen eines Elements auf sich selbst löscht es nicht mehr; Verschieben per
+    Drag & Drop entfernt nur Elemente, die abgelegt werden konnten
+  - Nach oben/unten stürzen nach Rückgängigmachen eines Hinzufügens nicht mehr
+    ab
+  - Setzen oder Entfernen einer Taste behält die Stopp- und
+    Überblend-Einstellungen des Auslösers
+  - Rückgängig/Wiederherstellen: Änderungen nach Rückgängig oder Speichern sind
+    ein neuer Schritt und markieren das Projekt als geändert; Rückgängigmachen
+    eines Löschens stellt das richtige Element an der richtigen Stelle wieder
+    her; Rückgängigmachen einer Tag-Änderung behält vorhandene Tags;
+    Rückgängigmachen von "auf alle anwenden" stellt den Zufallsbereich wieder
+    her; Lautstärke oder Blende einer Datei ändern betrifft keine anderen
+    Dateien mehr; OK in einem Effekt-Dialog während der Vorschau behält die
+    Änderung
+- Editor/Player: Der Info-Dialog nennt die Änderungen von Norbert Langermann
 - Kommandozeilen-Player: Beendet man ihn mit einem Signal (Strg+C, Schließen
   des Terminals, Stoppen des Dienstes), speichert er jetzt die Einstellungen;
   der Dienst öffnet so wieder das zuletzt im Controller gewählte Projekt

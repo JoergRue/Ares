@@ -19,6 +19,26 @@ Next version (in development)
   inside the music and sound file explorers (pull request #19 by Martin Ried)
 - Player: "Music By Tags" elements combined the tags wrongly: "OR" and
   "Category-AND" were swapped (fix from pull request #20 by Pedro Castro)
+- Editor: Bugfixes from pull request #18 by Norbert Langermann:
+  - The root folders of the music and sound file explorers can't be deleted,
+    cut or moved any more
+  - Copying files never overwrites existing files of the same name
+  - A failed or cancelled move keeps the tags and project paths of the files
+    already moved; a move marks the project as changed
+  - Moving files between the music and the sound directory is refused
+  - After deleting rows of an element list, the next row is selected; an undo
+    while editing a chance or delay no longer crashes
+  - Dragging an element onto itself no longer deletes it; a drag-move only
+    removes elements that could be dropped
+  - Move Up/Down no longer crash after undoing an add
+  - Setting or removing a key keeps the trigger's stop and fade settings
+  - Undo/redo: edits after an undo or a save start a new undo step and mark
+    the project as changed; undoing a delete restores the right element in
+    the right order; undoing a tag change keeps existing tags; undoing "apply
+    to all" restores the random range; editing one file's volume or fading no
+    longer changes other files; OK in an effect dialog during preview keeps
+    the change
+- Editor/Player: The about box credits the modifications by Norbert Langermann
 - Command line player: stopping it with a signal (Ctrl+C, closing the terminal,
   stopping the service) now saves the settings, so the service opens the
   project last chosen in the controller again
