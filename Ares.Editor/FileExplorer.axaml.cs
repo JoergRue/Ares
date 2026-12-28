@@ -1112,8 +1112,9 @@ namespace Ares.Editor
                     List<string> adaptedFiles = new List<string>();
                     foreach (string file in deletedFiles)
                     {
-                        if (file.StartsWith(basePath, StringComparison.OrdinalIgnoreCase))
-                            adaptedFiles.Add(file.Substring(basePath.Length + 1));
+                        String relativePath = Ares.TagsImport.FileOperations.GetRelativePath(file, basePath);
+                        if (relativePath != null)
+                            adaptedFiles.Add(relativePath);
                     }
                     if (adaptedFiles.Count > 0)
                     {

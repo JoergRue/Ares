@@ -177,7 +177,7 @@ namespace Ares.Editor
                 {
                     foreach (String file in FileSearch.GetFilesInDirectory(item.ItemType, path, true))
                     {
-                        AddItemsToSet(uniqueItems, new DraggedItem { NodeType = DraggedItemType.File, ItemType = item.ItemType, RelativePath = file.Substring(baseDir.Length + 1) }, 
+                        AddItemsToSet(uniqueItems, new DraggedItem { NodeType = DraggedItemType.File, ItemType = item.ItemType, RelativePath = Ares.TagsImport.FileOperations.GetRelativePath(file, baseDir) ?? System.IO.Path.GetFileName(file) }, 
                             allowedItems, unallowedItems, musicDirectory, soundDirectory, token);
                         token.ThrowIfCancellationRequested();
                     }

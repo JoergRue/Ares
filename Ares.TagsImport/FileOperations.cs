@@ -65,6 +65,18 @@ namespace Ares.TagsImport
                 || path.StartsWith(directory + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// The path relative to the directory, or null if it doesn't lie inside it. 
+        /// "D:\Audio Sounds\x.mp3" doesn't lie inside "D:\Audio"; the directory may end with a separator.
+        /// </summary>
+        public static String GetRelativePath(String path, String directory)
+        {
+            directory = TrimTrailingSeparators(directory);
+            if (directory.Length == 0 || path.Length <= directory.Length + 1 || !IsInDirectory(path, directory))
+                return null;
+            return path.Substring(directory.Length + 1);
+        }
+
         private static String TrimTrailingSeparators(String path)
         {
             return path.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
@@ -217,15 +229,17 @@ namespace Ares.TagsImport
             List<String> removedFiles = new List<string>();
             foreach (var entry in files)
             {
-                if (entry.Key.StartsWith(basePath, StringComparison.OrdinalIgnoreCase))
+                String oldRelativePath = GetRelativePath(entry.Key, basePath);
+                if (oldRelativePath != null)
                 {
-                    if (entry.Value.StartsWith(basePath, StringComparison.OrdinalIgnoreCase))
+                    String newRelativePath = GetRelativePath(entry.Value, basePath);
+                    if (newRelativePath != null)
                     {
-                        adaptedFiles[entry.Key.Substring(basePath.Length + 1)] = entry.Value.Substring(basePath.Length + 1);
+                        adaptedFiles[oldRelativePath] = newRelativePath;
                     }
                     else if (filesMoved)
                     {
-                        removedFiles.Add(entry.Key.Substring(basePath.Length + 1));
+                        removedFiles.Add(oldRelativePath);
                     }
                 }
             }
@@ -264,10 +278,10 @@ namespace Ares.TagsImport
                 String currentPath = System.IO.Path.Combine(basePath, element.FilePath);
                 if (filesMoved.ContainsKey(currentPath))
                 {
-                    String newPath = filesMoved[currentPath];
-                    if (newPath.StartsWith(basePath, StringComparison.InvariantCultureIgnoreCase))
+                    String newPath = GetRelativePath(filesMoved[currentPath], basePath);
+                    if (newPath != null)
                     {
-                        element.FilePath = newPath.Substring(basePath.Length + 1);
+                        element.FilePath = newPath;
                         adaptedElements.Add(element);
                     }
                 }

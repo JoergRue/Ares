@@ -93,6 +93,31 @@ namespace Ares.Tests.TagsImport
         }
 
         [TestMethod]
+        public void GetRelativePath_FileInTheDirectory_IsRelative()
+        {
+            Assert.AreEqual(Path.Combine("Rock", "a.mp3"), FileOperations.GetRelativePath(P("Lib", "Music", "Rock", "a.mp3"), MusicDir));
+        }
+
+        [TestMethod]
+        public void GetRelativePath_DirectoryWithTrailingSeparator_KeepsTheFirstCharacter()
+        {
+            Assert.AreEqual(Path.Combine("Rock", "a.mp3"), FileOperations.GetRelativePath(P("Lib", "Music", "Rock", "a.mp3"), MusicDir + Path.DirectorySeparatorChar));
+        }
+
+        [TestMethod]
+        public void GetRelativePath_SiblingWhoseNameStartsWithTheDirectoryName_IsNull()
+        {
+            Assert.IsNull(FileOperations.GetRelativePath(P("Lib", "Music Sounds", "x.mp3"), MusicDir));
+            Assert.IsNull(FileOperations.GetRelativePath(P("Lib", "MusicBackup", "Rock", "a.mp3"), MusicDir));
+        }
+
+        [TestMethod]
+        public void GetRelativePath_TheDirectoryItself_IsNull()
+        {
+            Assert.IsNull(FileOperations.GetRelativePath(MusicDir, MusicDir));
+        }
+
+        [TestMethod]
         public void IsMoveAcrossLibraries_MusicFileIntoSoundsRoot_IsTrue()
         {
             Assert.IsTrue(FileOperations.IsMoveAcrossLibraries(new[] { P("Lib", "Music", "AlbumA", "a.mp3") }, SoundDir, MusicDir, SoundDir));
