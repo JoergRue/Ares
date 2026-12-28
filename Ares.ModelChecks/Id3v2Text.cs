@@ -87,7 +87,7 @@ namespace Ares.ModelInfo
                 String id = Encoding.ASCII.GetString(tag, pos, idLength);
                 int frameSize = version == 2 ? BigEndian(tag, pos + 3, 3)
                     : version == 3 ? BigEndian(tag, pos + 4, 4)
-                    : SyncSafe(tag, pos + 4);
+                    : FrameSizeV24(tag, pos);
                 int frameFlags = version == 2 ? 0 : tag[pos + 9];
                 pos += headerLength;
                 if (frameSize <= 0 || frameSize > tag.Length - pos)
@@ -95,7 +95,9 @@ namespace Ares.ModelInfo
                 if (id[0] == 'T')
                 {
                     String key = ToV23Id(id);
-                    String text = ReadTextFrame(tag, pos, frameSize, version, frameFlags, key == "TXXX", out String description);
+                    // in 2.4, the tag's unsynchronisation flag means that all frames are unsynchronised
+                    bool unsynchronised = version == 4 && ((frameFlags & 0x02) != 0 || (flags & 0x80) != 0);
+                    String text = ReadTextFrame(tag, pos, frameSize, version, frameFlags, unsynchronised, key == "TXXX", out String description);
                     if (text != null)
                     {
                         if (key == "TXXX")
@@ -108,7 +110,47 @@ namespace Ares.ModelInfo
             return result;
         }
 
-        private static String ReadTextFrame(byte[] tag, int start, int length, int version, int frameFlags, bool userDefined, out String description)
+        // Size of a 2.4 frame. Some taggers wrote it as a plain number, as in 2.3: use that where
+        // the syncsafe size can't be right (a byte with its high bit, or no frame after it).
+        private static int FrameSizeV24(byte[] tag, int pos)
+        {
+            int plain = BigEndian(tag, pos + 4, 4);
+            if (((tag[pos + 4] | tag[pos + 5] | tag[pos + 6] | tag[pos + 7]) & 0x80) != 0)
+                return plain;
+            int syncSafe = SyncSafe(tag, pos + 4);
+            if (syncSafe == plain || IsFrameStart(tag, pos + 10L + syncSafe))
+                return syncSafe;
+            return IsFrameStart(tag, pos + 10L + plain) ? plain : syncSafe;
+        }
+
+        // The end of the tag, padding (zeros up to the end) or a frame id (A-Z, 0-9).
+        private static bool IsFrameStart(byte[] tag, long pos)
+        {
+            if (pos < 0 || pos > tag.Length)
+                return false;
+            if (pos == tag.Length)
+                return true;
+            if (tag[pos] == 0)
+            {
+                for (long i = pos; i < tag.Length; ++i)
+                {
+                    if (tag[i] != 0)
+                        return false;
+                }
+                return true;
+            }
+            if (pos + 4 > tag.Length)
+                return false;
+            for (long i = pos; i < pos + 4; ++i)
+            {
+                byte c = tag[i];
+                if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')))
+                    return false;
+            }
+            return true;
+        }
+
+        private static String ReadTextFrame(byte[] tag, int start, int length, int version, int frameFlags, bool unsynchronised, bool userDefined, out String description)
         {
             description = null;
             if (version == 3)
@@ -143,7 +185,7 @@ namespace Ares.ModelInfo
                 return null;
             byte[] data = new byte[length];
             Array.Copy(tag, start, data, 0, length);
-            if (version == 4 && (frameFlags & 0x02) != 0)
+            if (unsynchronised)
                 data = RemoveUnsynchronisation(data, 0, data.Length);
 
             String[] values = DecodeStrings(data);

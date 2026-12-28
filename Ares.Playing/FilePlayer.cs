@@ -917,12 +917,20 @@ namespace Ares.Playing
                 }
             }
 
-            if (BassStreamer.Instance.IsStreaming)
+            bool streaming = BassStreamer.Instance.IsStreaming;
+            if (streaming)
                 BassStreamer.Instance.RemoveChannel(channel);
 
             if (endAction != null)
             {
                 endAction();
+            }
+
+            if (streaming && deleteMemory)
+            {
+                // While streaming, the channel decodes into the streamer's mixer without AutoFree:
+                // stopping it doesn't free it. Not inside BASS's callback (syncs on decoding channels are mixtime).
+                System.Threading.ThreadPool.QueueUserWorkItem(_ => Bass.StreamFree(channel));
             }
         }
 

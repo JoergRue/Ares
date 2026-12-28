@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright (c) 2026 [Joerg Ruedenauer]
  
  This file is part of Ares.
@@ -106,12 +106,28 @@ namespace Ares.ModelInfo
             "Acid Punk", "Acid Jazz", "Polka", "Retro", "Musical", "Rock & Roll", "Hard Rock",
         };
 
-        // ID3v2 genres may be references to the ID3v1 list: "(17)", "17" or "(17)Rock".
+        // ID3v2 genres may be references to the ID3v1 list: "(17)", "17" or "(17)Rock";
+        // 2.4 tags may have several genres (joined with "; " by Id3v2Text).
         private static String MergeGenre(String id3Genre, String readerGenre)
         {
             if (id3Genre == null)
                 return readerGenre;
-            String text = id3Genre;
+            String[] parts = id3Genre.Split("; ");
+            System.Collections.Generic.List<String> genres = new System.Collections.Generic.List<String>();
+            foreach (String part in parts)
+            {
+                // an unknown number stays as it is in a list, a single one gives way to the reader's genre
+                String genre = GenreName(part) ?? (parts.Length > 1 ? part.Trim() : null);
+                if (!String.IsNullOrEmpty(genre) && !genres.Contains(genre))
+                    genres.Add(genre);
+            }
+            return genres.Count > 0 ? String.Join("; ", genres) : (readerGenre ?? id3Genre);
+        }
+
+        // The name of one genre; null for an unknown number or an empty text.
+        private static String GenreName(String genre)
+        {
+            String text = genre;
             String reference = null;
             while (text.StartsWith("(") && text.IndexOf(')') > 1 && !text.StartsWith("(("))
             {
@@ -121,8 +137,8 @@ namespace Ares.ModelInfo
             if (text.Length == 0)
                 text = reference ?? String.Empty;
             if (int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number))
-                return number < s_Id3v1Genres.Length ? s_Id3v1Genres[number] : (readerGenre ?? id3Genre);
-            return text.Length > 0 ? text : (readerGenre ?? id3Genre);
+                return number < s_Id3v1Genres.Length ? s_Id3v1Genres[number] : null;
+            return text.Length > 0 ? text : null;
         }
 
         // Removes byte order marks and terminating zeros that some readers leave in the text.
