@@ -99,6 +99,8 @@ namespace Ares.Settings
 
         public int OutputDeviceIndex { get; set; }
 
+        public bool AllowFileMove { get; set; }
+
     }
 
     public class Settings
@@ -191,6 +193,9 @@ namespace Ares.Settings
         public int LastTipOfTheDay { get { return Data.LastTipOfTheDay; } set { Data.LastTipOfTheDay = value; } }
 
         public int OutputDeviceIndex { get { return Data.OutputDeviceIndex; } set { Data.OutputDeviceIndex = value; } }
+
+        /// <summary>Whether dragging inside the music and sound file explorers moves files (else only Ctrl+drag copies them).</summary>
+        public bool AllowFileMove { get { return Data.AllowFileMove; } set { Data.AllowFileMove = value; } }
 
 
         public static Settings Instance
@@ -403,6 +408,7 @@ namespace Ares.Settings
             ShowTipOfTheDay = true;
             LastTipOfTheDay = -1;
             OutputDeviceIndex = -1;
+            AllowFileMove = true;
         }
 
         private void WriteSettings(XmlWriter writer)
@@ -431,6 +437,7 @@ namespace Ares.Settings
             writer.WriteStartElement("Tools");
             writer.WriteElementString("SoundFileEditor", SoundFileEditor);
             writer.WriteElementString("ExternalMusicPlayer", ExternalMusicPlayer);
+            writer.WriteElementString("AllowFileMove", AllowFileMove ? "true" : "false");
             writer.WriteEndElement();
             writer.WriteStartElement("Options");
             writer.WriteAttributeString("MessageFilterLevel", MessageFilterLevel.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -563,6 +570,10 @@ namespace Ares.Settings
                         else if (reader.IsStartElement("ExternalMusicPlayer"))
                         {
                             ExternalMusicPlayer = reader.ReadElementString();
+                        }
+                        else if (reader.IsStartElement("AllowFileMove"))
+                        {
+                            AllowFileMove = reader.ReadElementString() != "false";
                         }
                         else
                         {

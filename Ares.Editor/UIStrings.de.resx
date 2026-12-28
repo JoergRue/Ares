@@ -835,6 +835,15 @@
   <data name="TipOfDayDialog_prevButton" xml:space="preserve">
     <value>Zurück</value>
   </data>
+  <data name="ToolsPage_allowFileMoveBox" xml:space="preserve">
+    <value>Dateien durch Ziehen verschieben</value>
+  </data>
+  <data name="ToolsPage_allowFileMoveHint" xml:space="preserve">
+    <value>Gilt für das Ziehen innerhalb des Musik- und des Geräusche-Explorers. Ist es aus, kann man Dateien nur kopieren, indem man sie mit gedrückter Strg-Taste zieht.</value>
+  </data>
+  <data name="ToolsPage_fileExplorerGroup" xml:space="preserve">
+    <value>Musik- und Geräusche-Explorer</value>
+  </data>
   <data name="ToolsPage_groupBox1" xml:space="preserve">
     <value>Audiodatei-Editor</value>
   </data>

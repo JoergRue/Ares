@@ -33,12 +33,14 @@ namespace Ares.Editor.Dialogs
             selectMusicPlayerButton.Click += selectMusicPlayerButton_Click;
             audioFileEditorBox.Text = Ares.Settings.Settings.Instance.SoundFileEditor;
             musicPlayerBox.Text = Ares.Settings.Settings.Instance.ExternalMusicPlayer;
+            allowFileMoveBox.IsChecked = Ares.Settings.Settings.Instance.AllowFileMove;
         }
 
         public void OnConfirm()
         {
             Ares.Settings.Settings.Instance.SoundFileEditor = audioFileEditorBox.Text ?? String.Empty;
             Ares.Settings.Settings.Instance.ExternalMusicPlayer = musicPlayerBox.Text ?? String.Empty;
+            Ares.Settings.Settings.Instance.AllowFileMove = allowFileMoveBox.IsChecked == true;
         }
 
         private static String ExecutableFilter

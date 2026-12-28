@@ -19,5 +19,11 @@
         <TextBlock Text="{x:Static p:UIStrings.ToolsPage_label2}" TextWrapping="Wrap" />
       </StackPanel>
     </HeaderedContentControl>
+    <HeaderedContentControl Header="{x:Static p:UIStrings.ToolsPage_fileExplorerGroup}" Theme="{StaticResource GroupBox}">
+      <StackPanel Spacing="6">
+        <CheckBox x:Name="allowFileMoveBox" Content="{x:Static p:UIStrings.ToolsPage_allowFileMoveBox}" />
+        <TextBlock Text="{x:Static p:UIStrings.ToolsPage_allowFileMoveHint}" TextWrapping="Wrap" />
+      </StackPanel>
+    </HeaderedContentControl>
   </StackPanel>
 </UserControl>

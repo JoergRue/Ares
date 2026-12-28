@@ -15,6 +15,8 @@ Next version (in development)
 - Editor: Upload and download of tags use the new Ares tags database, because
   rpgmusictags.org no longer exists. The settings (page "Online Tags DB") can switch
   to the test database or another server
+- Editor: New setting (page "Tools") to turn off moving files by dragging them
+  inside the music and sound file explorers (pull request #19 by Martin Ried)
 - Portable: the music and sounds folders are found relative to the program
   folder, also when Ares is started from another folder
 - Player: New web controller: control the Player from the browser of a phone,

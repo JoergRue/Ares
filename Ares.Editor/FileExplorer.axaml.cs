@@ -316,7 +316,11 @@ namespace Ares.Editor
             info.TagsFilter = m_TagsFilter;
             DataTransfer transfer = new DataTransfer();
             transfer.Add(DataTransferItem.Create(DragAndDrop.FileDragFormat, info));
-            await DragDrop.DoDragDropAsync(e.PressedArgs, transfer, DragDropEffects.Copy | DragDropEffects.Move);
+            // moving can be turned off in the settings, so files aren't moved on disk by accident
+            DragDropEffects allowedEffects = DragDropEffects.Copy;
+            if (Settings.Settings.Instance.AllowFileMove)
+                allowedEffects |= DragDropEffects.Move;
+            await DragDrop.DoDragDropAsync(e.PressedArgs, transfer, allowedEffects);
         }
 
         private void playButton_Click(object sender, RoutedEventArgs e)

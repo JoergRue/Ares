@@ -1033,6 +1033,15 @@
   <data name="TipOfDayDialog_prevButton" xml:space="preserve">
     <value>Previous</value>
   </data>
+  <data name="ToolsPage_allowFileMoveBox" xml:space="preserve">
+    <value>Move files by dragging them</value>
+  </data>
+  <data name="ToolsPage_allowFileMoveHint" xml:space="preserve">
+    <value>Applies to dragging inside the music and sound file explorers. If it is off, files can only be copied, by dragging them with Ctrl pressed.</value>
+  </data>
+  <data name="ToolsPage_fileExplorerGroup" xml:space="preserve">
+    <value>Music and Sound File Explorers</value>
+  </data>
   <data name="ToolsPage_groupBox1" xml:space="preserve">
     <value>Audio File Editor</value>
   </data>
