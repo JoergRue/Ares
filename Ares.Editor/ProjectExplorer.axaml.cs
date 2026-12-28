@@ -2274,6 +2274,8 @@ namespace Ares.Editor
         }
 
         private bool m_DragStartedHere = false;
+        // the nodes of a drag that started in this tree
+        private List<TreeNode> m_DragNodes = null;
         private List<IXmlWritable> m_ExportItems = null;
 
         private async void projectTree_ItemDrag(object sender, TreeItemDragEventArgs e)
@@ -2297,6 +2299,7 @@ namespace Ares.Editor
             DataTransfer data = new DataTransfer();
             data.Add(DataTransferItem.Create(ElementsDragFormat, cpElements));
             m_DragStartedHere = true;
+            m_DragNodes = exportNodes;
             DragDropEffects effects = DragDropEffects.None;
             try
             {
@@ -2304,6 +2307,7 @@ namespace Ares.Editor
             }
             finally
             {
+                m_DragNodes = null;
                 m_DragStartedHere = false;
             }
             if (effects == DragDropEffects.Move)
@@ -2358,6 +2362,8 @@ namespace Ares.Editor
             {
                 e.DragEffects = DragDropEffects.None;
             }
+            if (e.DragEffects != DragDropEffects.None)
+                e.DragEffects = Ares.Editor.Controls.TreeDropRules.AllowedEffect(e.DragEffects, projectTree.GetNodeAt(e), m_DragNodes);
             e.Handled = true;
             // highlight the node the elements would be added to
             TreeNode target = e.DragEffects != DragDropEffects.None ? projectTree.GetNodeAt(e) : null;
@@ -2377,6 +2383,8 @@ namespace Ares.Editor
                 CheckAllowedDrop(e);
                 projectTree.DropTargetNode = null;
                 e.Handled = true;
+                if (e.DragEffects == DragDropEffects.None)
+                    return; // e.g. a move into the dragged nodes themselves
                 TreeNode node = projectTree.GetNodeAt(e);
                 if (node == null || node.Tag is IBackgroundSoundChoice)
                 {
