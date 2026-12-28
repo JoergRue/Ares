@@ -362,7 +362,7 @@ namespace Ares.Editor.Actions
         {
             m_Parent.Nodes.Insert(m_Index, m_Node);
             m_Container.InsertGeneralElement(m_ElementIndex, m_Element);
-            Data.DataModule.ElementRepository.AddElement(m_Element);
+            ContainerElements.AddToRepository(m_Element);
             ElementRemoval.NotifyUndo(m_Element);
             ElementChanges.Instance.ElementChanged(m_Container.Id);
             Ares.ModelInfo.ModelChecks.Instance.CheckAll(project);

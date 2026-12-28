@@ -600,6 +600,20 @@ namespace Ares.Editor.Actions
         protected IContainerDisplay mDisplay;
     }
 
+    internal static class ContainerElements
+    {
+        /// <summary>
+        /// Registers an element of a container (a wrapper such as ISequentialElement) again after it
+        /// was deleted from the repository: the repository must map the id to the inner element, and
+        /// a container's sub-elements must be registered too, or links to them resolve to nothing.
+        /// </summary>
+        public static void AddToRepository(IElement element)
+        {
+            IContainerElement containerElement = element as IContainerElement;
+            Data.DataModule.ElementRepository.AddElement(containerElement != null ? containerElement.InnerElement : element);
+        }
+    }
+
     public class AddContainerElementsAction : ContainerElementsAction
     {
         public AddContainerElementsAction(IContainerDisplay display, IGeneralElementContainer container, IList<IElement> elements, int insertionIndex)
@@ -624,7 +638,7 @@ namespace Ares.Editor.Actions
             foreach (IElement element in m_Elements)
             {
                 m_Container.InsertGeneralElement(index, element);
-                Data.DataModule.ElementRepository.AddElement(element);
+                ContainerElements.AddToRepository(element);
                 ElementRemoval.NotifyUndo(element);
                 ++index;
             }
@@ -679,7 +693,7 @@ namespace Ares.Editor.Actions
             foreach (IElement element in m_Elements)
             {
                 m_Container.InsertGeneralElement(index, element);
-                Data.DataModule.ElementRepository.AddElement(element);
+                ContainerElements.AddToRepository(element);
                 ElementRemoval.NotifyUndo(element);
                 ++index;
             }
@@ -740,7 +754,7 @@ namespace Ares.Editor.Actions
             {
                 IElement element = m_Elements[i];
                 m_Container.InsertGeneralElement(m_Indices[i], element);
-                Data.DataModule.ElementRepository.AddElement(element);
+                ContainerElements.AddToRepository(element);
                 ElementRemoval.NotifyUndo(element);
             }
             if (mDisplay != null) mDisplay.EndMassAction(val);
