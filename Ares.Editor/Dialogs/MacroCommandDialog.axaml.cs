@@ -58,6 +58,7 @@ namespace Ares.Editor.Dialogs
             m_Project = project;
             m_ContainingMacro = containingMacro;
             waitUnitCombo.SelectedIndex = 0;
+            SetWaitTimeLimit();
             m_CurrentTagId = -1;
             m_CurrentCategoryId = -1;
             if (macroCommand != null)
@@ -83,7 +84,7 @@ namespace Ares.Editor.Dialogs
                         commandTypeCombo.SelectedIndex = 4;
                         m_CurrentCommandElement = null;
                         commandElementBox.Text = String.Empty;
-                        waitTimeUpDown.Value = ((IWaitTimeCommand)macroCommand).TimeInMillis;
+                        SetWaitTime(((IWaitTimeCommand)macroCommand).TimeInMillis);
                         break;
                     case MacroCommandType.AddTag:
                         commandTypeCombo.SelectedIndex = 5;
@@ -189,11 +190,33 @@ namespace Ares.Editor.Dialogs
             m_CurrentUnit = (TimeUnit)waitUnitCombo.SelectedIndex;
             if (m_CurrentUnit != oldUnit)
             {
-                int currentTime = (int)(waitTimeUpDown.Value ?? 0);
-                int[] factors = { 1, 1000, 60000 };
-                int newTime = currentTime * factors[(int)oldUnit] / factors[(int)m_CurrentUnit];
-                waitTimeUpDown.Value = newTime;
+                decimal currentTime = waitTimeUpDown.Value ?? 0;
+                decimal newTime = Math.Floor(currentTime * s_UnitFactors[(int)oldUnit] / s_UnitFactors[(int)m_CurrentUnit]);
+                SetWaitTimeLimit();
+                waitTimeUpDown.Value = Math.Min(newTime, waitTimeUpDown.Maximum);
             }
+        }
+
+        private static readonly int[] s_UnitFactors = { 1, 1000, 60000 };
+
+        // the up-down holds the time in the selected unit; its maximum fits the largest time that can be stored
+        private void SetWaitTimeLimit()
+        {
+            waitTimeUpDown.Maximum = int.MaxValue / s_UnitFactors[(int)m_CurrentUnit];
+        }
+
+        // shows a stored wait time in the largest unit that holds it exactly (20 min, not 1200000 ms)
+        private void SetWaitTime(int timeInMillis)
+        {
+            TimeUnit unit = TimeUnit.MilliSeconds;
+            if (timeInMillis > 0 && timeInMillis % s_UnitFactors[(int)TimeUnit.Minutes] == 0)
+                unit = TimeUnit.Minutes;
+            else if (timeInMillis > 0 && timeInMillis % s_UnitFactors[(int)TimeUnit.Seconds] == 0)
+                unit = TimeUnit.Seconds;
+            m_CurrentUnit = unit; // so the unit combo's handler doesn't convert the old value
+            waitUnitCombo.SelectedIndex = (int)unit;
+            SetWaitTimeLimit();
+            waitTimeUpDown.Value = timeInMillis / s_UnitFactors[(int)unit];
         }
 
 
@@ -306,8 +329,7 @@ namespace Ares.Editor.Dialogs
                     MacroCommand = DataModule.MacroFactory.CreateWaitCondition(MacroConditionType.ElementNotRunning, m_CurrentCommandElement, conditionType, m_CurrentConditionElement);
                     break;
                 case 4:
-                    int[] factors = { 1, 1000, 60000 };
-                    int time = (int)(waitTimeUpDown.Value ?? 0) * factors[(int)m_CurrentUnit];
+                    int time = (int)Math.Min((waitTimeUpDown.Value ?? 0) * s_UnitFactors[(int)m_CurrentUnit], int.MaxValue);
                     MacroCommand = DataModule.MacroFactory.CreateWaitTime(time, conditionType, m_CurrentConditionElement);
                     break;
                 case 5:
