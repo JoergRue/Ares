@@ -57,7 +57,7 @@ If you switch on streaming in the settings, the Player sends the music being pla
 
 ### 4.1 Updates and news
 
-At start-up, the Editor and the Player check whether there is a new version. To do so, they ask GitHub for the latest published version of Ares (`api.github.com`) and, if there is a new one, load the list of changes (`raw.githubusercontent.com`). The Editor also loads a page with news about Ares from SourceForge (`aresrpg.sourceforge.net`). You can also start both yourself from the menu.
+At start-up, the Editor and the Player check whether there is a new version. To do so, they ask GitHub for the latest published version of Ares (`api.github.com`) and, if there is a new one, load the list of changes (`raw.githubusercontent.com`). The Editor also loads a page with news about Ares from the Ares homepage on GitHub Pages (`joergrue.github.io`). You can also start both yourself from the menu.
 
 Only the technically necessary data is transmitted: your IP address and the identifier "Ares/" with the program's version number. No identifier of your computer or your installation is transmitted. If you download an update, the download page opens in your browser.
 
@@ -66,7 +66,6 @@ You can switch off the automatic check at start-up in the settings ("Check for u
 Providers:
 
 - GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, a Microsoft company. GitHub processes the data according to its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement); the transfer to the USA is based on the EU-US Data Privacy Framework.
-- SourceForge, operated by Slashdot Media, USA ([privacy statement](https://slashdotmedia.com/privacy-statement/)).
 
 The legal basis is our legitimate interest in informing you about new versions and bug fixes (Art. 6(1)(f) GDPR).
 
