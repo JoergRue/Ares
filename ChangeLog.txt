@@ -64,6 +64,10 @@ Next version (in development)
     editor, or whose removal was undone, work again without reloading
   - Changing the tag language marks the project as changed, so it is saved;
     the "Tags of Files" window adds existing tags and shows database errors
+  - A link that would start the element it is in again (e.g. a sequential
+    list containing a link to itself) is refused with a hint to the repeat
+    settings; the project checks warn about such links in existing projects,
+    and the players skip them instead of crashing or hanging
 - Command line player: stopping it with a signal (Ctrl+C, closing the terminal,
   stopping the service) now saves the settings, so the service opens the
   project last chosen in the controller again

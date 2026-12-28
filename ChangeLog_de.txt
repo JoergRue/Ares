@@ -81,6 +81,11 @@ Nächste Version (in Entwicklung)
   - Ändern der Tag-Sprache markiert das Projekt als geändert, so dass sie
     gespeichert wird; das Fenster "Tags für Dateien" fügt vorhandene Tags hinzu
     und zeigt Datenbankfehler an
+  - Ein Link, der das Element, in dem er liegt, erneut starten würde (z.B.
+    eine sequentielle Liste mit einem Link auf sich selbst), wird mit einem
+    Hinweis auf die Wiederholungs-Einstellungen abgelehnt; die
+    Projektprüfung warnt vor solchen Links in bestehenden Projekten, und die
+    Player überspringen sie, statt abzustürzen oder zu hängen
 - Kommandozeilen-Player: Beendet man ihn mit einem Signal (Strg+C, Schließen
   des Terminals, Stoppen des Dienstes), speichert er jetzt die Einstellungen;
   der Dienst öffnet so wieder das zuletzt im Controller gewählte Projekt
