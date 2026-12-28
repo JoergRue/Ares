@@ -273,16 +273,32 @@ namespace Ares.ModelInfo
                     isTagsDBFile = true;
                     return null;
                 }
-                return FileHelpers.AppendFileName(musicDirectory, fileName);
+                return GetPathInside(musicDirectory, fileName);
             }
             else if (IsInDirectory(entryName, Exporter.SOUND_DIR))
             {
-                return FileHelpers.AppendFileName(soundDirectory, entryName.Substring(Exporter.SOUND_DIR.Length + 1));
+                return GetPathInside(soundDirectory, entryName.Substring(Exporter.SOUND_DIR.Length + 1));
             }
             else
             {
                 return String.Empty;
             }
+        }
+
+        // refuses entries that would be written outside the library ("Music/../../x", absolute paths), 
+        // so a shared package can't overwrite other files
+        private static String GetPathInside(String directory, String relativePath)
+        {
+            relativePath = relativePath.Replace('\\', '/');
+            String root = System.IO.Path.GetFullPath(directory);
+            String path = System.IO.Path.GetFullPath(FileHelpers.AppendFileName(root, relativePath));
+            String rootWithSeparator = System.IO.Path.EndsInDirectorySeparator(root) ? root : root + System.IO.Path.DirectorySeparatorChar;
+            StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (System.IO.Path.IsPathRooted(relativePath) || !path.StartsWith(rootWithSeparator, comparison) || path.Length == rootWithSeparator.Length)
+            {
+                throw new ArgumentException(StringResources.InvalidImportFile);
+            }
+            return path;
         }
 
         // the project file lies at the root of the package, so "Music night.ares" is no music file

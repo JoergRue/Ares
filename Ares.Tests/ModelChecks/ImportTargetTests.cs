@@ -66,6 +66,35 @@ namespace Ares.Tests.ModelChecks
         }
 
         [TestMethod]
+        public void EntryLeavingTheLibrary_IsRefused()
+        {
+            Assert.ThrowsExactly<ArgumentException>(() => Target("Music/../../Startup/a.exe"));
+            Assert.ThrowsExactly<ArgumentException>(() => Target("Sounds/Door/../../../a.exe"));
+            Assert.ThrowsExactly<ArgumentException>(() => Target(@"Music\..\..\a.exe"));
+        }
+
+        [TestMethod]
+        public void EntryIntoTheOtherLibrary_IsRefused()
+        {
+            Assert.ThrowsExactly<ArgumentException>(() => Target("Music/../Sounds/a.wav"));
+        }
+
+        [TestMethod]
+        public void AbsoluteEntry_IsRefused()
+        {
+            Assert.ThrowsExactly<ArgumentException>(() => Target("Music//etc/a.mp3"));
+            if (OperatingSystem.IsWindows())
+                Assert.ThrowsExactly<ArgumentException>(() => Target("Music/C:/a.mp3")); // on Linux "C:" is a folder name
+        }
+
+        [TestMethod]
+        public void DotsInsideTheLibrary_AreAllowed()
+        {
+            Assert.AreEqual(Path.Combine(MusicDir, "Rock", "a.mp3"), Target("Music/Rock/Folk/../a.mp3"));
+            Assert.AreEqual(Path.Combine(MusicDir, "..a.mp3"), Target("Music/..a.mp3"));
+        }
+
+        [TestMethod]
         public void TagsFile_IsRecognized()
         {
             bool isTagsFile;
