@@ -549,5 +549,50 @@ namespace Ares.Playing {
                 return ResourceManager.GetString("UnexpectedError", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Connection to web radio {0} lost. Reconnecting in {1} s. ähnelt.
+        /// </summary>
+        internal static string WebRadioConnectionLost {
+            get {
+                return ResourceManager.GetString("WebRadioConnectionLost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Web radio {0} sends no more data. Reconnecting in {1} s. ähnelt.
+        /// </summary>
+        internal static string WebRadioStalled {
+            get {
+                return ResourceManager.GetString("WebRadioStalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Could not reconnect to web radio {0} ({1}). Next attempt in {2} s. ähnelt.
+        /// </summary>
+        internal static string WebRadioReconnectFailed {
+            get {
+                return ResourceManager.GetString("WebRadioReconnectFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Reconnected to web radio {0}. ähnelt.
+        /// </summary>
+        internal static string WebRadioReconnected {
+            get {
+                return ResourceManager.GetString("WebRadioReconnected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Web radio {0} could not be reached for {1} minutes. Playback stopped. ähnelt.
+        /// </summary>
+        internal static string WebRadioGivingUp {
+            get {
+                return ResourceManager.GetString("WebRadioGivingUp", resourceCulture);
+            }
+        }
     }
 }

@@ -30,6 +30,17 @@ namespace Ares.Playing
         public int PlayFile(ISoundFile file, int fadeInTime, PlayingFinished callback, bool loop)
         {
             int channel = 0;
+            int origChannel = 0;
+            int tempoChannel = 0;
+            // frees what was created so far (a web radio's source would keep reconnecting)
+            int Failed()
+            {
+                if (tempoChannel != 0)
+                    Bass.StreamFree(tempoChannel); // frees the source too (FxFreeSource)
+                else if (origChannel != 0)
+                    Bass.StreamFree(origChannel);
+                return 0;
+            }
             BassFlags speakerFlag = GetSpeakerFlag(file);
             BassFlags decodeFlag = BassFlags.Decode;
             if (file.SoundFileType == SoundFileType.Music && file.Effects.SpeakerAssignment.Active)
@@ -50,22 +61,28 @@ namespace Ares.Playing
             }
             if (file.SoundFileType == SoundFileType.WebRadio)
             {
-                channel = Bass.CreateStream(file.Path, 0, decodeFlag | BassFlags.StreamDownloadBlocks, null, IntPtr.Zero);
+                // reconnects by itself when the connection breaks
+                channel = WebRadioSource.Create(file.Id, file.Path, decodeFlag, out Errors error);
+                if (channel == 0)
+                {
+                    ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError, error);
+                    return 0;
+                }
             }
             else
             {
                 channel = Bass.CreateStream(file.Path, 0, 0, decodeFlag);
-            }
-            if (channel == 0)
-            {
-                ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
-                return 0;
+                if (channel == 0)
+                {
+                    ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
+                    return 0;
+                }
             }
             RunningFileInfo info = new RunningFileInfo();
             bool isStreaming = BassStreamer.Instance.IsStreaming;
             bool useMultiSpeakerChannels = false;
             int speakers = 2;
-            int origChannel = channel;
+            origChannel = channel;
             if (!isStreaming && file.Effects != null 
                 && file.Effects.SpeakerAssignment.Active && file.Effects.SpeakerAssignment.Assignment == Data.SpeakerAssignment.AllSpeakers 
                 && !file.Effects.Balance.Active && !file.Effects.Pitch.Active && !file.Effects.Tempo.Active)
@@ -88,8 +105,9 @@ namespace Ares.Playing
             if (channel == 0)
             {
                 ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
-                return 0;
+                return Failed();
             }
+            tempoChannel = channel;
             bool result = true;
             if (useMultiSpeakerChannels)
             {
@@ -171,7 +189,7 @@ namespace Ares.Playing
                     if (sync == 0)
                     {
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
-                        return 0;
+                        return Failed();
                     }
                     else
                     {
@@ -183,7 +201,7 @@ namespace Ares.Playing
                 }
                 if (!SetStartVolume(file, fadeInTime, channel, info))
                 {
-                    return 0;
+                    return Failed();
                 }
                 info.CrossFade = false;
                 if (file.Effects != null && file.Effects.FadeOutTime != 0)
@@ -192,13 +210,13 @@ namespace Ares.Playing
                     if (totalLength == -1)
                     {
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetVolumeError);
-                        return 0;
+                        return Failed();
                     }
                     long fadeOutLength = Bass.ChannelSeconds2Bytes(channel, 0.001 * file.Effects.FadeOutTime);
                     if (fadeOutLength == -1)
                     {
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetVolumeError);
-                        return 0;
+                        return Failed();
                     }
                     if (fadeOutLength > totalLength)
                     {
@@ -213,7 +231,7 @@ namespace Ares.Playing
                         if (Bass.ChannelSetSync(channel, SyncFlags.Position, cueOutPos - fadeOutLength, m_FadeOutSync, new IntPtr(file.Effects.FadeOutTime)) == 0)
                         {
                             ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
-                            return 0;
+                            return Failed();
                         }
                     }
                     else
@@ -221,7 +239,7 @@ namespace Ares.Playing
                         if (Bass.ChannelSetSync(channel, SyncFlags.Position, totalLength - fadeOutLength, m_FadeOutSync, new IntPtr(file.Effects.FadeOutTime)) == 0)
                         {
                             ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
-                            return 0;
+                            return Failed();
                         }
                     }
                     if (loop)
@@ -235,7 +253,7 @@ namespace Ares.Playing
                             if (Bass.ChannelSetSync(channel, SyncFlags.Position, cueOutPos, m_LoopSync, new IntPtr(file.Id)) == 0)
                             {
                                 ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
-                                return 0;
+                                return Failed();
                             }
                         }
                         else
@@ -243,7 +261,7 @@ namespace Ares.Playing
                             if (Bass.ChannelSetSync(channel, SyncFlags.Position, totalLength, m_LoopSync, new IntPtr(file.Id)) == 0)
                             {
                                 ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
-                                return 0;
+                                return Failed();
                             }
                         }
                     }
@@ -258,7 +276,7 @@ namespace Ares.Playing
                     if (!Bass.ChannelSetAttribute(channel, ChannelAttribute.Pitch, pitchValue))
                     {
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                        return 0;
+                        return Failed();
                     }
                 }
                 if (file.Effects != null && file.Effects.Tempo.Active)
@@ -267,7 +285,7 @@ namespace Ares.Playing
                     if (!Bass.ChannelSetAttribute(channel, ChannelAttribute.Tempo, tempoValue))
                     {
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                        return 0;
+                        return Failed();
                     }
                 }
                 if (file.Effects != null && file.Effects.Balance.Active && !useMultiSpeakerChannels)
@@ -282,14 +300,14 @@ namespace Ares.Playing
                     if (volFx == 0)
                     {
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                        return 0;
+                        return Failed();
                     }
                     // BASS's own volume effect (replaces the BFX_VOLUME effect of bass_fx): constant gain.
                     VolumeParameters fxVol = new VolumeParameters() { fTarget = linear, fCurrent = linear, fTime = 0 };
                     if (!Bass.FXSetParameters(volFx, fxVol))
                     {
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                        return 0;
+                        return Failed();
                     }
                     if (info.LinkedChannels != null) foreach (int splitStream2 in info.LinkedChannels)
                         {
@@ -297,12 +315,12 @@ namespace Ares.Playing
                             if (splitStream2 != 0 && volFx2 == 0)
                             {
                                 ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                                return 0;
+                                return Failed();
                             }
                             if (volFx2 != 0 && !Bass.FXSetParameters(volFx2, fxVol))
                             {
                                 ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                                return 0;
+                                return Failed();
                             }
                         }
                 }
@@ -312,13 +330,13 @@ namespace Ares.Playing
                     if (reverbFx == 0)
                     {
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                        return 0;
+                        return Failed();
                     }
                     ReverbParameters fxReverb = CreateReverbParameters(file.Effects.Reverb.Level, file.Effects.Reverb.Delay);
                     if (!Bass.FXSetParameters(reverbFx, fxReverb))
                     {
                         ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                        return 0;
+                        return Failed();
                     }
                     if (info.LinkedChannels != null) foreach (int splitStream2 in info.LinkedChannels)
                     {
@@ -326,12 +344,12 @@ namespace Ares.Playing
                         if (splitStream2 != 0 && reverbFx2 == 0)
                         {
                             ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                            return 0;
+                            return Failed();
                         }
                         if (reverbFx2 != 0 && !Bass.FXSetParameters(reverbFx2, fxReverb))
                         {
                             ErrorHandling.BassErrorOccurred(file.Id, StringResources.SetEffectError);
-                            return 0;
+                            return Failed();
                         }
                     }
                 }
@@ -364,8 +382,7 @@ namespace Ares.Playing
                 if (!result)
                 {
                     ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
-                    Bass.StreamFree(channel);
-                    return 0;
+                    return Failed();
                 }
                 lock (m_Mutex)
                 {
@@ -376,7 +393,7 @@ namespace Ares.Playing
             else
             {
                 ErrorHandling.BassErrorOccurred(file.Id, StringResources.FilePlayingError);
-                return 0;
+                return Failed();
             }
         }
 

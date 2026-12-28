@@ -69,6 +69,10 @@ Next version (in development)
 - Editor/Player: New vector icons, readable in light and dark colours
 - Editor: Larger window by default (maximized on small screens), with more
   room for the explorers on the right
+- Player: Bugfix: when a web radio stream broke, the element ended (connection
+  lost) or stayed silent (no more data). The player now reconnects, waiting
+  longer after each failed attempt, and gives up after 5 minutes without a
+  working connection
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

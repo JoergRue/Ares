@@ -75,6 +75,10 @@ Nächste Version (in Entwicklung)
 - Editor/Player: Neue Vektor-Icons, gut lesbar in hellen und dunklen Farben
 - Editor: Standardmäßig größeres Fenster (auf kleinen Bildschirmen maximiert)
   mit mehr Platz für die Explorer rechts
+- Player: Bugfix: brach der Stream eines Webradios ab, endete das Element
+  (Verbindung verloren) oder blieb stumm (keine Daten mehr). Der Player verbindet
+  sich jetzt neu, wartet nach jedem Fehlversuch länger und gibt nach 5 Minuten
+  ohne funktionierende Verbindung auf
 
 Version 3.4.0
 ----------------------------------------------------------------------------------

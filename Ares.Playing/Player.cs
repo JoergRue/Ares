@@ -91,7 +91,11 @@ namespace Ares.Playing
     {
         public static void BassErrorOccurred(int elementID, String msgFormat)
         {
-            ManagedBass.Errors error = ManagedBass.Bass.LastError;
+            BassErrorOccurred(elementID, msgFormat, ManagedBass.Bass.LastError);
+        }
+
+        public static void BassErrorOccurred(int elementID, String msgFormat, ManagedBass.Errors error)
+        {
             String msg = GetMsgForError(error);
             String message = String.Format(msgFormat, msg);
             if (PlayingModule.ThePlayer.ElementCallbacks != null)
