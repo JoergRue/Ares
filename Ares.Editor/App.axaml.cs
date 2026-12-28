@@ -31,6 +31,7 @@ namespace Ares.Editor
         public override void Initialize()
         {
             AvaloniaXamlLoader.Load(this);
+            DockTexts.AddTo(Resources);
         }
 
         public override void OnFrameworkInitializationCompleted()

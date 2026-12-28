@@ -10,7 +10,8 @@
     <mi:MaterialIconStyles />
     <StyleInclude Source="avares://Ares.CommonGUI/IconStyles.axaml" />
     <semi:DataGridSemiTheme />
-    <semi:DockSemiTheme />
+    <!-- English: the theme has no German texts and would fall back to Chinese (German: DockTexts) -->
+    <semi:DockSemiTheme Locale="en-US" />
   </Application.Styles>
   <Application.Resources>
     <ResourceDictionary>
