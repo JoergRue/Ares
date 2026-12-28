@@ -501,13 +501,21 @@ namespace Ares.Editor.ElementEditors
                 return;
             int tagId = m_Tags[e.Index].Id;
             bool committed = true;
-            if (e.NewValue == CheckState.Checked)
+            try
             {
-                committed = await AddTagToFiles(tagId);
+                if (e.NewValue == CheckState.Checked)
+                {
+                    committed = await AddTagToFiles(tagId);
+                }
+                else if (e.NewValue == CheckState.Unchecked)
+                {
+                    committed = await RemoveTagFromFiles(tagId);
+                }
             }
-            else if (e.NewValue == CheckState.Unchecked)
+            catch (Ares.Tags.TagsDbException ex)
             {
-                committed = await RemoveTagFromFiles(tagId);
+                committed = false;
+                _ = MessageBoxes.Show(this, String.Format(StringResources.TagsDbError, ex.Message), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             if (!committed)
             {
@@ -524,6 +532,7 @@ namespace Ares.Editor.ElementEditors
             {
                 bool hasChanges = false;
                 int categoryId = -1;
+                int existingTagId = -1;
                 CategoryForLanguage existing = m_Categories.FirstOrDefault((categoryForLanguage) => { return categoryForLanguage.Name.Equals(category, StringComparison.OrdinalIgnoreCase); });
                 if (existing == null)
                 {
@@ -540,6 +549,10 @@ namespace Ares.Editor.ElementEditors
                     {
                         hasChanges = true;
                     }
+                    else
+                    {
+                        existingTagId = existingTag.Id;
+                    }
                 }
                 if (hasChanges)
                 {
@@ -547,6 +560,12 @@ namespace Ares.Editor.ElementEditors
                     int tagId = TagsModule.GetTagsDB().GetWriteInterfaceByLanguage(m_LanguageId).AddTag(categoryId, tagName);
                     await AddTagToFiles(tagId);
                     UpdateControls();
+                }
+                else if (existingTagId != -1)
+                {
+                    // the tag exists already: give it to the files
+                    if (await AddTagToFiles(existingTagId))
+                        UpdateControls();
                 }
             }
             catch (Ares.Tags.TagsDbException ex)
