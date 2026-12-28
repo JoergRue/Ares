@@ -749,13 +749,12 @@ namespace Ares.Editor.Controls
             List<IElement> elements = new List<IElement>();
             IList<IContainerElement> containerElements = ElementsContainer.GetGeneralElements();
             List<ContainerRow> selectedRows = SelectedRows;
-            int minIndex = selectedRows[0].Index;
             foreach (ContainerRow row in selectedRows)
             {
                 elements.Add(containerElements[row.Index]);
             }
             Grid.SelectedItems.Clear();
-            Actions.Actions.Instance.AddNew(new Actions.RemoveContainerElementsAction(mMassOperationControl, ElementsContainer, elements, minIndex), m_Project);
+            Actions.Actions.Instance.AddNew(new Actions.RemoveContainerElementsAction(mMassOperationControl, ElementsContainer, elements), m_Project);
             RefillGrid();
             listen = oldListen;
         }
