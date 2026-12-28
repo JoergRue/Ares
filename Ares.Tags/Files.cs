@@ -78,6 +78,10 @@ namespace Ares.Tags
             {
                 if (m_Connection != null)
                 {
+                    // Microsoft.Data.Sqlite pools connections: without clearing the pool,
+                    // the file stays open after Close and can't be moved or deleted on Windows.
+                    if (m_Connection is SqliteConnection sqliteConnection)
+                        SqliteConnection.ClearPool(sqliteConnection);
                     m_Connection.Close();
                     m_Connection.Dispose();
                     m_Connection = null;

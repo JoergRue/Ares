@@ -449,8 +449,9 @@ namespace Ares.Settings
         {
             writer.WriteStartElement("Settings");
             writer.WriteAttributeString("Version", 1.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            writer.WriteElementString("MusicDirectory", MusicDirectory);
-            writer.WriteElementString("SoundsDirectory", SoundDirectory);
+            // as read: relative folders stay relative (see ResolveDirectory)
+            writer.WriteElementString("MusicDirectory", Data.MusicDirectory);
+            writer.WriteElementString("SoundsDirectory", Data.SoundDirectory);
             writer.WriteElementString("LastDownloadLocation", LastDownloadLocation);
             writer.WriteStartElement("WindowLayout");
             writer.WriteRaw(WindowLayout);

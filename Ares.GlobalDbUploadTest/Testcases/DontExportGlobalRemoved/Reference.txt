@@ -18,13 +18,13 @@ Translation 'Spanish' for language 4 already exists
 Translation 'Spanisch' for language 4 already exists
 Translation 'Espagnol' for language 4 already exists
 Translation 'Castellano' for language 4 already exists
-Found existing category 4 for imported category 4
-Translation 'Interpret' for category 4 already exists
 Found existing category 2 for imported category 2
 Translation 'Situation' for category 2 already exists
 Translation 'Situation' for category 2 already exists
 Translation 'Situation' for category 2 already exists
 Translation 'Situación' for category 2 already exists
+Found existing category 4 for imported category 4
+Translation 'Interpret' for category 4 already exists
 Found existing tag 10 for imported tag 10
 Translation 'Erdenstern' for tag 10 already exists
 Found existing tag 13 for imported tag 13
