@@ -1021,28 +1021,7 @@ namespace Ares.Editor
             if (result != DialogResult.Cancel)
             {
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
-                ITrigger trigger = null;
-                if (keyCode == (int)Ares.Data.Keys.Delete)
-                {
-                    trigger = Data.DataModule.ElementFactory.CreateNoTrigger();
-                }
-                else
-                {
-                    IKeyTrigger keyTrigger = Data.DataModule.ElementFactory.CreateKeyTrigger();
-                    keyTrigger.TargetElementId = modeElement.Id;
-                    keyTrigger.KeyCode = keyCode;
-                    trigger = keyTrigger;
-                }
-                if (modeElement.Trigger != null && modeElement.Trigger.TriggerType == TriggerType.Key)
-                {
-                    IKeyTrigger oldTrigger = modeElement.Trigger as IKeyTrigger;
-                    trigger.StopSounds = oldTrigger.StopSounds;
-                    trigger.StopMusic = oldTrigger.StopMusic;
-                }
-                else
-                {
-                    trigger.StopMusic = trigger.StopSounds = false;
-                }
+                ITrigger trigger = Actions.ModeElementTriggers.CreateForKey(modeElement, keyCode);
                 Actions.Actions.Instance.AddNew(new Actions.SetModeElementTriggerAction(modeElement, trigger), m_Project);
             }
         }
