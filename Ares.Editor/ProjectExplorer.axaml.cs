@@ -2512,7 +2512,7 @@ namespace Ares.Editor
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
                 if (modeElement == null)
                     return;
-                mode = SelectedNode.Parent.Tag as IMode;
+                mode = SelectedNode.Parent != null ? SelectedNode.Parent.Tag as IMode : null; // null: node removed by an undo (X2)
                 if (mode != null)
                 {
                     int index = 0;
@@ -2551,7 +2551,7 @@ namespace Ares.Editor
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
                 if (modeElement == null)
                     return;
-                mode = SelectedNode.Parent.Tag as IMode;
+                mode = SelectedNode.Parent != null ? SelectedNode.Parent.Tag as IMode : null; // null: node removed by an undo (X2)
                 if (mode != null)
                 {
                     int index = 0;
@@ -2601,7 +2601,7 @@ namespace Ares.Editor
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
                 if (modeElement == null)
                     return false;
-                mode = SelectedNode.Parent.Tag as IMode;
+                mode = SelectedNode.Parent != null ? SelectedNode.Parent.Tag as IMode : null; // null: node removed by an undo (X2)
                 if (mode != null)
                 {
                     int index = 0;
@@ -2634,7 +2634,7 @@ namespace Ares.Editor
                 IModeElement modeElement = SelectedNode.Tag as IModeElement;
                 if (modeElement == null)
                     return false;
-                mode = SelectedNode.Parent.Tag as IMode;
+                mode = SelectedNode.Parent != null ? SelectedNode.Parent.Tag as IMode : null; // null: node removed by an undo (X2)
                 if (mode != null)
                 {
                     int index = 0;
