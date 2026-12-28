@@ -7,6 +7,9 @@
   <data name="AboutDialog_Title" xml:space="preserve">
     <value>Über Ares</value>
   </data>
+  <data name="AboutDialog_modificationsLabel" xml:space="preserve">
+    <value>Änderungen © 2018-2026 Norbert Langermann</value>
+  </data>
   <data name="MessageBox_Cancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
