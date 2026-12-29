@@ -847,8 +847,9 @@ namespace Ares.Playing
         private static long s_OutermostNextStart;
 
         private const int MaxNestedNext = 50;
-        // nested passes that took less than this together took no time
-        private static readonly TimeSpan MinTimeOfNestedPasses = TimeSpan.FromMilliseconds(MaxNestedNext);
+        // nested passes that took less than this together (5 ms each) ended at once; a
+        // macro's wait takes at least a timer tick (10-15 ms)
+        private static readonly TimeSpan MinTimeOfNestedPasses = TimeSpan.FromMilliseconds(MaxNestedNext * 5);
 
         private void Next()
         {
