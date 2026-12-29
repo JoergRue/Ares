@@ -839,15 +839,21 @@ namespace Ares.Playing
                 && (repeatable.FixedIntermediateDelay.Ticks > 0 || repeatable.MaximumRandomIntermediateDelay.Ticks > 0);
         }
 
-        // How deeply Next() is nested on this thread: content that ends at once
-        // calls it again on the same stack.
+        // How deeply Next() is nested on this thread, and since when: content that ends
+        // calls it again on the same stack (also a macro, whose waits block the thread).
         [ThreadStatic]
         private static int s_NextDepth;
+        [ThreadStatic]
+        private static long s_OutermostNextStart;
 
         private const int MaxNestedNext = 50;
+        // nested passes that took less than this together took no time
+        private static readonly TimeSpan MinTimeOfNestedPasses = TimeSpan.FromMilliseconds(MaxNestedNext);
 
         private void Next()
         {
+            if (s_NextDepth == 0)
+                s_OutermostNextStart = System.Diagnostics.Stopwatch.GetTimestamp();
             ++s_NextDepth;
             try
             {
@@ -900,11 +906,23 @@ namespace Ares.Playing
                 else if (!firstPlay && s_NextDepth > MaxNestedNext
                     && repeatable.MaximumRandomIntermediateDelay.Ticks == 0 && repeatable.FixedIntermediateDelay.Ticks == 0)
                 {
-                    // the content ended at once again and again while playing (missing files, a failing
-                    // web radio, a macro without waits): repeating it on this stack would overflow it
-                    m_ElementQueue.RemoveAt(0);
+                    // repeating it on this stack again could overflow it
+                    if (System.Diagnostics.Stopwatch.GetElapsedTime(s_OutermostNextStart) < MinTimeOfNestedPasses)
+                    {
+                        // the content ended at once again and again while playing (missing files,
+                        // a failing web radio, a macro without waits): stop repeating it
+                        m_ElementQueue.RemoveAt(0);
+                        Monitor.Exit(syncObject);
+                        DoNext();
+                        return;
+                    }
+                    // the content takes time (e.g. a macro with waits): repeat it on a new stack
                     Monitor.Exit(syncObject);
-                    DoNext();
+                    ThreadPool.QueueUserWorkItem(state =>
+                    {
+                        if (!Client.Stopped)
+                            Repeat(repeatable, element.Element);
+                    });
                     return;
                 }
                 Monitor.Exit(syncObject);

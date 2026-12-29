@@ -107,6 +107,22 @@ namespace Ares.Tests.Playing
         }
 
         [TestMethod]
+        public void EndlessRepeatOfAMacroWithAWait_KeepsRunning()
+        {
+            // a macro's waits block the thread it runs on, so each pass nests one more level
+            // although it takes time: such a loop must go on
+            IMacro macro = DataModule.MacroFactory.CreateMacro("Loop");
+            macro.AddElement(DataModule.MacroFactory.CreateWaitTime(10, MacroConditionType.None, null));
+            IElementContainer<IParallelElement> scene = DataModule.ElementFactory.CreateParallelContainer("Scene");
+            scene.AddElement(macro).RepeatCount = -1;
+
+            PlayingModule.ElementPlayer.PlayElement(scene);
+
+            // at least 100 passes of 10 ms (more with the timer resolution)
+            Assert.IsFalse(m_Callbacks.WaitUntilFinished(scene.Id, TimeSpan.FromSeconds(2)), "the loop ended");
+        }
+
+        [TestMethod]
         public void RepeatOfContentWithADelay_IsStillRepeated()
         {
             ISequentialContainer content = DataModule.ElementFactory.CreateSequentialContainer("Content");
