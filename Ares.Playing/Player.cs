@@ -988,13 +988,26 @@ namespace Ares.Playing
             }
         }
 
-        public void StopAll()
+        /// <summary>
+        /// Copies the running players. Players end on other threads and remove
+        /// themselves, so the dictionary is only read under the lock.
+        /// </summary>
+        private List<StartElementPlayer> GetAllPlayers()
         {
             List<StartElementPlayer> copy = new List<StartElementPlayer>();
-            foreach (IElement key in m_Players.Keys)
+            lock (syncObject)
             {
-                copy.AddRange(m_Players[key]);
+                foreach (List<StartElementPlayer> players in m_Players.Values)
+                {
+                    copy.AddRange(players);
+                }
             }
+            return copy;
+        }
+
+        public void StopAll()
+        {
+            List<StartElementPlayer> copy = GetAllPlayers();
             copy.ForEach(player => player.Stop());
             RemoveAllMusicTags();
             if (nrOfActivePlayers > 0)
@@ -1178,11 +1191,7 @@ namespace Ares.Playing
 
         private ManualResetEvent StopMusic(int crossFadeMusicTime)
         {
-            List<StartElementPlayer> copy = new List<StartElementPlayer>();
-            foreach (IElement key in m_Players.Keys)
-            {
-                copy.AddRange(m_Players[key]);
-            }
+            List<StartElementPlayer> copy = GetAllPlayers();
             ManualResetEvent mre = null;
             foreach (StartElementPlayer player in copy)
             {
@@ -1193,11 +1202,7 @@ namespace Ares.Playing
 
         private List<ManualResetEvent> StopSounds(int fadeTime)
         {
-            List<StartElementPlayer> copy = new List<StartElementPlayer>();
-            foreach (IElement key in m_Players.Keys)
-            {
-                copy.AddRange(m_Players[key]);
-            }
+            List<StartElementPlayer> copy = GetAllPlayers();
             List<ManualResetEvent> events = new List<ManualResetEvent>();
             foreach (StartElementPlayer player in copy)
             {
@@ -1223,11 +1228,7 @@ namespace Ares.Playing
             else if (target == VolumeTarget.Sounds)
             {
                 SoundVolume = value;
-                List<StartElementPlayer> copy = new List<StartElementPlayer>();
-                foreach (IElement key in m_Players.Keys)
-                {
-                    copy.AddRange(m_Players[key]);
-                }
+                List<StartElementPlayer> copy = GetAllPlayers();
                 copy.ForEach(player => player.SetSoundVolume(value));
             }
             else
