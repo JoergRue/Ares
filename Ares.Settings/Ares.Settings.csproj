@@ -9,4 +9,8 @@
     <ProjectReference Include="..\Ares.Ipc\Ares.Ipc.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ares.Tests" />
+  </ItemGroup>
+
 </Project>
