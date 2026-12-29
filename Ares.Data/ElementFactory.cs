@@ -360,7 +360,7 @@ namespace Ares.Data
     [Serializable]
     abstract class ElementBase : IElement, System.Runtime.Serialization.IDeserializationCallback
     {
-        public int Id { get { return m_ID; } set { m_ID = Id; } }
+        public int Id { get { return m_ID; } set { m_ID = value; } }
 
         public String Title { get; set; }
 
@@ -376,7 +376,7 @@ namespace Ares.Data
         {
             ElementBase clone = (ElementBase)this.MemberwiseClone();
             clone.m_ID = DataModule.TheElementFactory.GetNextID();
-            DataModule.TheElementRepository.AddElement(ref clone.m_ID, this);
+            DataModule.TheElementRepository.AddElement(ref clone.m_ID, clone);
             return clone;
         }
 
