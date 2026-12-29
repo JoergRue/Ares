@@ -88,6 +88,17 @@ namespace Ares.Tests.ModelChecks
         }
 
         [TestMethod]
+        public void EntryWithCharactersInvalidInFileNames_IsRefused()
+        {
+            if (!OperatingSystem.IsWindows())
+                return; // ':' and '*' are allowed in file names on Linux
+            // "a.mp3:x" would write the alternate data stream x of a.mp3
+            Assert.ThrowsExactly<ArgumentException>(() => Target("Music/Rock/a.mp3:x"));
+            Assert.ThrowsExactly<ArgumentException>(() => Target("Sounds/Rock:x/a.wav"));
+            Assert.ThrowsExactly<ArgumentException>(() => Target("Sounds/a*.wav"));
+        }
+
+        [TestMethod]
         public void DotsInsideTheLibrary_AreAllowed()
         {
             Assert.AreEqual(Path.Combine(MusicDir, "Rock", "a.mp3"), Target("Music/Rock/Folk/../a.mp3"));
