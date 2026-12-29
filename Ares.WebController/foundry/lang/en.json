@@ -1,0 +1,62 @@
+{
+  "ARES": {
+    "TabTooltip": "Ares",
+    "Title": "Ares",
+    "Settings": {
+      "PlayerUrl": {
+        "Name": "Address of the Ares player",
+        "Hint": "The web address of the Ares player that this browser controls, e.g. http://localhost:11113/ if it runs on this computer. Only for game masters."
+      },
+      "Pinned": {
+        "Name": "Keep the Ares tab visible",
+        "Hint": "Shows the Ares controls below the other sidebar tabs too, not only when the Ares tab is selected."
+      },
+      "ShowKeys": {
+        "Name": "Show key assignments",
+        "Hint": "Shows the keys of modes and elements on the Modes page. They work only in the Ares player (or everywhere with its global keys), not in Foundry."
+      },
+      "Relay": {
+        "Name": "Pass on the player's audio",
+        "Hint": "Sends the music and sounds of the Ares player to the other users' browsers, as long as the player offers its audio stream. Only one game master should do this."
+      },
+      "Receive": {
+        "Name": "Play Ares audio",
+        "Hint": "Plays the music and sounds of Ares that a game master passes on. The Playlists volume applies."
+      },
+      "IceServers": {
+        "Name": "STUN servers",
+        "Hint": "STUN servers for the connections that carry the audio (addresses separated by spaces, like Foundry's own audio/video uses). Without them, only users in the same network are reached. A TURN relay configured in the audio/video settings is used too."
+      }
+    },
+    "Tab": {
+      "Audio": "Audio"
+    },
+    "Audio": {
+      "Heading": "Audio for the players",
+      "Offer": "Player offers its audio stream",
+      "OfferHint": "The Ares player sends its output to this browser, which passes it on to the other users. The player plays everything itself too.",
+      "Relay": "Passing on",
+      "RelayOff": "Passing on is turned off in the module settings.",
+      "StreamState": "Stream from the player",
+      "Listeners": "Users",
+      "NoListeners": "No other user is connected.",
+      "Waiting": "waiting for the first click in Foundry",
+      "Connecting": "connecting",
+      "Playing": "receiving",
+      "Stalled": "interrupted, connecting again",
+      "Off": "off",
+      "PeerState": {
+        "new": "new",
+        "connecting": "connecting",
+        "connected": "connected",
+        "disconnected": "interrupted",
+        "failed": "failed",
+        "closed": "closed"
+      }
+    },
+    "NotReachable": "The Ares player at {url} doesn't answer. Please start it with its web server on, and allow this page in its network settings: {origin}",
+    "OpenSettings": "Module settings",
+    "CommandFailed": "The Ares player refused the command (HTTP {status}).",
+    "PlayerUnreachable": "The Ares player can't be reached."
+  }
+}

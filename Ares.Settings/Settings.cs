@@ -43,6 +43,10 @@ namespace Ares.Settings
         public int UdpPort { get; set; }
         public int WebTcpPort { get; set; }
         public bool UseWebNetwork { get; set; }
+        /// <summary>Web pages of other origins that may use the web API, separated by spaces or commas ("*" = any)</summary>
+        public String WebAllowedOrigins { get; set; }
+        /// <summary>Whether the player sends its output as an audio stream through the web API (/api/audio)</summary>
+        public bool WebAudioStream { get; set; }
 
         public String IPAddress { get; set; }
 
@@ -138,6 +142,8 @@ namespace Ares.Settings
         public int UdpPort { get { return Data.UdpPort; } set { Data.UdpPort = value; } }
         public int WebTcpPort { get { return Data.WebTcpPort; } set { Data.WebTcpPort = value; } }
         public bool UseWebNetwork { get { return Data.UseWebNetwork; } set { Data.UseWebNetwork = value; } }
+        public String WebAllowedOrigins { get { return Data.WebAllowedOrigins; } set { Data.WebAllowedOrigins = value; } }
+        public bool WebAudioStream { get { return Data.WebAudioStream; } set { Data.WebAudioStream = value; } }
 
         public String IPAddress { get { return Data.IPAddress; } set { Data.IPAddress = value; } }
 
@@ -411,6 +417,8 @@ namespace Ares.Settings
             GlobalVolume = MusicVolume = SoundVolume = 100;
             WebTcpPort = 11113;
             UseWebNetwork = true;
+            WebAllowedOrigins = String.Empty;
+            WebAudioStream = false;
             UdpPort = 8009;
             IPAddress = String.Empty;
             CheckForUpdate = true;
@@ -467,6 +475,8 @@ namespace Ares.Settings
             writer.WriteAttributeString("CheckForUpdate", CheckForUpdate ? "true" : "false");
             writer.WriteAttributeString("WebTcpPort", WebTcpPort.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteAttributeString("UseWebNetwork", UseWebNetwork ? "true" : "false");
+            writer.WriteAttributeString("WebOrigins", WebAllowedOrigins ?? String.Empty);
+            writer.WriteAttributeString("WebAudio", WebAudioStream ? "true" : "false");
             writer.WriteEndElement();
             RecentFiles.WriteFiles(writer);
             writer.WriteStartElement("Tools");
@@ -583,6 +593,9 @@ namespace Ares.Settings
                     IPAddress = reader.GetAttribute("IPAddress");
                     CheckForUpdate = reader.GetBooleanAttributeOrDefault("CheckForUpdate", true);
                     UseWebNetwork = reader.GetBooleanAttributeOrDefault("UseWebNetwork", true);
+                    WebAllowedOrigins = reader.GetAttribute("WebOrigins") ?? String.Empty;
+                    WebAudioStream = reader.GetBooleanAttributeOrDefault("WebAudio", false);
+
                     if (IPAddress == null) IPAddress = String.Empty;
                     if (reader.IsEmptyElement)
                         reader.Read();

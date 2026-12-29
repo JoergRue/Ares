@@ -8,6 +8,7 @@
       dotnet msbuild Setup/Release.proj -t:Linux      # publish + .deb/.rpm/.tar.gz for the Linux RIDs
       dotnet msbuild Setup/Release.proj -t:Windows    # publish + setup + portable zip for win-x64
       dotnet msbuild Setup/Release.proj -t:Android    # signed .aab (needs keystore.properties)
+      dotnet msbuild Setup/Release.proj -t:Foundry    # Foundry VTT module: module.json + zip
       dotnet msbuild Setup/Release.proj -t:Publish -p:Rids=linux-x64
 
     Results go to build/release/output.
@@ -166,6 +167,16 @@
     <!-- tar keeps the executable bits (needs tar, also present on Windows 10+) -->
     <Exec Command="find . -type d -exec chmod 755 {} + &amp;&amp; find . -type f -exec chmod 644 {} + &amp;&amp; chmod 755 Ares/Ares.Player Ares/Ares.CmdLinePlayer Ares/Ares.Editor Ares/createdump" WorkingDirectory="$(Stage)" Condition="'$(IsWindowsHost)' != 'true'" />
     <Exec Command="tar -czf &quot;$(ReleaseOutputDir)Ares-$(Version)-$(Rid)-portable.tar.gz&quot; Ares Music Sounds" WorkingDirectory="$(Stage)" />
+  </Target>
+
+  <!-- ===== Foundry VTT module: module.json and the zip that it names as download ===== -->
+
+  <Target Name="Foundry">
+    <Exec Command="npm ci" WorkingDirectory="$(RepoDir)Ares.WebController" Condition="!Exists('$(RepoDir)Ares.WebController/node_modules')" />
+    <Exec Command="npm run foundry:build" WorkingDirectory="$(RepoDir)Ares.WebController" />
+    <MakeDir Directories="$(ReleaseOutputDir)" />
+    <ZipDirectory SourceDirectory="$(RepoDir)Ares.WebController/foundry/dist" DestinationFile="$(ReleaseOutputDir)ares-foundry-module.zip" Overwrite="true" />
+    <Copy SourceFiles="$(RepoDir)Ares.WebController/foundry/dist/module.json" DestinationFolder="$(ReleaseOutputDir)" />
   </Target>
 
   <!-- ===== Android: signed bundle for Google Play ===== -->

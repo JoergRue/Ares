@@ -32,6 +32,15 @@ namespace Ares.Players
         public PlayingControl()
         {
             PlayingModule.AddCallbacks(this);
+            lock (s_StreamingSync)
+            {
+                if (!s_SettingsHandlerAdded)
+                {
+                    // the Editor may send settings with another WebAudioStream value
+                    Ares.Settings.Settings.Instance.SettingsChanged += (sender, e) => WebAudioStreamChanged();
+                    s_SettingsHandlerAdded = true;
+                }
+            }
         }
 
         public void Dispose()
@@ -67,7 +76,9 @@ namespace Ares.Players
             if (key == (int)Keys.Escape)
             {
                 PlayingModule.ProjectPlayer.StopAll();
-                if (Settings.Settings.Instance.UseStreaming)
+                // the web listeners (audio stream of the web API) stay connected, unless the
+                // streaming settings changed: they reconnect, and the next start applies the settings
+                if (PlayingModule.Streamer.IsStreaming && (!Settings.Settings.Instance.WebAudioStream || StreamingSettingsChanged()))
                 {
                     PlayingModule.Streamer.EndStreaming();
                 }
@@ -121,29 +132,20 @@ namespace Ares.Players
             }
             else
             {
-                if (Settings.Settings.Instance.UseStreaming && !PlayingModule.Streamer.IsStreaming)
-                {
-                    PlayingModule.Streamer.BeginStreaming(CreateStreamingParameters());
-                }
+                EnsureStreaming();
                 return PlayingModule.ProjectPlayer.KeyReceived(key);
             }
         }
 
         public void SelectMusicElement(Int32 elementId)
         {
-            if (Settings.Settings.Instance.UseStreaming && !PlayingModule.Streamer.IsStreaming)
-            {
-                PlayingModule.Streamer.BeginStreaming(CreateStreamingParameters());
-            }
+            EnsureStreaming();
             PlayingModule.ProjectPlayer.SetMusicTitle(elementId);
         }
 
         public bool SwitchElement(Int32 elementId)
         {
-            if (Settings.Settings.Instance.UseStreaming && !PlayingModule.Streamer.IsStreaming)
-            {
-                PlayingModule.Streamer.BeginStreaming(CreateStreamingParameters());
-            }
+            EnsureStreaming();
             return PlayingModule.ProjectPlayer.SwitchElement(elementId);
         }
 
@@ -197,7 +199,75 @@ namespace Ares.Players
             PlayingModule.ProjectPlayer.SetFadingOnPreviousNext(fadeMusic, crossFadeMusic, fadeTimeMs);
         }
 
-        private Playing.StreamingParameters CreateStreamingParameters()
+        private static readonly Object s_StreamingSync = new Object();
+        private static bool s_SettingsHandlerAdded;
+        /// <summary>The parameters the current streaming was started with.</summary>
+        private static Playing.StreamingParameters s_StreamingParameters;
+        /// <summary>The value of WebAudioStream that WebAudioStreamChanged applied last.</summary>
+        private static bool? s_WebAudioApplied;
+
+        /// <summary>
+        /// Starts streaming (all output through one mixer) if the settings want it: to an Icecast or
+        /// Shoutcast server, or for the audio stream of the web API. Channels that already play stay out.
+        /// </summary>
+        public static void EnsureStreaming()
+        {
+            Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
+            lock (s_StreamingSync)
+            {
+                if ((settings.UseStreaming || settings.WebAudioStream) && !PlayingModule.Streamer.IsStreaming)
+                {
+                    s_StreamingParameters = CreateStreamingParameters();
+                    PlayingModule.Streamer.BeginStreaming(s_StreamingParameters);
+                }
+            }
+        }
+
+        /// <summary>Whether the settings for streaming to a server differ from those of the current streaming.</summary>
+        private static bool StreamingSettingsChanged()
+        {
+            Playing.StreamingParameters now = CreateStreamingParameters();
+            Playing.StreamingParameters started;
+            lock (s_StreamingSync)
+            {
+                started = s_StreamingParameters;
+            }
+            if (started == null || started.CastToServer != now.CastToServer)
+                return true;
+            if (!now.CastToServer)
+                return false;
+            return started.Encoding != now.Encoding || started.Streamer != now.Streamer
+                || started.ServerAddress != now.ServerAddress || started.ServerPort != now.ServerPort
+                || started.StreamName != now.StreamName || started.Bitrate != now.Bitrate
+                || started.Username != now.Username || started.Password != now.Password;
+        }
+
+        /// <summary>
+        /// The setting WebAudioStream may have changed (settings dialog, web API, settings of the
+        /// Editor): start streaming, or end the web listeners' streams. The mixer stays until
+        /// everything is stopped, so the playing music goes on.
+        /// </summary>
+        public static void WebAudioStreamChanged()
+        {
+            bool value = Ares.Settings.Settings.Instance.WebAudioStream;
+            lock (s_StreamingSync)
+            {
+                if (s_WebAudioApplied == value)
+                    return;
+                s_WebAudioApplied = value;
+            }
+            if (value)
+                EnsureStreaming();
+            else
+                PlayingModule.Streamer.EndAudioListeners();
+            WebAudioStreamToggled?.Invoke();
+        }
+
+        /// <summary>Raised by WebAudioStreamChanged (the web network reports the setting to its clients).</summary>
+        public static event Action WebAudioStreamToggled;
+
+
+        private static Playing.StreamingParameters CreateStreamingParameters()
         {
             Playing.StreamingParameters result = new StreamingParameters();
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
@@ -209,6 +279,8 @@ namespace Ares.Players
             result.StreamName = settings.StreamingStreamName;
             result.Bitrate = (StreamingBitrate)settings.StreamingBitrate;
             result.Username = settings.StreamingUserName;
+            result.CastToServer = settings.UseStreaming;
+            result.WebAudio = settings.WebAudioStream;
             return result;
         }
 

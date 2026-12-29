@@ -57,6 +57,23 @@ namespace Ares.Playing
         public int ServerPort { get; set; }
         public String StreamName { get; set; }
         public StreamingBitrate Bitrate { get; set; }
+        /// <summary>Whether the output goes to an Icecast or Shoutcast server (the other settings above)</summary>
+        public bool CastToServer { get; set; } = true;
+        /// <summary>Whether the output is also offered to web listeners (IStreamer.AddAudioListener);
+        /// then streaming goes on while the server can't be reached</summary>
+        public bool WebAudio { get; set; }
+    }
+
+    /// <summary>
+    /// Receives the player's output as an Ogg Opus stream, page by page (the web API's audio stream).
+    /// A new listener gets the stream's header pages first.
+    /// </summary>
+    public interface IAudioStreamListener
+    {
+        /// <summary>One complete Ogg page. Called on an encoder thread; must not block.</summary>
+        void PageReceived(byte[] page);
+        /// <summary>The stream ended (streaming stopped); no more pages follow.</summary>
+        void StreamEnded();
     }
 
     public interface IStreamer
@@ -64,5 +81,11 @@ namespace Ares.Playing
         void BeginStreaming(StreamingParameters parameters);
         bool IsStreaming { get; }
         void EndStreaming();
+        /// <summary>Adds a listener while streaming; false if not streaming or the encoder can't start.</summary>
+        bool AddAudioListener(IAudioStreamListener listener);
+        void RemoveAudioListener(IAudioStreamListener listener);
+        /// <summary>Ends the web listeners' streams, but goes on streaming to the server.</summary>
+        void EndAudioListeners();
     }
+
 }

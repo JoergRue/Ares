@@ -247,4 +247,16 @@
   <data name="Player_qrCodeHint" xml:space="preserve">
     <value>Code mit Handy oder Tablet scannen, um den Web-Controller zu öffnen.</value>
   </data>
+  <data name="NetworkPage_originsLabel" xml:space="preserve">
+    <value>Andere Webseiten, die den Player nutzen dürfen:</value>
+  </data>
+  <data name="NetworkPage_originsHint" xml:space="preserve">
+    <value>Adressen (Origins) wie http://localhost:30000, durch Leerzeichen getrennt; * erlaubt alle Seiten. Nötig für das Foundry-VTT-Modul.</value>
+  </data>
+  <data name="StreamingPage_webAudioBox" xml:space="preserve">
+    <value>Audio-Stream für die Web-API (Foundry-VTT-Modul)</value>
+  </data>
+  <data name="StreamingPage_webAudioHint" xml:space="preserve">
+    <value>Die Ausgabe wird als Opus-Stream unter /api/audio des Webservers angeboten; das Foundry-VTT-Modul gibt sie an die Spieler weiter.</value>
+  </data>
 </root>

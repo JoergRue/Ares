@@ -7,7 +7,7 @@ The Player (`Ares.Player` and `Ares.CmdLinePlayer`) offers an HTTP interface for
 - JSON with camelCase names. Enumerations are strings.
 - The OpenAPI description is at `/openapi/v1.json`.
 - Discovery: the player announces itself over mDNS/DNS-SD as service type `_ares-web._tcp` (instance name = machine name, TXT records `version` and `path=/`). It also broadcasts once a second over UDP (port 8009, setting `UdpPort`) the UTF-8 string `machineName|0|ipAddress|5|false|useWeb|webPort`; the `0` and `false` are the fields of the removed legacy protocol (older players send `machineName|tcpPort[|ipAddress]|4|useLegacy|useWeb|webPort`).
-- CORS: requests from the Android app's origins (`http://localhost`, `https://localhost`, `capacitor://localhost`) are allowed; the web controller in the browser uses the player's own origin.
+- CORS: requests from the Android app's origins (`http://localhost`, `https://localhost`, `capacitor://localhost`) are allowed, and from the origins in the setting `WebAllowedOrigins` (Player: settings page "Network"; command line `--WebOrigins`; origins such as `http://localhost:30000` separated by spaces or commas, `*` = any), e.g. the Foundry VTT module's page. The web controller in the browser uses the player's own origin.
 
 ## State
 
@@ -31,7 +31,8 @@ The Player (`Ares.Player` and `Ares.CmdLinePlayer`) offers an HTTP interface for
   "tags": { "active": [ 4 ], "combination": "any", "fadeTime": 2000, "fadeOnlyOnChange": true },
   "musicOnAllSpeakers": false,
   "previousNextFading": { "mode": "none", "time": 500 },
-  "importProgress": null
+  "importProgress": null,
+  "audioStream": false
 }
 ```
 
@@ -41,6 +42,7 @@ The Player (`Ares.Player` and `Ares.CmdLinePlayer`) offers an HTTP interface for
 - `tags.combination`: `any` (music has one of the tags), `oneOfEachCategory`, `all`.
 - `previousNextFading.mode`: `none`, `fade`, `crossFade`.
 - `importProgress` is `{ "percent": 40, "info": "…" }` while a packed project (`.apkg`) is imported.
+- `audioStream`: whether `GET /api/audio` streams the player's output (setting `WebAudioStream`).
 
 ## Events
 
@@ -49,7 +51,7 @@ The Player (`Ares.Player` and `Ares.CmdLinePlayer`) offers an HTTP interface for
 | Event | Data |
 |---|---|
 | `state` | the full state, as above. Sent first, and again when the project changes |
-| `activeMode`, `activeElements`, `music`, `musicList`, `volume`, `repeat`, `tagCategories`, `tags`, `musicOnAllSpeakers`, `previousNextFading`, `importProgress` | the new value of that part of the state |
+| `activeMode`, `activeElements`, `music`, `musicList`, `volume`, `repeat`, `tagCategories`, `tags`, `musicOnAllSpeakers`, `previousNextFading`, `importProgress`, `audioStream` | the new value of that part of the state |
 | `message` | `{ "type": "error", "text": "…" }`: an error the player reports |
 | `ping` | `{}`, every 20 seconds, so that dead connections are noticed |
 
@@ -75,3 +77,13 @@ All commands answer `204 No Content`, `400` for invalid input and `404` for unkn
 | `PUT /api/previousNextFading` | `{ "mode": "crossFade", "time": 500 }` | Fading for previous / next |
 | `GET /api/projects` | | `{ "files": [ "Drachenhort.ares", "Oneshot.apkg" ] }`: projects in the folder of the current project |
 | `PUT /api/project` | `{ "value": "Drachenhort.ares" }` | Opens (or, for `.apkg`, imports) a project from that list |
+| `PUT /api/audioStream` | `{ "value": true }` | Turns the audio stream (`GET /api/audio`) on or off; stored in the settings |
+
+## Audio stream
+
+`GET /api/audio` streams everything the player plays as an endless Ogg Opus stream (`audio/ogg; codecs=opus`, 48 kHz stereo, 128 kbit/s, one Ogg page per 100 ms), while `audioStream` is on; otherwise it answers `409`. The Foundry VTT module passes it on to the players' browsers.
+
+- A new client first gets the stream's header pages (OpusHead, OpusTags), then the pages from the current position on: the granule positions don't start at 0.
+- The output goes through one mixer then (as for streaming to Icecast); the player still plays it itself. Elements that already played before the mixer started aren't in the stream.
+- The stream ends (the response completes) when the setting is turned off, when everything is stopped while only the Icecast streaming uses the mixer, or when a client falls more than about 20 seconds behind. Clients connect again.
+- The player keeps the encoder running only while clients are connected.

@@ -1,5 +1,5 @@
 # Builds all release files: Windows setup and portable zip, Linux packages (.deb, .rpm)
-# and portable archives, the Android bundle. The steps are in Setup/Release.proj, so
+# and portable archives, the Android bundle, the Foundry VTT module. The steps are in Setup/Release.proj, so
 # they can also run locally (see HowToBuild.md).
 #
 # - Push a tag v<major>.<minor>.<patch> (e.g. v3.5.0) to create a draft release. The tag sets
@@ -88,6 +88,9 @@ jobs:
           sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
       - name: Build
         run: dotnet msbuild Setup/Release.proj -t:Linux
+      - name: Foundry VTT module
+        # module.json (Foundry's manifest URL is .../releases/latest/download/module.json) and its zip
+        run: dotnet msbuild Setup/Release.proj -t:Foundry
       - name: Freesound API key
         shell: bash
         run: |

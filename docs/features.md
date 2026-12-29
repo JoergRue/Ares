@@ -6,6 +6,7 @@
 
 - Komfortables Bearbeiten durch die Trennung von Player und Editor
 - Fernsteuerung des Players mit jedem modernen Browser oder mit der Android-App
+- [Modul für Foundry VTT](download.md#foundry): Steuerung in Foundry, Musik und Geräusche bei allen Spielern
 - Export und Import gepackter Projekte zusammen mit den Musik- und Geräuschdateien
 - [Portable Version](download.md#portable) für USB-Sticks
 - Editor und Player für Windows und Linux, der Kommandozeilen-Player auch für den Raspberry Pi
@@ -51,6 +52,7 @@
 - [Streaming](hilfe/Player.md#streaming) über [Icecast](https://icecast.org/) (Ogg, MP3 oder Opus)
 - Zeigt die Adresse für die Fernsteuerung an, auch als QR-Code
 - Kommandozeilen-Player für Rechner ohne Bildschirm, auf Linux auch als Dienst
+- Audio-Stream für das Foundry-VTT-Modul: der Browser des Spielleiters gibt ihn an alle Spieler weiter, mit etwa einer halben Sekunde Verzögerung
 
 ## Controller
 
@@ -59,6 +61,13 @@
 - Modi und Elemente starten und stoppen, Musiklisten und Tags auswählen, Projekte wechseln
 - Lautstärken ändern, in der App auch mit den Lautstärketasten
 - Anzeige der gerade gespielten Musik und Elemente
+
+## Foundry VTT
+
+- Reiter „Ares“ in Foundrys Seitenleiste (nur für Spielleiter) mit allen Seiten des Controllers, auch als eigenes Fenster
+- Musik und Geräusche des Players in den Browsern aller Spieler, mit der Playlist-Lautstärke von Foundry; kein Streaming-Server nötig
+- Verbindungen über WebRTC, bei Bedarf über den TURN-Server aus Foundrys Audio-/Video-Einstellungen
+- [Anleitung](https://github.com/JoergRue/Ares/blob/master/Ares.WebController/foundry/README.md) (englisch)
 
 ## Ideen für die Zukunft
 

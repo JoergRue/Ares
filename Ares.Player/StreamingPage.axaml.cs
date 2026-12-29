@@ -56,6 +56,7 @@ namespace Ares.Player
             outputDeviceCombo.ItemsSource = names;
             outputDeviceCombo.SelectedIndex = names.Count > 0 ? outputDeviceIndex : -1;
             streamingBox.IsChecked = settings.UseStreaming;
+            webAudioBox.IsChecked = settings.WebAudioStream;
             serverAddressBox.Text = settings.StreamingServerAddress;
             serverPortUpDown.Value = settings.StreamingServerPort;
             passwordBox.Text = settings.StreamingPassword;
@@ -97,7 +98,14 @@ namespace Ares.Player
             settings.StreamingBitrate = bitrateBox.SelectedIndex >= 0 ? s_Bitrates[bitrateBox.SelectedIndex] : 128;
             settings.StreamingStreamName = String.IsNullOrEmpty(streamNameBox.Text) ? "Ares" : streamNameBox.Text;
             settings.StreamingUserName = userNameBox.Text;
+            bool webAudio = webAudioBox.IsChecked == true;
+            if (webAudio != settings.WebAudioStream)
+            {
+                settings.WebAudioStream = webAudio;
+                Ares.Players.PlayingControl.WebAudioStreamChanged();
+            }
         }
+
 
         private void EncodingBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

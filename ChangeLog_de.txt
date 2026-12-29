@@ -1,3 +1,13 @@
+Version 4.1.0
+----------------------------------------------------------------------------------
+- Player: Modul für Foundry VTT: ein Reiter in Foundrys Seitenleiste steuert den
+  Player, und Musik und Geräusche des Players spielen in den Browsern der Spieler
+  (weitergegeben vom Browser des Spielleiters; kein Icecast-Server nötig)
+- Player: Die Ausgabe kann als Audio-Stream in der Web-API angeboten werden
+  (Einstellungsseite "Ausgabe"; Kommandozeilen-Option --WebAudio)
+- Player: Andere Webseiten dürfen die Web-API nutzen, wenn ihre Adresse in den
+  Einstellungen eingetragen ist (Seite "Netzwerk"; Kommandozeilen-Option --WebOrigins)
+
 Version 4.0.0
 ----------------------------------------------------------------------------------
 - Allgemein: Ares läuft jetzt auf .NET 10. Der Linux-Player braucht kein Mono

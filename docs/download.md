@@ -23,6 +23,8 @@ Ares ist freie Software unter der [GNU General Public License](https://www.gnu.o
 
 Den **Controller** braucht man nicht herunterzuladen: Der Player liefert ihn an jeden Browser im lokalen Netzwerk aus. Für Android gibt es außerdem die App **[„Ares Controller“ bei Google Play](https://play.google.com/store/apps/details?id=ares.controller.android)**.
 
+Für **Foundry VTT** gibt es ein [Modul](#foundry), das Foundry direkt über die Manifest-Adresse installiert.
+
 Ältere Versionen (bis 3.4.0, mit Java-Controller und Android-Player) liegen noch bei [SourceForge](https://sourceforge.net/projects/aresrpg/files/). Die Quellen gibt es bei [GitHub](https://github.com/JoergRue/Ares).
 
 ### Windows
@@ -50,6 +52,16 @@ Auf einem Raspberry Pi ohne Bildschirm kann der Kommandozeilen-Player als Dienst
 systemctl --user enable --now ares-player
 loginctl enable-linger $USER    # beim Hochfahren starten, ohne Anmeldung
 ```
+
+### Foundry VTT {#foundry}
+
+Das Modul (ab Ares 4.1.0, für Foundry VTT 13 und 14) steuert den Player aus einem Reiter in Foundrys Seitenleiste und spielt die Musik und Geräusche des Players in den Browsern aller Spieler. Installiert wird es in Foundry unter „Add-on Modules“ → „Install Module“ mit der Manifest-Adresse
+
+```
+https://github.com/JoergRue/Ares/releases/latest/download/module.json
+```
+
+Danach das Modul in der Welt aktivieren und im Player die Adresse der Foundry-Seite (z. B. `http://localhost:30000`) eintragen und den Audio-Stream einschalten; die Einzelheiten stehen in der [Anleitung des Moduls](https://github.com/JoergRue/Ares/blob/master/Ares.WebController/foundry/README.md) (englisch).
 
 ### Portable Version {#portable}
 

@@ -41,6 +41,7 @@ namespace Ares.Player
             webPortUpDown.Value = settings.WebTcpPort;
             webPortUpDown.IsEnabled = settings.UseWebNetwork;
             udpPortUpDown.Value = settings.UdpPort;
+            originsBox.Text = settings.WebAllowedOrigins;
             bool foundAddress = false;
             bool foundIPv4Address = false;
             int ipv4AddressIndex = 0;
@@ -92,7 +93,9 @@ namespace Ares.Player
             if (ipAddressBox.SelectedItem != null)
                 settings.IPAddress = ipAddressBox.SelectedItem.ToString();
             settings.UdpPort = (int)(udpPortUpDown.Value ?? settings.UdpPort);
+            settings.WebAllowedOrigins = (originsBox.Text ?? String.Empty).Trim();
         }
+
 
         public void OnConfirm()
         {

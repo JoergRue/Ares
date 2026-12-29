@@ -40,7 +40,10 @@ namespace Ares.Players.Web
         public bool MusicOnAllSpeakers { get; set; }
         public FadingState PreviousNextFading { get; set; } = new FadingState();
         public ImportProgressState ImportProgress { get; set; }
+        /// <summary>Whether GET /api/audio streams the player's output (setting WebAudioStream)</summary>
+        public bool AudioStream { get; set; }
     }
+
 
     public sealed class PlayerInfo
     {

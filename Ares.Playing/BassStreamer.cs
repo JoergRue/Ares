@@ -18,7 +18,9 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using ManagedBass;
 using ManagedBass.Enc;
 using ManagedBass.Mix;
@@ -29,7 +31,8 @@ namespace Ares.Playing
     /// Streams the player's output to an Icecast or Shoutcast server.
     /// All played channels are added to a mixer; BASSenc encodes the mixer output
     /// (Ogg Vorbis, MP3 or Opus, through bassenc_ogg / bassenc_mp3 / bassenc_opus)
-    /// and sends it to the server.
+    /// and sends it to the server. A second encoder (Opus) feeds the web listeners
+    /// (the web API's audio stream, e.g. for the Foundry VTT module) while there are any.
     /// </summary>
     class BassStreamer : IStreamer
     {
@@ -43,8 +46,9 @@ namespace Ares.Playing
 
             lock (m_SyncObject)
             {
-                // Opus works natively at 48 kHz
-                int sampleRate = parameters.Encoding == StreamEncoding.Opus ? 48000 : 44100;
+                // Opus (also the web listeners' stream) works natively at 48 kHz
+                bool opus = parameters.WebAudio || !parameters.CastToServer || parameters.Encoding == StreamEncoding.Opus;
+                int sampleRate = opus ? 48000 : 44100;
                 m_MixerChannel = BassMix.CreateMixerStream(sampleRate, 2, BassFlags.MixerResume | BassFlags.MixerNonStop);
                 if (m_MixerChannel == 0)
                 {
@@ -52,7 +56,8 @@ namespace Ares.Playing
                     return;
                 }
                 m_Parameters = parameters;
-                if (!StartEncoder(true))
+                // without a server for now, the web listeners get the output anyway; the timer tries again
+                if (parameters.CastToServer && !StartEncoder(true) && !parameters.WebAudio)
                 {
                     Bass.StreamFree(m_MixerChannel);
                     m_MixerChannel = 0;
@@ -69,7 +74,8 @@ namespace Ares.Playing
                     return;
                 }
                 IsStreaming = true;
-                m_ReconnectTimer = new System.Threading.Timer(CheckConnection, null, ReconnectIntervalMs, ReconnectIntervalMs);
+                if (parameters.CastToServer)
+                    m_ReconnectTimer = new System.Threading.Timer(CheckConnection, null, ReconnectIntervalMs, ReconnectIntervalMs);
             }
         }
 
@@ -222,8 +228,11 @@ namespace Ares.Playing
         {
             if (!IsStreaming)
                 return;
+            bool cast;
             lock (m_SyncObject)
             {
+                cast = m_Parameters != null && m_Parameters.CastToServer;
+                EndAudioListenersLocked();
                 if (m_ReconnectTimer != null)
                 {
                     m_ReconnectTimer.Dispose();
@@ -236,9 +245,158 @@ namespace Ares.Playing
                 m_MixerChannel = 0;
                 IsStreaming = false;
             }
-            ErrorHandling.AddMessage(MessageType.Info, "Disconnected from streaming server");
+            if (cast)
+                ErrorHandling.AddMessage(MessageType.Info, "Disconnected from streaming server");
             ErrorSent = false;
         }
+
+        #region Web listeners
+
+        /// <summary>Opus bitrate (kbit/s) of the web listeners' stream.</summary>
+        private const int AudioBitrate = 128;
+
+        // m_SyncObject guards the encoder handle, m_AudioSync the listeners and the header pages:
+        // the encoder calls back on its own thread, and EncodeStop may wait for it.
+        // Order: m_SyncObject before m_AudioSync.
+        private readonly Object m_AudioSync = new Object();
+        private readonly List<IAudioStreamListener> m_AudioListeners = new List<IAudioStreamListener>();
+        private readonly List<byte[]> m_AudioHeaders = new List<byte[]>();
+        private bool m_AudioHeadersComplete;
+        private OggPageSplitter m_AudioSplitter;
+        private int m_AudioEncoder;
+        /// <summary>Passed to the encoder as user data: callbacks of an encoder that was stopped are ignored.</summary>
+        private long m_AudioGeneration;
+        private EncodeProcedure m_AudioProc;
+
+        public bool AddAudioListener(IAudioStreamListener listener)
+        {
+            lock (m_SyncObject)
+            {
+                if (!IsStreaming || m_MixerChannel == 0)
+                    return false;
+                if (m_AudioEncoder == 0 && !StartAudioEncoder())
+                    return false;
+                lock (m_AudioSync)
+                {
+                    // the header pages that came so far; the rest follows with the other pages
+                    foreach (byte[] header in m_AudioHeaders)
+                        listener.PageReceived(header);
+                    m_AudioListeners.Add(listener);
+                }
+                return true;
+            }
+        }
+
+        public void RemoveAudioListener(IAudioStreamListener listener)
+        {
+            lock (m_SyncObject)
+            {
+                bool last;
+                lock (m_AudioSync)
+                {
+                    if (!m_AudioListeners.Remove(listener))
+                        return;
+                    last = m_AudioListeners.Count == 0;
+                }
+                if (last)
+                    StopAudioEncoder();
+            }
+        }
+
+        public void EndAudioListeners()
+        {
+            lock (m_SyncObject)
+            {
+                EndAudioListenersLocked();
+            }
+        }
+
+        private void EndAudioListenersLocked()
+        {
+            StopAudioEncoder();
+            List<IAudioStreamListener> listeners;
+            lock (m_AudioSync)
+            {
+                listeners = new List<IAudioStreamListener>(m_AudioListeners);
+                m_AudioListeners.Clear();
+            }
+            foreach (IAudioStreamListener listener in listeners)
+                listener.StreamEnded();
+        }
+
+        /// <summary>Must be called with m_SyncObject held.</summary>
+        private bool StartAudioEncoder()
+        {
+            long generation;
+            lock (m_AudioSync)
+            {
+                m_AudioHeaders.Clear();
+                m_AudioHeadersComplete = false;
+                m_AudioSplitter = new OggPageSplitter();
+                generation = ++m_AudioGeneration;
+            }
+            m_AudioProc ??= AudioEncoded;
+            int encoder;
+            try
+            {
+                String options = String.Format(CultureInfo.InvariantCulture, "--bitrate {0} --max-delay 100", AudioBitrate);
+                encoder = BassEnc_Opus.Start(m_MixerChannel, options, EncodeFlags.Queue, m_AudioProc, new IntPtr(generation));
+            }
+            catch (DllNotFoundException)
+            {
+                ErrorHandling.AddMessage(MessageType.Error, String.Format(StringResources.EncoderNotFound, "bassenc_opus"));
+                return false;
+            }
+            if (encoder == 0)
+            {
+                HandleBassError();
+                return false;
+            }
+            m_AudioEncoder = encoder;
+            return true;
+        }
+
+        /// <summary>Must be called with m_SyncObject held.</summary>
+        private void StopAudioEncoder()
+        {
+            if (m_AudioEncoder == 0)
+                return;
+            lock (m_AudioSync)
+            {
+                ++m_AudioGeneration;
+            }
+            BassEnc.EncodeStop(m_AudioEncoder);
+            m_AudioEncoder = 0;
+        }
+
+        private void AudioEncoded(int handle, int channel, IntPtr buffer, int length, IntPtr user)
+        {
+            if (buffer == IntPtr.Zero || length <= 0)
+                return;
+            byte[] data = new byte[length];
+            Marshal.Copy(buffer, data, 0, length);
+            lock (m_AudioSync)
+            {
+                if (user.ToInt64() != m_AudioGeneration)
+                    return;
+                m_AudioSplitter.Append(data, page =>
+                {
+                    if (!m_AudioHeadersComplete)
+                    {
+                        // OpusHead and OpusTags; a listener that joins later needs them first
+                        if (OggPageSplitter.GranulePosition(page) == 0)
+                            m_AudioHeaders.Add(page);
+                        else
+                            m_AudioHeadersComplete = true;
+                    }
+                    foreach (IAudioStreamListener listener in m_AudioListeners)
+                        listener.PageReceived(page);
+                });
+            }
+        }
+
+        #endregion
+
 
         public bool IsStreaming { get; set; }
 

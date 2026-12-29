@@ -168,9 +168,19 @@ const de: Record<TextKey, string> = {
   close: 'Schließen',
 };
 
-const texts: Record<TextKey, string> = navigator.language.toLowerCase().startsWith('de') ? de : en;
+let texts: Record<TextKey, string> = de;
 
-document.documentElement.lang = texts === de ? 'de' : 'en';
+/** Chooses the texts (German for 'de…', else English); the browser's language at first. */
+export function setLanguage(language: string): void {
+  texts = language.toLowerCase().startsWith('de') ? de : en;
+}
+
+/** The language of the texts: 'de' or 'en'. */
+export function language(): 'de' | 'en' {
+  return texts === de ? 'de' : 'en';
+}
+
+setLanguage(navigator.language);
 
 /** The text for the key; {0}, {1}… are replaced by the arguments. */
 export function t(key: TextKey, ...args: (string | number)[]): string {
