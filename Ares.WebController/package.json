@@ -1,7 +1,7 @@
 {
   "name": "ares-web-controller",
   "private": true,
-  "version": "3.4.0",
+  "version": "4.0.0",
   "description": "Web controller for the Ares player",
   "license": "GPL-2.0-or-later",
   "type": "module",

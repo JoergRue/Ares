@@ -1,4 +1,4 @@
-Nächste Version (in Entwicklung)
+Version 4.0.0
 ----------------------------------------------------------------------------------
 - Allgemein: Ares läuft jetzt auf .NET 10. Der Linux-Player braucht kein Mono
   mehr.

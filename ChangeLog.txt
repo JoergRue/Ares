@@ -1,4 +1,4 @@
-Next version (in development)
+Version 4.0.0
 ----------------------------------------------------------------------------------
 - General: Ares now runs on .NET 10. The Linux player no longer needs Mono.
 - General: Updated audio libraries (BASS 2.4.18)
