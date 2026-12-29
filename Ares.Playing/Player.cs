@@ -781,6 +781,64 @@ namespace Ares.Playing
             return false;
         }
 
+        /// <summary>
+        /// True if playing the content of the element takes no time (empty containers,
+        /// links that the player skips, possibly in containers without delays), so it
+        /// finishes synchronously.
+        /// </summary>
+        private static bool HasOnlyInstantContent(IElement repeatedElement)
+        {
+            IContainerElement containerElement = repeatedElement as IContainerElement;
+            IElement content = containerElement != null ? containerElement.InnerElement : repeatedElement;
+            return IsInstant(new HashSet<IElement>(), content);
+        }
+
+        private static bool IsInstant(HashSet<IElement> visiting, IElement element)
+        {
+            if (!visiting.Add(element))
+                return false;
+            bool result = IsInstantComposite(visiting, element);
+            visiting.Remove(element);
+            return result;
+        }
+
+        private static bool IsInstantComposite(HashSet<IElement> visiting, IElement element)
+        {
+            if (element is IGeneralElementContainer)
+            {
+                foreach (IContainerElement inner in (element as IGeneralElementContainer).GetGeneralElements())
+                {
+                    if (!IsInstant(visiting, inner))
+                        return false;
+                }
+                return true;
+            }
+            if (element is IContainerElement)
+            {
+                return !TakesDelayTime(element) && IsInstant(visiting, (element as IContainerElement).InnerElement);
+            }
+            if (element is IReferenceElement)
+            {
+                // VisitReference skips missing links and links in a cycle at once
+                IReferenceElement reference = (IReferenceElement)element;
+                IElement referencedElement = Data.DataModule.ElementRepository.GetElement(reference.ReferencedId);
+                if (referencedElement == null || ReferenceCycles.IsInCycle(reference))
+                    return true;
+                return IsInstant(visiting, referencedElement);
+            }
+            return false;
+        }
+
+        private static bool TakesDelayTime(IElement element)
+        {
+            IDelayableElement delayable = element as IDelayableElement;
+            if (delayable != null && (delayable.FixedStartDelay.Ticks > 0 || delayable.MaximumRandomStartDelay.Ticks > 0))
+                return true;
+            IRepeatableElement repeatable = element as IRepeatableElement;
+            return repeatable != null && repeatable.RepeatCount != 1
+                && (repeatable.FixedIntermediateDelay.Ticks > 0 || repeatable.MaximumRandomIntermediateDelay.Ticks > 0);
+        }
+
         private void Next()
         {
             if (Client.Stopped)
@@ -812,6 +870,12 @@ namespace Ares.Playing
                 {
                     m_ElementQueue.RemoveAt(0);
                     m_LoopElement = true;
+                }
+                else if (repeatable.MaximumRandomIntermediateDelay.Ticks == 0 && repeatable.FixedIntermediateDelay.Ticks == 0
+                    && HasOnlyInstantContent(element.Element))
+                {
+                    // repeating it would change nothing and recurse on this stack
+                    m_ElementQueue.RemoveAt(0);
                 }
                 Monitor.Exit(syncObject);
                 if (firstPlay)
