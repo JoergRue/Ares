@@ -91,6 +91,22 @@ namespace Ares.Tests.Playing
         }
 
         [TestMethod]
+        public void EndlessRepeatOfAMacroWithoutWaits_Finishes()
+        {
+            // the macro ends at once while playing (like missing files or a failing web radio):
+            // the project data doesn't show that
+            IModeElement notRunning = DataModule.ElementFactory.CreateModeElement("Not running", DataModule.ElementFactory.CreateSequentialContainer("Empty"));
+            IMacro macro = DataModule.MacroFactory.CreateMacro("Macro");
+            macro.AddElement(DataModule.MacroFactory.CreateStopCommand(notRunning, MacroConditionType.None, null));
+            IElementContainer<IParallelElement> scene = DataModule.ElementFactory.CreateParallelContainer("Scene");
+            scene.AddElement(macro).RepeatCount = -1;
+
+            PlayingModule.ElementPlayer.PlayElement(scene);
+
+            Assert.IsTrue(m_Callbacks.WaitUntilFinished(scene.Id, Timeout), "element did not finish");
+        }
+
+        [TestMethod]
         public void RepeatOfContentWithADelay_IsStillRepeated()
         {
             ISequentialContainer content = DataModule.ElementFactory.CreateSequentialContainer("Content");

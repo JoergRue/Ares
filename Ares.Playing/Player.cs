@@ -839,7 +839,27 @@ namespace Ares.Playing
                 && (repeatable.FixedIntermediateDelay.Ticks > 0 || repeatable.MaximumRandomIntermediateDelay.Ticks > 0);
         }
 
+        // How deeply Next() is nested on this thread: content that ends at once
+        // calls it again on the same stack.
+        [ThreadStatic]
+        private static int s_NextDepth;
+
+        private const int MaxNestedNext = 50;
+
         private void Next()
+        {
+            ++s_NextDepth;
+            try
+            {
+                DoNext();
+            }
+            finally
+            {
+                --s_NextDepth;
+            }
+        }
+
+        private void DoNext()
         {
             if (Client.Stopped)
             {
@@ -876,6 +896,16 @@ namespace Ares.Playing
                 {
                     // repeating it would change nothing and recurse on this stack
                     m_ElementQueue.RemoveAt(0);
+                }
+                else if (!firstPlay && s_NextDepth > MaxNestedNext
+                    && repeatable.MaximumRandomIntermediateDelay.Ticks == 0 && repeatable.FixedIntermediateDelay.Ticks == 0)
+                {
+                    // the content ended at once again and again while playing (missing files, a failing
+                    // web radio, a macro without waits): repeating it on this stack would overflow it
+                    m_ElementQueue.RemoveAt(0);
+                    Monitor.Exit(syncObject);
+                    DoNext();
+                    return;
                 }
                 Monitor.Exit(syncObject);
                 if (firstPlay)
