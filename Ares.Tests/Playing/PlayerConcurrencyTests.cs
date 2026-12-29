@@ -37,6 +37,85 @@ namespace Ares.Tests.Playing
     public class PlayerConcurrencyTests
     {
         private static readonly TimeSpan RaceDuration = TimeSpan.FromSeconds(1);
+        private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(3);
+
+        [TestCleanup]
+        public void TearDown()
+        {
+            // the player is a process-wide singleton
+            Assert.IsTrue(StopAllReturnsWithin(StopTimeout), "StopAll did not return");
+        }
+
+        /// <summary>
+        /// Runs StopAll on a background thread, so a StopAll that waits forever fails the
+        /// test instead of blocking the test run.
+        /// </summary>
+        private static bool StopAllReturnsWithin(TimeSpan timeout)
+        {
+            Exception error = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    PlayingModule.ElementPlayer.StopAll();
+                }
+                catch (Exception ex)
+                {
+                    error = ex;
+                }
+            });
+            thread.IsBackground = true;
+            thread.Start();
+            bool returned = thread.Join(timeout);
+            if (error != null)
+                throw new AssertFailedException("StopAll: " + error);
+            return returned;
+        }
+
+        [TestMethod]
+        public void StopAll_WhileElementsStartOnAnotherThread_Returns()
+        {
+            // a player that StopAll stops after it was registered but before it started
+            // must still count as ended, or StopAll waits for it forever
+            var elements = new List<IElement>();
+            for (int i = 0; i < 50; ++i)
+            {
+                elements.Add(DataModule.ElementFactory.CreateSequentialContainer("Empty " + i));
+            }
+            bool done = false;
+            var worker = new Thread(() =>
+            {
+                int i = 0;
+                while (!Volatile.Read(ref done))
+                {
+                    PlayingModule.ElementPlayer.PlayElement(elements[i]);
+                    i = (i + 1) % elements.Count;
+                }
+            });
+            worker.IsBackground = true;
+            worker.Start();
+            var stopper = new Thread(() =>
+            {
+                var watch = Stopwatch.StartNew();
+                while (watch.Elapsed < RaceDuration)
+                {
+                    PlayingModule.ElementPlayer.StopAll();
+                }
+            });
+            stopper.IsBackground = true;
+            bool returned;
+            try
+            {
+                stopper.Start();
+                returned = stopper.Join(RaceDuration + StopTimeout);
+            }
+            finally
+            {
+                Volatile.Write(ref done, true);
+                worker.Join();
+            }
+            Assert.IsTrue(returned, "StopAll did not return");
+        }
 
         [TestMethod]
         public void SetSoundVolume_WhileElementsEnd_DoesNotThrow()
@@ -63,9 +142,9 @@ namespace Ares.Tests.Playing
                 elements.ForEach(element => PlayingModule.ElementPlayer.PlayElement(element));
                 try
                 {
-                    PlayingModule.ElementPlayer.StopAll();
+                    Assert.IsTrue(StopAllReturnsWithin(StopTimeout), "StopAll did not return");
                 }
-                catch (Exception ex)
+                catch (AssertFailedException ex)
                 {
                     error = ex;
                 }
