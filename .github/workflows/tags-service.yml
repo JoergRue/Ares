@@ -49,7 +49,7 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Publish
         run: dotnet publish Ares.TagsService/Ares.TagsService.csproj -c Release -o publish -p:DebugType=none
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: tags-service
           path: publish
@@ -69,12 +69,12 @@ jobs:
             echo "::notice::AZURE_CLIENT_ID or AZURE_WEBAPP_NAME not set for this environment, not deploying"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         if: steps.config.outputs.skip != 'true'
         with:
           name: tags-service
           path: publish
-      - uses: azure/login@v2
+      - uses: azure/login@v3
         if: steps.config.outputs.skip != 'true'
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}

@@ -2,8 +2,11 @@
 # and portable archives, the Android bundle. The steps are in Setup/Release.proj, so
 # they can also run locally (see HowToBuild.md).
 #
-# - Push a tag v<version> (the <Version> in Directory.Build.props) to create a draft release.
-# - "Run workflow" (manual) builds everything as a test; the files stay as run artifacts.
+# - Push a tag v<major>.<minor>.<patch> (e.g. v3.5.0) to create a draft release. The tag sets
+#   the version of all programs, packages and the Android app: each build job writes it into
+#   <Version> in Directory.Build.props, which MSBuild, Vite and Gradle read.
+# - "Run workflow" (manual) builds everything as a test with the version in Directory.Build.props;
+#   the files stay as run artifacts.
 #
 # Optional secrets (without them the files are unsigned or skipped):
 #   FREESOUND_API_KEY           Freesound API key for the Editor's plugin: a secret of the
@@ -42,14 +45,21 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: version
-        name: Version from Directory.Build.props
+        name: Version from the tag (or Directory.Build.props)
         run: |
-          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in Directory.Build.props"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            version=${GITHUB_REF_NAME#v}
+          else
+            version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          fi
+          # three numbers: the Windows setup, the rpm and the Android version code need them;
+          # versionCode = major * 10000 + minor * 100 + patch, so minor and patch stay below 100
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]{1,2}\.[0-9]{1,2}$ ]]; then
+            echo "::error::Version '$version' isn't <major>.<minor>.<patch> (minor, patch < 100); tag it as v3.5.0"
             exit 1
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version"
 
   linux:
     name: Linux packages
@@ -60,6 +70,11 @@ jobs:
       FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
     steps:
       - uses: actions/checkout@v5
+      - name: Set version
+        shell: bash
+        run: sed -i "s:<Version>[^<]*</Version>:<Version>$VERSION</Version>:" Directory.Build.props && grep '<Version>' Directory.Build.props
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
@@ -72,7 +87,7 @@ jobs:
           sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
       - name: Build
         run: dotnet msbuild Setup/Release.proj -t:Linux
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: linux
           path: build/release/output/*
@@ -89,6 +104,11 @@ jobs:
       FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
     steps:
       - uses: actions/checkout@v5
+      - name: Set version
+        shell: bash
+        run: sed -i "s:<Version>[^<]*</Version>:<Version>$VERSION</Version>:" Directory.Build.props && grep '<Version>' Directory.Build.props
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
@@ -104,7 +124,7 @@ jobs:
       - name: Upload programs to sign
         id: unsigned-programs
         if: env.SIGNPATH_API_TOKEN != ''
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: unsigned-programs
           path: |
@@ -128,7 +148,7 @@ jobs:
       - name: Upload setup to sign
         id: unsigned-setup
         if: env.SIGNPATH_API_TOKEN != ''
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: unsigned-setup
           path: build/release/output/Ares-*-Setup.exe
@@ -144,7 +164,7 @@ jobs:
           artifact-configuration-slug: setup
           github-artifact-id: ${{ steps.unsigned-setup.outputs.artifact-id }}
           output-artifact-directory: build/release/output
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: windows
           path: build/release/output/*
@@ -160,6 +180,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         if: env.ANDROID_KEYSTORE_PASSWORD != ''
+      - name: Set version
+        if: env.ANDROID_KEYSTORE_PASSWORD != ''
+        shell: bash
+        run: sed -i "s:<Version>[^<]*</Version>:<Version>$VERSION</Version>:" Directory.Build.props && grep '<Version>' Directory.Build.props
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
       - uses: actions/setup-dotnet@v5
         if: env.ANDROID_KEYSTORE_PASSWORD != ''
         with:
@@ -187,7 +213,7 @@ jobs:
         run: |
           npm ci --prefix Ares.WebController
           dotnet msbuild Setup/Release.proj -t:Android
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: env.ANDROID_KEYSTORE_PASSWORD != ''
         with:
           name: android
@@ -202,7 +228,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           path: files
           merge-multiple: true

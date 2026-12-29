@@ -86,7 +86,7 @@ The tags service (`Ares.TagsService`) hosts the online tags database for the Edi
 
 ## Releases
 
-`Setup/Release.proj` builds all release files into `build/release/output`. It publishes Editor, Player and command line player self-contained (with the .NET and ASP.NET Core runtimes, so users need no .NET installation) into one folder per platform (`build/release/publish/<runtime>`), and packages those folders. The version is the `<Version>` in `Directory.Build.props`; change it there before a release (the web controller and the Android app read it too).
+`Setup/Release.proj` builds all release files into `build/release/output`. It publishes Editor, Player and command line player self-contained (with the .NET and ASP.NET Core runtimes, so users need no .NET installation) into one folder per platform (`build/release/publish/<runtime>`), and packages those folders. The version is the `<Version>` in `Directory.Build.props` (the web controller and the Android app read it too); the GitHub workflow sets it from the release tag.
 
 ```
 dotnet msbuild Setup/Release.proj -t:Linux      # .deb, .rpm, portable .tar.gz for linux-x64, linux-arm64, linux-arm
@@ -114,7 +114,7 @@ Tools:
 
 `.github/workflows/release.yml` runs the same targets on GitHub's runners: Linux packages on Ubuntu, the setup on Windows (Inno Setup from Chocolatey), the Android bundle on Ubuntu.
 
-- A tag `v<version>` (matching `Directory.Build.props`) builds everything and creates a **draft** release with all files; check and publish it on GitHub. The update check of Editor and Player looks for the latest published release.
+- A tag `v<major>.<minor>.<patch>` (e.g. `v3.5.0`; minor and patch below 100, for the Android version code) builds everything with that version and creates a **draft** release with all files; check and publish it on GitHub. The workflow writes the version into `Directory.Build.props` in its checkout; keep the file's version current anyway, for local builds. A manual run uses the version in the file. The update check of Editor and Player looks for the latest published release.
 - "Run workflow" on the Actions page builds everything without a release; the files are attached to the run as artifacts.
 
 Optional secrets: `FREESOUND_API_KEY` (a secret of the environment `build`, which the Linux and Windows jobs use); repository secrets `SIGNPATH_API_TOKEN` for signing the Windows files (see Signing); `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_PASSWORD` for the Android bundle (skipped without them).
