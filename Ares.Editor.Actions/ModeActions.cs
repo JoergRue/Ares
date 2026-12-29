@@ -135,7 +135,10 @@ namespace Ares.Editor.Actions
             foreach (IModeElement modeElement in (m_ModeNode.Tag as IMode).GetElements())
             {
                 if (Ares.Data.DataModule.ElementRepository.GetElement(modeElement.Id) == null)
+                {
                     Ares.Data.DataModule.ElementRepository.AddElement(modeElement);
+                    ElementRemoval.NotifyUndo(modeElement);
+                }
             }
         }
 
@@ -147,6 +150,7 @@ namespace Ares.Editor.Actions
             foreach (IModeElement modeElement in (m_ModeNode.Tag as IMode).GetElements())
             {
                 Ares.Data.DataModule.ElementRepository.DeleteElement(modeElement.Id);
+                ElementRemoval.NotifyRemoval(modeElement);
             }
         }
 

@@ -18,6 +18,7 @@
  along with Ares; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
+using System;
 using Ares.Data;
 using Ares.Editor.Actions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -107,6 +108,44 @@ namespace Ares.Tests.Editor.Actions
             AssertNotRegistered(modeElement);
             Ares.Editor.Actions.Actions.Instance.Redo(project);
             AssertRegistered(modeElement);
+        }
+
+        [TestMethod]
+        public void UndoOfAddModeElement_ReportsTheElementsAsRemoved()
+        {
+            IMode mode = DataModule.ProjectManager.CreateProject("Test").AddMode("Mode");
+            IModeElement modeElement = DataModule.ElementFactory.CreateModeElement("Scene", m_Inner);
+            TreeNode modeNode = new TreeNode("Mode") { Tag = mode };
+            Ares.Editor.Actions.Actions.Instance.AddNew(new AddModeElementAction(modeNode, modeElement, new TreeNode("Scene") { Tag = modeElement }), null);
+
+            // open element editors close on "removed"
+            AssertReportedRemovedOnUndo(m_File.Id);
+        }
+
+        [TestMethod]
+        public void UndoOfAddElementToContainer_ReportsTheElementsAsRemoved()
+        {
+            ISequentialContainer outer = DataModule.ElementFactory.CreateSequentialContainer("Outer");
+            TreeNode node;
+            Ares.Editor.Actions.Actions.Instance.AddNew(new AddElementAction(new TreeNode("Outer") { Tag = outer }, outer, m_Inner, element => new TreeNode(element.Title) { Tag = element }, out node), null);
+
+            AssertReportedRemovedOnUndo(m_File.Id);
+        }
+
+        private static void AssertReportedRemovedOnUndo(int elementId)
+        {
+            bool removed = false;
+            Action<int, ElementChanges.ChangeType> listener = (id, change) => removed |= change == ElementChanges.ChangeType.Removed;
+            ElementChanges.Instance.AddListener(elementId, listener);
+            try
+            {
+                Ares.Editor.Actions.Actions.Instance.Undo(null);
+            }
+            finally
+            {
+                ElementChanges.Instance.RemoveListener(elementId, listener);
+            }
+            Assert.IsTrue(removed, "not reported as removed");
         }
 
         private void AssertRegistered(IModeElement modeElement)
