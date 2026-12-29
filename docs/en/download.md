@@ -6,20 +6,20 @@ Here you can get the [programs](#programs) and some [sound scenarios](#scenarios
 
 ## Programs
 
-> **Note:** The new version described here is still being worked on. Until it appears on GitHub, the previous version 3.4.0 (with the Java controller) is on [SourceForge](https://sourceforge.net/projects/aresrpg/files/).
-
-The current version is on **[GitHub under "Releases"](https://github.com/JoergRue/Ares/releases/latest)**. The [change log](https://github.com/JoergRue/Ares/blob/master/ChangeLog.txt) lists what each version changed.
+The current version is **4.0.0**; its files are here and on **[GitHub under "Releases"](https://github.com/JoergRue/Ares/releases/latest)**. The [change log](https://github.com/JoergRue/Ares/blob/master/ChangeLog.txt) lists what each version changed.
 
 Ares is free software under the [GNU General Public License](https://www.gnu.org/licenses/gpl-2.0.html). The programs bring everything they need; .NET doesn't have to be installed.
 
 | File | For |
 |---|---|
-| `Ares-<version>-Setup.exe` | Windows 10 and 11 (64-bit): installs Editor and Player |
-| `Ares-<version>-win-x64-portable.zip` | Windows: [portable version](#portable) |
-| `ares_<version>_amd64.deb`, `ares-<version>-1.x86_64.rpm` | Linux on PCs (x86-64): package for Debian/Ubuntu or Fedora/openSUSE |
-| `ares_<version>_arm64.deb`, `ares-<version>-1.aarch64.rpm` | Linux on 64-bit ARM, e.g. Raspberry Pi 4 and 5 with a 64-bit system |
-| `ares_<version>_armhf.deb`, `ares-<version>-1.armv7hl.rpm` | Linux on 32-bit ARM, e.g. older Raspberry Pis |
-| `Ares-<version>-linux-x64-portable.tar.gz`, `…-linux-arm64-…`, `…-linux-arm-…` | Linux: [portable version](#portable) |
+| [`Ares-4.0.0-Setup.exe`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/Ares-4.0.0-Setup.exe) | Windows 10 and 11 (64-bit): installs Editor and Player |
+| [`Ares-4.0.0-win-x64-portable.zip`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/Ares-4.0.0-win-x64-portable.zip) | Windows: [portable version](#portable) |
+| [`ares_4.0.0_amd64.deb`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/ares_4.0.0_amd64.deb), [`ares-4.0.0-1.x86_64.rpm`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/ares-4.0.0-1.x86_64.rpm) | Linux on PCs (x86-64): package for Debian/Ubuntu or Fedora/openSUSE |
+| [`ares_4.0.0_arm64.deb`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/ares_4.0.0_arm64.deb), [`ares-4.0.0-1.aarch64.rpm`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/ares-4.0.0-1.aarch64.rpm) | Linux on 64-bit ARM, e.g. Raspberry Pi 4 and 5 with a 64-bit system |
+| [`ares_4.0.0_armhf.deb`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/ares_4.0.0_armhf.deb), [`ares-4.0.0-1.armv7hl.rpm`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/ares-4.0.0-1.armv7hl.rpm) | Linux on 32-bit ARM, e.g. older Raspberry Pis |
+| [`Ares-4.0.0-linux-x64-portable.tar.gz`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/Ares-4.0.0-linux-x64-portable.tar.gz) | Linux on PCs (x86-64): [portable version](#portable) |
+| [`Ares-4.0.0-linux-arm64-portable.tar.gz`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/Ares-4.0.0-linux-arm64-portable.tar.gz) | Linux on 64-bit ARM: [portable version](#portable) |
+| [`Ares-4.0.0-linux-arm-portable.tar.gz`](https://github.com/JoergRue/Ares/releases/download/v4.0.0/Ares-4.0.0-linux-arm-portable.tar.gz) | Linux on 32-bit ARM: [portable version](#portable) |
 
 You don't need to download the **Controller**: the Player serves it to any browser in the local network. For Android there is also the app **["Ares Controller" on Google Play](https://play.google.com/store/apps/details?id=ares.controller.android)**.
 
@@ -38,8 +38,8 @@ The setup program isn't digitally signed: a cost-free code signing certificate i
 The packages install Ares into `/opt/ares`, with entries in the application menu and the commands `ares-editor`, `ares-player` and `ares-cmdlineplayer`. Install them for example with
 
 ```
-sudo apt install ./ares_<version>_amd64.deb
-sudo dnf install ./ares-<version>-1.x86_64.rpm
+sudo apt install ./ares_4.0.0_amd64.deb
+sudo dnf install ./ares-4.0.0-1.x86_64.rpm
 ```
 
 The package manager installs the libraries needed. To identify music files in the Editor (MusicBrainz), Ares needs the Chromaprint library (`libchromaprint1` or `chromaprint`), which the package recommends.
