@@ -1,0 +1,29 @@
+<e:ContainerEditorBase xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:p="using:Ares.Editor"
+             xmlns:e="using:Ares.Editor.ElementEditors"
+             xmlns:ctl="using:Ares.Editor.Controls"
+             xmlns:ec="using:Ares.Editor.ElementEditorControls"
+             x:Class="Ares.Editor.ElementEditors.ParallelContainerEditor">
+  <DockPanel Margin="10">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,0,0,8">
+      <StackPanel Spacing="8">
+        <HeaderedContentControl Header="{x:Static p:UIStrings.ParallelContainerEditor_groupBox1}" Theme="{StaticResource GroupBox}" VerticalAlignment="Top">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button x:Name="playButton"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+          <Button x:Name="stopButton" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+        </StackPanel>
+      </HeaderedContentControl>
+        <ctl:VolumeControl x:Name="volumeControl" />
+      </StackPanel>
+      <HeaderedContentControl Grid.Column="1" Header="{x:Static p:UIStrings.ParallelContainerEditor_groupBox2}" Theme="{StaticResource GroupBox}" VerticalAlignment="Top">
+        <WrapPanel ItemSpacing="6" LineSpacing="6">
+          <e:DelayableControl x:Name="delayableControl" />
+          <e:RepeatableControl x:Name="repeatableControl" />
+        </WrapPanel>
+      </HeaderedContentControl>
+    </Grid>
+    <ctl:ParallelContainerControl x:Name="parallelContainerControl" />
+  </DockPanel>
+</e:ContainerEditorBase>

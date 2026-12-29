@@ -1,0 +1,22 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor"
+                x:Class="Ares.Editor.Dialogs.AddTranslationDialog"
+                Title="{x:Static p:UIStrings.AddTranslationDialog_Title}"
+                SizeToContent="Height" Width="380" MinWidth="300" CanResize="False">
+  <StackPanel Margin="12" Spacing="10">
+    <HeaderedContentControl x:Name="translationGroupBox" Header="{x:Static p:UIStrings.AddTranslationDialog_translationGroupBox}" Theme="{StaticResource GroupBox}">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+        <TextBlock Text="{x:Static p:UIStrings.AddTranslationDialog_label1}" VerticalAlignment="Center" />
+        <ComboBox x:Name="languageBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+        <TextBlock Grid.Row="1" Text="{x:Static p:UIStrings.AddTranslationDialog_label2}" VerticalAlignment="Center" />
+        <TextBox x:Name="nameBox" Grid.Row="1" Grid.Column="1" />
+      </Grid>
+    </HeaderedContentControl>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="okbutton" Content="{x:Static p:UIStrings.AddTranslationDialog_okbutton}" IsDefault="True" MinWidth="90" />
+      <Button x:Name="cancelButton" Content="{x:Static p:UIStrings.AddTranslationDialog_cancelButton}" IsCancel="True" MinWidth="90" />
+    </StackPanel>
+  </StackPanel>
+</c:DialogWindow>

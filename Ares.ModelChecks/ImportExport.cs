@@ -24,9 +24,6 @@ using Ares.Data;
 using ICSharpCode.SharpZipLib.Zip;
 using ICSharpCode.SharpZipLib.Core;
 
-#if ANDROID
-using Ares.Settings;
-#endif
 
 namespace Ares.ModelInfo
 {
@@ -42,7 +39,7 @@ namespace Ares.ModelInfo
 
     public interface IMessageBoxProvider
     {
-        MessageBoxResult ShowYesNoCancelBox(String prompt);
+        System.Threading.Tasks.Task<MessageBoxResult> ShowYesNoCancelBox(String prompt);
     }
 
     public class Importer
@@ -69,7 +66,7 @@ namespace Ares.ModelInfo
 			return new ZipFile(FileHelpers.GetFileContentStream(importFileName));
 		}
 
-        private void DoImport(IProgressMonitor monitor, 
+        private async void DoImport(IProgressMonitor monitor, 
 		                      String importFileName, String targetFileName,
                               bool silent, IMessageBoxProvider messageBoxProvider,
             				  System.Action<Exception, bool> dataLoaded)
@@ -90,7 +87,8 @@ namespace Ares.ModelInfo
                         if (entry.IsDirectory)
                             continue;
                         bool isTagsDbFile;
-                        String fileName = GetFileName(entry, out isTagsDbFile);
+                        // the first pass only looks: no temp file for the tags database
+                        String fileName = GetTargetFileName(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, out isTagsDbFile);
                         if (fileName == String.Empty)
                         {
                             if (hasInnerFile)
@@ -111,7 +109,7 @@ namespace Ares.ModelInfo
                         {
                             if (!hasAskedForOverwrite)
                             {
-                                switch (messageBoxProvider.ShowYesNoCancelBox(StringResources.ImportOverwrite))
+                                switch (await messageBoxProvider.ShowYesNoCancelBox(StringResources.ImportOverwrite))
                                 {
                                     case MessageBoxResult.Yes:
                                         overWrite = true;
@@ -122,6 +120,9 @@ namespace Ares.ModelInfo
                                         hasAskedForOverwrite = true;
                                         break;
                                     default:
+                                        // cancelled: the caller closes its progress dialog (and re-enables the file watcher)
+                                        if (dataLoaded != null)
+                                            dataLoaded(null, true);
                                         return;
                                 }
                             }
@@ -213,36 +214,70 @@ namespace Ares.ModelInfo
                     {
                         FileHelpers.CreateDirectory(directoryName);
                     }
-					using (var fileStream = FileHelpers.CreateFileOutputStream(fileName))
+                    // write to a temporary file next to the target: a cancelled or failed import 
+                    // must not leave a truncated file (which a later import wouldn't overwrite)
+                    String partFileName = fileName + ".part";
+                    try
                     {
-                        StreamUtils.Copy(stream, fileStream, buffer, new ProgressHandler((object o, ProgressEventArgs e2) =>
-                            {
-                                long currentSize = writtenSize + e2.Processed;
-                                int currentPercent = (int)(((double)currentSize / (double)data.OverallSize) * 100.0);
-                                if (currentPercent != lastPercent || e2.Name != lastFile)
+                        using (var fileStream = FileHelpers.CreateFileOutputStream(partFileName))
+                        {
+                            StreamUtils.Copy(stream, fileStream, buffer, new ProgressHandler((object o, ProgressEventArgs e2) =>
                                 {
-                                    lastPercent = currentPercent;
-                                    lastFile = e2.Name;
-                                    m_Worker.ReportProgress(currentPercent, lastFile);
-                                    e2.ContinueRunning = !m_Worker.CancellationPending;
-                                }
-                            }), TimeSpan.FromMilliseconds(50), entry, fileName, entry.Size);
+                                    long currentSize = writtenSize + e2.Processed;
+                                    int currentPercent = (int)(((double)currentSize / (double)data.OverallSize) * 100.0);
+                                    if (currentPercent != lastPercent || e2.Name != lastFile)
+                                    {
+                                        lastPercent = currentPercent;
+                                        lastFile = e2.Name;
+                                        m_Worker.ReportProgress(currentPercent, lastFile);
+                                        e2.ContinueRunning = !m_Worker.CancellationPending;
+                                    }
+                                }), TimeSpan.FromMilliseconds(50), entry, fileName, entry.Size);
+                        }
+                        if (m_Worker.CancellationPending)
+                        {
+                            System.IO.File.Delete(partFileName);
+                            e.Cancel = true;
+                            break;
+                        }
+                        System.IO.File.Move(partFileName, fileName, true);
+                    }
+                    catch (Exception)
+                    {
+                        TryDelete(partFileName);
+                        throw;
                     }
                     writtenSize += entry.Size;
-                    if (m_Worker.CancellationPending)
-                    {
-                        e.Cancel = true;
-                        break;
-                    }
                 }
             }
             if (!String.IsNullOrEmpty(tagsDbFile))
             {
                 String logFileName = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "arestagsdbimport.log");
-                using (System.IO.StreamWriter writer = new System.IO.StreamWriter(logFileName))
+                try
                 {
-                    Ares.Tags.TagsModule.GetTagsDB().FilesInterface.ImportDatabase(tagsDbFile, writer);
+                    using (System.IO.StreamWriter writer = new System.IO.StreamWriter(logFileName))
+                    {
+                        Ares.Tags.TagsModule.GetTagsDB().FilesInterface.ImportDatabase(tagsDbFile, writer);
+                    }
                 }
+                finally
+                {
+                    TryDelete(tagsDbFile);
+                }
+            }
+        }
+
+        internal static void TryDelete(String fileName)
+        {
+            try
+            {
+                System.IO.File.Delete(fileName);
+            }
+            catch (System.IO.IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
             }
         }
 
@@ -256,32 +291,59 @@ namespace Ares.ModelInfo
 
         private String GetFileName(ZipEntry entry, out bool isTagsDBFile)
         {
-            String fileName = String.Empty;
-            if (entry.Name.StartsWith(Exporter.MUSIC_DIR))
+            String fileName = GetTargetFileName(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, out isTagsDBFile);
+            return isTagsDBFile ? System.IO.Path.GetTempFileName() : fileName;
+        }
+
+        /// <summary>
+        /// Where a package entry is extracted to: a path in the music or sounds directory, 
+        /// String.Empty for the project file (at the root of the package), 
+        /// null for the tags database (isTagsDBFile is set).
+        /// </summary>
+        public static String GetTargetFileName(String entryName, String musicDirectory, String soundDirectory, out bool isTagsDBFile)
+        {
+            isTagsDBFile = false;
+            if (IsInDirectory(entryName, Exporter.MUSIC_DIR))
             {
-                fileName = entry.Name.Substring(Exporter.MUSIC_DIR.Length + 1);
+                String fileName = entryName.Substring(Exporter.MUSIC_DIR.Length + 1);
                 if (fileName.Equals("aresmusictags.jsv", StringComparison.OrdinalIgnoreCase))
                 {
-                    fileName = System.IO.Path.GetTempFileName();
                     isTagsDBFile = true;
+                    return null;
                 }
-                else
-                {
-					fileName = FileHelpers.AppendFileName(Settings.Settings.Instance.MusicDirectory, fileName);
-                    isTagsDBFile = false;
-                }
+                return GetPathInside(musicDirectory, fileName);
             }
-            else if (entry.Name.StartsWith(Exporter.SOUND_DIR))
+            else if (IsInDirectory(entryName, Exporter.SOUND_DIR))
             {
-                fileName = entry.Name.Substring(Exporter.SOUND_DIR.Length + 1);
-				fileName = FileHelpers.AppendFileName(Settings.Settings.Instance.SoundDirectory, fileName);
-                isTagsDBFile = false;
+                return GetPathInside(soundDirectory, entryName.Substring(Exporter.SOUND_DIR.Length + 1));
             }
             else
             {
-                isTagsDBFile = false;
+                return String.Empty;
             }
-            return fileName;
+        }
+
+        // refuses entries that would be written outside the library ("Music/../../x", absolute paths), 
+        // so a shared package can't overwrite other files
+        private static String GetPathInside(String directory, String relativePath)
+        {
+            relativePath = relativePath.Replace('\\', '/');
+            String root = System.IO.Path.GetFullPath(directory);
+            String path = System.IO.Path.GetFullPath(FileHelpers.AppendFileName(root, relativePath));
+            String rootWithSeparator = System.IO.Path.EndsInDirectorySeparator(root) ? root : root + System.IO.Path.DirectorySeparatorChar;
+            StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (System.IO.Path.IsPathRooted(relativePath) || !path.StartsWith(rootWithSeparator, comparison) || path.Length == rootWithSeparator.Length)
+            {
+                throw new ArgumentException(StringResources.InvalidImportFile);
+            }
+            return path;
+        }
+
+        // the project file lies at the root of the package, so "Music night.ares" is no music file
+        private static bool IsInDirectory(String entryName, String directory)
+        {
+            return entryName.Length > directory.Length + 1 && entryName.StartsWith(directory, StringComparison.Ordinal)
+                && (entryName[directory.Length] == '/' || entryName[directory.Length] == '\\');
         }
     }
 
@@ -409,13 +471,14 @@ namespace Ares.ModelInfo
                             Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
                         foreach (String playlistFile in filesInPlaylist)
                         {
-                            if (playlistFile.StartsWith(pathStart, StringComparison.InvariantCultureIgnoreCase))
+                            String relativePath = GetRelativePath(playlistFile, pathStart);
+                            if (relativePath != null)
                             {
                                 name = element.SoundFileType == SoundFileType.Music ? MUSIC_DIR : SOUND_DIR;
-                                name = System.IO.Path.Combine(name, playlistFile.Substring(pathStart.Length + 1));
+                                name = System.IO.Path.Combine(name, relativePath);
                                 if (element.SoundFileType == SoundFileType.Music)
                                 {
-                                    musicFiles.Add(playlistFile.Substring(pathStart.Length + 1));
+                                    musicFiles.Add(relativePath);
                                 }
                                 ZipEntry playlistFileEntry = new ZipEntry(ZipEntry.CleanName(name));
                                 SetZipEntryAttributes(playlistFileEntry, playlistFile, out size);
@@ -443,11 +506,49 @@ namespace Ares.ModelInfo
             overallSize += size;
 
             // now write zip file
+            // write to a temporary file: a cancelled or failed export must not leave a package 
+            // that looks complete but lacks files
+            String partFileName = data.ExportFileName + ".part";
+            try
+            {
+                WritePackage(partFileName, zipEntries, zipSizes, overallSize, e);
+                if (e.Cancel)
+                    System.IO.File.Delete(partFileName);
+                else
+                    System.IO.File.Move(partFileName, data.ExportFileName, true);
+            }
+            catch (Exception)
+            {
+                Importer.TryDelete(partFileName);
+                throw;
+            }
+            finally
+            {
+                Importer.TryDelete(tagFileName);
+            }
+        }
+
+        // null if the path doesn't lie in the directory ("C:\Music2\a.mp3" doesn't lie in "C:\Music"); 
+        // the directory may end with a separator
+        private static String GetRelativePath(String path, String directory)
+        {
+            directory = directory.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+            if (path.Length <= directory.Length + 1 || !path.StartsWith(directory, StringComparison.InvariantCultureIgnoreCase))
+                return null;
+            char separator = path[directory.Length];
+            if (separator != System.IO.Path.DirectorySeparatorChar && separator != System.IO.Path.AltDirectorySeparatorChar)
+                return null;
+            return path.Substring(directory.Length + 1);
+        }
+
+        private void WritePackage(String fileName, Dictionary<ZipEntry, String> zipEntries, Dictionary<ZipEntry, long> zipSizes, long overallSize, 
+            System.ComponentModel.DoWorkEventArgs e)
+        {
             long writtenSize = 0;
             int lastPercent = -1;
             String lastFile = String.Empty;
 
-            using (ZipOutputStream stream = new ZipOutputStream(System.IO.File.Create(data.ExportFileName)))
+            using (ZipOutputStream stream = new ZipOutputStream(System.IO.File.Create(fileName)))
             {
                 stream.SetLevel(7);
                 byte[] buffer = new byte[4096];
@@ -481,18 +582,6 @@ namespace Ares.ModelInfo
             }
         }
     }
-	
-    /*
-#else
-	
-	public class Exporter
-    {
-        public static String MUSIC_DIR = "Music";
-        public static String SOUND_DIR = "Sounds";
-	}
-	
-#endif
-     */
 
     #endregion
 	

@@ -1,14 +1,11 @@
 ﻿using Ares.AudioSource;
-using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Drawing;
 using Ares.ModelInfo;
 using Ares.Data;
 using System.Net;
-using RestSharp.Deserializers;
 using System.Threading.Tasks;
 
 namespace Ares.AudioSource.Freesound
@@ -17,11 +14,22 @@ namespace Ares.AudioSource.Freesound
     {
         public const string AUDIO_SOURCE_ID = "freesound";
 
-        private IRestClient m_Client = new RestClient(Settings.Default.FreesoundApiBase);
+        private FreesoundClient m_Client = new FreesoundClient(Settings.FreesoundApiBase);
 
         #region IAudioSource interface implementation
 
-        public Bitmap Icon { get { return ImageResources.FreesoundAudioSourceIcon.ToBitmap(); } }
+        public byte[] Icon
+        {
+            get
+            {
+                using (var stream = GetType().Assembly.GetManifestResourceStream("Ares.AudioSource.Freesound.Resources.freesound-icon.png"))
+                using (var memory = new System.IO.MemoryStream())
+                {
+                    stream.CopyTo(memory);
+                    return memory.ToArray();
+                }
+            }
+        }
         public string Id { get { return AUDIO_SOURCE_ID; } }
         public string Name { get { return StringResources.FreesoundAudioSourceName; } }
 

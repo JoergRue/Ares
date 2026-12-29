@@ -41,9 +41,7 @@ namespace Ares.Settings
         public int SoundVolume { get; set; }
 
         public int UdpPort { get; set; }
-        public int TcpPort { get; set; }
         public int WebTcpPort { get; set; }
-        public bool UseLegacyNetwork { get; set; }
         public bool UseWebNetwork { get; set; }
 
         public String IPAddress { get; set; }
@@ -75,11 +73,17 @@ namespace Ares.Settings
         public String StreamingUserName { get; set; }
 
         public bool ShowKeysInButtons { get; set; }
+
+        /// <summary>Colours of Editor and Player: 0 light, 1 dark, 2 as the system</summary>
+        public int Appearance { get; set; }
         public bool GlobalKeyHook { get; set; }
 
         public String OnlineDBUserId { get; set; }
         public bool ShowDialogAfterUpload { get; set; }
         public bool ShowDialogAfterDownload { get; set; }
+        /// <summary>Server of the online tags database: 0 production, 1 test, 2 OnlineDBCustomUrl</summary>
+        public int OnlineDBTarget { get; set; }
+        public String OnlineDBCustomUrl { get; set; }
 
         public int TagMusicFadeTime { get; set; }
         public bool TagMusicFadeOnlyOnChange { get; set; }
@@ -95,23 +99,31 @@ namespace Ares.Settings
 
         public int OutputDeviceIndex { get; set; }
 
-		#if ANDROID
-		public String ProjectDirectory {get;set;}
-		public String PlayerName {get;set;}
-		#endif
+        public bool AllowFileMove { get; set; }
+
     }
 
     public class Settings
     {
         private SettingsData Data { get; set; }
 
-		#if !ANDROID
-        public String MusicDirectory { get { return Data.MusicDirectory; } set { Data.MusicDirectory = value; } }
-        public String SoundDirectory { get { return Data.SoundDirectory; } set { Data.SoundDirectory = value; } }
-		#else
-		public String MusicDirectory { get { return Data.MusicDirectory; } private set { Data.MusicDirectory = value; } }
-		public String SoundDirectory { get { return Data.SoundDirectory; } private set { Data.SoundDirectory = value; } }
-		#endif
+        // folder of the settings file that was read
+        private String m_SettingsDirectory;
+
+        /// <summary>
+        /// Relative folders (portable settings: ../Music) are relative to the settings file,
+        /// not to the current directory. They stay relative in the file, so a portable
+        /// installation can move.
+        /// </summary>
+        private String ResolveDirectory(String path)
+        {
+            if (String.IsNullOrEmpty(path) || String.IsNullOrEmpty(m_SettingsDirectory) || System.IO.Path.IsPathRooted(path))
+                return path;
+            return System.IO.Path.GetFullPath(System.IO.Path.Combine(m_SettingsDirectory, path));
+        }
+
+        public String MusicDirectory { get { return ResolveDirectory(Data.MusicDirectory); } set { if (value != MusicDirectory) Data.MusicDirectory = value; } }
+        public String SoundDirectory { get { return ResolveDirectory(Data.SoundDirectory); } set { if (value != SoundDirectory) Data.SoundDirectory = value; } }
 
         public String LastDownloadLocation { get { return Data.LastDownloadLocation; } set { Data.LastDownloadLocation = value; } }
 
@@ -124,9 +136,7 @@ namespace Ares.Settings
         public int SoundVolume { get { return Data.SoundVolume; } set { Data.SoundVolume = value; } }
 
         public int UdpPort { get { return Data.UdpPort; } set { Data.UdpPort = value; } }
-        public int TcpPort { get { return Data.TcpPort; } set { Data.TcpPort = value; } }
         public int WebTcpPort { get { return Data.WebTcpPort; } set { Data.WebTcpPort = value; } }
-        public bool UseLegacyNetwork { get { return Data.UseLegacyNetwork; } set { Data.UseLegacyNetwork = value; } }
         public bool UseWebNetwork { get { return Data.UseWebNetwork; } set { Data.UseWebNetwork = value; } }
 
         public String IPAddress { get { return Data.IPAddress; } set { Data.IPAddress = value; } }
@@ -159,11 +169,16 @@ namespace Ares.Settings
 
         public bool ShowKeysInButtons { get { return Data.ShowKeysInButtons; } set { Data.ShowKeysInButtons = value; } }
 
+        /// <summary>Colours of Editor and Player: 0 light, 1 dark, 2 as the system</summary>
+        public int Appearance { get { return Data.Appearance; } set { Data.Appearance = value; } }
+
         public bool GlobalKeyHook { get { return Data.GlobalKeyHook; } set { Data.GlobalKeyHook = value; } }
 
         public String OnlineDBUserId { get { return Data.OnlineDBUserId; } set { Data.OnlineDBUserId = value; } }
         public bool ShowDialogAfterUpload { get { return Data.ShowDialogAfterUpload; }  set { Data.ShowDialogAfterUpload = value; } }
         public bool ShowDialogAfterDownload { get { return Data.ShowDialogAfterDownload; } set { Data.ShowDialogAfterDownload = value; } }
+        public int OnlineDBTarget { get { return Data.OnlineDBTarget; } set { Data.OnlineDBTarget = value; } }
+        public String OnlineDBCustomUrl { get { return Data.OnlineDBCustomUrl; } set { Data.OnlineDBCustomUrl = value; } }
 
         public int TagMusicFadeTime { get { return Data.TagMusicFadeTime; } set { Data.TagMusicFadeTime = value; } }
         public bool TagMusicFadeOnlyOnChange { get { return Data.TagMusicFadeOnlyOnChange; } set { Data.TagMusicFadeOnlyOnChange = value; } }
@@ -179,36 +194,9 @@ namespace Ares.Settings
 
         public int OutputDeviceIndex { get { return Data.OutputDeviceIndex; } set { Data.OutputDeviceIndex = value; } }
 
-		#if ANDROID
-		public String ProjectDirectory { get { return Data.ProjectDirectory; } private set { Data.ProjectDirectory = value; } }
-		public String PlayerName { get { return Data.PlayerName; } set { Data.PlayerName = value; } }
+        /// <summary>Whether dragging inside the music and sound file explorers moves files (else only Ctrl+drag copies them).</summary>
+        public bool AllowFileMove { get { return Data.AllowFileMove; } set { Data.AllowFileMove = value; } }
 
-		private IFolder mMusicFolder;
-		private IFolder mSoundFolder;
-		private IFolder mProjectFolder;
-
-		public IFolder MusicFolder {
-			get { return mMusicFolder; }
-			set {
-				mMusicFolder = value;
-				MusicDirectory = value.IOName;
-			}
-		}
-		public IFolder SoundFolder {
-			get { return mSoundFolder; }
-			set {
-				mSoundFolder = value;
-				SoundDirectory = value.IOName;
-			}
-		}
-		public IFolder ProjectFolder {
-			get { return mProjectFolder; }
-			set {
-				mProjectFolder = value;
-				ProjectDirectory = value.IOName;
-			}
-		}
-		#endif
 
         public static Settings Instance
         {
@@ -235,16 +223,19 @@ namespace Ares.Settings
             public bool FundamentalChange { get; set; }
         }
 		
-#if !MONO
         public event EventHandler<SettingsEventArgs> SettingsChanged;
-#endif
+
+        private const String SettingsChannelPrefix = "Settings.";
+        private const String GetCommand = "GET";
+        private const String SetCommand = "SET";
 
         public static readonly string PlayerID = "Player";
         public static readonly string EditorID = "Editor";
 
-		#if !ANDROID
         public bool InitializeWithoutSharedMemory(String directory)
         {
+            if (!String.IsNullOrEmpty(directory))
+                m_SettingsDirectory = System.IO.Path.GetFullPath(directory);
             bool success = String.IsNullOrEmpty(directory) ? false : ReadFromFile(directory);
             if (!success)
             {
@@ -252,23 +243,13 @@ namespace Ares.Settings
             }
             return success;
         }
-		#endif
 
-		#if !ANDROID
         public bool Initialize(String id, String directory)
-		#else
-		public bool Initialize(Android.Content.Context context)
-		#endif
         {
-			#if !ANDROID
             m_ID = id;
-			#endif
-#if MONO
-			bool success = false;
-#else
-            bool success = ReadFromSharedMemory();
-#endif
-			#if !ANDROID
+            if (!String.IsNullOrEmpty(directory))
+                m_SettingsDirectory = System.IO.Path.GetFullPath(directory);
+            bool success = ReadFromOtherApplication();
             if (!success && !String.IsNullOrEmpty(directory))
             {
                 success = ReadFromFile(directory);
@@ -277,26 +258,21 @@ namespace Ares.Settings
 			{
 			InitDefaults();
 			}
-			#else
-			InitDefaults();
-			success = Read(context);
-			#endif
+            // The stored address must still belong to this computer (it may have changed,
+            // or be the loopback address that resolving the host name yields on Linux).
+            var addresses = LocalAddresses.Get();
             bool hasIP = !String.IsNullOrEmpty(IPAddress);
             if (hasIP)
             {
-                try
-                {
-                    System.Net.IPAddress addr = System.Net.IPAddress.Parse(IPAddress);
-                }
-                catch (Exception)
-                {
+                System.Net.IPAddress addr;
+                if (!System.Net.IPAddress.TryParse(IPAddress, out addr))
                     hasIP = false;
-                }
+                else if (addresses.Count > 0 && !addresses.Contains(addr))
+                    hasIP = false;
             }
             if (!hasIP)
             {
-                var addresses = System.Net.Dns.GetHostAddresses(String.Empty);
-                if (addresses.Length > 0)
+                if (addresses.Count > 0)
                 {
                     IPAddress = addresses[0].ToString();
                     hasIP = true;
@@ -304,42 +280,27 @@ namespace Ares.Settings
             }
             if (!hasIP)
             {
-                UseLegacyNetwork = false;
                 UseWebNetwork = false;
             }
-#if !MONO
-            bool createdOwn;
-            bool createdOther;
-            m_OwnWaitHandle = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, "AresSettingsEvent" + m_ID, out createdOwn);
-            m_OtherWaitHandle = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, "AresSettingsEvent" + (m_ID == PlayerID ? EditorID : PlayerID), out createdOther);
-            m_SharedMemoryThread = new System.Threading.Thread(ListenForSMChanges);
-            m_ContinueSMThread = true;
-            m_SharedMemoryThread.Start();
-#endif
+            // Editor and Player exchange their settings through a channel (see Ares.Ipc).
+            // If another process already owns it (e.g. a second player), there is no sync.
+            m_Channel = Ares.Ipc.IpcChannel.TryCreate(SettingsChannelPrefix + m_ID, HandleSettingsRequest);
             return success;
         }
 
         public void Shutdown()
         {
-#if !MONO
-            m_OwnWaitHandle.Close();
-            m_OtherWaitHandle.Close();
-            if (m_SharedMemory != null)
+            if (m_Channel != null)
             {
-                m_SharedMemory.Lock();
-                m_SharedMemory.Unlock();
-                m_SharedMemory.Dispose();
+                m_Channel.Dispose();
+                m_Channel = null;
             }
-            m_ContinueSMThread = false;
-            m_SharedMemoryThread.Join();
-#endif
         }
 
         public void Commit()
         {
-#if !MONO
-            WriteToSharedMemory();
-#endif
+            if (m_Channel != null)
+                SendToOtherApplication();
         }
 
         private Settings()
@@ -348,26 +309,6 @@ namespace Ares.Settings
             InitDefaults();
         }
 		
-#if !MONO
-        private void ListenForSMChanges()
-        {
-            bool continueThread = true;
-            while (continueThread)
-            {
-                if (m_OtherWaitHandle.WaitOne(100))
-                {
-                    ReadFromSharedMemory();
-                    m_OtherWaitHandle.Reset();
-                }
-                lock (syncObject)
-                {
-                    continueThread = m_ContinueSMThread;
-                }
-            }
-        }
-#endif
-
-#if !ANDROID
 		public readonly String settingsFileName = "Ares.Editor.Settings.xml";
 
         public void WriteToFile(String directory)
@@ -395,14 +336,13 @@ namespace Ares.Settings
 
         public bool ReadFromFile(String directory)
         {
+            m_SettingsDirectory = System.IO.Path.GetFullPath(directory);
             String fileName = System.IO.Path.Combine(directory, settingsFileName);
             try
             {
                 XmlReaderSettings settings = new XmlReaderSettings();
                 settings.IgnoreComments = true;
-#if !MEDIAPORTAL
                 settings.DtdProcessing = DtdProcessing.Ignore;
-#endif
                 using (System.IO.FileStream stream = new System.IO.FileStream(fileName, System.IO.FileMode.Open))
                 {
                     using (XmlReader reader = XmlReader.Create(stream, settings))
@@ -425,37 +365,55 @@ namespace Ares.Settings
                 return false;
             }
         }
-#endif
+
+        // The system's music folder. Without a desktop (no XDG user folders, e.g. a Raspberry Pi
+        // without one) .NET knows none: then ~/Music.
+        private static String DefaultMusicDirectory()
+        {
+            String music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+            if (String.IsNullOrEmpty(music))
+                music = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Music");
+            return music;
+        }
+
+        private static String DefaultSoundDirectory()
+        {
+            return System.IO.Path.Combine(DefaultMusicDirectory(), "Sounds");
+        }
+
+        /// <summary>
+        /// Creates the music folder if it is the default one and doesn't exist yet (e.g. ~/Music on a
+        /// system without a desktop), so the tags database can be created in it. A folder the user
+        /// chose is left alone: it may be on a drive that isn't mounted.
+        /// </summary>
+        public void CreateDefaultMusicDirectory()
+        {
+            String music = MusicDirectory;
+            if (String.IsNullOrEmpty(music) || System.IO.Directory.Exists(music) || music != DefaultMusicDirectory())
+                return;
+            try
+            {
+                System.IO.Directory.CreateDirectory(music);
+            }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+            }
+        }
 
         private void InitDefaults()
         {
             Version = 1;
             WindowLayout = null;
             RecentFiles = new RecentFiles();
-			#if !ANDROID
-            MusicDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
-            SoundDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "Sounds");
-			#else
-			MusicFolder = GetDefaultMusicDirectory();
-			SoundFolder = GetDefaultSoundDirectory();
-			#endif
+            MusicDirectory = DefaultMusicDirectory();
+            SoundDirectory = DefaultSoundDirectory();
             LastDownloadLocation = SoundDirectory;
             GlobalVolume = MusicVolume = SoundVolume = 100;
-            TcpPort = 11112;
             WebTcpPort = 11113;
-            UseLegacyNetwork = true;
-			#if !ANDROID
             UseWebNetwork = true;
-			#else
-			UseWebNetwork = false;
-			#endif
             UdpPort = 8009;
             IPAddress = String.Empty;
-			#if !ANDROID
             CheckForUpdate = true;
-			#else
-			CheckForUpdate = false;
-			#endif
             SoundFileEditor = String.Empty;
             ExternalMusicPlayer = String.Empty;
             MessageFilterLevel = 2; // warning
@@ -468,10 +426,13 @@ namespace Ares.Settings
             StreamingBitrate = 128;
             StreamingUserName = String.Empty;
             ShowKeysInButtons = false;
+            Appearance = 0;
             GlobalKeyHook = false;
             OnlineDBUserId = String.Empty;
             ShowDialogAfterDownload = true;
             ShowDialogAfterUpload = true;
+            OnlineDBTarget = 0;
+            OnlineDBCustomUrl = String.Empty;
             TagMusicFadeTime = 0;
             TagMusicFadeOnlyOnChange = false;
             PlayMusicOnAllSpeakers = false;
@@ -481,19 +442,16 @@ namespace Ares.Settings
             ShowTipOfTheDay = true;
             LastTipOfTheDay = -1;
             OutputDeviceIndex = -1;
-			#if ANDROID
-			ProjectFolder = GetDefaultProjectDirectory();
-			PlayerName = "Android Player";
-			#endif
+            AllowFileMove = true;
         }
 
-		#if !ANDROID
         private void WriteSettings(XmlWriter writer)
         {
             writer.WriteStartElement("Settings");
             writer.WriteAttributeString("Version", 1.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            writer.WriteElementString("MusicDirectory", MusicDirectory);
-            writer.WriteElementString("SoundsDirectory", SoundDirectory);
+            // as read: relative folders stay relative (see ResolveDirectory)
+            writer.WriteElementString("MusicDirectory", Data.MusicDirectory);
+            writer.WriteElementString("SoundsDirectory", Data.SoundDirectory);
             writer.WriteElementString("LastDownloadLocation", LastDownloadLocation);
             writer.WriteStartElement("WindowLayout");
             writer.WriteRaw(WindowLayout);
@@ -504,11 +462,9 @@ namespace Ares.Settings
             writer.WriteAttributeString("Sound", SoundVolume.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteEndElement();
             writer.WriteStartElement("Network");
-            writer.WriteAttributeString("TcpPort", TcpPort.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteAttributeString("UdpPort", UdpPort.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteAttributeString("IPAddress", IPAddress);
             writer.WriteAttributeString("CheckForUpdate", CheckForUpdate ? "true" : "false");
-            writer.WriteAttributeString("Enabled", UseLegacyNetwork ? "true" : "false");
             writer.WriteAttributeString("WebTcpPort", WebTcpPort.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteAttributeString("UseWebNetwork", UseWebNetwork ? "true" : "false");
             writer.WriteEndElement();
@@ -516,12 +472,14 @@ namespace Ares.Settings
             writer.WriteStartElement("Tools");
             writer.WriteElementString("SoundFileEditor", SoundFileEditor);
             writer.WriteElementString("ExternalMusicPlayer", ExternalMusicPlayer);
+            writer.WriteElementString("AllowFileMove", AllowFileMove ? "true" : "false");
             writer.WriteEndElement();
             writer.WriteStartElement("Options");
             writer.WriteAttributeString("MessageFilterLevel", MessageFilterLevel.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteAttributeString("ShowKeys", ShowKeysInButtons ? "true" : "false");
             writer.WriteAttributeString("GlobalKeyHook", GlobalKeyHook ? "true" : "false");
             writer.WriteAttributeString("OutputDevice", OutputDeviceIndex.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("Appearance", Appearance.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteEndElement();
             writer.WriteStartElement("Streaming");
             writer.WriteAttributeString("Active", UseStreaming ? "true" : "false");
@@ -537,6 +495,8 @@ namespace Ares.Settings
             writer.WriteAttributeString("UserId", OnlineDBUserId);
             writer.WriteAttributeString("DialogAfterDownload", ShowDialogAfterDownload ? "true" : "false");
             writer.WriteAttributeString("DialogAfterUpload", ShowDialogAfterUpload ? "true" : "false");
+            writer.WriteAttributeString("Target", OnlineDBTarget.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("CustomUrl", OnlineDBCustomUrl);
             writer.WriteEndElement();
             writer.WriteStartElement("TagMusicFading");
             writer.WriteAttributeString("FadeTime", TagMusicFadeTime.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -619,11 +579,9 @@ namespace Ares.Settings
                 else if (reader.IsStartElement("Network"))
                 {
                     UdpPort = reader.GetIntegerAttribute("UdpPort");
-                    TcpPort = reader.GetIntegerAttribute("TcpPort");
-                    WebTcpPort = reader.GetIntegerAttributeOrDefault("WebTcpPort", TcpPort + 1);
+                    WebTcpPort = reader.GetIntegerAttributeOrDefault("WebTcpPort", 11113);
                     IPAddress = reader.GetAttribute("IPAddress");
                     CheckForUpdate = reader.GetBooleanAttributeOrDefault("CheckForUpdate", true);
-                    UseLegacyNetwork = reader.GetBooleanAttributeOrDefault("Enabled", true);
                     UseWebNetwork = reader.GetBooleanAttributeOrDefault("UseWebNetwork", true);
                     if (IPAddress == null) IPAddress = String.Empty;
                     if (reader.IsEmptyElement)
@@ -648,6 +606,10 @@ namespace Ares.Settings
                         {
                             ExternalMusicPlayer = reader.ReadElementString();
                         }
+                        else if (reader.IsStartElement("AllowFileMove"))
+                        {
+                            AllowFileMove = reader.ReadElementString() != "false";
+                        }
                         else
                         {
                             reader.ReadOuterXml();
@@ -661,6 +623,7 @@ namespace Ares.Settings
                     ShowKeysInButtons = reader.GetBooleanAttributeOrDefault("ShowKeys", false);
                     GlobalKeyHook = reader.GetBooleanAttributeOrDefault("GlobalKeyHook", false);
                     OutputDeviceIndex = reader.GetIntegerAttributeOrDefault("OutputDevice", -1);
+                    Appearance = reader.GetIntegerAttributeOrDefault("Appearance", 0);
                     if (reader.IsEmptyElement)
                         reader.Read();
                     else
@@ -698,6 +661,8 @@ namespace Ares.Settings
                     OnlineDBUserId = reader.GetAttribute("UserId");
                     ShowDialogAfterUpload = reader.GetBooleanAttributeOrDefault("DialogAfterUpload", true);
                     ShowDialogAfterDownload = reader.GetBooleanAttributeOrDefault("DialogAfterDownload", true);
+                    OnlineDBTarget = reader.GetIntegerAttributeOrDefault("Target", 0);
+                    OnlineDBCustomUrl = reader.GetAttribute("CustomUrl") ?? String.Empty;
                     if (reader.IsEmptyElement)
                         reader.Read();
                     else
@@ -766,12 +731,20 @@ namespace Ares.Settings
                 }
             }
             reader.ReadEndElement();
+            // settings saved without a music folder (by versions which found none, see DefaultMusicDirectory)
+            if (String.IsNullOrEmpty(Data.MusicDirectory))
+            {
+                MusicDirectory = DefaultMusicDirectory();
+            }
+            if (String.IsNullOrEmpty(Data.SoundDirectory))
+            {
+                SoundDirectory = DefaultSoundDirectory();
+            }
             if (LastDownloadLocation == String.Empty)
             {
                 LastDownloadLocation = SoundDirectory;
             }
         }
-		#endif
 
         private bool CompareForFundamentalChange(SettingsData other)
         {
@@ -779,11 +752,7 @@ namespace Ares.Settings
                 return true;
             if (other.MusicDirectory != this.MusicDirectory)
                 return true;
-            if (other.TcpPort != this.TcpPort)
-                return true;
             if (other.WebTcpPort != this.WebTcpPort)
-                return true;
-            if (other.UseLegacyNetwork != this.UseLegacyNetwork)
                 return true;
             if (other.UseWebNetwork != this.UseWebNetwork)
                 return true;
@@ -794,161 +763,74 @@ namespace Ares.Settings
             return false;
         }
 		
-#if !MONO
-        private bool ReadFromSharedMemory()
+        private String OtherChannel
         {
+            get { return SettingsChannelPrefix + (m_ID == PlayerID ? EditorID : PlayerID); }
+        }
+
+        private bool ReadFromOtherApplication()
+        {
+            String json = Ares.Ipc.IpcChannel.Send(OtherChannel, GetCommand, String.Empty, 300);
+            return !String.IsNullOrEmpty(json) && ApplySettingsFromOther(json);
+        }
+
+        private bool ApplySettingsFromOther(String json)
+        {
+            SettingsData s;
             try
             {
-                String id = "AresSettingsMemory" + (m_ID == PlayerID ? EditorID : PlayerID);
-                using (Ares.Ipc.SharedMemory mem = new Ipc.SharedMemory(id))
-                {
-                    SettingsData s = null;
-                    mem.Lock();
-                    try
-                    {
-                        s = (SettingsData)mem.GetObject();
-                    }
-                    finally
-                    {
-                        mem.Unlock();
-                    }
-                    bool fundamentalChange = CompareForFundamentalChange(s);
-                    lock (syncObject)
-                    {
-                        Data = s;
-                    }
-                    if (SettingsChanged != null)
-                    {
-                        SettingsChanged(this, new SettingsEventArgs(fundamentalChange));
-                    }
-                    return true;
-                }
+                s = System.Text.Json.JsonSerializer.Deserialize<SettingsData>(json);
             }
-            catch (Ipc.SharedMemoryException)
+            catch (System.Text.Json.JsonException)
             {
                 return false;
             }
+            if (s == null)
+                return false;
+            bool fundamentalChange = CompareForFundamentalChange(s);
+            lock (syncObject)
+            {
+                Data = s;
+            }
+            if (SettingsChanged != null)
+            {
+                SettingsChanged(this, new SettingsEventArgs(fundamentalChange));
+            }
+            return true;
         }
 
-        private void WriteToSharedMemory()
+        private String HandleSettingsRequest(String command, String payload)
         {
-            try
+            if (command == GetCommand)
             {
-                if (m_SharedMemory == null)
+                lock (syncObject)
                 {
-                    m_SharedMemory = new Ipc.SharedMemory("AresSettingsMemory" + m_ID, Data);
+                    return System.Text.Json.JsonSerializer.Serialize(Data);
                 }
-                else
-                {
-                    m_SharedMemory.Lock();
-                    try
-                    {
-                        m_SharedMemory.AddObject(Data, true);
-                    }
-                    finally
-                    {
-                        m_SharedMemory.Unlock();
-                    }
-                }
-                m_OwnWaitHandle.Set();
             }
-            catch (Ares.Ipc.SharedMemoryException)
+            else if (command == SetCommand)
             {
+                ApplySettingsFromOther(payload);
             }
+            return String.Empty;
         }
 
-        private Ares.Ipc.SharedMemory m_SharedMemory;
+        private void SendToOtherApplication()
+        {
+            String json;
+            lock (syncObject)
+            {
+                json = System.Text.Json.JsonSerializer.Serialize(Data);
+            }
+            // don't block the GUI if the other application doesn't run or doesn't answer
+            String channel = OtherChannel;
+            System.Threading.Tasks.Task.Run(() => Ares.Ipc.IpcChannel.Send(channel, SetCommand, json, 500));
+        }
 
-        private System.Threading.EventWaitHandle m_OwnWaitHandle;
+        private Ares.Ipc.IpcChannel m_Channel;
 
-        private System.Threading.EventWaitHandle m_OtherWaitHandle;
-
-        private System.Threading.Thread m_SharedMemoryThread;
-
-        private bool m_ContinueSMThread;
-#endif
-
-		#if !ANDROID
         private String m_ID;
-		#endif
 
-#if ANDROID
-		public void Write(Android.Content.Context context)
-		{
-			var prefs = Android.Preferences.PreferenceManager.GetDefaultSharedPreferences(context);
-			var editor = prefs.Edit();
-			editor.PutInt("version", Version);
-			editor.PutInt("messageFilterLevel", MessageFilterLevel);
-			editor.PutString("musicFolder", MusicFolder.Serialize());
-			editor.PutString("soundFolder", SoundFolder.Serialize());
-			editor.PutString("projectFolder", ProjectFolder.Serialize());
-			editor.PutInt("overallVolume", GlobalVolume);
-			editor.PutInt("musicVolume", MusicVolume);
-			editor.PutInt("soundVolume", SoundVolume);
-			editor.PutInt("udpPort", UdpPort);
-			editor.PutInt("tcpPort", TcpPort);
-			editor.PutString("lastProject", RecentFiles.GetFiles().Count > 0 ? RecentFiles.GetFiles()[0].FilePath : String.Empty);
-			editor.PutInt("tagMusicFadeTime", TagMusicFadeTime);
-			editor.PutBoolean("tagMusicFadeOnlyOnChange", TagMusicFadeOnlyOnChange);
-			editor.PutInt("buttonMusicFadeMode", ButtonMusicFadeMode);
-			editor.PutInt("buttonMusicFadeTime", ButtonMusicFadeTime);
-			editor.PutString("playerName", PlayerName);
-			editor.Apply();
-		}
-	
-		public void WriteMessageLevel(Android.Content.Context context)
-		{
-			var prefs = Android.Preferences.PreferenceManager.GetDefaultSharedPreferences(context);
-			var editor = prefs.Edit();
-			editor.PutInt("messageFilterLevel", MessageFilterLevel);
-			editor.Apply();
-		}
-
-		public bool Read(Android.Content.Context context)
-		{
-			var prefs = Android.Preferences.PreferenceManager.GetDefaultSharedPreferences(context);
-			bool hasPrefs = prefs.GetInt("version", 0) > 0;
-			MessageFilterLevel = prefs.GetInt("messageFilterLevel", 2);
-			String musicFolder = prefs.GetString("musicFolder", GetDefaultMusicDirectory().Serialize());
-			MusicFolder = FolderFactory.CreateFromSerialization(musicFolder).Result;
-			String soundFolder = prefs.GetString("soundFolder", GetDefaultSoundDirectory().Serialize());
-			SoundFolder = FolderFactory.CreateFromSerialization(soundFolder).Result;
-			String projectFolder = prefs.GetString("projectFolder", GetDefaultProjectDirectory().Serialize());
-			ProjectFolder = FolderFactory.CreateFromSerialization(projectFolder).Result;
-			GlobalVolume = prefs.GetInt("overallVolume", 100);
-			MusicVolume = prefs.GetInt("musicVolume", 100);
-			SoundVolume = prefs.GetInt("soundVolume", 100);
-			UdpPort = prefs.GetInt("udpPort", 8009);
-			TcpPort = prefs.GetInt("tcpPort", 11112);
-			String lastProject = prefs.GetString("lastProject", String.Empty);
-			if (!String.IsNullOrEmpty(lastProject))
-				RecentFiles.AddFile(new RecentFiles.ProjectEntry(lastProject, "Project0"));
-			TagMusicFadeTime = prefs.GetInt("tagMusicFadeTime", 0);
-			TagMusicFadeOnlyOnChange = prefs.GetBoolean("tagMusicFadeOnlyOnChange", false);
-			ButtonMusicFadeMode = prefs.GetInt("buttonMusicFadeMode", 0);
-			ButtonMusicFadeTime = prefs.GetInt("buttonMusicFadeTime", 0);
-			PlayerName = prefs.GetString("playerName", "Android Player");
-			return hasPrefs;
-		}
-
-		public static IFolder GetDefaultMusicDirectory()
-		{
-			return FolderFactory.CreateFileSystemFolder(Android.OS.Environment.ExternalStorageDirectory.AbsolutePath 
-				+ Java.IO.File.Separator + "Ares" + Java.IO.File.Separator + "Music").Result;
-		}
-
-		public static IFolder GetDefaultSoundDirectory()
-		{
-			return FolderFactory.CreateFileSystemFolder(Android.OS.Environment.ExternalStorageDirectory.AbsolutePath 
-				+ Java.IO.File.Separator + "Ares" + Java.IO.File.Separator + "Sounds").Result;
-		}
-
-		public static IFolder GetDefaultProjectDirectory()
-		{
-			return FolderFactory.CreateFileSystemFolder(Android.OS.Environment.ExternalStorageDirectory.AbsolutePath 
-				+ Java.IO.File.Separator + "Ares" + Java.IO.File.Separator + "Projects").Result;
-		}
-#endif
 
         private static Object syncObject = new Int16();
     }

@@ -21,7 +21,6 @@ using Ares.Data;
 using Ares.ModelInfo;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -52,9 +51,9 @@ namespace Ares.AudioSource
         string Name { get; }
 
         /// <summary>
-        /// The display icon of the AudioSource
+        /// The display icon of the AudioSource: a small PNG image (16x16)
         /// </summary>
-        Bitmap Icon { get; }
+        byte[] Icon { get; }
 
         /// <summary>
         /// Search for audio (music, sounds, ...) through this IAudioSource

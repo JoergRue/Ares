@@ -1,0 +1,89 @@
+<p:DockContent xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:p="using:Ares.Editor"
+               xmlns:e="using:Ares.Editor.ElementEditors"
+               x:Class="Ares.Editor.ElementEditors.TagsEditor">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.buttons > Button">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel Margin="10">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <Button x:Name="cleanupDBButton" DockPanel.Dock="Right" Content="{x:Static p:UIStrings.TagsEditor_cleanupDBButton}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Static p:UIStrings.TagsEditor_label1}" VerticalAlignment="Center" />
+        <ComboBox x:Name="languageSelectionBox" MinWidth="150" />
+      </StackPanel>
+    </DockPanel>
+    <Grid ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="8" RowSpacing="8">
+      <HeaderedContentControl Header="{x:Static p:UIStrings.TagsEditor_groupBox1}" Theme="{StaticResource GroupBox}">
+        <DockPanel>
+          <StackPanel Classes="buttons" DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0" MinWidth="100">
+            <Button x:Name="addCategoryButton" Content="{x:Static p:UIStrings.TagsEditor_addCategoryButton}" />
+            <Button x:Name="renameCategoryButton" Content="{x:Static p:UIStrings.TagsEditor_renameCategoryButton}" />
+            <Button x:Name="deleteCategoryButton" Content="{x:Static p:UIStrings.TagsEditor_deleteCategoryButton}" />
+            <CheckBox x:Name="categoryHiddenBox" Content="{x:Static p:UIStrings.TagsEditor_categoryHiddenBox}" ToolTip.Tip="{x:Static p:UIStrings.TagsEditor_categoryHiddenBox_ToolTip}" />
+          </StackPanel>
+          <ListBox x:Name="categoriesList" />
+        </DockPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Grid.Column="1" Header="{x:Static p:UIStrings.TagsEditor_groupBox2}" Theme="{StaticResource GroupBox}">
+        <DockPanel>
+          <StackPanel Classes="buttons" DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0" MinWidth="100">
+            <Button x:Name="addTagButton" Content="{x:Static p:UIStrings.TagsEditor_addTagButton}" />
+            <Button x:Name="renameTagButton" Content="{x:Static p:UIStrings.TagsEditor_renameTagButton}" />
+            <Button x:Name="deleteTagButton" Content="{x:Static p:UIStrings.TagsEditor_deleteTagButton}" />
+            <CheckBox x:Name="tagHiddenBox" Content="{x:Static p:UIStrings.TagsEditor_tagHiddenBox}" ToolTip.Tip="{x:Static p:UIStrings.TagsEditor_tagHiddenBox_ToolTip}" />
+          </StackPanel>
+          <ListBox x:Name="tagsList" />
+        </DockPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Grid.Row="1" Header="{x:Static p:UIStrings.TagsEditor_groupBox3}" Theme="{StaticResource GroupBox}">
+        <DockPanel>
+          <StackPanel Classes="buttons" DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0" MinWidth="100">
+            <Button x:Name="addLanguageButton" Content="{x:Static p:UIStrings.TagsEditor_addLanguageButton}" />
+            <Button x:Name="renameLanguageButton" Content="{x:Static p:UIStrings.TagsEditor_renameLanguageButton}" />
+            <Button x:Name="deleteLanguageButton" Content="{x:Static p:UIStrings.TagsEditor_deleteLanguageButton}" />
+          </StackPanel>
+          <ListBox x:Name="languagesList" />
+        </DockPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Grid.Row="1" Grid.Column="1" Header="{x:Static p:UIStrings.TagsEditor_groupBox4}" Theme="{StaticResource GroupBox}">
+        <DockPanel>
+          <TextBlock x:Name="translationsLabel" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,6" />
+          <StackPanel Classes="buttons" DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0" MinWidth="100">
+            <Button x:Name="addTranslationButton" Content="{x:Static p:UIStrings.TagsEditor_addTranslationButton}" />
+            <Button x:Name="renameTranslationButton" Content="{x:Static p:UIStrings.TagsEditor_renameTranslationButton}" />
+            <Button x:Name="deleteTranslationButton" Content="{x:Static p:UIStrings.TagsEditor_deleteTranslationButton}" />
+          </StackPanel>
+          <DockPanel Grid.IsSharedSizeScope="True">
+            <Grid DockPanel.Dock="Top" Margin="12,0,12,2">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition SharedSizeGroup="Lang" MinWidth="80" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{x:Static p:UIStrings.TagsEditor_langColHeader}" FontWeight="SemiBold" Margin="0,0,12,0" />
+              <TextBlock Grid.Column="1" Text="{x:Static p:UIStrings.TagsEditor_nameColHeader}" FontWeight="SemiBold" />
+            </Grid>
+            <ListBox x:Name="translationsList">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="e:TranslationItem">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition SharedSizeGroup="Lang" MinWidth="80" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Language}" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </DockPanel>
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</p:DockContent>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ChangeLogDialog_Title" xml:space="preserve">
+    <value>Version History</value>
+  </data>
+  <data name="ChangeLogDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ChangeLogDialog_downloadButton" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="NewVersionDialog_Title" xml:space="preserve">
+    <value>New Version</value>
+  </data>
+  <data name="NewVersionDialog_cancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="NewVersionDialog_changeLogButton" xml:space="preserve">
+    <value>Show version history</value>
+  </data>
+  <data name="NewVersionDialog_downloadButton" xml:space="preserve">
+    <value>Download directly</value>
+  </data>
+  <data name="NewVersionDialog_label1" xml:space="preserve">
+    <value>A new version of Ares is available!</value>
+  </data>
+  <data name="NewVersionDialog_okButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="NewsDialog_Title" xml:space="preserve">
+    <value>Ares News</value>
+  </data>
+  <data name="NewsDialog_closeButton" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="NewsDialog_groupBox1" xml:space="preserve">
+    <value>News</value>
+  </data>
+</root>

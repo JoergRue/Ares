@@ -1,0 +1,60 @@
+<Project>
+
+  <!-- Settings shared by all Ares projects. -->
+
+  <PropertyGroup>
+    <!-- Product version of all apps, the setups and the Android app (see HowToBuild.md, Releases). -->
+    <Version>4.0.0</Version>
+    <Product>Ares</Product>
+    <Company>Jörg Rüdenauer</Company>
+    <Authors>Jörg Rüdenauer</Authors>
+    <Copyright>Copyright © Jörg Rüdenauer 2010-2026</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <!-- The code base predates nullable reference types and implicit usings. -->
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Allows building the Windows-only (WinForms) projects on Linux. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- All applications and libraries share one output folder, as before. -->
+    <!-- The SDK sets its Configuration default only after this file. -->
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <AresOutputRoot>$(MSBuildThisFileDirectory)bin\$(Configuration)\</AresOutputRoot>
+    <OutputPath>$(AresOutputRoot)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Target frameworks: cross-platform code and Windows-only code (Ares.WinSecurity). -->
+    <AresTargetFramework>net10.0</AresTargetFramework>
+    <AresWindowsTargetFramework>net10.0-windows</AresWindowsTargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- GUI: Avalonia (see roadmap step 3). One version for all GUI projects. -->
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
+    <AvaloniaDataGridVersion>12.1.2</AvaloniaDataGridVersion>
+    <DockAvaloniaVersion>12.2.0</DockAvaloniaVersion>
+    <AvaloniaHtmlRendererVersion>12.0.0</AvaloniaHtmlRendererVersion>
+    <!-- Theme: Semi (https://github.com/irihitech/Semi.Avalonia), also for DataGrid and Dock -->
+    <SemiAvaloniaVersion>12.2.0</SemiAvaloniaVersion>
+    <SemiAvaloniaDockVersion>12.0.0.2</SemiAvaloniaDockVersion>
+    <!-- Icons: Material Design Icons (https://pictogrammers.com/library/mdi/) -->
+    <MaterialIconsAvaloniaVersion>3.0.2</MaterialIconsAvaloniaVersion>
+    <!-- Web controller (roadmap steps 4/5): OpenAPI description, mDNS announcement, QR code -->
+    <AspNetCoreOpenApiVersion>10.0.16</AspNetCoreOpenApiVersion>
+    <MdnsVersion>0.38.0</MdnsVersion>
+    <SqlClientVersion>8.0.0</SqlClientVersion>
+    <QRCoderVersion>1.10.0</QRCoderVersion>
+    <SharpHookVersion>8.0.3</SharpHookVersion>
+  </PropertyGroup>
+
+</Project>

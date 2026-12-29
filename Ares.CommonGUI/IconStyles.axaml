@@ -1,0 +1,32 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mi="using:Material.Icons.Avalonia">
+  <!-- Vector icons (Material Design Icons) in buttons, toolbars and menus.
+       Plain icons take the text colour of their control, so they follow the theme and dim when disabled.
+       The classes give an icon a fixed colour; such icons are dimmed explicitly. -->
+  <Style Selector="mi|MaterialIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+  </Style>
+  <Style Selector="mi|MaterialIcon.play">
+    <Setter Property="Foreground" Value="#22A045" />
+  </Style>
+  <Style Selector="mi|MaterialIcon.stop">
+    <Setter Property="Foreground" Value="#E5484D" />
+  </Style>
+  <Style Selector="mi|MaterialIcon.add">
+    <Setter Property="Foreground" Value="#22A045" />
+  </Style>
+  <Style Selector="mi|MaterialIcon.remove">
+    <Setter Property="Foreground" Value="#E5484D" />
+  </Style>
+  <Style Selector="mi|MaterialIcon.error">
+    <Setter Property="Foreground" Value="#E5484D" />
+  </Style>
+  <Style Selector="mi|MaterialIcon.info">
+    <Setter Property="Foreground" Value="#3B82F6" />
+  </Style>
+  <Style Selector="mi|MaterialIcon.play:disabled, mi|MaterialIcon.stop:disabled, mi|MaterialIcon.add:disabled, mi|MaterialIcon.remove:disabled">
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+</Styles>

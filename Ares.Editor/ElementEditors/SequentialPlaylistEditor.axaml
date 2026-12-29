@@ -1,0 +1,25 @@
+<e:ContainerEditorBase xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:p="using:Ares.Editor"
+             xmlns:e="using:Ares.Editor.ElementEditors"
+             xmlns:ctl="using:Ares.Editor.Controls"
+             xmlns:ec="using:Ares.Editor.ElementEditorControls"
+             x:Class="Ares.Editor.ElementEditors.SequentialPlaylistEditor">
+  <DockPanel Margin="10">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,0,0,8">
+      <ctl:VolumeControl x:Name="volumeControl" VerticalAlignment="Top" />
+      <StackPanel Grid.Column="1" Spacing="8">
+        <HeaderedContentControl Header="{x:Static p:UIStrings.SequentialPlaylistEditor_groupBox1}" Theme="{StaticResource GroupBox}" VerticalAlignment="Top">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button x:Name="playButton"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+          <Button x:Name="stopButton" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+        </StackPanel>
+      </HeaderedContentControl>
+        <e:RepeatableControl x:Name="repeatableControl" />
+      </StackPanel>
+    </Grid>
+    <TextBlock x:Name="label1" DockPanel.Dock="Bottom" Text="{x:Static p:UIStrings.SequentialPlaylistEditor_label1}" FontSize="20" TextWrapping="Wrap" TextAlignment="Center" Foreground="Gray" Margin="0,8,0,0" DragDrop.AllowDrop="True" />
+    <ctl:SequentialContainerControl x:Name="sequentialContainerControl" />
+  </DockPanel>
+</e:ContainerEditorBase>

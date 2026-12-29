@@ -80,7 +80,7 @@ namespace Ares.Online {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to en/ChangeLog.txt.
+        ///   Looks up a localized string similar to ChangeLog.txt.
         /// </summary>
         internal static string ChangeLogFile {
             get {
@@ -142,6 +142,16 @@ namespace Ares.Online {
         internal static string OpenHomepageError {
             get {
                 return ResourceManager.GetString("OpenHomepageError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not load the news. Reason:
+        ///{0}.
+        /// </summary>
+        internal static string NewsError {
+            get {
+                return ResourceManager.GetString("NewsError", resourceCulture);
             }
         }
         

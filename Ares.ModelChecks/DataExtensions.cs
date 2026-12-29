@@ -1,4 +1,4 @@
-﻿/*
+/*
  Copyright (c) 2015 [Joerg Ruedenauer]
  
  This file is part of Ares.
@@ -120,7 +120,6 @@ namespace Ares.ModelInfo
             return false;
         }
 
-#if !MONO
         private static IFileElement GetFileElement(this IElement element)
         {
             if (element == null) return null;
@@ -156,19 +155,18 @@ namespace Ares.ModelInfo
                 {
                     String basePath = Settings.Settings.Instance.MusicDirectory;
                     String completePath = System.IO.Path.Combine(basePath, path);
-                    Un4seen.Bass.AddOn.Tags.TAG_INFO tag = Un4seen.Bass.AddOn.Tags.BassTags.BASS_TAG_GetFromFile(completePath, true, true);
+                    AudioFileTags tag = AudioFileTags.Read(completePath, false, false);
                     if (tag != null)
                     {
                         if (string.IsNullOrEmpty(result.Album))
-                            result.Album = tag.album;
+                            result.Album = tag.Album;
                         if (string.IsNullOrEmpty(result.Artist))
-                            result.Artist = tag.artist;
+                            result.Artist = tag.Artist;
                     }
                 }
             }
             return result;
         }
-#endif
     }
 
     public class MusicFileInfo

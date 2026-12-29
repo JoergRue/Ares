@@ -282,4 +282,19 @@ Fehlermeldung: {0}
   <data name="EncoderNotFound" xml:space="preserve">
     <value>Encoder '{0}' nicht gefunden</value>
   </data>
+  <data name="WebRadioConnectionLost" xml:space="preserve">
+    <value>Verbindung zum Webradio {0} unterbrochen. Neuer Versuch in {1} s.</value>
+  </data>
+  <data name="WebRadioStalled" xml:space="preserve">
+    <value>Webradio {0} sendet keine Daten mehr. Neuer Versuch in {1} s.</value>
+  </data>
+  <data name="WebRadioReconnectFailed" xml:space="preserve">
+    <value>Webradio {0} nicht erreichbar ({1}). Nächster Versuch in {2} s.</value>
+  </data>
+  <data name="WebRadioReconnected" xml:space="preserve">
+    <value>Verbindung zum Webradio {0} wiederhergestellt.</value>
+  </data>
+  <data name="WebRadioGivingUp" xml:space="preserve">
+    <value>Webradio {0} war {1} Minuten lang nicht erreichbar. Wiedergabe beendet.</value>
+  </data>
 </root>

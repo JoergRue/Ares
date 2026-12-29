@@ -1,3 +1,170 @@
+Version 4.0.0
+----------------------------------------------------------------------------------
+- Allgemein: Ares läuft jetzt auf .NET 10. Der Linux-Player braucht kein Mono
+  mehr.
+- Allgemein: Audio-Bibliotheken aktualisiert (BASS 2.4.18)
+- Allgemein: Neues Windows-Setup: keine .NET-Installation mehr nötig,
+  Installation für alle Benutzer oder nur den aktuellen, weiterhin "Editor und
+  Player" oder "Nur Player"
+- Allgemein: Linux-Pakete (.deb, .rpm) für PCs und Raspberry Pi (x64, arm64,
+  arm) mit Menüeinträgen, Dateitypen und einem Dienst für den
+  Kommandozeilen-Player; portable Archive für Windows und Linux
+- Allgemein: Die Update-Prüfung sucht neue Versionen auf GitHub
+- Allgemein: Neue Homepage bei GitHub Pages (https://joergrue.github.io/Ares/)
+  mit den Hilfeseiten und den Neuigkeiten; Fragen und Fehlermeldungen gehen an
+  GitHub Issues (Menü "Fragen und Fehler (Online)", Fehlerdialog des Editors)
+- Editor: Hoch- und Herunterladen von Tags nutzen die neue Ares-Tag-Datenbank,
+  weil es rpgmusictags.org nicht mehr gibt. In den Einstellungen (Seite
+  "Online Tags DB") kann man auf die Test-Datenbank oder einen anderen Server umstellen
+- Editor: Neue Einstellung (Seite "Werkzeuge"), mit der man das Verschieben
+  von Dateien durch Ziehen im Musik- und Geräusche-Explorer abschalten kann
+  (Pull Request #19 von Martin Ried)
+- Editor: Dateien und Ordner können aus dem Dateimanager des Systems (z.B.
+  Windows-Explorer) in Elementlisten gezogen werden, wenn sie im Musik- oder
+  Geräusche-Ordner liegen
+- Player: Elemente "Musikauswahl über Tags" haben die Tags falsch verknüpft:
+  "ODER" und "Kategorie-UND" waren vertauscht (Korrektur aus Pull Request #20
+  von Pedro Castro)
+- Editor: Bugfixes aus Pull Request #18 von Norbert Langermann:
+  - Die Wurzelordner des Musik- und des Geräusche-Explorers können nicht mehr
+    gelöscht, ausgeschnitten oder verschoben werden
+  - Kopieren überschreibt nie vorhandene Dateien gleichen Namens
+  - Ein fehlgeschlagenes oder abgebrochenes Verschieben behält Tags und
+    Projektpfade der schon verschobenen Dateien; Verschieben markiert das
+    Projekt als geändert
+  - Verschieben von Dateien zwischen Musik- und Geräusch-Verzeichnis wird
+    abgelehnt
+  - Nach dem Löschen von Zeilen einer Elementliste ist die nächste Zeile
+    ausgewählt; Rückgängig während der Bearbeitung einer Wahrscheinlichkeit
+    oder Verzögerung führt nicht mehr zum Absturz
+  - Ziehen eines Elements auf sich selbst löscht es nicht mehr; Verschieben per
+    Drag & Drop entfernt nur Elemente, die abgelegt werden konnten
+  - Nach oben/unten stürzen nach Rückgängigmachen eines Hinzufügens nicht mehr
+    ab
+  - Setzen oder Entfernen einer Taste behält die Stopp- und
+    Überblend-Einstellungen des Auslösers
+  - Rückgängig/Wiederherstellen: Änderungen nach Rückgängig oder Speichern sind
+    ein neuer Schritt und markieren das Projekt als geändert; Rückgängigmachen
+    eines Löschens stellt das richtige Element an der richtigen Stelle wieder
+    her; Rückgängigmachen einer Tag-Änderung behält vorhandene Tags;
+    Rückgängigmachen von "auf alle anwenden" stellt den Zufallsbereich wieder
+    her; Lautstärke oder Blende einer Datei ändern betrifft keine anderen
+    Dateien mehr; OK in einem Effekt-Dialog während der Vorschau behält die
+    Änderung
+- Editor/Player: Der Info-Dialog nennt die Änderungen von Norbert Langermann
+- Editor/Player: Import und Export gepackter Projekte (.apkg): Einträge können
+  nicht mehr außerhalb der Musik- und Geräusche-Ordner geschrieben werden;
+  Projekte, deren Dateiname mit "Music" oder "Sounds" beginnt, lassen sich
+  wieder importieren; ein abgebrochener oder fehlgeschlagener Import hinterlässt
+  keine abgeschnittenen Dateien, ein abgebrochener oder fehlgeschlagener Export
+  kein unvollständiges Paket; es bleiben keine temporären Dateien zurück
+- Editor: Weitere Bugfixes für Probleme, die in Pull Request #18 gemeldet
+  wurden:
+  - Exportieren speichert ungespeicherte Änderungen zuerst, so dass das Paket
+    sie enthält
+  - Ein Ordner, der die andere Bibliothek enthält (verschachtelte
+    Bibliotheken), kann nicht gelöscht oder verschoben werden; Tags und Pfade
+    von Dateien in einem Ordner neben dem Musikordner, dessen Name gleich
+    beginnt, werden nicht mehr vertauscht; nach einem Fehler beim Löschen
+    verlieren die schon gelöschten Dateien ihre Tags; ausgeschnittene Dateien
+    werden nur einmal eingefügt
+  - Mit dem Filter nach im Projekt verwendeten Dateien folgt der Datei-Explorer
+    dem geöffneten Projekt und behält seine Auswahl
+  - Die Tastenkürzel für Löschen, Ausschneiden, Einfügen und Umbenennen im
+    Projekt-Explorer tun nichts, während das Element spielt
+  - Rückgängigmachen einer URL-Änderung aktualisiert den Webradio-Editor
+  - Wartezeiten über 1000 s in Makros bleiben beim Bearbeiten des Befehls
+    erhalten
+  - Verzögerungen und Blenden, die in Sekunden oder Minuten angezeigt werden,
+    behalten ihren genauen Wert, wenn ein anderes Feld geändert wird
+  - Der Dateilautstärke-Dialog hält das Zufallsminimum unter dem Maximum
+  - Verweise auf Elemente in einem Container, der über einen Element-Editor
+    hinzugefügt oder dessen Entfernen rückgängig gemacht wurde, funktionieren
+    wieder ohne neu zu laden
+  - Ändern der Tag-Sprache markiert das Projekt als geändert, so dass sie
+    gespeichert wird; das Fenster "Tags für Dateien" fügt vorhandene Tags hinzu
+    und zeigt Datenbankfehler an
+  - Ein Link, der das Element, in dem er liegt, erneut starten würde (z.B.
+    eine sequentielle Liste mit einem Link auf sich selbst), wird mit einem
+    Hinweis auf die Wiederholungs-Einstellungen abgelehnt; die
+    Projektprüfung warnt vor solchen Links in bestehenden Projekten, und die
+    Player überspringen sie, statt abzustürzen oder zu hängen
+- Kommandozeilen-Player: Beendet man ihn mit einem Signal (Strg+C, Schließen
+  des Terminals, Stoppen des Dienstes), speichert er jetzt die Einstellungen;
+  der Dienst öffnet so wieder das zuletzt im Controller gewählte Projekt
+- Player: Ohne Desktop (z.B. auf einem Raspberry Pi ohne Desktop) ist der
+  Musikordner jetzt ~/Music, der bei Bedarf angelegt wird; Projekte öffnen auch,
+  wenn die Tag-Datenbank nicht geöffnet werden kann
+- Kommandozeilen-Player: Das Öffnen eines Projekts aus dem Controller schlug
+  manchmal mit einem Fehler fehl (die Projektprüfungen wurden von zwei Threads
+  gleichzeitig abgebrochen)
+- Portabel: Musik- und Geräusche-Ordner werden relativ zum Programmordner
+  gefunden, auch wenn Ares aus einem anderen Ordner gestartet wird
+- Player: Neuer Web-Controller: den Player im Browser von Handy, Tablet oder
+  Computer steuern. Der Player zeigt die Adresse und einen QR-Code an. Er
+  ersetzt die alte Browser-Steuerung
+- Player: Neue Web-API für Controller (REST und Server-Sent Events, siehe
+  WebApi.md); Player melden sich per mDNS im Netzwerk an
+- Player: Der Android-Player wird nicht mehr weiterentwickelt
+- Controller: Neue Android-App, gebaut aus dem Web-Controller. Sie ersetzt den
+  alten Android-Controller als Update, findet Player automatisch und behält das
+  Wischen zwischen den Seiten und die Lautstärketasten. Benötigt Android 8 oder
+  neuer
+- Web-Controller: Wischen nach links und rechts blättert durch die Seiten, mit
+  einer Seite pro Modus; neue Einstellungsseite (Meldungsstufe, in der App auch
+  die Verbindung zum Player und die Lautstärketasten); Menü in der Kopfzeile
+  mit Einstellungen, Info-Dialog und, in der App, der Datenschutzerklärung
+- Player: Das alte Controller-Protokoll (TCP-Port 11112) wurde entfernt; die
+  Option --TcpPort wird ignoriert. Ältere Versionen des Android-Controllers
+  können sich nicht mehr verbinden
+- Kommandozeilen-Player: Bugfix: ein auf der Kommandozeile angegebenes Projekt
+  wurde nicht geöffnet
+- Player: Streaming verwendet eingebaute Ogg-, MP3- und Opus-Encoder; externe
+  Encoder-Programme werden nicht mehr benötigt. Die Verbindung wird automatisch
+  wiederhergestellt
+- Player/Linux: Bugfix: der Kommandozeilen-Player stürzt nicht mehr ab, wenn er
+  ohne Konsole gestartet wird (z.B. als Dienst)
+- Editor/Player: Der Hall-Effekt verwendet einen neuen Algorithmus und kann
+  anders klingen. Seine Verzögerung ist jetzt die Länge des Nachhalls
+- Editor: Chromaprint (1.6.2) zur Erkennung von Musikdateien aktualisiert; es
+  braucht keine FFmpeg-Bibliotheken mehr
+- Allgemein: Neue Benutzeroberfläche für Editor und Player (Avalonia). Beide
+  laufen jetzt auch unter Linux. Das Aussehen hat sich geändert; von älteren
+  Versionen des Editors gespeicherte Fensteranordnungen werden nicht
+  wiederhergestellt
+- Player: Neue Bibliothek für globale Tasten. Unter Linux mit Wayland braucht
+  sie Zugriff auf die Eingabegeräte; sonst reagiert der Player nur auf Tasten,
+  während sein Fenster aktiv ist
+- Player/Linux: Bugfix: auf vielen Systemen meldete der Player den Controllern
+  eine falsche IP-Adresse (127.0.1.1)
+- Editor/Player/Linux: Bugfix: die Einstellungen konnten nicht gespeichert
+  werden, wenn der Ordner ~/.config noch nicht existierte
+- Editor: Bugfix: geänderte Verzögerungen in sequentiellen Containern und
+  geänderte Wahrscheinlichkeiten in Zufallsauswahl-Containern wurden nicht
+  gespeichert
+- Editor: Bugfix: der Knopf "für alle Dateien" beim Tempo-Effekt verwendete die
+  Einstellung der Tonhöhe
+- Editor: Bugfix: Dateilängen wurden mit doppelten Doppelpunkten angezeigt
+- Editor/Linux: Musik- und Geräusche-Explorer zeigen Dateien mit groß
+  geschriebenen Endungen (z.B. .MP3)
+- Editor: Bugfix: nach dem Umbenennen eines Modus-Elements zeigte der
+  Projektbaum seine Taste nicht mehr an
+- Editor: Bugfix: die Online-Audioquellen (Freesound) fehlten, wenn der Editor
+  aus einem anderen Ordner gestartet wurde
+- Editor: Wenn die Neuigkeiten nicht geladen werden können, erscheint eine
+  Fehlermeldung
+- Editor: Beim Ziehen heben Projekt-Explorer und Musik-/Geräusche-Explorer
+  das Element bzw. den Ordner hervor, in das abgelegt wird
+- Editor/Player: Neues Aussehen (Semi-Theme). In den Einstellungen kann
+  zwischen hellen und dunklen Farben gewählt oder dem System gefolgt werden
+- Editor/Player: Neue Vektor-Icons, gut lesbar in hellen und dunklen Farben
+- Editor: Standardmäßig größeres Fenster (auf kleinen Bildschirmen maximiert)
+  mit mehr Platz für die Explorer rechts
+- Player: Bugfix: brach der Stream eines Webradios ab, endete das Element
+  (Verbindung verloren) oder blieb stumm (keine Daten mehr). Der Player verbindet
+  sich jetzt neu, wartet nach jedem Fehlversuch länger und gibt nach 5 Minuten
+  ohne funktionierende Verbindung auf
+
 Version 3.4.0
 ----------------------------------------------------------------------------------
 - Allgemein: Unterstützung für FLAC-Audioformat hinzugefügt

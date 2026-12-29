@@ -12,7 +12,7 @@ namespace Ares.Editor
         {
             try
             {
-                String dir = System.IO.Path.GetDirectoryName(Environment.GetCommandLineArgs()[0]);
+                String dir = AppContext.BaseDirectory;
                 String file = StringResources.TipsFile;
                 String tipsFilePath = System.IO.Path.Combine(dir, file);
                 XmlReaderSettings settings = new XmlReaderSettings();

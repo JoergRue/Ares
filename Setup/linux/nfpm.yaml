@@ -1,0 +1,88 @@
+# Linux packages of Ares (nfpm, https://nfpm.goreleaser.com), built by Setup/Release.proj:
+#   dotnet msbuild Setup/Release.proj -t:Linux
+# which fills in ${ARES_VERSION}, ${ARES_ARCH} (amd64, arm64, arm7), ${ARES_PUBLISH} (the
+# self-contained publish folder), ${ARES_SETUP} (this folder) and ${ARES_REPO}.
+name: ares
+version: ${ARES_VERSION}
+arch: ${ARES_ARCH}
+platform: linux
+section: sound
+priority: optional
+maintainer: Jörg Rüdenauer <j.ruedenauer@gmx.de>
+vendor: Jörg Rüdenauer
+homepage: https://github.com/JoergRue/Ares
+license: GPL-2.0-or-later
+description: |-
+  Music and sound effects for tabletop role-playing games.
+  Aural RPG Experience System: the Editor builds projects with modes, music lists,
+  sound effects and macros. The Player plays them by key press or remote control
+  (web controller in the browser, Android app). Includes the command line player,
+  e.g. for a Raspberry Pi. Self-contained: no .NET installation needed.
+
+# The .NET runtime is included. It needs ICU and OpenSSL from the system.
+# The GUIs (Editor, Player) need X11 and fontconfig, tag import needs Chromaprint.
+overrides:
+  deb:
+    depends:
+      - libc6
+      - libgcc-s1
+      - libstdc++6
+      - libicu78 | libicu77 | libicu76 | libicu75 | libicu74 | libicu72 | libicu71 | libicu70 | libicu67
+      - libssl3t64 | libssl3 | libssl1.1
+    recommends:
+      - libx11-6
+      - libice6
+      - libsm6
+      - libfontconfig1
+      - libchromaprint1
+  rpm:
+    depends:
+      - glibc
+      - libgcc
+      - libstdc++
+      - libicu
+      - openssl-libs
+    recommends:
+      - libX11
+      - libICE
+      - libSM
+      - fontconfig
+      - chromaprint
+
+contents:
+  - src: ${ARES_PUBLISH}/
+    dst: /opt/ares/
+    type: tree
+  - src: /opt/ares/Ares.Editor
+    dst: /usr/bin/ares-editor
+    type: symlink
+  - src: /opt/ares/Ares.Player
+    dst: /usr/bin/ares-player
+    type: symlink
+  - src: /opt/ares/Ares.CmdLinePlayer
+    dst: /usr/bin/ares-cmdlineplayer
+    type: symlink
+  - src: ${ARES_SETUP}/ares-editor.desktop
+    dst: /usr/share/applications/ares-editor.desktop
+    file_info:
+      mode: 0644
+  - src: ${ARES_SETUP}/ares-player.desktop
+    dst: /usr/share/applications/ares-player.desktop
+    file_info:
+      mode: 0644
+  - src: ${ARES_SETUP}/ares.xml
+    dst: /usr/share/mime/packages/ares.xml
+    file_info:
+      mode: 0644
+  - src: ${ARES_REPO}/Ares.png
+    dst: /usr/share/icons/hicolor/512x512/apps/ares.png
+    file_info:
+      mode: 0644
+  - src: ${ARES_SETUP}/ares-player.service
+    dst: /usr/lib/systemd/user/ares-player.service
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: ${ARES_SETUP}/postinstall.sh
+  postremove: ${ARES_SETUP}/postinstall.sh

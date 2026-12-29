@@ -1,0 +1,80 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+
+// One version for players and app: the one in Directory.Build.props.
+// versionCode = major * 10000 + minor * 100 + patch (3.4.0 -> 30400): above the old Java app's
+// last code (13), so the app installs as its update, and every release raises it.
+def aresVersion = (file('../../../Directory.Build.props').text =~ /<Version>([^<]+)<\/Version>/)[0][1]
+def aresVersionCode = aresVersion.tokenize('.').collect { it as int }.with { it[0] * 10000 + it[1] * 100 + (it.size() > 2 ? it[2] : 0) }
+
+// Release signing: keystore.properties (not in git) next to this file's parent, with
+// storeFile, storePassword, keyAlias, keyPassword. Without it the release APK is unsigned.
+def keystoreProperties = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystoreProperties.load(it) }
+}
+
+// an unsigned release can't be installed or uploaded: stop early instead
+gradle.taskGraph.whenReady { graph ->
+    if (!keystoreFile.exists() && graph.allTasks.any { it.name in ['assembleRelease', 'bundleRelease'] }) {
+        throw new GradleException("android/keystore.properties is missing; release builds must be signed (see HowToBuild.md and keystore.properties.example)")
+    }
+}
+
+android {
+    namespace = "ares.controller.android"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "ares.controller.android"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode aresVersionCode
+        versionName aresVersion
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keystoreFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

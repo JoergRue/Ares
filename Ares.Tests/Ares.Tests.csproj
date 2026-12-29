@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Unit tests (MSTest) for the Editor's actions, controls and file operations.
+    Run with: dotnet test Ares.Tests
+    The output goes to bin/<Configuration>/Tests, so the test framework doesn't end up
+    next to the applications.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>$(AresTargetFramework)</TargetFramework>
+    <RootNamespace>Ares.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputPath>$(AresOutputRoot)Tests\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+    <!-- the Avalonia controls run on Avalonia's headless platform -->
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="$(AvaloniaDataGridVersion)" />
+    <PackageReference Include="Semi.Avalonia" Version="$(SemiAvaloniaVersion)" />
+    <PackageReference Include="Semi.Avalonia.DataGrid" Version="$(SemiAvaloniaVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />
+    <ProjectReference Include="..\Ares.Editor.Actions\Ares.Editor.Actions.csproj" />
+    <ProjectReference Include="..\Ares.Editor.Controls\Ares.Editor.Controls.csproj" />
+    <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" />
+    <ProjectReference Include="..\Ares.Tags\Ares.Tags.csproj" />
+    <ProjectReference Include="..\Ares.TagsImport\Ares.TagsImport.csproj" />
+  </ItemGroup>
+
+</Project>

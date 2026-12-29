@@ -75,7 +75,10 @@ namespace Ares.GlobalDbUploadTest
                             }
 
                             var globalDb = Ares.Tags.TagsModule.GetNewTagsDB();
-                            globalDb.FilesInterface.OpenOrCreateDatabase(tempName);
+                            if (Ares.Tests.SqlServerTestDb.Enabled)
+                                Ares.Tests.SqlServerTestDb.OpenCopy(globalDb, tempName);
+                            else
+                                globalDb.FilesInterface.OpenOrCreateDatabase(tempName);
                             try
                             {
                                 var exportedData = fileInterface.ExportDatabaseForGlobalDB(fileIds);
@@ -152,6 +155,10 @@ namespace Ares.GlobalDbUploadTest
 
         private static bool CompareFiles(String file1, String file2)
         {
+            if (Ares.Tests.SqlServerTestDb.Enabled)
+            {
+                return Ares.Tests.SqlServerTestDb.CompareIgnoringOrder(file1, file2);
+            }
             using (System.IO.StreamReader reader1 = new System.IO.StreamReader(file1))
             {
                 using (System.IO.StreamReader reader2 = new System.IO.StreamReader(file2))

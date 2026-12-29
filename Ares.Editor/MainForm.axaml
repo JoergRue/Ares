@@ -1,0 +1,116 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mi="using:Material.Icons.Avalonia"
+        xmlns:p="using:Ares.Editor"
+        x:Class="Ares.Editor.MainForm"
+        Title="{x:Static p:UIStrings.MainForm_Title}"
+        Icon="avares://Ares.Editor/Assets/Ares.ico"
+        Width="1440" Height="900" MinWidth="640" MinHeight="480">
+  <Window.Styles>
+    <Style Selector="Button.tool">
+      <Setter Property="Padding" Value="5" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.tool Image">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Stretch" Value="Uniform" />
+    </Style>
+    <Style Selector="Button.tool:disabled Image">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="MenuItem Image">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+  </Window.Styles>
+  <DockPanel>
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="{x:Static p:UIStrings.MainForm_fileToolStripMenuItem}">
+        <MenuItem x:Name="newToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_newToolStripMenuItem}" InputGesture="Ctrl+N" HotKey="Ctrl+N">
+          <MenuItem.Icon><mi:MaterialIcon Kind="FilePlusOutline" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="openToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_openToolStripMenuItem}" InputGesture="Ctrl+O" HotKey="Ctrl+O">
+          <MenuItem.Icon><mi:MaterialIcon Kind="FolderOpenOutline" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="importToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_importToolStripMenuItem}" />
+        <Separator />
+        <MenuItem x:Name="saveToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_saveToolStripMenuItem}" InputGesture="Ctrl+S" HotKey="Ctrl+S">
+          <MenuItem.Icon><mi:MaterialIcon Kind="ContentSaveOutline" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="saveAsToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_saveAsToolStripMenuItem}" />
+        <MenuItem x:Name="exportToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_exportToolStripMenuItem}" />
+        <Separator />
+        <MenuItem x:Name="recentMenuItem" Header="{x:Static p:UIStrings.MainForm_recentMenuItem}">
+          <MenuItem Header="{x:Static p:UIStrings.MainForm_dummyToolStripMenuItem}" />
+        </MenuItem>
+        <Separator />
+        <MenuItem x:Name="exitToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_exitToolStripMenuItem}" InputGesture="Alt+F4" />
+      </MenuItem>
+      <MenuItem x:Name="editMenu" Header="{x:Static p:UIStrings.MainForm_editMenu}">
+        <MenuItem x:Name="undoToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_undoToolStripMenuItem}" InputGesture="Ctrl+Z" HotKey="Ctrl+Z">
+          <MenuItem.Icon><mi:MaterialIcon Kind="Undo" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="redoToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_redoToolStripMenuItem}" InputGesture="Ctrl+Y" HotKey="Ctrl+Y">
+          <MenuItem.Icon><mi:MaterialIcon Kind="Redo" /></MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem x:Name="viewToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_viewToolStripMenuItem}">
+        <MenuItem x:Name="projectExplorerToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_projectExplorerToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F6" />
+        <MenuItem x:Name="fileExplorerToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_fileExplorerToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F7" />
+        <MenuItem x:Name="soundFileExplorerToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_soundFileExplorerToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F8" />
+        <MenuItem x:Name="volumesToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_volumesToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F9" />
+        <MenuItem x:Name="projectErrorsToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_projectErrorsToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F10" />
+        <MenuItem x:Name="audioSourceSearchToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_audioSourceSearchToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F11" />
+        <MenuItem x:Name="tagsMenuItem" Header="{x:Static p:UIStrings.MainForm_tagsMenuItem}" ToggleType="CheckBox" InputGesture="F5" />
+        <Separator />
+        <MenuItem x:Name="usedKeysToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_usedKeysToolStripMenuItem}" />
+        <MenuItem x:Name="usedFilesToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_usedFilesToolStripMenuItem}" />
+      </MenuItem>
+      <MenuItem x:Name="extrasToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_extrasToolStripMenuItem}">
+        <MenuItem x:Name="startPlayerToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_startPlayerToolStripMenuItem}" />
+        <Separator />
+        <MenuItem x:Name="stopAllToolStipMenuItem" Header="{x:Static p:UIStrings.MainForm_stopAllToolStipMenuItem}" InputGesture="Escape">
+          <MenuItem.Icon><mi:MaterialIcon Kind="Stop" Classes="stop" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem x:Name="settingsToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_settingsToolStripMenuItem}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static p:UIStrings.MainForm_hilfeToolStripMenuItem}">
+        <MenuItem x:Name="helpOnlineToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_helpOnlineToolStripMenuItem}" InputGesture="F1" HotKey="F1" />
+        <MenuItem x:Name="toolStripMenuItem2" Header="{x:Static p:UIStrings.MainForm_toolStripMenuItem2}" />
+        <MenuItem x:Name="checkForUpdateToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_checkForUpdateToolStripMenuItem}" />
+        <MenuItem x:Name="toolStripMenuItem1" Header="{x:Static p:UIStrings.MainForm_toolStripMenuItem1}" />
+        <MenuItem x:Name="showTipsMenuItem" Header="{x:Static p:UIStrings.MainForm_showTipsMenuItem}" />
+        <Separator />
+        <MenuItem x:Name="aboutToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_aboutToolStripMenuItem}" />
+      </MenuItem>
+    </Menu>
+    <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SemiColorBorder}">
+      <StackPanel Orientation="Horizontal" Margin="2" Spacing="1">
+        <Button x:Name="newButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.MainForm_newButton}">
+          <mi:MaterialIcon Kind="FilePlusOutline" />
+        </Button>
+        <Button x:Name="openButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.MainForm_openButton}">
+          <mi:MaterialIcon Kind="FolderOpenOutline" />
+        </Button>
+        <Button x:Name="saveButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.MainForm_saveButton}">
+          <mi:MaterialIcon Kind="ContentSaveOutline" />
+        </Button>
+        <Separator Width="1" Height="18" Margin="4,0" />
+        <Button x:Name="undoButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.MainForm_undoButton}">
+          <mi:MaterialIcon Kind="Undo" />
+        </Button>
+        <Button x:Name="redoButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.MainForm_redoButton}">
+          <mi:MaterialIcon Kind="Redo" />
+        </Button>
+        <Separator Width="1" Height="18" Margin="4,0" />
+        <Button x:Name="stopButton" Classes="tool" ToolTip.Tip="{x:Static p:UIStrings.MainForm_stopButton}">
+          <mi:MaterialIcon Kind="Stop" Classes="stop" />
+        </Button>
+      </StackPanel>
+    </Border>
+    <DockControl x:Name="dockPanel" />
+  </DockPanel>
+</Window>

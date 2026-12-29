@@ -1,3 +1,145 @@
+Version 4.0.0
+----------------------------------------------------------------------------------
+- General: Ares now runs on .NET 10. The Linux player no longer needs Mono.
+- General: Updated audio libraries (BASS 2.4.18)
+- General: New Windows setup: no .NET installation needed any more, installation
+  for all users or only for the current user, still "Editor and Player" or
+  "Player only"
+- General: Linux packages (.deb, .rpm) for PCs and Raspberry Pi (x64, arm64,
+  arm) with menu entries, file types and a service for the command line player;
+  portable archives for Windows and Linux
+- General: The update check looks for new versions on GitHub
+- General: New homepage on GitHub Pages (https://joergrue.github.io/Ares/) with
+  the help pages and the news; questions and bug reports go to GitHub issues
+  (menu "Questions and Issues (Online)", error dialog of the Editor)
+- Editor: Upload and download of tags use the new Ares tags database, because
+  rpgmusictags.org no longer exists. The settings (page "Online Tags DB") can switch
+  to the test database or another server
+- Editor: New setting (page "Tools") to turn off moving files by dragging them
+  inside the music and sound file explorers (pull request #19 by Martin Ried)
+- Editor: Files and folders can be dropped from the system's file manager (e.g.
+  Windows Explorer) into element lists, if they lie in the music or sounds folder
+- Player: "Music By Tags" elements combined the tags wrongly: "OR" and
+  "Category-AND" were swapped (fix from pull request #20 by Pedro Castro)
+- Editor: Bugfixes from pull request #18 by Norbert Langermann:
+  - The root folders of the music and sound file explorers can't be deleted,
+    cut or moved any more
+  - Copying files never overwrites existing files of the same name
+  - A failed or cancelled move keeps the tags and project paths of the files
+    already moved; a move marks the project as changed
+  - Moving files between the music and the sound directory is refused
+  - After deleting rows of an element list, the next row is selected; an undo
+    while editing a chance or delay no longer crashes
+  - Dragging an element onto itself no longer deletes it; a drag-move only
+    removes elements that could be dropped
+  - Move Up/Down no longer crash after undoing an add
+  - Setting or removing a key keeps the trigger's stop and fade settings
+  - Undo/redo: edits after an undo or a save start a new undo step and mark
+    the project as changed; undoing a delete restores the right element in
+    the right order; undoing a tag change keeps existing tags; undoing "apply
+    to all" restores the random range; editing one file's volume or fading no
+    longer changes other files; OK in an effect dialog during preview keeps
+    the change
+- Editor/Player: The about box credits the modifications by Norbert Langermann
+- Editor/Player: Import and export of packed projects (.apkg): entries can't
+  be written outside the music and sounds folders any more; projects whose
+  file name starts with "Music" or "Sounds" can be imported again; a
+  cancelled or failed import leaves no truncated files, a cancelled or failed
+  export no incomplete package; no temporary files are left behind
+- Editor: Further bugfixes for problems reported in pull request #18:
+  - Export saves unsaved changes first, so the package contains them
+  - A folder that contains the other library (nested libraries) can't be
+    deleted or moved; tags and paths of files in a folder beside the music
+    folder whose name starts with the same name are no longer mixed up;
+    after an error while deleting, the files already deleted lose their
+    tags; files that were cut are pasted only once
+  - With the filter for files used in the project, the File Explorer follows
+    the opened project and keeps its selection
+  - Delete, Cut, Paste and Rename shortcuts in the Project Explorer do
+    nothing while the element plays
+  - Undoing a URL change updates the web radio editor
+  - Macro wait times over 1000 s are kept when the command is edited
+  - Delays and fades shown in seconds or minutes keep their exact value
+    when another field is edited
+  - The file volume dialog keeps the random minimum below the maximum
+  - Links to elements inside a container that was added through an element
+    editor, or whose removal was undone, work again without reloading
+  - Changing the tag language marks the project as changed, so it is saved;
+    the "Tags of Files" window adds existing tags and shows database errors
+  - A link that would start the element it is in again (e.g. a sequential
+    list containing a link to itself) is refused with a hint to the repeat
+    settings; the project checks warn about such links in existing projects,
+    and the players skip them instead of crashing or hanging
+- Command line player: stopping it with a signal (Ctrl+C, closing the terminal,
+  stopping the service) now saves the settings, so the service opens the
+  project last chosen in the controller again
+- Players: without a desktop (e.g. on a Raspberry Pi without one) the music
+  folder defaults to ~/Music, which is created if needed; projects open even if
+  the tags database can't be opened
+- Command line player: opening a project from the controller sometimes failed
+  with an error (the project checks were cancelled from two threads at once)
+- Portable: the music and sounds folders are found relative to the program
+  folder, also when Ares is started from another folder
+- Player: New web controller: control the Player from the browser of a phone,
+  tablet or computer. The Player shows its address and a QR code. It replaces
+  the old browser control
+- Player: New web API for controllers (REST and Server-Sent Events, see
+  WebApi.md); players announce themselves in the network over mDNS
+- Player: The Android player is no longer developed
+- Controller: New Android app, built from the web controller. It replaces the
+  old Android Controller as an update, finds players automatically, and keeps
+  swiping between the pages and the volume keys. Needs Android 8 or newer
+- Web controller: Swiping left and right goes through the pages, with one page
+  per mode; new settings page (message level, in the app also the player
+  connection and the volume keys); menu in the header with settings, about
+  dialog and, in the app, the privacy policy
+- Player: The old controller protocol (TCP port 11112) was removed; the
+  option --TcpPort is ignored. Older Android Controller versions can no longer
+  connect
+- Command line player: Bugfix: a project given on the command line was not
+  opened
+- Player: Streaming uses built-in Ogg, MP3 and Opus encoders; external encoder
+  programs are no longer needed. The connection is re-established automatically
+- Player/Linux: Bugfix: the command line player no longer crashes when started
+  without a console (e.g. as a service)
+- Editor/Player: The reverb effect uses a new algorithm and may sound different.
+  Its delay is now the length of the reverb
+- Editor: Updated Chromaprint (1.6.2) for identifying music files; it no longer
+  needs FFmpeg libraries
+- General: New user interface for Editor and Player (Avalonia). Both now also
+  run on Linux. The look has changed; window layouts saved by older versions
+  of the Editor are not restored
+- Player: New library for global keys. On Linux with Wayland it needs access
+  to the input devices; otherwise the Player only reacts to keys while its
+  window is active
+- Player/Linux: Bugfix: on many systems the Player announced a wrong IP
+  address (127.0.1.1) to controllers
+- Editor/Player/Linux: Bugfix: the settings could not be saved if the folder
+  ~/.config did not exist yet
+- Editor: Bugfix: changed delays in sequential containers and changed chances
+  in random choice containers were not saved
+- Editor: Bugfix: the "for all files" button of the tempo effect used the
+  pitch setting
+- Editor: Bugfix: file lengths were shown with double colons
+- Editor/Linux: Music and Sound Explorer show files with upper-case extensions
+  (e.g. .MP3)
+- Editor: Bugfix: after renaming a mode element, the project tree no longer
+  showed its key
+- Editor: Bugfix: the online audio sources (Freesound) were missing when the
+  Editor was started from another folder
+- Editor: An error message is shown if the news cannot be loaded
+- Editor: While dragging, the Project Explorer and the Music/Sound Explorer
+  highlight the element or folder the drop goes to
+- Editor/Player: New look (Semi theme). The settings offer light and dark
+  colours or following the system
+- Editor/Player: New vector icons, readable in light and dark colours
+- Editor: Larger window by default (maximized on small screens), with more
+  room for the explorers on the right
+- Player: Bugfix: when a web radio stream broke, the element ended (connection
+  lost) or stayed silent (no more data). The player now reconnects, waiting
+  longer after each failed attempt, and gives up after 5 minutes without a
+  working connection
+
 Version 3.4.0
 ----------------------------------------------------------------------------------
 - General: Added support for FLAC audio format

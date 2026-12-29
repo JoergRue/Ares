@@ -174,7 +174,7 @@ namespace Ares.Tags
             // iterate over each file.
             // Use another temporary table which holds all tags which are either assigned
             // or removed from any of the files.
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 // no need to clear export tables: transaction will always be rolled back
                 String moveCommand = String.Format("INSERT INTO {0} ({1}, {2}) SELECT {3}, {4} FROM {5} WHERE {4} = @FilePath",
@@ -205,7 +205,7 @@ namespace Ares.Tags
             // iterate over each file.
             // Use another temporary table which holds all tags which are either assigned
             // or removed from any of the files.
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 // no need to clear export tables: transaction will always be rolled back
                 String moveCommand = String.Format("INSERT INTO {0} ({1}, {2}) SELECT {3}, {4} FROM {5} WHERE {3} = @FileId",
@@ -238,7 +238,7 @@ namespace Ares.Tags
             {
                 fileTagsInfo += String.Format(" AND {0}.{1}!='{2}'", Schema.FILETAGS_TABLE, Schema.USER_COLUMN, Schema.GLOBAL_DB_USER);
             }
-            fileTagsInfo += String.Format(" ORDER BY {0}.{1}", Schema.FILETAGS_TABLE, Schema.FILE_COLUMN);
+            fileTagsInfo += String.Format(" ORDER BY {0}.{1}, {0}.{2}", Schema.FILETAGS_TABLE, Schema.FILE_COLUMN, Schema.TAG_COLUMN);
             List<TagsForFileExchange> tagsForFileExchange = new List<TagsForFileExchange>();
             using (DbCommand fileTagsCommand = DbUtils.CreateDbCommand(fileTagsInfo, m_Connection, transaction))
             {
@@ -266,7 +266,7 @@ namespace Ares.Tags
             {
                 removedTagsInfo += String.Format(" AND {0}.{1}!='{2}'", Schema.REMOVEDTAGS_TABLE, Schema.USER_COLUMN, Schema.GLOBAL_DB_USER);
             }
-            removedTagsInfo += String.Format(" ORDER BY {0}.{1}", Schema.REMOVEDTAGS_TABLE, Schema.FILE_COLUMN);
+            removedTagsInfo += String.Format(" ORDER BY {0}.{1}, {0}.{2}", Schema.REMOVEDTAGS_TABLE, Schema.FILE_COLUMN, Schema.TAG_COLUMN);
             List<TagsForFileExchange> removedTags = new List<TagsForFileExchange>();
             using (DbCommand removedTagsCommand = DbUtils.CreateDbCommand(removedTagsInfo, m_Connection, transaction))
             {
@@ -322,7 +322,7 @@ namespace Ares.Tags
             TagsExportedData<FileIdentification> data = new TagsExportedData<FileIdentification>();
             foundFiles = 0;
 
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 Dictionary<long, long> fileIdMap = new Dictionary<long, long>();
 
@@ -361,7 +361,7 @@ namespace Ares.Tags
 
                 // file tags information
                 String fileTagsInfo = String.Format("SELECT DISTINCT {0}.{1} FROM {0},{2} WHERE {2}.{3}=@FileId3 AND {0}.{1}={2}.{4} AND ("
-                    + countAddsQuery + ") > (" + countRemovesQuery + ")", 
+                    + countAddsQuery + ") > (" + countRemovesQuery + ") ORDER BY {0}.{1}", 
                     Schema.TAGEXPORT_TABLE, Schema.TAG_COLUMN, Schema.FILETAGS_TABLE, Schema.FILE_COLUMN, Schema.TAG_COLUMN);
                 List<TagsForFileExchange> tagsForFileExchange = new List<TagsForFileExchange>();
                 using (DbCommand fileTagsCommand = DbUtils.CreateDbCommand(fileTagsInfo, m_Connection, transaction))
@@ -390,7 +390,7 @@ namespace Ares.Tags
 
                 // removed tags information
                 String removedTagsInfo = String.Format("SELECT DISTINCT {0}.{1} FROM {0},{2} WHERE {2}.{3}=@FileId3 AND {0}.{1}={2}.{4} AND ("
-                    + countAddsQuery + ") < (" + countRemovesQuery + ")",
+                    + countAddsQuery + ") < (" + countRemovesQuery + ") ORDER BY {0}.{1}",
                     Schema.TAGEXPORT_TABLE, Schema.TAG_COLUMN, Schema.REMOVEDTAGS_TABLE, Schema.FILE_COLUMN, Schema.TAG_COLUMN);
                 List<TagsForFileExchange> removedTags = new List<TagsForFileExchange>();
                 using (DbCommand fileTagsCommand = DbUtils.CreateDbCommand(removedTagsInfo, m_Connection, transaction))
@@ -427,7 +427,7 @@ namespace Ares.Tags
         private void FillExportedData<T>(TagsExportedData<T> data, DbTransaction transaction, Dictionary<long, long> fileIdMap) where T : FileIdentification
         {
             // file information
-            String fileInfo = String.Format("SELECT {6}.{0}, {6}.{1}, {6}.{2}, {6}.{3}, {6}.{4}, {6}.{5} FROM {6},{7} WHERE {6}.{0}={7}.{8}",
+            String fileInfo = String.Format("SELECT {6}.{0}, {6}.{1}, {6}.{2}, {6}.{3}, {6}.{4}, {6}.{5} FROM {6},{7} WHERE {6}.{0}={7}.{8} ORDER BY {6}.{0}",
                 Schema.ID_COLUMN, Schema.PATH_COLUMN, Schema.ARTIST_COLUMN, Schema.ALBUM_COLUMN, Schema.TITLE_COLUMN, Schema.ACOUST_ID_COLUMN,
                 Schema.FILES_TABLE, Schema.FILEEXPORT_TABLE, Schema.FILE_COLUMN);
             List<T> fileExchange = new List<T>();
@@ -471,7 +471,7 @@ namespace Ares.Tags
             data.Files = fileExchange;
 
             // tags information
-            String tagsInfo = String.Format("SELECT DISTINCT {0}.{1}, {0}.{2} FROM {0}, {3} WHERE {0}.{1} = {3}.{4}",
+            String tagsInfo = String.Format("SELECT DISTINCT {0}.{1}, {0}.{2} FROM {0}, {3} WHERE {0}.{1} = {3}.{4} ORDER BY {0}.{1}",
                 Schema.TAGS_TABLE, Schema.ID_COLUMN, Schema.CATEGORY_COLUMN, Schema.TAGEXPORT_TABLE, Schema.TAG_COLUMN);
             List<TagExchange> tags = new List<TagExchange>();
             using (DbCommand tagsInfoCommand = DbUtils.CreateDbCommand(tagsInfo, m_Connection, transaction))
@@ -501,7 +501,7 @@ namespace Ares.Tags
             data.Tags = tags;
 
             // category information (no need for category table, just select distinct category ids from tags table)
-            String categoryInfo = String.Format("SELECT DISTINCT {0}.{2} FROM {0}, {3} WHERE {0}.{1} = {3}.{4}",
+            String categoryInfo = String.Format("SELECT DISTINCT {0}.{2} FROM {0}, {3} WHERE {0}.{1} = {3}.{4} ORDER BY {0}.{2}",
                 Schema.TAGS_TABLE, Schema.ID_COLUMN, Schema.CATEGORY_COLUMN, Schema.TAGEXPORT_TABLE, Schema.TAG_COLUMN);
             List<CategoryExchange> categories = new List<CategoryExchange>();
             using (DbCommand categoryInfoCommand = DbUtils.CreateDbCommand(categoryInfo, m_Connection, transaction))
@@ -656,9 +656,14 @@ namespace Ares.Tags
 
         private TagsExportedData<FileExchange> ReadTagsExportedData(String filePath)
         {
-            using (FileStream stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            // StreamReader removes the byte order mark; current ServiceStack.Text versions
+            // reject a file that contains nothing else.
+            using (StreamReader reader = new StreamReader(filePath, Encoding.UTF8, true))
             {
-                var importedData = ServiceStack.Text.TypeSerializer.DeserializeFromStream<TagsExportedData<FileExchange>>(stream);
+                String content = reader.ReadToEnd();
+                if (String.IsNullOrWhiteSpace(content))
+                    return null;
+                var importedData = ServiceStack.Text.TypeSerializer.DeserializeFromString<TagsExportedData<FileExchange>>(content);
                 return importedData;
             }
         }
@@ -667,7 +672,7 @@ namespace Ares.Tags
         {
             if (data == null)
                 return;
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 if (data.Languages == null)
                     return;
@@ -687,7 +692,7 @@ namespace Ares.Tags
             nrOfNewTags = 0;
             if (data == null)
                 return;
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 if (data.Languages == null)
                     return;

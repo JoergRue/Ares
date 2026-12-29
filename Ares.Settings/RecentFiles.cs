@@ -29,9 +29,13 @@ namespace Ares.Settings
     {
         public RecentFiles() { }
 
-        [Serializable]
         public class ProjectEntry
         {
+            [System.Text.Json.Serialization.JsonConstructor]
+            public ProjectEntry()
+            {
+            }
+
             public string FilePath { get; set; }
             public string ProjectName { get; set; }
 
@@ -42,6 +46,8 @@ namespace Ares.Settings
             }
         }
 
+        [System.Text.Json.Serialization.JsonInclude]
+        [System.Text.Json.Serialization.JsonPropertyName("Files")]
         private List<ProjectEntry> m_Files = new List<ProjectEntry>();
 
         public void AddFile(ProjectEntry file)

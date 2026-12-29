@@ -20,15 +20,15 @@ Contains the settings for the Editor and Player (what can be changed in the sett
 
 ### Ares.Tags
 
-Contains the code to deal the music tags database, which is a [SQLite](https://www.sqlite.org/) database file located in the music root directory; the schema can be seen in the file Tags.uxf which can be viewed e.g. with [UMLet](http://www.umlet.com/). The module is also used by the online tags database since much of the logic can be shared.
+Contains the code to deal the music tags database, which is a [SQLite](https://www.sqlite.org/) database file located in the music root directory (accessed through Microsoft.Data.Sqlite); the schema can be seen in the file Tags.uxf which can be viewed e.g. with [UMLet](http://www.umlet.com/).
 
 ### Ares.CommonGUI
 
-Contains GUI used both by the Editor and the Player: in particular the settings dialog and the about dialog, but also some utilities.
+Contains GUI used both by the Editor and the Player (Avalonia): in particular the settings dialog and the about dialog, but also some utilities such as message boxes and file pickers. Both applications use the [Semi](https://github.com/irihitech/Semi.Avalonia) theme and [Material Design Icons](https://pictogrammers.com/library/mdi/) (`AresIcons`, `IconStyles.axaml`).
 
 ### Ares.Ipc
 
-Contains logic to share data (especially settings) between open instances of Editor and Player using shared memory.
+Contains logic to ensure a single instance of Editor and Player and to share data (especially settings) between them, using named pipes.
 
 ### Ares.ModelChecks
 
@@ -36,35 +36,48 @@ Contains checks which test the model for errors which are shown in the Editor er
 
 ### Ares.Online
 
-Contains code to communicate with a web server (sourceforge) in particular for the update mechanism (new versions) and the news.
+Contains code to communicate with web servers: GitHub releases for the update mechanism (new versions), and the news page on the homepage (GitHub Pages).
 
 ### Ares.WinSecurity
 
-Contains a small executable to change Windows security settings (e.g. firewall) for the web server. This must be a separate executable because it needs elevated rights. It receives the input through command-line parameters and writes output (if there are errors) to a temporary file.
+Contains a small executable that opens the web port in the Windows firewall. This must be a separate executable because it needs elevated rights. It receives the input through command-line parameters and writes output (if there are errors) to a temporary file.
 
 ### Ares.Playing
 
-Contains all the logic to actually play the elements in the projects. The low-level playing of the files and applying effects to the individual files is made using the [Un4Seen Bass](http://www.un4seen.com/) library wrapped by [Bass .Net](http://bass.radio42.com/). This module is also used in the Editor so that the user can test the elements there.
+Contains all the logic to actually play the elements in the projects. The low-level playing of the files and applying effects to the individual files is made using the [Un4Seen Bass](http://www.un4seen.com/) library wrapped by [ManagedBass](https://github.com/ManagedBass/ManagedBass). Streaming to Icecast / Shoutcast servers uses the BASSenc add-ons. This module is also used in the Editor so that the user can test the elements there.
 
 ## .NET modules (assemblies) for Players
 
 ### Ares.Players
 
-Contains common code for the players, in particular the communication with the Controller and the web server for using a browser to control the player. The web server is implemented using [ServiceStack](https://github.com/ServiceStack/ServiceStack). Communication with the specialized Controllers is made through a simple custom protocol based on TCP.
+Contains common code for the players, in particular the communication with the Controllers:
+
+- the web API (REST commands plus Server-Sent Events, see [WebApi.md](WebApi.md)), hosted with ASP.NET Core (Kestrel) in `Web/`. The same server delivers the web controller. The player announces itself over mDNS (service `_ares-web._tcp`);
+- the UDP broadcast with which controllers find players.
 
 ### Ares.Player
 
-Contains the Player GUI, a Windows Forms program. 
+Contains the Player GUI, an [Avalonia](https://avaloniaui.net/) program. Global keys are captured with [SharpHook](https://github.com/TolikPylypchuk/SharpHook).
 
 ### Ares.CmdLinePlayer
 
 Contains the command line player executable. Based on Ares.Players. Handles input (mainly command line parameters) and output (to the console).
 
+## Web controller
+
+### Ares.WebController
+
+The controller for browsers on phones, tablets and computers: a [Svelte](https://svelte.dev/) app (TypeScript, built with [Vite](https://vite.dev/)). The players serve it from their folder `WebController`; it talks to the player through the web API only. Swiping left and right goes through its pages (player, one page per mode, music, tags, project).
+
+### Ares.WebController/android
+
+The Android app: the same web controller, bundled with [Capacitor](https://capacitorjs.com/). A Kotlin plugin (`AresNativePlugin`) finds players through mDNS and the players' UDP broadcast, asks for the local network permission (Android 17) and passes the volume keys to the web controller, and opens web pages (the privacy policy) in the phone's browser. In the app, the controller's settings page also chooses the player.
+
 ## .NET modules (assemblies) for the Editor
 
 ### Ares.TagsImport
 
-Contains the code for the Editor to communicate with various online services to import tags. Tags can be imported from [MusicBrainz](https://musicbrainz.org/) and from [RPGMusicTags](http://rpgmusictags.org/). In both cases, the music is identified using the [Chromaprint](https://acoustid.org/chromaprint) fingerprinting algorithm.
+Contains the code for the Editor to communicate with various online services to import tags. Tags can be imported from [MusicBrainz](https://musicbrainz.org/), and uploaded to and downloaded from the online tags database of the Ares tags service (`Ares.TagsService`, formerly rpgmusictags.org). The music is identified using the [Chromaprint](https://acoustid.org/chromaprint) fingerprinting algorithm, or by artist and title.
 
 ### Ares.Editor.Actions
 
@@ -72,52 +85,14 @@ Contains most of the logic of the Editor in form of action classes which follow 
 
 ### Ares.Editor.Controls
 
-Contains Windows Forms controls to edit the different elements of a Ares project. The actual editors are composed of these controls.
+Contains Avalonia controls to edit the different elements of a Ares project. The actual editors are composed of these controls.
 
 ### Ares.Editor
 
-Contains the Editor executable, including the main GUI, File and Project Explorer windows, editor windows for the project elements and several dialogs. The main GUI uses the [DockPanel Suite](http://dockpanelsuite.com/) for the window management.
+Contains the Editor executable, including the main GUI, File and Project Explorer windows, editor windows for the project elements and several dialogs. The main GUI uses [Dock.Avalonia](https://github.com/wieslawsoltes/Dock) for the window management.
 
-## .NET modules (assemblies) for Controllers
+## Server
 
-### Ares.Controllers
+### Ares.TagsService
 
-Contains common code for .NET based Controllers. Mainly handles the communication with the Player and the current state of the Controller.
-
-### Ares.MGPlugin
-
-Contains the code for the MeisterGeister plugin, which is mainly a controller GUI inside a Windows Forms UserControl.
-
-### Ares.Plugin
-
-Contains the code for the MediaPortal plugin. This is in effect a simple GUI which acts as a proxy for the Controllers: it starts a command line player in the background, receives commands through one TCP socket and puts them through to another TCP socket.
-
-## Java modules (.jar files) for Controllers
-
-These modules are located in the subdirectory Ares.Controller.
-
-### Ares.Controllers
-
-Contains common code for the controllers. Mainly this concerns the communication with the Player and the state of the Controller.
-
-### Ares.Controller
-
-Contains the controller GUI, which is based on Swing.
-
-### Android
-
-Contains the Android Controller app.
-
-## .NET modules (assemblies) for the online tags database
-
-### Ares.GlobalDB.Services
-
-Contains the services for the web server of the online tags database. [ServiceStack](https://github.com/ServiceStack/ServiceStack) is used to implement the web server.
-
-### Ares.GlobalDB.Web
-
-An ASP.NET project to host the web server in IIS.
-
-### Ares.GlobalDB.StandaloneHost
-
-An executable to host the web server locally for tests.
+The tags service: an ASP.NET Core minimal API that hosts the global tags database, from which Editor users download tags and to which they upload theirs. It runs in Azure App Service against Azure SQL (a test and a production instance), or locally against a SQLite file, and uses the merge logic of Ares.Tags. Setup and API: [Ares.TagsService/README.md](Ares.TagsService/README.md).

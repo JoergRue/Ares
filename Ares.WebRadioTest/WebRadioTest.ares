@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Title="Web radio test" SoundVolume="100" MusicVolume="100" Volume="100">
+  <Modes>
+    <Mode Title="Radio" Key="49">
+      <Elements>
+        <ModeElement visibleInPlayer="true" Id="2" Title="Test stream">
+          <WebRadio Id="1" Title="Test stream" Url="http://localhost:8765/stream" />
+          <KeyTrigger stopMusic="true" stopSounds="false" targetId="-1" crossFadeMusic="false" fadeMusic="false" crossFadeMusicTime="0" fadeSounds="false" fadeSoundTime="0" Key="49" />
+        </ModeElement>
+        <ModeElement visibleInPlayer="true" Id="4" Title="Finite stream (20 s)">
+          <WebRadio Id="3" Title="Finite stream (20 s)" Url="http://localhost:8765/finite?s=20" />
+          <KeyTrigger stopMusic="true" stopSounds="false" targetId="-1" crossFadeMusic="false" fadeMusic="false" crossFadeMusicTime="0" fadeSounds="false" fadeSoundTime="0" Key="50" />
+        </ModeElement>
+      </Elements>
+    </Mode>
+  </Modes>
+</Project>

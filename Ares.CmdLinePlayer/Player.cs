@@ -35,7 +35,6 @@ namespace Ares.CmdLinePlayer
     {
         public String Language { get; set; }
         public int UdpPort { get; set; }
-        public int LegacyTcpPort { get; set; }
         public int WebTcpPort { get; set; }
         public String InitialProject { get; set; }
         public int MessageFilterLevel { get; set; }
@@ -46,8 +45,7 @@ namespace Ares.CmdLinePlayer
         public PlayerOptions()
         {
             UdpPort = -1;
-            LegacyTcpPort = -2;
-            WebTcpPort = -1;
+            WebTcpPort = -2;
             InitialProject = String.Empty;
             Language = String.Empty;
             NonInteractive = false;
@@ -66,7 +64,8 @@ namespace Ares.CmdLinePlayer
                 { "h|?|help", StringResources.CmdLineOptionHelp, var => ShowHelp = var != null },
                 { "m|MessageLevel=", StringResources.CmdLineOptionMsgLevel, (int var) => MessageFilterLevel = var },
                 { "UdpPort=", StringResources.CmdLineOptionUdpPort, (int var) => UdpPort = var },
-                { "TcpPort=", StringResources.CmdLineOptionTcpPort, (int var) => LegacyTcpPort = var },
+                // the legacy controller protocol is gone; existing scripts may still pass the option
+                { "TcpPort=", StringResources.CmdLineOptionTcpPort, (int var) => { } },
                 { "WebTcpPort=", StringResources.CmdLineOptionWebTcpPort, (int var) => WebTcpPort = var },
                 { "OutputDevice=", StringResources.CmdLineOutputDevice, (int var) => OutputDevice = var },
                 { "Language=", StringResources.CmdLineOptionLanguage, var => Language = var },
@@ -87,12 +86,7 @@ namespace Ares.CmdLinePlayer
                 Console.Error.WriteLine(StringResources.InvalidUdpPort);
                 ShowHelp = true;
             }
-            if (LegacyTcpPort != -1 && LegacyTcpPort < 1 && LegacyTcpPort != -2)
-            {
-                Console.Error.WriteLine(StringResources.InvalidTcpPort);
-                ShowHelp = true;
-            }
-            if (WebTcpPort != -1 && WebTcpPort < 1)
+            if (WebTcpPort != -1 && WebTcpPort < 1 && WebTcpPort != -2)
             {
                 Console.Error.WriteLine(StringResources.InvalidTcpPort);
                 ShowHelp = true;
@@ -111,6 +105,10 @@ namespace Ares.CmdLinePlayer
             {
                 Console.Error.WriteLine(StringResources.MoreThanOneProject);
                 ShowHelp = true;
+            }
+            else if (extra != null && extra.Count == 1)
+            {
+                InitialProject = System.IO.Path.GetFullPath(extra[0]);
             }
             if (ShowHelp)
             {
@@ -144,10 +142,10 @@ namespace Ares.CmdLinePlayer
         private System.Timers.Timer m_BroadcastTimer;
         private bool warnOnNetworkFail = true;
 
-        private System.Threading.AutoResetEvent m_NonInteractiveWaitEvent = null;
-        private bool m_Shutdown = false;
+        // set when the player shall end: key press, signal, or the controller disconnected
+        private readonly ManualResetEventSlim m_StopRequested = new ManualResetEventSlim(false);
+        private bool m_NonInteractive = false;
         private bool m_IsDaemon = false;
-        private Object m_LockObject = new Object();
 
         public int Run(PlayerOptions options)
         {
@@ -156,86 +154,62 @@ namespace Ares.CmdLinePlayer
             if (res != 0)
                 return res;
 
+            // SIGTERM (systemd stopping the service), Ctrl+C, closed terminal: end normally,
+            // so the settings (e.g. the last project) are saved
+            List<System.Runtime.InteropServices.PosixSignalRegistration> signals = RegisterStopSignals();
             if (!options.NonInteractive)
             {
                 Console.WriteLine(StringResources.PressKeyToExit);
-                Console.ReadKey();
+                Thread keyThread = new Thread(() =>
+                {
+                    if (!Console.IsInputRedirected)
+                    {
+                        Console.ReadKey(true);
+                    }
+                    else if (Console.In.Read() == -1)
+                    {
+                        // Input redirected and already at its end (e.g. started by a service
+                        // manager): .NET cannot read keys then, so run until a signal comes.
+                        return;
+                    }
+                    m_StopRequested.Set();
+                });
+                keyThread.IsBackground = true;
+                keyThread.Start();
             }
             else
             {
                 m_IsDaemon = options.Daemon;
-                m_NonInteractiveWaitEvent = new System.Threading.AutoResetEvent(false);
-                bool shutdown = false;
-                while (!shutdown)
-                {
-                    m_NonInteractiveWaitEvent.WaitOne(200);
-                    lock (m_LockObject)
-                    {
-                        shutdown = m_Shutdown;
-                    }
-                }
+                m_NonInteractive = true;
             }
+            m_StopRequested.Wait();
 
             Shutdown();
+            foreach (var signal in signals)
+                signal.Dispose();
             return 0;
         }
 
-        private static bool IsLinux
+        private List<System.Runtime.InteropServices.PosixSignalRegistration> RegisterStopSignals()
         {
-            get
-            {
-                int p = (int)Environment.OSVersion.Platform;
-                return (p == 4) || (p == 6) || (p == 128);
-            }
-        }
-
-        private void ChangeSecuritySettings(String args)
-        {
-            String tempFile = Path.GetTempFileName();
-            try
-            {
-                args += " " + tempFile;
-                ProcessStartInfo psi = new ProcessStartInfo("Ares.WinSecurity.exe", args);
-                psi.Verb = "runas";
-                psi.CreateNoWindow = true;
-                psi.WindowStyle = ProcessWindowStyle.Hidden;
-                psi.UseShellExecute = true;
-
-                var res = Process.Start(psi);
-                res.WaitForExit();
-                if (res.ExitCode != 0)
-                {
-                    using (StreamReader reader = new StreamReader(tempFile))
-                    {
-                        string errorMsg = reader.ReadLine();
-                        if (!String.IsNullOrEmpty(errorMsg))
-                        {
-                            Messages.AddMessage(MessageType.Error, String.Format(StringResources.WinSecurityError, errorMsg));
-                            while (!String.IsNullOrEmpty(errorMsg))
-                            {
-                                errorMsg = reader.ReadLine();
-                            }
-                        }
-                        else
-                        {
-                            Messages.AddMessage(MessageType.Error, String.Format(StringResources.WinSecurityError, "Unknown"));
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Messages.AddMessage(MessageType.Error, String.Format(StringResources.WinSecurityError, ex.Message));
-            }
-            finally
+            var registrations = new List<System.Runtime.InteropServices.PosixSignalRegistration>();
+            foreach (var signal in new[] { System.Runtime.InteropServices.PosixSignal.SIGTERM,
+                System.Runtime.InteropServices.PosixSignal.SIGINT, System.Runtime.InteropServices.PosixSignal.SIGHUP })
             {
                 try
                 {
-                    File.Delete(tempFile);
+                    registrations.Add(System.Runtime.InteropServices.PosixSignalRegistration.Create(signal, context =>
+                    {
+                        // a second signal while shutting down ends the process at once
+                        context.Cancel = !m_StopRequested.IsSet;
+                        m_StopRequested.Set();
+                    }));
                 }
-                catch (IOException)
-                { }
+                catch (PlatformNotSupportedException)
+                {
+                }
             }
+            return registrations;
         }
 
         private int Initialize(PlayerOptions options)
@@ -251,26 +225,13 @@ namespace Ares.CmdLinePlayer
             {
                 Settings.Settings.Instance.UdpPort = options.UdpPort;
             }
-            if (options.LegacyTcpPort > 0)
+            if (options.WebTcpPort > 0)
             {
-                Settings.Settings.Instance.TcpPort = options.LegacyTcpPort;
-                Settings.Settings.Instance.UseLegacyNetwork = true;
-            }
-            else
-            {
-                Settings.Settings.Instance.UseLegacyNetwork = (options.LegacyTcpPort != -1);
-            }
-            if (options.WebTcpPort != -1)
-            {
-                if (!IsLinux && options.WebTcpPort != Settings.Settings.Instance.WebTcpPort)
-                {
-                    String args = String.Format("ChangePort {0} {1}", Settings.Settings.Instance.WebTcpPort, options.WebTcpPort);
-                    ChangeSecuritySettings(args);
-                }
+                Ares.Players.WinSecurity.ChangePort(Settings.Settings.Instance.WebTcpPort, options.WebTcpPort);
                 Settings.Settings.Instance.WebTcpPort = options.WebTcpPort;
                 Settings.Settings.Instance.UseWebNetwork = true;
             }
-            else
+            else if (options.WebTcpPort == -1)
             {
                 Settings.Settings.Instance.UseWebNetwork = false;
             }
@@ -312,7 +273,7 @@ namespace Ares.CmdLinePlayer
             bool foundIPv4Address = false;
             String ipv4Address = String.Empty;
             String ipAddress = String.Empty;
-            foreach (System.Net.IPAddress address in System.Net.Dns.GetHostAddresses(String.Empty))
+            foreach (System.Net.IPAddress address in Ares.Settings.LocalAddresses.Get())
             {
                 //if (address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
                 //    continue;
@@ -345,13 +306,23 @@ namespace Ares.CmdLinePlayer
                 Console.WriteLine(StringResources.NoIpAddress);
                 return 2;
             }
-            m_Network = new Networks(this, Settings.Settings.Instance.UseLegacyNetwork, Settings.Settings.Instance.UseWebNetwork);
+            m_Network = new Networks(this, Settings.Settings.Instance.UseWebNetwork);
             m_Network.InitConnectionData();
             m_Network.StartUdpBroadcast();
-            m_BroadcastTimer = new System.Timers.Timer(50);
+            // controllers may come and go at any time: broadcast as long as the player runs
+            m_BroadcastTimer = new System.Timers.Timer(1000);
             m_BroadcastTimer.Elapsed += new System.Timers.ElapsedEventHandler(m_BroadcastTimer_Elapsed);
             m_BroadcastTimer.Enabled = true;
             m_Network.ListenForClient();
+            if (Settings.Settings.Instance.UseWebNetwork)
+            {
+                Console.WriteLine(String.Format(StringResources.WebControllerAddress, Ares.Players.Web.WebNetwork.GetControllerUrl()));
+                if (!Console.IsOutputRedirected)
+                {
+                    Console.WriteLine(StringResources.ScanForWebController);
+                    Console.WriteLine(Ares.Players.Web.WebNetwork.GetControllerQrText());
+                }
+            }
             return 0;
         }
 
@@ -445,10 +416,25 @@ namespace Ares.CmdLinePlayer
             }
         }
 
+        // The id of the UI language in the tags database; -1 if the database can't be read
+        // (e.g. its folder is missing): the project opens anyway.
+        private static int CurrentTagLanguageId()
+        {
+            try
+            {
+                return Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
+            }
+            catch (Exception e) when (e is Ares.Tags.TagsDbException || e is InvalidOperationException)
+            {
+                return -1;
+            }
+        }
+
         private void LoadTagsDB()
         {
             try
             {
+                Ares.Settings.Settings.Instance.CreateDefaultMusicDirectory();
                 Ares.Tags.ITagsDBFiles tagsDBFiles = Ares.Tags.TagsModule.GetTagsDB().FilesInterface;
                 String path = System.IO.Path.Combine(Ares.Settings.Settings.Instance.MusicDirectory, tagsDBFiles.DefaultFileName);
                 tagsDBFiles.OpenOrCreateDatabase(path);
@@ -508,7 +494,7 @@ namespace Ares.CmdLinePlayer
                 }
                 Ares.Data.DataModule.ProjectManager.UnloadProject(m_Project);
                 m_Project = null;
-                m_TagLanguageId = Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
+                m_TagLanguageId = CurrentTagLanguageId();
             }
             try
             {
@@ -520,7 +506,7 @@ namespace Ares.CmdLinePlayer
                 }
                 else
                 {
-                    m_TagLanguageId = Ares.Tags.TagsModule.GetTagsDB().TranslationsInterface.GetIdOfCurrentUILanguage();
+                    m_TagLanguageId = CurrentTagLanguageId();
                 }
                 Ares.Settings.Settings.Instance.RecentFiles.AddFile(new Ares.Settings.RecentFiles.ProjectEntry(m_Project.FileName, m_Project.Title));
             }
@@ -692,39 +678,40 @@ namespace Ares.CmdLinePlayer
 
         }
 
-        public void ClientConnected()
+
+        private void InformClientOfEverything()
         {
-            m_Network.StopUdpBroadcast();
-            ClientDataChanged(true);
+            m_Network.InformClientOfEverything(m_PlayingControl.GlobalVolume, m_PlayingControl.MusicVolume,
+                m_PlayingControl.SoundVolume, m_PlayingControl.CurrentMode, MusicInfo.GetInfo(m_PlayingControl.CurrentMusicElement),
+                m_PlayingControl.CurrentModeElements, m_Project,
+                m_PlayingControl.CurrentMusicList, m_PlayingControl.MusicRepeat,
+                m_TagLanguageId, new List<int>(m_PlayingControl.GetCurrentMusicTags()), m_PlayingControl.GetMusicTagCategoriesCombination(),
+                Settings.Settings.Instance.TagMusicFadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange,
+                Settings.Settings.Instance.PlayMusicOnAllSpeakers,
+                Settings.Settings.Instance.ButtonMusicFadeMode, Settings.Settings.Instance.ButtonMusicFadeTime);
         }
 
+        public void StateRequested()
+        {
+            if (m_Network != null)
+                InformClientOfEverything();
+        }
 
         public void ClientDataChanged(bool listenAgainAfterDisconnect)
         {
             if (m_Network.ClientConnected)
             {
                 Messages.AddMessage(MessageType.Info, StringResources.ConnectedWith + m_Network.ClientName);
-                m_Network.InformClientOfEverything(m_PlayingControl.GlobalVolume, m_PlayingControl.MusicVolume,
-                    m_PlayingControl.SoundVolume, m_PlayingControl.CurrentMode, MusicInfo.GetInfo(m_PlayingControl.CurrentMusicElement),
-                    m_PlayingControl.CurrentModeElements, m_Project,
-                    m_PlayingControl.CurrentMusicList, m_PlayingControl.MusicRepeat,
-                    m_TagLanguageId, new List<int>(m_PlayingControl.GetCurrentMusicTags()), m_PlayingControl.GetMusicTagCategoriesCombination(),
-                    Settings.Settings.Instance.TagMusicFadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange,
-                    Settings.Settings.Instance.PlayMusicOnAllSpeakers,
-                    Settings.Settings.Instance.ButtonMusicFadeMode, Settings.Settings.Instance.ButtonMusicFadeTime);
+                InformClientOfEverything();
             }
             else
             {
                 Messages.AddMessage(MessageType.Info, StringResources.NotConnected);
-                if (m_NonInteractiveWaitEvent != null)
+                if (m_NonInteractive)
                 {
                     if (!m_IsDaemon)
                     {
-                        lock (m_LockObject)
-                        {
-                            m_Shutdown = true;
-                        }
-                        m_NonInteractiveWaitEvent.Set();
+                        m_StopRequested.Set();
                     }
                     else if (listenAgainAfterDisconnect)
                     {
@@ -748,19 +735,9 @@ namespace Ares.CmdLinePlayer
             return oldPath;
         }
 
-        public Ares.Settings.RecentFiles GetLastUsedProjects()
-        {
-            return Ares.Settings.Settings.Instance.RecentFiles;
-        }
-
         public void ProjectShallChange(string newProjectFile)
         {
             OpenProjectFromController(newProjectFile);
-        }
-
-        public Data.IProject GetCurrentProject()
-        {
-            return m_Project;
         }
 
         public void PlayOtherMusic(int elementId)

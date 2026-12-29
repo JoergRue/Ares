@@ -103,6 +103,12 @@ namespace Ares.Editor.Actions
             m_SoundWatcher.NotifyFilter = System.IO.NotifyFilters.FileName | System.IO.NotifyFilters.DirectoryName | System.IO.NotifyFilters.LastWrite;
         }
 
+        // The watchers report on pool threads, but the model checks and the explorers belong to the
+        // UI thread: the changes are handled there, once per burst of changes.
+        private System.Threading.SynchronizationContext m_Context;
+        private int m_MusicChangesPending;
+        private int m_SoundChangesPending;
+
         private void m_MusicWatcher_Changed(object sender, System.IO.FileSystemEventArgs e)
         {
             if (!Enabled)
@@ -114,11 +120,15 @@ namespace Ares.Editor.Actions
                 return;
             if (e.FullPath.EndsWith("sqlite", StringComparison.OrdinalIgnoreCase))
                 return;
-            m_MusicWatcher.EnableRaisingEvents = false;
-            Ares.ModelInfo.ModelChecks.Instance.Check(Ares.ModelInfo.CheckType.File, Project);
-            if (MusicDirChanges != null) MusicDirChanges(this, new EventArgs());
-            if (AnyDirChanges != null) AnyDirChanges(this, new EventArgs());
-            m_MusicWatcher.EnableRaisingEvents = true;
+            if (System.Threading.Interlocked.Exchange(ref m_MusicChangesPending, 1) == 1)
+                return;
+            OnUIThread(() =>
+            {
+                System.Threading.Interlocked.Exchange(ref m_MusicChangesPending, 0);
+                Ares.ModelInfo.ModelChecks.Instance.Check(Ares.ModelInfo.CheckType.File, Project);
+                if (MusicDirChanges != null) MusicDirChanges(this, new EventArgs());
+                if (AnyDirChanges != null) AnyDirChanges(this, new EventArgs());
+            });
         }
 
         private void m_SoundWatcher_Changed(object sender, System.IO.FileSystemEventArgs e)
@@ -132,11 +142,23 @@ namespace Ares.Editor.Actions
                 return;
             if (e.FullPath.EndsWith("sqlite", StringComparison.OrdinalIgnoreCase))
                 return;
-            m_SoundWatcher.EnableRaisingEvents = false;
-            Ares.ModelInfo.ModelChecks.Instance.Check(Ares.ModelInfo.CheckType.File, Project);
-            if (SoundDirChanges != null) SoundDirChanges(this, new EventArgs());
-            if (AnyDirChanges != null) AnyDirChanges(this, new EventArgs());
-            m_SoundWatcher.EnableRaisingEvents = true;
+            if (System.Threading.Interlocked.Exchange(ref m_SoundChangesPending, 1) == 1)
+                return;
+            OnUIThread(() =>
+            {
+                System.Threading.Interlocked.Exchange(ref m_SoundChangesPending, 0);
+                Ares.ModelInfo.ModelChecks.Instance.Check(Ares.ModelInfo.CheckType.File, Project);
+                if (SoundDirChanges != null) SoundDirChanges(this, new EventArgs());
+                if (AnyDirChanges != null) AnyDirChanges(this, new EventArgs());
+            });
+        }
+
+        private void OnUIThread(System.Action action)
+        {
+            if (m_Context != null)
+                m_Context.Post(_ => action(), null);
+            else
+                action();
         }
 
         public void SetDirectories(String musicDir, String soundsDir)
@@ -145,6 +167,8 @@ namespace Ares.Editor.Actions
             if (m_SoundWatcher == null)
             {
                 firstSet = true;
+                // called on the UI thread
+                m_Context = System.Threading.SynchronizationContext.Current;
                 Init();
             }
             String oldMusicPath = m_MusicWatcher.Path;

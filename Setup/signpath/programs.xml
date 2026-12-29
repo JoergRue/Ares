@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "programs": Ares's own programs and libraries
+     of the Windows publish folder (uploaded by .github/workflows/release.yml).
+     Enter it in SignPath's web interface under the project's artifact configurations. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file-set>
+      <include path="Ares*.exe" max-matches="unbounded" />
+      <include path="Ares*.dll" max-matches="unbounded" />
+      <include path="plugins/Ares*.dll" max-matches="unbounded" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

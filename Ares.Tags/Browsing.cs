@@ -302,20 +302,20 @@ namespace Ares.Tags
             {
                 result.TagsCount = (Int32)(Int64)command.ExecuteScalar();
             }
-            using (DbCommand command = DbUtils.CreateDbCommand(String.Format("SELECT COUNT(*) FROM (SELECT DISTINCT {0} FROM {1})", Schema.USER_COLUMN, Schema.FILETAGS_TABLE), m_Connection))
+            using (DbCommand command = DbUtils.CreateDbCommand(String.Format("SELECT COUNT(*) FROM (SELECT DISTINCT {0} FROM {1}) AS t", Schema.USER_COLUMN, Schema.FILETAGS_TABLE), m_Connection))
             {
                 result.UsersCount = (Int32)(Int64)command.ExecuteScalar();
             }
-            using (DbCommand command = DbUtils.CreateDbCommand(String.Format("SELECT COUNT(*) FROM (SELECT DISTINCT {0}, {1} FROM {2})", Schema.FILE_COLUMN, Schema.TAG_COLUMN, Schema.FILETAGS_TABLE), m_Connection))
+            using (DbCommand command = DbUtils.CreateDbCommand(String.Format("SELECT COUNT(*) FROM (SELECT DISTINCT {0}, {1} FROM {2}) AS t", Schema.FILE_COLUMN, Schema.TAG_COLUMN, Schema.FILETAGS_TABLE), m_Connection))
             {
                 int count = (Int32)(Int64)command.ExecuteScalar();
-                result.AvgTagsPerFile = result.TagsCount > 0 ? (double)count / (double)result.FilesCount : 0.0;
+                result.AvgTagsPerFile = result.FilesCount > 0 ? (double)count / (double)result.FilesCount : 0.0;
             }
-            using (DbCommand command = DbUtils.CreateDbCommand(String.Format("SELECT COUNT(*) FROM (SELECT DISTINCT {0}, {1} FROM {2})", Schema.ARTIST_COLUMN, Schema.ALBUM_COLUMN, Schema.FILES_TABLE), m_Connection))
+            using (DbCommand command = DbUtils.CreateDbCommand(String.Format("SELECT COUNT(*) FROM (SELECT DISTINCT {0}, {1} FROM {2}) AS t", Schema.ARTIST_COLUMN, Schema.ALBUM_COLUMN, Schema.FILES_TABLE), m_Connection))
             {
                 result.AlbumsCount = (Int32)(Int64)command.ExecuteScalar();
             }
-            using (DbCommand command = DbUtils.CreateDbCommand(String.Format("SELECT COUNT(*) FROM (SELECT DISTINCT {0} FROM {1})", Schema.ARTIST_COLUMN, Schema.FILES_TABLE), m_Connection))
+            using (DbCommand command = DbUtils.CreateDbCommand(String.Format("SELECT COUNT(*) FROM (SELECT DISTINCT {0} FROM {1}) AS t", Schema.ARTIST_COLUMN, Schema.FILES_TABLE), m_Connection))
             {
                 result.ArtistsCount = (Int32)(Int64)command.ExecuteScalar();
             }

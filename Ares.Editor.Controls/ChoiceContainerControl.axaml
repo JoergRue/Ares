@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Editor.Controls"
+             x:Class="Ares.Editor.ElementEditorControls.ChoiceContainerControl">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.warning"><Setter Property="Foreground" Value="DarkOrange" /></Style>
+    <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="#B00000" /></Style>
+  </UserControl.Styles>
+  <HeaderedContentControl Header="{x:Static p:UIStrings.ChoiceContainerControl_groupBox1}" Theme="{StaticResource GroupBox}">
+    <DataGrid x:Name="elementsGrid" x:DataType="p:ContainerRow" SelectionMode="Extended" CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
+                GridLinesVisibility="Horizontal" HeadersVisibility="Column" DragDrop.AllowDrop="True">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="{x:Static p:UIStrings.ChoiceContainerControl_NameColumn_HeaderText}" IsReadOnly="True" Width="*" SortMemberPath="Title">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="p:ContainerRow">
+              <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding ToolTip}" Classes.warning="{Binding HasWarning}" Classes.error="{Binding HasError}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="{x:Static p:UIStrings.ChoiceContainerControl_artistColumn_HeaderText}" Binding="{Binding Artist}" IsReadOnly="True" Width="Auto" />
+        <DataGridTextColumn Header="{x:Static p:UIStrings.ChoiceContainerControl_albumColumn_HeaderText}" Binding="{Binding Album}" IsReadOnly="True" Width="Auto" />
+        <DataGridTemplateColumn Header="{x:Static p:UIStrings.ChoiceContainerControl_ChanceColumn_HeaderText}" Width="Auto" SortMemberPath="Chance">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="p:ContainerRow">
+              <TextBlock Text="{Binding Chance, StringFormat=N0}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+          <DataGridTemplateColumn.CellEditingTemplate>
+            <DataTemplate x:DataType="p:ContainerRow">
+              <NumericUpDown Value="{Binding Chance}" Minimum="0" Maximum="1000" Increment="1" FormatString="N0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </HeaderedContentControl>
+</UserControl>

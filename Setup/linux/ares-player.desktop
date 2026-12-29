@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Ares Player
+GenericName=RPG Music Player
+GenericName[de]=Musik-Player für Rollenspiele
+Comment=Play music and sounds during tabletop role-playing games
+Comment[de]=Musik und Geräusche bei Pen-&-Paper-Rollenspielen abspielen
+Exec=ares-player %f
+Icon=ares
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+MimeType=application/x-ares-project;application/x-ares-packed-project;
+Keywords=RPG;Music;Sound;Tabletop;

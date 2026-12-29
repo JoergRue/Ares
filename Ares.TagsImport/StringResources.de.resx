@@ -141,4 +141,10 @@
   <data name="UploadingTags" xml:space="preserve">
     <value>Lade Tags zu Online-Datenbank hoch ...</value>
   </data>
+  <data name="NoOnlineDbUrl" xml:space="preserve">
+    <value>In den Einstellungen ist keine Adresse für die Online-Datenbank angegeben.</value>
+  </data>
+  <data name="OnlineDbError" xml:space="preserve">
+    <value>Die Online-Datenbank meldet einen Fehler ({0}): {1}</value>
+  </data>
 </root>

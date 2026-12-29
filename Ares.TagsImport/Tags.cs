@@ -79,30 +79,30 @@ namespace Ares.TagsImport
             foreach (String file in info.Files)
             {
                 String path = System.IO.Path.Combine(basePath, file);
-                Un4seen.Bass.AddOn.Tags.TAG_INFO tag = Un4seen.Bass.AddOn.Tags.BassTags.BASS_TAG_GetFromFile(path, true, true);
+                Ares.ModelInfo.AudioFileTags tag = Ares.ModelInfo.AudioFileTags.Read(path, true, true);
                 if (tag != null)
                 {
-                    if (!String.IsNullOrEmpty(tag.artist))
+                    if (!String.IsNullOrEmpty(tag.Artist))
                     {
-                        interpretTags[tag.artist] = -1;
+                        interpretTags[tag.Artist] = -1;
                     }
-                    if (!String.IsNullOrEmpty(tag.album))
+                    if (!String.IsNullOrEmpty(tag.Album))
                     {
-                        albumTags[tag.album] = -1;
+                        albumTags[tag.Album] = -1;
                     }
-                    if (!String.IsNullOrEmpty(tag.genre))
+                    if (!String.IsNullOrEmpty(tag.Genre))
                     {
-                        genreTags[tag.genre] = -1;
+                        genreTags[tag.Genre] = -1;
                     }
-                    if (!String.IsNullOrEmpty(tag.mood))
+                    if (!String.IsNullOrEmpty(tag.Mood))
                     {
-                        moodTags[tag.mood] = -1;
+                        moodTags[tag.Mood] = -1;
                     }
 
-                    interprets.Add(tag.artist != null ? tag.artist : String.Empty);
-                    albums.Add(tag.album != null ? tag.album : String.Empty);
-                    genres.Add(tag.genre != null ? tag.genre : String.Empty);
-                    moods.Add(tag.mood != null ? tag.mood : String.Empty);
+                    interprets.Add(tag.Artist != null ? tag.Artist : String.Empty);
+                    albums.Add(tag.Album != null ? tag.Album : String.Empty);
+                    genres.Add(tag.Genre != null ? tag.Genre : String.Empty);
+                    moods.Add(tag.Mood != null ? tag.Mood : String.Empty);
                 }
                 else
                 {

@@ -1,0 +1,62 @@
+<p:DockContent xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mi="using:Material.Icons.Avalonia"
+               xmlns:p="using:Ares.Editor"
+               xmlns:s="using:Ares.Editor.AudioSourceSearch"
+               x:Class="Ares.Editor.AudioSourceSearch.AudioSourceSearchWindow">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.toolbar > Button">
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <StackPanel Classes="toolbar" DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="2">
+      <Button x:Name="playButton" ToolTip.Tip="{x:Static p:UIStrings.AudioSourceSearchWindow_playButton}" IsEnabled="False"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+      <Button x:Name="stopButton" ToolTip.Tip="{x:Static p:UIStrings.AudioSourceSearchWindow_stopButton}" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+      <ComboBox x:Name="audioSourceComboBox" MinWidth="140" VerticalAlignment="Center" Margin="4,0,0,0" />
+      <TextBox x:Name="searchBox" Width="120" VerticalAlignment="Center" />
+      <Button x:Name="searchButton" ToolTip.Tip="{x:Static p:UIStrings.AudioSourceSearchWindow_searchButton}"><mi:MaterialIcon Kind="Magnify" /></Button>
+    </StackPanel>
+    <Grid x:Name="splitContainer1" RowDefinitions="*,Auto,Auto">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="4" Margin="2">
+          <Button x:Name="prevPageButton" Content="&lt;" Padding="8,2" />
+          <TextBlock x:Name="pageLabel" Text="0 / 0" VerticalAlignment="Center" />
+          <Button x:Name="nextPageButton" Content="&gt;" Padding="8,2" />
+        </StackPanel>
+        <DataGrid x:Name="resultsListView" x:DataType="s:SearchResultListItem" IsReadOnly="True" SelectionMode="Extended"
+                  CanUserResizeColumns="True" CanUserSortColumns="True" HeadersVisibility="Column" GridLinesVisibility="None">
+          <DataGrid.ContextMenu>
+            <ContextMenu x:Name="searchResultContextMenu">
+              <MenuItem x:Name="playToolStripMenuItem" Header="{x:Static p:UIStrings.AudioSourceSearchWindow_playToolStripMenuItem}" />
+              <MenuItem x:Name="stopToolStripMenuItem" Header="{x:Static p:UIStrings.AudioSourceSearchWindow_stopToolStripMenuItem}" />
+              <MenuItem x:Name="downloadMenuItem" Header="{x:Static p:UIStrings.AudioSourceSearchWindow_downloadMenuItem}" />
+              <MenuItem x:Name="downloadToMenuItem" Header="{x:Static p:UIStrings.AudioSourceSearchWindow_downloadToMenuItem}" />
+              <MenuItem x:Name="searchSimilarItem" Header="{x:Static p:UIStrings.AudioSourceSearchWindow_searchSimilarItem}" />
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="{x:Static p:UIStrings.AudioSourceSearchWindow_colHeaderTitle}" Width="2*" SortMemberPath="Title">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="s:SearchResultListItem">
+                  <StackPanel Orientation="Horizontal" Spacing="4" Margin="4,0">
+                    <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="{x:Static p:UIStrings.AudioSourceSearchWindow_colHeaderAuthor}" Binding="{Binding Author}" Width="*" />
+            <DataGridTextColumn Header="{x:Static p:UIStrings.AudioSourceSearchWindow_colHeaderDuration}" Binding="{Binding DurationText}" Width="Auto" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+      <GridSplitter x:Name="infoSplitter" Grid.Row="1" Height="4" ResizeDirection="Rows" IsVisible="False" />
+      <DockPanel x:Name="infoPanel" Grid.Row="2" Height="100" Margin="6,4" IsVisible="False">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:UIStrings.AudioSourceSearchWindow_label1}" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBox x:Name="informationBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" />
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</p:DockContent>

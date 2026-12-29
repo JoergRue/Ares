@@ -600,6 +600,20 @@ namespace Ares.Editor.Actions
         protected IContainerDisplay mDisplay;
     }
 
+    internal static class ContainerElements
+    {
+        /// <summary>
+        /// Registers an element of a container (a wrapper such as ISequentialElement) again after it
+        /// was deleted from the repository: the repository must map the id to the inner element, and
+        /// a container's sub-elements must be registered too, or links to them resolve to nothing.
+        /// </summary>
+        public static void AddToRepository(IElement element)
+        {
+            IContainerElement containerElement = element as IContainerElement;
+            Data.DataModule.ElementRepository.AddElement(containerElement != null ? containerElement.InnerElement : element);
+        }
+    }
+
     public class AddContainerElementsAction : ContainerElementsAction
     {
         public AddContainerElementsAction(IContainerDisplay display, IGeneralElementContainer container, IList<IElement> elements, int insertionIndex)
@@ -624,7 +638,7 @@ namespace Ares.Editor.Actions
             foreach (IElement element in m_Elements)
             {
                 m_Container.InsertGeneralElement(index, element);
-                Data.DataModule.ElementRepository.AddElement(element);
+                ContainerElements.AddToRepository(element);
                 ElementRemoval.NotifyUndo(element);
                 ++index;
             }
@@ -679,7 +693,7 @@ namespace Ares.Editor.Actions
             foreach (IElement element in m_Elements)
             {
                 m_Container.InsertGeneralElement(index, element);
-                Data.DataModule.ElementRepository.AddElement(element);
+                ContainerElements.AddToRepository(element);
                 ElementRemoval.NotifyUndo(element);
                 ++index;
             }
@@ -709,12 +723,13 @@ namespace Ares.Editor.Actions
     
     public class RemoveContainerElementsAction : ContainerElementsAction
     {
-        public RemoveContainerElementsAction(IContainerDisplay display, IGeneralElementContainer container, IList<IElement> elements, int index)
+        public RemoveContainerElementsAction(IContainerDisplay display, IGeneralElementContainer container, IList<IElement> elements)
             : base(display)
         {
             m_Container = container;
-            m_Elements = elements;
-            m_Index = index;
+            List<int> ids = container.GetGeneralElements().Select(element => element.Id).ToList();
+            m_Elements = elements.OrderBy(element => ids.IndexOf(element.Id)).ToList();
+            m_Indices = m_Elements.Select(element => ids.IndexOf(element.Id)).ToList();
         }
 
         public override void Do(Ares.Data.IProject project)
@@ -734,13 +749,13 @@ namespace Ares.Editor.Actions
         public override void Undo(Ares.Data.IProject project)
         {
             bool val = mDisplay != null ? mDisplay.BeginMassAction() : false;
-            int index = m_Index;
-            foreach (IElement element in m_Elements)
+            // ascending, so each element goes back to its original position
+            for (int i = 0; i < m_Elements.Count; ++i)
             {
-                m_Container.InsertGeneralElement(index, element);
-                Data.DataModule.ElementRepository.AddElement(element);
+                IElement element = m_Elements[i];
+                m_Container.InsertGeneralElement(m_Indices[i], element);
+                ContainerElements.AddToRepository(element);
                 ElementRemoval.NotifyUndo(element);
-                ++index;
             }
             if (mDisplay != null) mDisplay.EndMassAction(val);
             ElementChanges.Instance.ElementChanged(m_Container.Id);
@@ -749,7 +764,7 @@ namespace Ares.Editor.Actions
 
         private IGeneralElementContainer m_Container;
         private IList<IElement> m_Elements;
-        private int m_Index;
+        private IList<int> m_Indices;
     }
 
     public class ReorderContainerElementsAction : Action
@@ -860,6 +875,49 @@ namespace Ares.Editor.Actions
         private IModeElement m_ModeElement;
         private ITrigger m_OldTrigger;
         private ITrigger m_NewTrigger;
+    }
+
+    public static class ModeElementTriggers
+    {
+        /// <summary>
+        /// Creates the trigger which replaces the mode element's trigger when the
+        /// user chooses a key in the key dialog: a key trigger, or no trigger if the
+        /// key is Delete (key removed). The old trigger's stop and fade settings are kept.
+        /// </summary>
+        public static ITrigger CreateForKey(IModeElement modeElement, int keyCode)
+        {
+            ITrigger trigger;
+            if (keyCode == (int)Ares.Data.Keys.Delete)
+            {
+                trigger = Ares.Data.DataModule.ElementFactory.CreateNoTrigger();
+            }
+            else
+            {
+                IKeyTrigger keyTrigger = Ares.Data.DataModule.ElementFactory.CreateKeyTrigger();
+                keyTrigger.TargetElementId = modeElement.Id;
+                keyTrigger.KeyCode = keyCode;
+                trigger = keyTrigger;
+            }
+            CopyStopAndFadeSettings(modeElement.Trigger, trigger);
+            return trigger;
+        }
+
+        /// <summary>
+        /// Copies the stop and fade settings of a mode element's current trigger
+        /// to the trigger which replaces it.
+        /// </summary>
+        private static void CopyStopAndFadeSettings(ITrigger oldTrigger, ITrigger newTrigger)
+        {
+            if (oldTrigger == null)
+                return;
+            newTrigger.StopMusic = oldTrigger.StopMusic;
+            newTrigger.StopSounds = oldTrigger.StopSounds;
+            newTrigger.CrossFadeMusic = oldTrigger.CrossFadeMusic;
+            newTrigger.FadeMusic = oldTrigger.FadeMusic;
+            newTrigger.FadeMusicTime = oldTrigger.FadeMusicTime;
+            newTrigger.FadeSounds = oldTrigger.FadeSounds;
+            newTrigger.FadeSoundTime = oldTrigger.FadeSoundTime;
+        }
     }
 
     public class SetAllTriggerMusicFadingAction : Action

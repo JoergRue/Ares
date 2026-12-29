@@ -1,0 +1,39 @@
+<Project>
+
+  <!--
+    WFO1000 (.NET 9+) flags public properties of controls and forms without designer
+    serialization attributes. The WinForms code is legacy and will be replaced by
+    Avalonia in step 3, so it is not annotated.
+  -->
+  <PropertyGroup Condition="'$(UseWindowsForms)' == 'true'">
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Native BASS libraries: applications that play audio set AresCopyNativeBass=true.
+    The folder Libraries/native/<rid> that matches the runtime identifier
+    (or, without one, the SDK's own platform) is copied next to the application.
+  -->
+  <PropertyGroup Condition="'$(AresCopyNativeBass)' == 'true'">
+    <AresNativeRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</AresNativeRid>
+    <!-- Windows-only applications (WinForms until step 3) always get the Windows libraries. -->
+    <AresNativeRid Condition="'$(AresNativeRid)' == '' And $(TargetFramework.EndsWith('-windows'))">win-x64</AresNativeRid>
+    <!-- the portable RID: distribution builds of the SDK report e.g. ubuntu.26.04-x64 as NETCoreSdkRuntimeIdentifier -->
+    <AresNativeRid Condition="'$(AresNativeRid)' == '' And '$(NETCoreSdkPortableRuntimeIdentifier)' != ''">$(NETCoreSdkPortableRuntimeIdentifier)</AresNativeRid>
+    <AresNativeRid Condition="'$(AresNativeRid)' == ''">$(NETCoreSdkRuntimeIdentifier)</AresNativeRid>
+    <AresNativeDir>$(MSBuildThisFileDirectory)Libraries\native\$(AresNativeRid)\</AresNativeDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(AresCopyNativeBass)' == 'true'">
+    <None Include="$(AresNativeDir)*.dll;$(AresNativeDir)*.so;$(AresNativeDir)*.dylib"
+          Link="%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
+
+  <Target Name="AresWarnMissingNativeBass" BeforeTargets="Build"
+          Condition="'$(AresCopyNativeBass)' == 'true' And !Exists('$(AresNativeDir)')">
+    <Warning Text="No native BASS libraries for runtime '$(AresNativeRid)' in Libraries/native. Audio playback will not work." />
+  </Target>
+
+</Project>

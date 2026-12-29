@@ -74,14 +74,17 @@ namespace Ares.GlobalDbImportTest
                             var files2 = readInterface.GetIdentificationForFiles(fileIds);
 
                             var globalDb = Ares.Tags.TagsModule.GetNewTagsDB();
-                            globalDb.FilesInterface.OpenOrCreateDatabase(globalDbName);
+                            if (Ares.Tests.SqlServerTestDb.Enabled)
+                                Ares.Tests.SqlServerTestDb.OpenCopy(globalDb, globalDbName);
+                            else
+                                globalDb.FilesInterface.OpenOrCreateDatabase(globalDbName);
                             int nrOfFoundFiles = 0;
                             try
                             {
                                 var exportedData = globalDb.GlobalDBInterface.ExportDataForFiles(files2, out nrOfFoundFiles);
                                 globalDb.FilesInterface.CloseDatabase();
                                 writer.WriteLine("Tags found for " + nrOfFoundFiles + " files.");
-                                fileInterface.ImportDataFromGlobalDB(exportedData, writer);
+                                fileInterface.ImportDataFromGlobalDB(exportedData, null, writer);
                                 writer.Flush();
                                 writer.Close();
                                 System.Console.WriteLine("Import from global DB finished.");
@@ -150,6 +153,10 @@ namespace Ares.GlobalDbImportTest
 
         private static bool CompareFiles(String file1, String file2)
         {
+            if (Ares.Tests.SqlServerTestDb.Enabled)
+            {
+                return Ares.Tests.SqlServerTestDb.CompareIgnoringOrder(file1, file2);
+            }
             using (System.IO.StreamReader reader1 = new System.IO.StreamReader(file1))
             {
                 using (System.IO.StreamReader reader2 = new System.IO.StreamReader(file2))

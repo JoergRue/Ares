@@ -1,0 +1,22 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor"
+                x:Class="Ares.Editor.Dialogs.AddID3TagsDialog"
+                Title="{x:Static p:UIStrings.AddID3TagsDialog_Title}"
+                SizeToContent="WidthAndHeight" CanResize="False">
+  <StackPanel Margin="12" Spacing="10">
+    <HeaderedContentControl Header="{x:Static p:UIStrings.AddID3TagsDialog_groupBox1}" Theme="{StaticResource GroupBox}">
+      <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="24">
+        <CheckBox x:Name="interpreterBox" Content="{x:Static p:UIStrings.AddID3TagsDialog_interpreterBox}" IsChecked="True" />
+        <CheckBox x:Name="genreBox" Grid.Column="1" Content="{x:Static p:UIStrings.AddID3TagsDialog_genreBox}" IsChecked="True" />
+        <CheckBox x:Name="albumBox" Grid.Row="1" Content="{x:Static p:UIStrings.AddID3TagsDialog_albumBox}" IsChecked="True" />
+        <CheckBox x:Name="moodBox" Grid.Row="1" Grid.Column="1" Content="{x:Static p:UIStrings.AddID3TagsDialog_moodBox}" IsChecked="True" />
+      </Grid>
+    </HeaderedContentControl>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="okButton" Content="{x:Static p:UIStrings.AddID3TagsDialog_okButton}" IsDefault="True" MinWidth="90" />
+      <Button x:Name="cancelButton" Content="{x:Static p:UIStrings.AddID3TagsDialog_cancelButton}" IsCancel="True" MinWidth="90" />
+    </StackPanel>
+  </StackPanel>
+</c:DialogWindow>

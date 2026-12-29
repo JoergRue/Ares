@@ -141,4 +141,10 @@
   <data name="UploadingTags" xml:space="preserve">
     <value>Uploading tags to online database ...</value>
   </data>
+  <data name="NoOnlineDbUrl" xml:space="preserve">
+    <value>No address for the online database is set in the settings.</value>
+  </data>
+  <data name="OnlineDbError" xml:space="preserve">
+    <value>The online database reported an error ({0}): {1}</value>
+  </data>
 </root>

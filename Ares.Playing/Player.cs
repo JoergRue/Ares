@@ -22,9 +22,6 @@ using System.Collections.Generic;
 using System.Threading;
 using Ares.Data;
 using Ares.ModelInfo;
-#if ANDROID
-using Ares.Settings;
-#endif
 
 namespace Ares.Playing
 {
@@ -65,11 +62,6 @@ namespace Ares.Playing
             Id = element.Id;
             SoundFileType = element.SoundFileType == Data.SoundFileType.Music ? SoundFileType.Music : SoundFileType.SoundEffect;
             String dir = (SoundFileType == Playing.SoundFileType.Music) ? PlayingModule.ThePlayer.MusicPath : PlayingModule.ThePlayer.SoundPath;
-#if ANDROID
-			if (dir.IsSmbFile())
-				Path = dir + element.FilePath;
-			else
-#endif
             	Path = System.IO.Path.Combine(dir, element.FilePath);
             Volume = SoundFileType == Playing.SoundFileType.Music ? PlayingModule.ThePlayer.MusicVolume : PlayingModule.ThePlayer.SoundVolume;
             Effects = element.Effects;
@@ -99,7 +91,11 @@ namespace Ares.Playing
     {
         public static void BassErrorOccurred(int elementID, String msgFormat)
         {
-            Un4seen.Bass.BASSError error = Un4seen.Bass.Bass.BASS_ErrorGetCode();
+            BassErrorOccurred(elementID, msgFormat, ManagedBass.Bass.LastError);
+        }
+
+        public static void BassErrorOccurred(int elementID, String msgFormat, ManagedBass.Errors error)
+        {
             String msg = GetMsgForError(error);
             String message = String.Format(msgFormat, msg);
             if (PlayingModule.ThePlayer.ElementCallbacks != null)
@@ -136,61 +132,61 @@ namespace Ares.Playing
             }
         }
 
-        private static String GetMsgForError(Un4seen.Bass.BASSError error)
+        private static String GetMsgForError(ManagedBass.Errors error)
         {
             switch (error)
             {
-                case Un4seen.Bass.BASSError.BASS_ERROR_MEM:
+                case ManagedBass.Errors.Memory:
                     return StringResources.MemError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_FILEOPEN:
+                case ManagedBass.Errors.FileOpen:
                     return StringResources.FileOpenError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_DRIVER:
+                case ManagedBass.Errors.Driver:
                     return StringResources.DriverError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_BUFLOST:
+                case ManagedBass.Errors.BufferLost:
                     return StringResources.BufLostError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_HANDLE:
+                case ManagedBass.Errors.Handle:
                     return StringResources.HandleError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_FORMAT:
+                case ManagedBass.Errors.SampleFormat:
                     return StringResources.FormatError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_POSITION:
+                case ManagedBass.Errors.Position:
                     return StringResources.PositionError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_NOTAUDIO:
+                case ManagedBass.Errors.NotAudioTrack:
                     return StringResources.NotAudioError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_NOCHAN:
+                case ManagedBass.Errors.NoChannel:
                     return StringResources.NoChanError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_ILLTYPE:
+                case ManagedBass.Errors.Type:
                     return StringResources.IllTypeError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_ILLPARAM:
+                case ManagedBass.Errors.Parameter:
                     return StringResources.IllParamError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_NO3D:
+                case ManagedBass.Errors.No3D:
                     return StringResources.No3DError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_NOEAX:
+                case ManagedBass.Errors.NoEAX:
                     return StringResources.NoEaxError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_DEVICE:
+                case ManagedBass.Errors.Device:
                     return StringResources.DeviceError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_FREQ:
+                case ManagedBass.Errors.SampleRate:
                     return StringResources.FreqError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_NOTFILE:
+                case ManagedBass.Errors.NotFile:
                     return StringResources.NotFileError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_NOHW:
+                case ManagedBass.Errors.NoHW:
                     return StringResources.NoHwError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_CREATE:
+                case ManagedBass.Errors.Create:
                     return StringResources.CreateError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_NOFX:
+                case ManagedBass.Errors.NoFX:
                     return StringResources.NoFxError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_NOPLAY:
+                case ManagedBass.Errors.NotPlaying:
                     return StringResources.NoPlayError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_PLAYING:
+                case ManagedBass.Errors.Playing:
                     return StringResources.PlayingError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_DX:
+                case ManagedBass.Errors.DirectX:
                     return StringResources.DxError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_FILEFORM:
+                case ManagedBass.Errors.FileFormat:
                     return StringResources.FileformError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_SPEAKER:
+                case ManagedBass.Errors.Speaker:
                     return StringResources.SpeakerError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_CODEC:
+                case ManagedBass.Errors.Codec:
                     return StringResources.CodecError;
-                case Un4seen.Bass.BASSError.BASS_ERROR_ENDED:
+                case ManagedBass.Errors.Ended:
                     return StringResources.EndedError;
                 default:
                     return String.Format(StringResources.UnexpectedError, error);
@@ -233,11 +229,23 @@ namespace Ares.Playing
         public virtual void VisitReference(IReferenceElement reference)
         {
             IElement referencedElement = DataModule.ElementRepository.GetElement(reference.ReferencedId);
-            if (referencedElement != null)
+            // a link that starts the element it is in again would recurse without end 
+            // (stack overflow, or ever more players in a parallel container): skip it
+            if (referencedElement != null && !ReferenceCycles.IsInCycle(reference))
             {
                 referencedElement.Visit(this);
             }
+            else
+            {
+                ElementSkipped();
+            }
         }
+
+        /// <summary>
+        /// Called when an element is not played (a link to a missing element or one that starts
+        /// itself): players that wait for each element to finish continue with the next one.
+        /// </summary>
+        protected virtual void ElementSkipped() { }
 
         public virtual void VisitMusicByTags(IMusicByTags musicByTags) { }
 
@@ -686,10 +694,10 @@ namespace Ares.Playing
                 switch (musicByTags.TagCategoryCombination)
                 {
                     case TagCategoryCombination.UseAnyTag:
-                        choices = readIf.GetAllFilesWithAnyTagInEachCategory(musicByTags.GetTags());
+                        choices = readIf.GetAllFilesWithAnyTag(musicByTags.GetAllTags());
                         break;
                     case TagCategoryCombination.UseOneTagOfEachCategory:
-                        choices = readIf.GetAllFilesWithAnyTag(musicByTags.GetAllTags());
+                        choices = readIf.GetAllFilesWithAnyTagInEachCategory(musicByTags.GetTags());
                         break;
                     case TagCategoryCombination.UseAllTags:
                     default:
@@ -708,6 +716,11 @@ namespace Ares.Playing
             {
                 ErrorHandling.ErrorOccurred(musicByTags.Id, ex.Message);
             }
+        }
+
+        protected override void ElementSkipped()
+        {
+            Next();
         }
 
         // Interface for the mode player
@@ -1219,10 +1232,24 @@ namespace Ares.Playing
             }
             else
             {
-                if (!Un4seen.Bass.Bass.BASS_SetVolume(value / 100.0f))
+                if (!SetBassVolume(value / 100.0))
                 {
                     ErrorHandling.BassErrorOccurred(-1, StringResources.SetVolumeError);
                 }
+            }
+        }
+
+        private static bool SetBassVolume(double volume)
+        {
+            // The ManagedBass property throws if BASS fails (e.g. on the "no sound" device).
+            try
+            {
+                ManagedBass.Bass.Volume = volume;
+                return true;
+            }
+            catch (ManagedBass.BassException)
+            {
+                return false;
             }
         }
 

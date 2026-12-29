@@ -180,7 +180,7 @@ namespace Ares.Tags
 
         internal int DoAddCategory(String name)
         {
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 int newId = DoAddCategory(name, transaction);
 
@@ -224,7 +224,7 @@ namespace Ares.Tags
 
         private int DoAddTag(int categoryId, string name)
         {
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 int newId = DoAddTag(categoryId, name, transaction);
 

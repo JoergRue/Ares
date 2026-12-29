@@ -153,6 +153,9 @@
   <data name="ReferencedElementNotFound" xml:space="preserve">
     <value>Verlinktes Element wurde nicht gefunden.</value>
   </data>
+  <data name="ReferenceStartsItself" xml:space="preserve">
+    <value>Der Link startet das Element, in dem er liegt, erneut (direkt oder über andere Links); das würde nie enden. Der Player ignoriert diesen Link. Um ein Element zu wiederholen, verwenden Sie stattdessen die Einstellungen unter "Wiederholungen" (z.B. "Endlosschleife"): Musiklisten und Hintergrundgeräusche haben sie, ebenso jeder Eintrag einer parallelen Liste.</value>
+  </data>
   <data name="TagNotFound" xml:space="preserve">
     <value>Hinzuzufügender / zu löschender Tag wurde nicht gefunden.</value>
   </data>

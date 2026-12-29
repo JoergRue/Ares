@@ -51,17 +51,17 @@ namespace Ares.Players
                 {
                     String path = Settings.Settings.Instance.MusicDirectory;
                     path = System.IO.Path.Combine(path, fileElement.FilePath);
-                    Un4seen.Bass.AddOn.Tags.TAG_INFO tag = Un4seen.Bass.AddOn.Tags.BassTags.BASS_TAG_GetFromFile(path, true, false);
+                    Ares.ModelInfo.AudioFileTags tag = Ares.ModelInfo.AudioFileTags.Read(path, true, false);
                     if (tag != null)
                     {
                         StringBuilder musicInfoBuilder = new StringBuilder();
-                        musicInfoBuilder.Append(tag.artist);
+                        musicInfoBuilder.Append(tag.Artist);
                         if (musicInfoBuilder.Length > 0)
                             musicInfoBuilder.Append(" - ");
-                        musicInfoBuilder.Append(tag.album);
+                        musicInfoBuilder.Append(tag.Album);
                         if (musicInfoBuilder.Length > 0)
                             musicInfoBuilder.Append(" - ");
-                        musicInfoBuilder.Append(tag.title);
+                        musicInfoBuilder.Append(tag.Title);
                         longTitle = musicInfoBuilder.ToString();
                     }
                 }

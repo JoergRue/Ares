@@ -61,132 +61,6 @@ namespace Ares.Players {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Connected with client {0}.
-        /// </summary>
-        internal static string ClientConnected {
-            get {
-                return ResourceManager.GetString("ClientConnected", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Closed connection with client..
-        /// </summary>
-        internal static string ClientDisconnected {
-            get {
-                return ResourceManager.GetString("ClientDisconnected", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Got length from client: .
-        /// </summary>
-        internal static string ClientLengthReceived {
-            get {
-                return ResourceManager.GetString("ClientLengthReceived", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Error listening for client: .
-        /// </summary>
-        internal static string ClientListenError {
-            get {
-                return ResourceManager.GetString("ClientListenError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Connection to client lost..
-        /// </summary>
-        internal static string ClientSendError {
-            get {
-                return ResourceManager.GetString("ClientSendError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Received command &apos;{0}&apos;.
-        /// </summary>
-        internal static string CommandReceived {
-            get {
-                return ResourceManager.GetString("CommandReceived", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Disconnecting on client request..
-        /// </summary>
-        internal static string DisconnectingClient {
-            get {
-                return ResourceManager.GetString("DisconnectingClient", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Invalid key code: {0}.
-        /// </summary>
-        internal static string InvalidKeyCode {
-            get {
-                return ResourceManager.GetString("InvalidKeyCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Error while listening for keys: .
-        /// </summary>
-        internal static string KeyListenError {
-            get {
-                return ResourceManager.GetString("KeyListenError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Received key ids: {0} {1}.
-        /// </summary>
-        internal static string KeyReceived {
-            get {
-                return ResourceManager.GetString("KeyReceived", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Length is too high..
-        /// </summary>
-        internal static string LengthTooHigh {
-            get {
-                return ResourceManager.GetString("LengthTooHigh", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Client didn&apos;t send ID.
-        /// </summary>
-        internal static string NoClientID {
-            get {
-                return ResourceManager.GetString("NoClientID", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Received ping..
-        /// </summary>
-        internal static string PingReceived {
-            get {
-                return ResourceManager.GetString("PingReceived", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No Ping received, assuming connection failure..
-        /// </summary>
-        internal static string PingTimeout {
-            get {
-                return ResourceManager.GetString("PingTimeout", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to At element {0}: {1}.
         /// </summary>
         internal static string PlayError {
@@ -241,30 +115,49 @@ namespace Ares.Players {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Received volume command: type {0}, volume {1}.
+        ///   Looks up a localized string similar to Web controller: {0}.
         /// </summary>
-        internal static string VolumeCommandReceived {
+        internal static string WebServerStarted {
             get {
-                return ResourceManager.GetString("VolumeCommandReceived", resourceCulture);
+                return ResourceManager.GetString("WebServerStarted", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Received out-of-range volume command.
+        ///   Looks up a localized string similar to Could not start the web server: .
         /// </summary>
-        internal static string VolumeOutOfRange {
+        internal static string WebServerError {
             get {
-                return ResourceManager.GetString("VolumeOutOfRange", resourceCulture);
+                return ResourceManager.GetString("WebServerError", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Length is wrong..
+        ///   Looks up a localized string similar to Could not announce the player in the network (mDNS): .
         /// </summary>
-        internal static string WrongClientLength {
+        internal static string MdnsError {
             get {
-                return ResourceManager.GetString("WrongClientLength", resourceCulture);
+                return ResourceManager.GetString("MdnsError", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The web controller is not installed. The web API is at /api (see /openapi/v1.json)..
+        /// </summary>
+        internal static string WebControllerMissing {
+            get {
+                return ResourceManager.GetString("WebControllerMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows security settings could not be adapted. Reason:  {0}.
+        /// </summary>
+        internal static string WinSecurityError {
+            get {
+                return ResourceManager.GetString("WinSecurityError", resourceCulture);
+            }
+        }
+        
     }
 }

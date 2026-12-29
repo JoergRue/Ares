@@ -20,6 +20,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia.Input;
+using Avalonia.Platform.Storage;
 
 using Ares.Data;
 
@@ -27,6 +29,81 @@ namespace Ares.Editor
 {
     class DragAndDrop
     {
+        /// <summary>Drag &amp; drop format for files and folders dragged from the file explorers.</summary>
+        public static readonly Avalonia.Input.DataFormat<FileDragInfo> FileDragFormat = Avalonia.Input.DataFormat.CreateInProcessFormat<FileDragInfo>("Ares.FileDragInfo");
+
+        /// <summary>
+        /// The files and folders of a drag: dragged from a File Explorer (in-process format) or from the
+        /// system's file manager. System files become dragged items of the library they are in; files
+        /// outside the music and sounds libraries (or of unsupported types) go into <paramref name="unusableFiles"/>.
+        /// Returns null if the drag holds neither, or no usable file.
+        /// </summary>
+        public static FileDragInfo GetFileDragInfo(Avalonia.Input.IDataTransfer data, List<String> unusableFiles)
+        {
+            FileDragInfo info = data.TryGetValue(FileDragFormat);
+            if (info != null)
+                return info;
+            Avalonia.Platform.Storage.IStorageItem[] droppedFiles = data.TryGetFiles();
+            if (droppedFiles == null || droppedFiles.Length == 0)
+                return null;
+            List<String> paths = new List<String>();
+            foreach (var item in droppedFiles)
+            {
+                String path = Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(item);
+                if (!String.IsNullOrEmpty(path))
+                    paths.Add(path);
+            }
+            List<DraggedItem> items = GetDraggedItemsForLocalPaths(paths, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, unusableFiles);
+            if (items.Count == 0)
+                return null;
+            return new FileDragInfo { Source = FileSource.LocalFileSystem, DraggedItems = items };
+        }
+
+        /// <summary>
+        /// Dragged items for local files and folders inside the music or sounds library. If one library
+        /// contains the other, a path belongs to the inner one.
+        /// </summary>
+        public static List<DraggedItem> GetDraggedItemsForLocalPaths(IEnumerable<String> paths, String musicDirectory, String soundDirectory, List<String> unusableFiles)
+        {
+            List<DraggedItem> items = new List<DraggedItem>();
+            foreach (String rawPath in paths)
+            {
+                String path = System.IO.Path.GetFullPath(rawPath);
+                String musicRelative = String.IsNullOrEmpty(musicDirectory) ? null : Ares.TagsImport.FileOperations.GetRelativePath(path, System.IO.Path.GetFullPath(musicDirectory));
+                String soundRelative = String.IsNullOrEmpty(soundDirectory) ? null : Ares.TagsImport.FileOperations.GetRelativePath(path, System.IO.Path.GetFullPath(soundDirectory));
+                FileType type;
+                String relative;
+                if (musicRelative != null && (soundRelative == null || musicRelative.Length < soundRelative.Length))
+                {
+                    type = FileType.Music;
+                    relative = musicRelative;
+                }
+                else if (soundRelative != null)
+                {
+                    type = FileType.Sound;
+                    relative = soundRelative;
+                }
+                else
+                {
+                    unusableFiles?.Add(path);
+                    continue;
+                }
+                if (System.IO.Directory.Exists(path))
+                {
+                    items.Add(new DraggedItem { NodeType = DraggedItemType.Directory, ItemType = type, RelativePath = relative });
+                }
+                else if (System.IO.File.Exists(path) && FileSearch.HasSupportedExtension(type, path))
+                {
+                    items.Add(new DraggedItem { NodeType = DraggedItemType.File, ItemType = type, RelativePath = relative });
+                }
+                else
+                {
+                    unusableFiles?.Add(path);
+                }
+            }
+            return items;
+        }
+
         public static IEnumerable<IElement> GetElementsFromDroppedItems(FileDragInfo dragInfo)
         {
             return DoGetElementsFromDroppedItems(dragInfo, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, System.Threading.CancellationToken.None, null);
@@ -147,10 +224,10 @@ namespace Ares.Editor
             IFileElement element = Ares.Data.DataModule.ElementFactory.CreateFileElement(item.RelativePath, item.ItemType == FileType.Music ? SoundFileType.Music : SoundFileType.SoundEffect);
             String dir = item.ItemType == FileType.Music ? musicDirectory : soundDirectory;
             String path = System.IO.Path.Combine(dir, item.RelativePath);
-            Un4seen.Bass.AddOn.Tags.TAG_INFO tag = Un4seen.Bass.AddOn.Tags.BassTags.BASS_TAG_GetFromFile(path, true, true);
-            if (!String.IsNullOrEmpty(tag != null ? tag.title : String.Empty))
+            Ares.ModelInfo.AudioFileTags tag = Ares.ModelInfo.AudioFileTags.Read(path, true, true);
+            if (!String.IsNullOrEmpty(tag != null ? tag.Title : String.Empty))
             {
-                element.Title = tag.title;
+                element.Title = tag.Title;
             }
             else if (String.IsNullOrEmpty(item.Title))
             {
@@ -174,7 +251,7 @@ namespace Ares.Editor
                 {
                     foreach (String file in FileSearch.GetFilesInDirectory(item.ItemType, path, true))
                     {
-                        AddItemsToSet(uniqueItems, new DraggedItem { NodeType = DraggedItemType.File, ItemType = item.ItemType, RelativePath = file.Substring(baseDir.Length + 1) }, 
+                        AddItemsToSet(uniqueItems, new DraggedItem { NodeType = DraggedItemType.File, ItemType = item.ItemType, RelativePath = Ares.TagsImport.FileOperations.GetRelativePath(file, baseDir) ?? System.IO.Path.GetFileName(file) }, 
                             allowedItems, unallowedItems, musicDirectory, soundDirectory, token);
                         token.ThrowIfCancellationRequested();
                     }
@@ -196,14 +273,5 @@ namespace Ares.Editor
             }
         }
 
-    }
-
-    class Win32ContextMenu
-    {
-        [System.Runtime.InteropServices.DllImport("user32")]
-        public static extern int TrackPopupMenu(IntPtr hMenu, int wFlags, int x, int y, int nReserved, IntPtr hwnd, IntPtr lprc);
-
-        public const int TPM_RETURNCMD = 0x0100;
-        public const int TPM_RIGHTBUTTON = 0x0002;
     }
 }

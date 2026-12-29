@@ -1,0 +1,50 @@
+<p:DockContent xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mi="using:Material.Icons.Avalonia"
+               xmlns:p="using:Ares.Editor"
+               x:Class="Ares.Editor.FileExplorer">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.toolbar > Button, StackPanel.toolbar > ToggleButton">
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="StackPanel.toolbar > ToggleButton:checked">
+      <Setter Property="Background" Value="{DynamicResource SemiColorPrimary}" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <StackPanel Classes="toolbar" DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="2">
+      <Button x:Name="playButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_playButton}" IsEnabled="False"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+      <Button x:Name="stopButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_stopButton}" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+      <Button x:Name="refreshButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_refreshButton}"><mi:MaterialIcon Kind="Refresh" /></Button>
+      <TextBox x:Name="searchBox" Width="160" VerticalAlignment="Center" Margin="4,0,0,0" />
+      <Button x:Name="searchButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_searchButton}"><mi:MaterialIcon Kind="FileSearchOutline" /></Button>
+      <ToggleButton x:Name="showInfoButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_showInfoButton}" IsChecked="True"><mi:MaterialIcon Kind="InformationOutline" /></ToggleButton>
+      <Button x:Name="tagButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_tagButton}"><mi:MaterialIcon Kind="TagEditOutline" /></Button>
+      <ToggleButton x:Name="tagFilterButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_tagFilterButton_ToolTipText}"><mi:MaterialIcon Kind="TagSearchOutline" /></ToggleButton>
+      <ToggleButton x:Name="projectFilterButton" ToolTip.Tip="{x:Static p:UIStrings.FileExplorer_projectFilterButton_ToolTipText}"><mi:MaterialIcon Kind="FilterOutline" /></ToggleButton>
+    </StackPanel>
+    <Grid x:Name="splitContainer1" RowDefinitions="*,Auto,180">
+      <p:AresTreeView x:Name="treeView1" DragDrop.AllowDrop="True">
+        <p:AresTreeView.ContextMenu>
+        <ContextMenu x:Name="fileNodeContextMenu">
+          <MenuItem x:Name="playToolStripMenuItem" Header="{x:Static p:UIStrings.FileExplorer_playToolStripMenuItem}" />
+          <MenuItem x:Name="stopToolStripMenuItem" Header="{x:Static p:UIStrings.FileExplorer_stopToolStripMenuItem}" />
+          <MenuItem x:Name="editToolStripMenuItem" Header="{x:Static p:UIStrings.FileExplorer_editToolStripMenuItem}" />
+          <MenuItem x:Name="editTagsMenuItem" Header="{x:Static p:UIStrings.FileExplorer_editTagsMenuItem}" />
+          <Separator />
+          <MenuItem x:Name="copyToolStripMenuItem" Header="{x:Static p:UIStrings.FileExplorer_copyToolStripMenuItem}" InputGesture="Ctrl+X" />
+          <MenuItem x:Name="copyToolStripMenuItem1" Header="{x:Static p:UIStrings.FileExplorer_copyToolStripMenuItem1}" InputGesture="Ctrl+C" />
+          <MenuItem x:Name="pasteToolStripMenuItem" Header="{x:Static p:UIStrings.FileExplorer_pasteToolStripMenuItem}" InputGesture="Ctrl+V" />
+          <MenuItem x:Name="deleteToolStripMenuItem" Header="{x:Static p:UIStrings.FileExplorer_deleteToolStripMenuItem}" />
+        </ContextMenu>
+        </p:AresTreeView.ContextMenu>
+      </p:AresTreeView>
+      <GridSplitter x:Name="infoSplitter" Grid.Row="1" Height="4" ResizeDirection="Rows" />
+      <DockPanel x:Name="infoPanel" Grid.Row="2" Margin="6,4">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:UIStrings.FileExplorer_label1}" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBox x:Name="informationBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" />
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</p:DockContent>

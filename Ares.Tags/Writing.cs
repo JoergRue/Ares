@@ -52,7 +52,7 @@ namespace Ares.Tags
                     return;
                 }
 
-                using (DbTransaction transaction = m_Connection.BeginTransaction())
+                using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
                 {
                     for (int i = 0; i < relativePaths.Count; ++i)
                     {
@@ -85,7 +85,7 @@ namespace Ares.Tags
                     return;
                 }
 
-                using (DbTransaction transaction = m_Connection.BeginTransaction())
+                using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
                 {
                     for (int i = 0; i < fileIds.Count; ++i)
                     {
@@ -118,7 +118,7 @@ namespace Ares.Tags
                     return;
                 }
 
-                using (DbTransaction transaction = m_Connection.BeginTransaction())
+                using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
                 {
                     for (int i = 0; i < relativePaths.Count; ++i)
                     {
@@ -150,7 +150,7 @@ namespace Ares.Tags
                 {
                     return;
                 }
-                using (DbTransaction transaction = m_Connection.BeginTransaction())
+                using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
                 {
                     foreach (String path in files)
                     {
@@ -179,7 +179,7 @@ namespace Ares.Tags
             {
                 if (oldPathsToNewPaths.Count == 0)
                     return;
-                using (DbTransaction transaction = m_Connection.BeginTransaction())
+                using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
                 {
                     foreach (var entry in oldPathsToNewPaths)
                     {
@@ -208,7 +208,7 @@ namespace Ares.Tags
             {
                 if (oldPathsToNewPaths.Count == 0)
                     return;
-                using (DbTransaction transaction = m_Connection.BeginTransaction())
+                using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
                 {
                     foreach (var entry in oldPathsToNewPaths)
                     {
@@ -650,7 +650,7 @@ namespace Ares.Tags
 
         private void DoRemoveCategory(int categoryId)
         {
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 String deleteCatCommand = String.Format("DELETE FROM {0} WHERE {1}=@CatId", Schema.CATEGORIES_TABLE, Schema.ID_COLUMN);
                 using (DbCommand command = DbUtils.CreateDbCommand(deleteCatCommand, m_Connection, transaction))
@@ -664,7 +664,7 @@ namespace Ares.Tags
 
         private void DoRemoveTag(int tagId)
         {
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 List<long> tags = new List<long>();
                 tags.Add(tagId);
@@ -705,7 +705,7 @@ namespace Ares.Tags
                 Schema.FILES_TABLE, Schema.ARTIST_COLUMN, Schema.ALBUM_COLUMN, Schema.TITLE_COLUMN, Schema.ACOUST_ID_COLUMN, Schema.ID_COLUMN);
             String insertString = String.Format("INSERT INTO {0} ({1}, {2}, {3}, {4}, {5}, {6}) VALUES (@Id, @Path, @Artist, @Album, @Title, @AcoustId)",
                 Schema.FILES_TABLE, Schema.ID_COLUMN, Schema.PATH_COLUMN, Schema.ARTIST_COLUMN, Schema.ALBUM_COLUMN, Schema.TITLE_COLUMN, Schema.ACOUST_ID_COLUMN);
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 using (DbCommand updateCommand = DbUtils.CreateDbCommand(updateString, m_Connection, transaction),
                                      insertCommand = DbUtils.CreateDbCommand(insertString, m_Connection, transaction))
@@ -757,7 +757,7 @@ namespace Ares.Tags
             String cmdString = String.Format("UPDATE {0} SET {1}=@NewUser WHERE {1}=@OldUser AND {2}=@FileId",
                 Schema.FILETAGS_TABLE, Schema.USER_COLUMN, Schema.FILE_COLUMN);
             // Note: do not confirm removed tags, because they are not shown anywhere to be confirmed
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 using (DbCommand cmd = DbUtils.CreateDbCommand(cmdString, m_Connection, transaction))
                 {
@@ -803,7 +803,7 @@ namespace Ares.Tags
 
         private void DoCleanupDB(System.IO.TextWriter logStream, String musicPath, int langId)
         {
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 // 1. Remove all files which do not exist
                 if (logStream != null)
@@ -931,7 +931,7 @@ namespace Ares.Tags
                 return 0;
 
             int count = 0;
-            using (DbTransaction transaction = m_Connection.BeginTransaction())
+            using (DbTransaction transaction = m_Connection.BeginTrackedTransaction())
             {
                 using (FileFinder finder = new FileFinder(m_Connection, transaction))
                 {

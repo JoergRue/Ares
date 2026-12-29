@@ -170,4 +170,7 @@ Volumes of individual sounds are set relative to the global volume.</value>
   <data name="WaitTimeCommand" xml:space="preserve">
     <value>Wait {0} ms</value>
   </data>
+  <data name="LinkStartsItself" xml:space="preserve">
+    <value>Some elements were not added: a link to an element that contains this element (or to the element itself) would start it again without end, which can crash or hang the Player. To repeat an element, use the "Repeating" settings (e.g. "Infinite loop") instead: music lists and background sounds have them, and so has each entry of a parallel list.</value>
+  </data>
 </root>

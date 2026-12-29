@@ -1,0 +1,13 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                x:Class="Ares.CommonGUI.ProgressDialog"
+                Title="{x:Static c:UIStrings.ProgressDialog_Title}"
+                Width="420" SizeToContent="Height" CanResize="False">
+  <StackPanel Margin="16" Spacing="10">
+    <TextBlock x:Name="descriptionLabel" TextWrapping="Wrap" />
+    <ProgressBar x:Name="progressBar" Minimum="0" Maximum="100" Height="18" />
+    <Button Content="{x:Static c:UIStrings.ProgressDialog_cancelButton}" IsCancel="True" MinWidth="80"
+            HorizontalAlignment="Right" HorizontalContentAlignment="Center" Click="CancelButton_Click" />
+  </StackPanel>
+</c:DialogWindow>

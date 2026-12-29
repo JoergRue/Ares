@@ -106,6 +106,24 @@ namespace Ares.TagsImport {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No address for the online database is set in the settings.
+        /// </summary>
+        internal static string NoOnlineDbUrl {
+            get {
+                return ResourceManager.GetString("NoOnlineDbUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The online database reported an error ({0}): {1}.
+        /// </summary>
+        internal static string OnlineDbError {
+            get {
+                return ResourceManager.GetString("OnlineDbError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Querying online database ....
         /// </summary>
         internal static string QueryingGlobalDB {

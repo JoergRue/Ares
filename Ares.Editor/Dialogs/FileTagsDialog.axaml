@@ -1,0 +1,31 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor"
+                x:Class="Ares.Editor.Dialogs.FileTagsDialog"
+                Title="{x:Static p:UIStrings.FileTagsDialog_Title}"
+                Width="520" Height="400" MinWidth="451" MinHeight="300">
+  <DockPanel Margin="12">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+        <Button x:Name="okButton" Content="{x:Static p:UIStrings.FileTagsDialog_okButton}" IsDefault="True" MinWidth="90" />
+        <Button x:Name="cancelButton" Content="{x:Static p:UIStrings.FileTagsDialog_cancelButton}" IsCancel="True" MinWidth="90" />
+      </StackPanel>
+      <StackPanel Spacing="8">
+        <Button x:Name="addTagButton" Content="{x:Static p:UIStrings.FileTagsDialog_addTagButton}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{x:Static p:UIStrings.FileTagsDialog_label1}" VerticalAlignment="Center" />
+          <ComboBox x:Name="languageBox" MinWidth="150" />
+        </StackPanel>
+      </StackPanel>
+    </DockPanel>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+      <HeaderedContentControl Header="{x:Static p:UIStrings.FileTagsDialog_groupBox1}" Theme="{StaticResource GroupBox}">
+        <ListBox x:Name="categoriesBox" />
+      </HeaderedContentControl>
+      <HeaderedContentControl Grid.Column="1" Header="{x:Static p:UIStrings.FileTagsDialog_groupBox2}" Theme="{StaticResource GroupBox}">
+        <p:CheckListBox x:Name="tagsBox" />
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</c:DialogWindow>

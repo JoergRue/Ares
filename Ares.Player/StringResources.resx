@@ -152,7 +152,7 @@
     <value>You have to obtain lame.exe yourself and copy it into the Ares Player installation directory.</value>
   </data>
   <data name="HelpPage" xml:space="preserve">
-    <value>http://aresrpg.sourceforge.net/en/hilfe/Player.html</value>
+    <value>https://joergrue.github.io/Ares/en/hilfe/Player.html</value>
   </data>
   <data name="ImportError" xml:space="preserve">
     <value>Error importing the project: {0}</value>
@@ -238,5 +238,8 @@ You should adapt some settings first.</value>
   <data name="WriteSettingsError" xml:space="preserve">
     <value>Settings could not be saved. Reason:
 {0}</value>
+  </data>
+  <data name="GlobalKeyHookError" xml:space="preserve">
+    <value>Global key capture is not available ({0}). The player only reacts to keys while its window is active.</value>
   </data>
 </root>

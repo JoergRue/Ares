@@ -1,0 +1,32 @@
+<Project>
+
+  <!--
+    Avalonia GUI projects keep the texts of their windows in UIStrings.resx (English) and
+    UIStrings.de.resx (German). The build generates a public class UIStrings in the
+    project's root namespace from it, which the .axaml files use through x:Static.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Update="UIStrings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)UIStrings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>$(RootNamespace)</StronglyTypedNamespace>
+      <StronglyTypedClassName>UIStrings</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!--
+    With AresGenerateStringResources=true, the internal class StringResources (messages
+    used in code) is generated from StringResources.resx at build time, too, instead of
+    a checked-in StringResources.Designer.cs.
+  -->
+  <ItemGroup Condition="'$(AresGenerateStringResources)' == 'true'">
+    <EmbeddedResource Update="StringResources.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)StringResources.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>$(RootNamespace)</StronglyTypedNamespace>
+      <StronglyTypedClassName>StringResources</StronglyTypedClassName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

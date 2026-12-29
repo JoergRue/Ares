@@ -27,23 +27,23 @@ namespace Ares.Editor.ElementEditors
     static class Editors
     {
 
-        private static void ShowEditor(EditorBase editor, WeifenLuo.WinFormsUI.Docking.DockPanel parent)
+        private static void ShowEditor(EditorBase editor, EditorDock parent)
         {
-            editor.ShowHint = WeifenLuo.WinFormsUI.Docking.DockState.Document;
+            editor.ShowHint = DockState.Document;
             editor.Show(parent);
         }
 
-        public static void ShowEditor(Ares.Data.IElement element, Ares.Data.IGeneralElementContainer container, Ares.Data.IProject project, WeifenLuo.WinFormsUI.Docking.DockPanel parent)
+        public static void ShowEditor(Ares.Data.IElement element, Ares.Data.IGeneralElementContainer container, Ares.Data.IProject project, EditorDock parent)
         {
             ShowEditor(element, container, null, project, parent);
         }
 
-        public static void ShowEditor(Ares.Data.IElement element, Ares.Data.IModeElement modeElement, Ares.Data.IProject project, WeifenLuo.WinFormsUI.Docking.DockPanel parent)
+        public static void ShowEditor(Ares.Data.IElement element, Ares.Data.IModeElement modeElement, Ares.Data.IProject project, EditorDock parent)
         {
             ShowEditor(element, null, modeElement, project, parent);
         }
 
-        private static void ShowEditor(Ares.Data.IElement element, Ares.Data.IGeneralElementContainer container, Ares.Data.IModeElement modeElement, Ares.Data.IProject project, WeifenLuo.WinFormsUI.Docking.DockPanel parent)
+        private static void ShowEditor(Ares.Data.IElement element, Ares.Data.IGeneralElementContainer container, Ares.Data.IModeElement modeElement, Ares.Data.IProject project, EditorDock parent)
         {
             if (element == null)
                 return;
@@ -125,7 +125,7 @@ namespace Ares.Editor.ElementEditors
                     {
                         String basePath = fileElement.SoundFileType == Data.SoundFileType.Music ? Ares.Settings.Settings.Instance.MusicDirectory : Ares.Settings.Settings.Instance.SoundDirectory;
                         String filePath = System.IO.Path.Combine(basePath, fileElement.FilePath);
-                        System.Diagnostics.Process.Start(filePath);
+                        OpenWithSystem(filePath);
                     }
                     else
                     {
@@ -137,7 +137,19 @@ namespace Ares.Editor.ElementEditors
             }
         }
 
-        public static void ShowTriggerEditor(Ares.Data.IModeElement element, Ares.Data.IProject project, WeifenLuo.WinFormsUI.Docking.DockPanel parent)
+        private static void OpenWithSystem(String filePath)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(filePath) { UseShellExecute = true });
+            }
+            catch (Exception)
+            {
+                // nothing registered for the playlist type
+            }
+        }
+
+        public static void ShowTriggerEditor(Ares.Data.IModeElement element, Ares.Data.IProject project, EditorDock parent)
         {
             EditorBase existing = EditorRegistry.Instance.GetEditor(element.Id);
             if (existing != null)

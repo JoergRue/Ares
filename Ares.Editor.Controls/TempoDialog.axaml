@@ -1,0 +1,38 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:mi="using:Material.Icons.Avalonia"
+                xmlns:c="using:Ares.CommonGUI"
+                xmlns:p="using:Ares.Editor.Controls"
+                x:Class="Ares.Editor.Controls.TempoDialog"
+                Title="{x:Static p:UIStrings.TempoDialog_Title}"
+                SizeToContent="WidthAndHeight" CanResize="False">
+  <StackPanel Margin="12" Spacing="10" MinWidth="320">
+    <HeaderedContentControl Header="{x:Static p:UIStrings.TempoDialog_groupBox1}" Theme="{StaticResource GroupBox}">
+      <StackPanel Spacing="4">
+        <RadioButton x:Name="fixedButton" GroupName="Mode" Content="{x:Static p:UIStrings.TempoDialog_fixedButton}" />
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="24,0,0,0">
+          <NumericUpDown x:Name="fixedValueUpDown" Minimum="-95" Maximum="5000" FormatString="0" MinWidth="110" />
+          <TextBlock Text="% (-95 .. 5000)" VerticalAlignment="Center" />
+        </StackPanel>
+        <RadioButton x:Name="randomButton" GroupName="Mode" Content="{x:Static p:UIStrings.TempoDialog_randomButton}" />
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="24,0,0,0">
+          <TextBlock Text="{x:Static p:UIStrings.TempoDialog_label1}" VerticalAlignment="Center" />
+          <NumericUpDown x:Name="minRandomUpDown" Minimum="-95" Maximum="5000" FormatString="0" MinWidth="100" />
+          <TextBlock Text="{x:Static p:UIStrings.TempoDialog_label2}" VerticalAlignment="Center" />
+          <NumericUpDown x:Name="maxRandomUpDown" Minimum="-95" Maximum="5000" FormatString="0" MinWidth="100" />
+          <TextBlock Text="{x:Static p:UIStrings.TempoDialog_label3}" VerticalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="{x:Static p:UIStrings.TempoDialog_groupBox2}" Theme="{StaticResource GroupBox}">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="playButton"><mi:MaterialIcon Kind="Play" Classes="play" /></Button>
+        <Button x:Name="stopButton" IsEnabled="False"><mi:MaterialIcon Kind="Stop" Classes="stop" /></Button>
+      </StackPanel>
+    </HeaderedContentControl>
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button x:Name="okButton" Content="{x:Static p:UIStrings.TempoDialog_okButton}" IsDefault="True" MinWidth="80" HorizontalContentAlignment="Center" />
+      <Button x:Name="cancelButton" Content="{x:Static p:UIStrings.TempoDialog_cancelButton}" IsCancel="True" MinWidth="80" HorizontalContentAlignment="Center" />
+    </StackPanel>
+  </StackPanel>
+</c:DialogWindow>

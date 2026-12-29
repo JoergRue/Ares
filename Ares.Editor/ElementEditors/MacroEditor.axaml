@@ -1,0 +1,9 @@
+<e:EditorBase xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Ares.Editor"
+             xmlns:e="using:Ares.Editor.ElementEditors"
+             xmlns:ctl="using:Ares.Editor.Controls"
+             xmlns:ec="using:Ares.Editor.ElementEditorControls"
+             x:Class="Ares.Editor.ElementEditors.MacroEditor">
+  <ctl:MacroControl x:Name="macroControl" Margin="10" />
+</e:EditorBase>

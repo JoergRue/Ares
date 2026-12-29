@@ -191,7 +191,7 @@ Right     - Next music title
 Left      - Previous music title</value>
   </data>
   <data name="HelpPage" xml:space="preserve">
-    <value>http://aresrpg.sourceforge.net/en/hilfe/Editor.html</value>
+    <value>https://joergrue.github.io/Ares/en/hilfe/Editor.html</value>
   </data>
   <data name="ImportError" xml:space="preserve">
     <value>Error importing the project: {0}</value>
@@ -234,6 +234,9 @@ Left      - Previous music title</value>
   </data>
   <data name="ModeIntro" xml:space="preserve">
     <value>Mode '{0}': </value>
+  </data>
+  <data name="MoveAcrossLibraries" xml:space="preserve">
+    <value>Files can't be moved between the music and the sounds directory: their tags and their use in projects would be lost. Copy them instead.</value>
   </data>
   <data name="Moving" xml:space="preserve">
     <value>Moving ...</value>
@@ -288,6 +291,9 @@ Left      - Previous music title</value>
   </data>
   <data name="NoDroppableElements" xml:space="preserve">
     <value>None of these elements can be dropped here.</value>
+  </data>
+  <data name="LinkStartsItself" xml:space="preserve">
+    <value>Some elements were not added: a link to an element that contains this element (or to the element itself) would start it again without end, which can crash or hang the Player. To repeat an element, use the "Repeating" settings (e.g. "Infinite loop") instead: music lists and background sounds have them, and so has each entry of a parallel list.</value>
   </data>
   <data name="NoElementsFound" xml:space="preserve">
     <value>The file '{0}' is not currently used in the project.</value>
@@ -479,6 +485,9 @@ You should adapt some settings first.</value>
   <data name="OpenProjectError" xml:space="preserve">
     <value>The file doesn't contain a valid Ares project. If it contains a project element (e.g. a szenario), import the file at a mode in the Project Explorer.</value>
   </data>
+  <data name="DroppedFilesNotInLibrary" xml:space="preserve">
+    <value>These files can't be added because they aren't in the music or sounds folder (or aren't audio files):{0}{0}{1}{0}{0}Add them to the Music or Sounds Explorer first, then drag them from there.</value>
+  </data>
   <data name="AddingFiles" xml:space="preserve">
     <value>Adding files ...</value>
   </data>
@@ -489,7 +498,7 @@ You should adapt some settings first.</value>
     <value>Tags database has been cleaned up. Show log?</value>
   </data>
   <data name="ForumPage" xml:space="preserve">
-    <value>http://sourceforge.net/p/aresrpg/discussion/English/</value>
+    <value>https://github.com/JoergRue/Ares/issues</value>
   </data>
   <data name="TipsFile" xml:space="preserve">
     <value>TipsOfTheDay.xml</value>

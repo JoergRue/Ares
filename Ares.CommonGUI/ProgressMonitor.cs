@@ -28,18 +28,24 @@ namespace Ares.CommonGUI
     {
         private System.Timers.Timer timer;
         private bool closed;
+        private bool started;
+        private bool shown;
         private ProgressDialog dialog;
-		private System.Windows.Forms.Form parent;
+        private Avalonia.Controls.Window parent;
         private double m_Progress;
 
         private const int DELAY = 500;
 
         protected Object syncObject = new object();
 
-		protected ProgressMonitorBase(System.Windows.Forms.Form parent, String text)
+        /// <summary>
+        /// Must be created on the GUI thread. The progress dialog opens only if the
+        /// operation takes longer than half a second.
+        /// </summary>
+        protected ProgressMonitorBase(Avalonia.Controls.Window parent, String text)
         {
             dialog = new ProgressDialog(text);
-            dialog.Text = text;
+            dialog.Title = text;
             closed = false;
             this.parent = parent;
             timer = new System.Timers.Timer(DELAY);
@@ -50,14 +56,20 @@ namespace Ares.CommonGUI
 
         private void Start()
         {
-			if (parent.IsInvokeRequired())
+            // progress may stay at 0 for several reports; start the timer only once,
+            // otherwise it fires again and shows the already visible dialog a second time
+            if (started)
+                return;
+            started = true;
+            Ui.InvokeOrPost(() =>
             {
-                parent.Invoke(new Action(() => { Start(); }));
-            }
-            else
-            {
-                timer.Start();
-            }
+                lock (syncObject)
+                {
+                    // the operation may have finished before the posted progress arrives
+                    if (!closed)
+                        timer.Start();
+                }
+            });
         }
 
         private void timer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
@@ -67,24 +79,18 @@ namespace Ares.CommonGUI
                 if (closed)
                     return;
             }
-			if (parent.IsInvokeRequired())
-            {
-                parent.Invoke(new Action(() => { OpenDialog(); }));
-            }
-            else
-            {
-                OpenDialog();
-            }
+            Ui.Post(() => OpenDialog());
         }
 
-        private void OpenDialog()
+        private async void OpenDialog()
         {
             lock (syncObject)
             {
-                if (closed)
+                if (closed || shown)
                     return;
+                shown = true;
             }
-            dialog.ShowDialog(parent);
+            await dialog.ShowModal(parent);
             DialogClosed();
         }
 
@@ -111,21 +117,13 @@ namespace Ares.CommonGUI
                     timer.Stop();
                 }
             }
-			if (dialog != null && dialog.IsInvokeRequired())
-            {
-                dialog.Invoke(new Action(() => { DoClose(); }));
-            }
-            else
-            {
-                DoClose();
-            }
+            Ui.InvokeOrPost(() => DoClose());
         }
 
         private void DoClose()
         {
-            if (dialog != null && dialog.Visible)
+            if (dialog != null && dialog.IsVisible)
             {
-                dialog.Visible = false;
                 dialog.Close();
             }
             timer.Dispose();
@@ -133,62 +131,46 @@ namespace Ares.CommonGUI
 
         public void IncreaseProgress(double percent)
         {
-			if (parent.IsInvokeRequired())
+            Ui.InvokeOrPost(() =>
             {
-                parent.Invoke(new Action(() => { IncreaseProgress(percent); }));
-            }
-            else
-            {
-                if (m_Progress == 0.0)
+                if (!started)
                     Start();
                 m_Progress += percent;
                 dialog.SetProgress((int)m_Progress);
-            }
+            });
         }
 
         public void IncreaseProgress(double percent, String text)
         {
-			if (parent.IsInvokeRequired())
+            Ui.InvokeOrPost(() =>
             {
-                parent.Invoke(new Action(() => { IncreaseProgress(percent, text); }));
-            }
-            else
-            {
-                if (m_Progress == 0.0)
+                if (!started)
                     Start();
                 m_Progress += percent;
                 dialog.SetProgress((int)m_Progress, text);
-            }
+            });
         }
 
         public void SetProgress(int percent, String text)
         {
-			if (parent.IsInvokeRequired())
+            Ui.InvokeOrPost(() =>
             {
-                parent.Invoke(new Action(() => { SetProgress(percent, text); }));
-            }
-            else
-            {
-                if (m_Progress == 0.0)
+                if (!started)
                     Start();
                 m_Progress = percent;
                 dialog.SetProgress(percent, text);
-            }
+            });
         }
 
         public void SetIndeterminate(String text)
         {
-			if (parent.IsInvokeRequired())
+            Ui.InvokeOrPost(() =>
             {
-                parent.Invoke(new Action(() => { SetIndeterminate(text); }));
-            }
-            else
-            {
-                if (m_Progress == 0.0)
+                if (!started)
                     Start();
                 m_Progress = 0.1;
                 dialog.SetIndeterminate(text);
-            }
+            });
         }
     }
 
@@ -196,7 +178,7 @@ namespace Ares.CommonGUI
     {
         private bool canceled;
 
-        public ProgressMonitor(System.Windows.Forms.Form parent, String text)
+        public ProgressMonitor(Avalonia.Controls.Window parent, String text)
             : base(parent, text)
         {
             canceled = false;

@@ -1,0 +1,180 @@
+<Project DefaultTargets="All">
+
+  <!--
+    Release build of Ares: self-contained apps per platform, the Windows setup
+    (Inno Setup 7), Linux packages (nfpm: .deb, .rpm) and portable archives.
+    Used locally and by .github/workflows/release.yml; see HowToBuild.md.
+
+      dotnet msbuild Setup/Release.proj -t:Linux      # publish + .deb/.rpm/.tar.gz for the Linux RIDs
+      dotnet msbuild Setup/Release.proj -t:Windows    # publish + setup + portable zip for win-x64
+      dotnet msbuild Setup/Release.proj -t:Android    # signed .aab (needs keystore.properties)
+      dotnet msbuild Setup/Release.proj -t:Publish -p:Rids=linux-x64
+
+    Results go to build/release/output.
+  -->
+
+  <Import Project="..\Directory.Build.props" />
+
+  <PropertyGroup>
+    <RepoDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))/</RepoDir>
+    <ReleaseDir>$(RepoDir)build/release/</ReleaseDir>
+    <PublishRoot>$(ReleaseDir)publish/</PublishRoot>
+    <ReleaseOutputDir>$(ReleaseDir)output/</ReleaseOutputDir>
+    <LinuxRids Condition="'$(LinuxRids)' == ''">linux-x64;linux-arm64;linux-arm</LinuxRids>
+    <WindowsRids Condition="'$(WindowsRids)' == ''">win-x64</WindowsRids>
+    <!-- the platforms that Publish builds; Linux/Windows set it to their own -->
+    <Rids Condition="'$(Rids)' == ''">$(WindowsRids);$(LinuxRids)</Rids>
+    <IsWindowsHost>$([MSBuild]::IsOSPlatform('Windows'))</IsWindowsHost>
+    <!-- nfpm (https://nfpm.goreleaser.com) builds the Linux packages -->
+    <Nfpm Condition="'$(Nfpm)' == ''">nfpm</Nfpm>
+    <!-- Inno Setup 7 compiler; on Linux it runs through Wine -->
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' And '$(IsWindowsHost)' == 'true' And Exists('$(ProgramW6432)\Inno Setup 7\ISCC.exe')">$(ProgramW6432)\Inno Setup 7\ISCC.exe</InnoSetupCompiler>
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' And '$(IsWindowsHost)' == 'true'">$(MSBuildProgramFiles32)\Inno Setup 7\ISCC.exe</InnoSetupCompiler>
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == ''">C:\Program Files\Inno Setup 7\ISCC.exe</InnoSetupCompiler>
+    <InnoSetupLauncher Condition="'$(InnoSetupLauncher)' == '' And '$(IsWindowsHost)' != 'true'">wine</InnoSetupLauncher>
+    <!-- optional: sign tool command for Inno Setup's SignTool ($q = quote, $f = file), also from the environment variable SignCommand,
+         e.g. $qC:\...\signtool.exe$q sign /f $qcert.pfx$q /p $qpassword$q /fd sha256 /tr http://timestamp.digicert.com /td sha256 $f -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RidItem Include="$(Rids)" />
+    <LinuxRidItem Include="$(LinuxRids)" />
+    <WindowsRidItem Include="$(WindowsRids)" />
+    <!-- Linux architecture names of nfpm (which maps them to deb/rpm names) -->
+    <!-- FileArch: what `file` reports for the apphosts (checked before packaging) -->
+    <LinuxRidItem Update="linux-x64" NfpmArch="amd64" FileArch="x86-64" />
+    <LinuxRidItem Update="linux-arm64" NfpmArch="arm64" FileArch="aarch64" />
+    <LinuxRidItem Update="linux-arm" NfpmArch="arm7" FileArch="ARM, EABI5" />
+    <AppProject Include="Ares.Player;Ares.CmdLinePlayer;Ares.Editor" />
+    <DocFile Include="$(RepoDir)ChangeLog.txt;$(RepoDir)ChangeLog_de.txt;$(RepoDir)LICENSE.txt;$(RepoDir)lizenz-deutsch.txt;$(RepoDir)ChromaprintLicence.txt;$(RepoDir)FfmpegLicence.txt;$(RepoDir)HtmlRendererLicence.txt;$(RepoDir)MaterialIconsLicence.txt;$(RepoDir)ServiceStackLicence.txt" />
+  </ItemGroup>
+
+  <Target Name="All" DependsOnTargets="Windows;Linux" />
+
+  <Target Name="Clean">
+    <RemoveDir Directories="$(ReleaseDir)" />
+  </Target>
+
+  <!--
+    Publish: one self-contained folder per RID with all apps (they share the runtime),
+    the Editor plugin in plugins/, Ares.WinSecurity on Windows and the documents.
+  -->
+  <Target Name="Publish" Outputs="%(RidItem.Identity)">
+    <PropertyGroup>
+      <Rid>%(RidItem.Identity)</Rid>
+      <Dir>$(PublishRoot)$(Rid)/</Dir>
+      <!-- per-RID intermediate folders: Directory.Build.props turns them off, and the
+           apphost of one RID would otherwise end up in the packages of the next -->
+      <PublishArgs>-c Release -r $(Rid) --self-contained -p:PublishDir=$(Dir) -p:AppendRuntimeIdentifierToOutputPath=true -p:DebugType=none -p:GenerateDocumentationFile=false</PublishArgs>
+    </PropertyGroup>
+    <RemoveDir Directories="$(Dir)" />
+    <Exec Command="dotnet publish &quot;$(RepoDir)%(AppProject.Identity)/%(AppProject.Identity).csproj&quot; $(PublishArgs)" />
+    <Exec Command="dotnet publish &quot;$(RepoDir)Ares.WinSecurity/Ares.WinSecurity.csproj&quot; $(PublishArgs)" Condition="$(Rid.StartsWith('win'))" />
+    <!-- the plugin is a library loaded by the Editor: its own file is enough -->
+    <Exec Command="dotnet build &quot;$(RepoDir)Ares.AudioSource.Freesound/Ares.AudioSource.Freesound.csproj&quot; -c Release -p:BuildWebController=false" />
+    <ItemGroup>
+      <PluginFile Include="$(RepoDir)bin/Release/plugins/**/Ares.AudioSource.Freesound*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PluginFile)" DestinationFiles="@(PluginFile->'$(Dir)plugins/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(DocFile)" DestinationFolder="$(Dir)" />
+    <!-- debug symbols that come with NuGet packages (SkiaSharp: 100 MB) -->
+    <ItemGroup>
+      <SymbolFile Include="$(Dir)**/*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(SymbolFile)" />
+    <Error Text="The web controller is missing in $(Dir): install Node.js (see HowToBuild.md)" Condition="!Exists('$(Dir)WebController/index.html')" />
+  </Target>
+
+  <!-- ===== Windows: setup and portable zip ===== -->
+
+  <Target Name="Windows">
+    <MSBuild Projects="$(MSBuildThisFileFullPath)" Targets="Publish;WindowsSetup;WindowsPortable" Properties="Rids=$(WindowsRids)" />
+  </Target>
+
+  <Target Name="WindowsSetup" Outputs="%(WindowsRidItem.Identity)">
+    <PropertyGroup>
+      <Rid>%(WindowsRidItem.Identity)</Rid>
+      <!-- ISCC takes /options, so under Wine the Unix paths become Windows paths of drive Z: -->
+      <WinSource>$(PublishRoot)$(Rid)</WinSource>
+      <WinOutput>$(ReleaseOutputDir.TrimEnd('/'))</WinOutput>
+      <WinScript>$(RepoDir)Setup/Ares_Setup.iss</WinScript>
+      <WinRepo>$(RepoDir.TrimEnd('/'))</WinRepo>
+      <WinSource Condition="'$(IsWindowsHost)' != 'true'">Z:$(WinSource.Replace('/', '\'))</WinSource>
+      <WinOutput Condition="'$(IsWindowsHost)' != 'true'">Z:$(WinOutput.Replace('/', '\'))</WinOutput>
+      <WinScript Condition="'$(IsWindowsHost)' != 'true'">Z:$(WinScript.Replace('/', '\'))</WinScript>
+      <WinRepo Condition="'$(IsWindowsHost)' != 'true'">Z:$(WinRepo.Replace('/', '\'))</WinRepo>
+      <SignArg Condition="'$(SignCommand)' != ''">&quot;/Ssignscript=$(SignCommand)&quot; /DSign</SignArg>
+    </PropertyGroup>
+    <MakeDir Directories="$(ReleaseOutputDir)" />
+    <Exec Command="$(InnoSetupLauncher) &quot;$(InnoSetupCompiler)&quot; /Q /DAppVersion=$(Version) &quot;/DSourceDir=$(WinSource)&quot; &quot;/DRepoDir=$(WinRepo)&quot; &quot;/O$(WinOutput)&quot; $(SignArg) &quot;$(WinScript)&quot;" />
+  </Target>
+
+  <Target Name="WindowsPortable" Outputs="%(WindowsRidItem.Identity)">
+    <PropertyGroup>
+      <Rid>%(WindowsRidItem.Identity)</Rid>
+      <Stage>$(ReleaseDir)portable/$(Rid)/</Stage>
+    </PropertyGroup>
+    <MSBuild Projects="$(MSBuildThisFileFullPath)" Targets="StagePortable" Properties="Rid=$(Rid);Stage=$(Stage)" />
+    <MakeDir Directories="$(ReleaseOutputDir)" />
+    <ZipDirectory SourceDirectory="$(ReleaseDir)portable/$(Rid)" DestinationFile="$(ReleaseOutputDir)Ares-$(Version)-$(Rid)-portable.zip" Overwrite="true" CompressionLevel="SmallestSize" />
+  </Target>
+
+  <!-- portable layout: Ares/ (apps, settings next to them), Music/, Sounds/ -->
+  <Target Name="StagePortable">
+    <ItemGroup>
+      <PortableApp Include="$(PublishRoot)$(Rid)/**" />
+      <PortableTemplate Include="$(RepoDir)Ares_Portable/Ares/*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(Stage)" />
+    <Copy SourceFiles="@(PortableApp)" DestinationFiles="@(PortableApp->'$(Stage)Ares/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(PortableTemplate)" DestinationFolder="$(Stage)Ares" />
+    <MakeDir Directories="$(Stage)Music;$(Stage)Sounds" />
+  </Target>
+
+  <!-- ===== Linux: .deb, .rpm and portable .tar.gz ===== -->
+
+  <Target Name="Linux">
+    <MSBuild Projects="$(MSBuildThisFileFullPath)" Targets="Publish;LinuxPackages;LinuxPortable" Properties="Rids=$(LinuxRids)" />
+  </Target>
+
+  <Target Name="LinuxPackages" Outputs="%(LinuxRidItem.Identity)">
+    <PropertyGroup>
+      <Rid>%(LinuxRidItem.Identity)</Rid>
+      <!-- nfpm doesn't expand variables in file paths: fill in a copy of the configuration -->
+      <NfpmConfig>$(ReleaseDir)nfpm-$(Rid).yaml</NfpmConfig>
+      <NfpmText>$([System.IO.File]::ReadAllText('$(RepoDir)Setup/linux/nfpm.yaml'))</NfpmText>
+      <NfpmText>$(NfpmText.Replace('${ARES_VERSION}', '$(Version)').Replace('${ARES_ARCH}', '%(LinuxRidItem.NfpmArch)'))</NfpmText>
+      <NfpmText>$(NfpmText.Replace('${ARES_PUBLISH}', '$(PublishRoot)$(Rid)').Replace('${ARES_SETUP}', '$(RepoDir)Setup/linux').Replace('${ARES_REPO}', '$(RepoDir.TrimEnd('/'))'))</NfpmText>
+    </PropertyGroup>
+    <MakeDir Directories="$(ReleaseOutputDir)" />
+    <WriteLinesToFile File="$(NfpmConfig)" Lines="$(NfpmText)" Overwrite="true" />
+    <!-- packages take the files' modes: 644/755, only the apphosts executable -->
+    <Exec Command="find . -type d -exec chmod 755 {} + &amp;&amp; find . -type f -exec chmod 644 {} + &amp;&amp; chmod 755 Ares.Player Ares.CmdLinePlayer Ares.Editor createdump" WorkingDirectory="$(PublishRoot)$(Rid)" Condition="'$(IsWindowsHost)' != 'true'" />
+    <Exec Command="file -b Ares.Player Ares.Editor Ares.CmdLinePlayer | grep -v -q -F &quot;%(LinuxRidItem.FileArch)&quot; &amp;&amp; { echo &quot;error: apphosts in $(PublishRoot)$(Rid) are not built for %(LinuxRidItem.FileArch)&quot;; exit 1; } || true"
+          WorkingDirectory="$(PublishRoot)$(Rid)" Condition="'$(IsWindowsHost)' != 'true'" />
+    <Exec Command="&quot;$(Nfpm)&quot; package --config &quot;$(NfpmConfig)&quot; --packager deb --target &quot;$(ReleaseOutputDir)&quot;" />
+    <Exec Command="&quot;$(Nfpm)&quot; package --config &quot;$(NfpmConfig)&quot; --packager rpm --target &quot;$(ReleaseOutputDir)&quot;" />
+  </Target>
+
+  <Target Name="LinuxPortable" Outputs="%(LinuxRidItem.Identity)">
+    <PropertyGroup>
+      <Rid>%(LinuxRidItem.Identity)</Rid>
+      <Stage>$(ReleaseDir)portable/$(Rid)/</Stage>
+    </PropertyGroup>
+    <MSBuild Projects="$(MSBuildThisFileFullPath)" Targets="StagePortable" Properties="Rid=$(Rid);Stage=$(Stage)" />
+    <MakeDir Directories="$(ReleaseOutputDir)" />
+    <!-- tar keeps the executable bits (needs tar, also present on Windows 10+) -->
+    <Exec Command="find . -type d -exec chmod 755 {} + &amp;&amp; find . -type f -exec chmod 644 {} + &amp;&amp; chmod 755 Ares/Ares.Player Ares/Ares.CmdLinePlayer Ares/Ares.Editor Ares/createdump" WorkingDirectory="$(Stage)" Condition="'$(IsWindowsHost)' != 'true'" />
+    <Exec Command="tar -czf &quot;$(ReleaseOutputDir)Ares-$(Version)-$(Rid)-portable.tar.gz&quot; Ares Music Sounds" WorkingDirectory="$(Stage)" />
+  </Target>
+
+  <!-- ===== Android: signed bundle for Google Play ===== -->
+
+  <Target Name="Android">
+    <Exec Command="npm run android:bundle" WorkingDirectory="$(RepoDir)Ares.WebController" />
+    <MakeDir Directories="$(ReleaseOutputDir)" />
+    <Copy SourceFiles="$(RepoDir)Ares.WebController/android/app/build/outputs/bundle/release/app-release.aab"
+          DestinationFiles="$(ReleaseOutputDir)Ares-Controller-$(Version).aab" />
+  </Target>
+
+</Project>

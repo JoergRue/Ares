@@ -534,6 +534,21 @@ namespace Ares.Tags
 		void OpenOrCreateDatabase(String filePath);
 
         /// <summary>
+        /// Uses a SQL Server database on an existing connection: the global database
+        /// of the tags service. Creates the tables if the database is empty.
+        /// The tags database owns the connection from now on and disposes it when closed.
+        /// </summary>
+        void OpenOrCreateDatabase(System.Data.Common.DbConnection connection);
+
+        /// <summary>
+        /// Fills an empty SQL Server database with the content of a global tags database
+        /// in SQLite format (same ids) and uses it from then on, as OpenOrCreateDatabase(connection).
+        /// For moving a global database to SQL Server, and for tests. Rows that refer to
+        /// missing rows are left out (reported in the log, which may be null).
+        /// </summary>
+        void CreateFromSqliteDatabase(System.Data.Common.DbConnection connection, String sqliteFile, System.IO.TextWriter logStream);
+
+        /// <summary>
         /// Closes the database.
         /// </summary>
         void CloseDatabase();
