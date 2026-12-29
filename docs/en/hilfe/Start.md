@@ -9,6 +9,7 @@ These pages contain a short tutorial and a description of Ares. Good starting po
 - The [Editor](Editor.md)
 - The [Player](Player.md)
 - The [Controller](Controller.md)
+- The [module for Foundry VTT](https://github.com/JoergRue/Ares/blob/master/Ares.WebController/foundry/README.md)
 - The [homepage](../index.md) of Ares
 
 Ares consists of three parts:
