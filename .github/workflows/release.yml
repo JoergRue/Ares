@@ -137,7 +137,7 @@ jobs:
           Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ALLUSERS' -Wait
           $iscc = Join-Path $env:ProgramFiles 'Inno Setup 7\ISCC.exe'
           if (-not (Test-Path $iscc)) { Write-Error "Inno Setup not found at $iscc"; exit 1 }
-          Write-Output "ISCC $((Get-Item $iscc).VersionInfo.ProductVersion)"
+          Write-Output "Inno Setup $env:INNO_SETUP_VERSION: $iscc"
       # Signing through SignPath (https://signpath.org): first Ares's own programs and
       # libraries, then the setup built from them. Without SIGNPATH_ENABLED or the token all unsigned.
       - name: Publish
