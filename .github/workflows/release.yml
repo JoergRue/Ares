@@ -35,6 +35,7 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   NFPM_VERSION: 2.49.2
+  INNO_SETUP_VERSION: 7.1.1
 
 jobs:
   check:
@@ -87,6 +88,17 @@ jobs:
           sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
       - name: Build
         run: dotnet msbuild Setup/Release.proj -t:Linux
+      - name: Freesound API key
+        shell: bash
+        run: |
+          # the build generates ApiKey.g.cs with the key (empty without one); report only whether it's there
+          if grep -q 'Key = "[A-Za-z0-9_-]' Ares.AudioSource.Freesound/obj/Release/ApiKey.g.cs; then
+            echo "::notice title=Freesound API key::The $JOB_NAME build compiled the Freesound API key into the plugin."
+          else
+            echo "::warning title=Freesound API key::The $JOB_NAME build has no Freesound API key: the plugin can't search (secret FREESOUND_API_KEY in the environment build)."
+          fi
+        env:
+          JOB_NAME: ${{ github.job }}
       - uses: actions/upload-artifact@v6
         with:
           name: linux
@@ -115,12 +127,32 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
+      # Inno Setup 7 from its GitHub release (Chocolatey's package is still Inno Setup 6)
       - name: Install Inno Setup
-        run: choco install innosetup --no-progress -y
+        shell: pwsh
+        run: |
+          $tag = 'is-' + $env:INNO_SETUP_VERSION.Replace('.', '_')
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/$tag/innosetup-$env:INNO_SETUP_VERSION-x64.exe" -OutFile $setup
+          Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ALLUSERS' -Wait
+          $iscc = Join-Path $env:ProgramFiles 'Inno Setup 7\ISCC.exe'
+          if (-not (Test-Path $iscc)) { Write-Error "Inno Setup not found at $iscc"; exit 1 }
+          Write-Output "Inno Setup $env:INNO_SETUP_VERSION: $iscc"
       # Signing through SignPath (https://signpath.org): first Ares's own programs and
       # libraries, then the setup built from them. Without SIGNPATH_ENABLED or the token all unsigned.
       - name: Publish
         run: dotnet msbuild Setup/Release.proj -t:Publish -p:Rids=win-x64
+      - name: Freesound API key
+        shell: bash
+        run: |
+          # the build generates ApiKey.g.cs with the key (empty without one); report only whether it's there
+          if grep -q 'Key = "[A-Za-z0-9_-]' Ares.AudioSource.Freesound/obj/Release/ApiKey.g.cs; then
+            echo "::notice title=Freesound API key::The $JOB_NAME build compiled the Freesound API key into the plugin."
+          else
+            echo "::warning title=Freesound API key::The $JOB_NAME build has no Freesound API key: the plugin can't search (secret FREESOUND_API_KEY in the environment build)."
+          fi
+        env:
+          JOB_NAME: ${{ github.job }}
       - name: Upload programs to sign
         id: unsigned-programs
         if: env.SIGNPATH_API_TOKEN != ''

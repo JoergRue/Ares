@@ -112,7 +112,7 @@ Tools:
 
 ### GitHub workflow
 
-`.github/workflows/release.yml` runs the same targets on GitHub's runners: Linux packages on Ubuntu, the setup on Windows (Inno Setup from Chocolatey), the Android bundle on Ubuntu.
+`.github/workflows/release.yml` runs the same targets on GitHub's runners: Linux packages on Ubuntu, the setup on Windows (Inno Setup 7 from its GitHub release; Chocolatey only has Inno Setup 6), the Android bundle on Ubuntu.
 
 - A tag `v<major>.<minor>.<patch>` (e.g. `v3.5.0`; minor and patch below 100, for the Android version code) builds everything with that version and creates a **draft** release with all files; check and publish it on GitHub. The workflow writes the version into `Directory.Build.props` in its checkout; keep the file's version current anyway, for local builds. A manual run uses the version in the file. The update check of Editor and Player looks for the latest published release.
 - "Run workflow" on the Actions page builds everything without a release; the files are attached to the run as artifacts.
