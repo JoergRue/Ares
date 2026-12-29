@@ -3,6 +3,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const props = readFileSync(new URL('../../Directory.Build.props', import.meta.url), 'utf8');
 const version = /<Version>([^<]+)<\/Version>/.exec(props)?.[1] ?? '0.0.0';
@@ -25,7 +26,8 @@ function moduleFiles(): Plugin {
 }
 
 export default defineConfig({
-  root: new URL('.', import.meta.url).pathname,
+  // fileURLToPath, not URL.pathname: on Windows the pathname is "/C:/..."
+  root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [svelte({ preprocess: vitePreprocess() }), moduleFiles()],
   define: {
     __ARES_VERSION__: JSON.stringify(version),
