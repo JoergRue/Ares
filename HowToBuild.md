@@ -54,6 +54,17 @@ Optional files that are not in the repository:
 
 The tag fingerprinting in the Editor needs the [Chromaprint](https://acoustid.org/chromaprint) library: on Windows `Libraries/native/win-x64/chromaprint.dll` (copied automatically; rebuild it with `Libraries/native/build_chromaprint.sh`), on Linux the system's `libchromaprint.so.1` (package `libchromaprint1`).
 
+### Foundry VTT module
+
+The module for [Foundry VTT](https://foundryvtt.com/) (v13 and v14) lives in `Ares.WebController/foundry` and reuses the web controller's views and API client. Build it into `Ares.WebController/foundry/dist`, which is the module's folder:
+
+```
+cd Ares.WebController
+npm run foundry:build
+```
+
+To try it, link that folder into Foundry's data folder (`ln -s "$PWD/foundry/dist" ~/.local/share/FoundryVTT/Data/modules/ares`, on Windows a junction into `%LOCALAPPDATA%\FoundryVTT\Data\modules`), enable the module in a world and reload after each build. How it works and how to set it up: [Ares.WebController/foundry/README.md](Ares.WebController/foundry/README.md).
+
 ### Controller for Android
 
 The Android app (`Ares.WebController/android`) is the web controller packaged with [Capacitor](https://capacitorjs.com/), plus a small Kotlin plugin for finding players (mDNS and UDP broadcast), the local network permission and the volume keys. It keeps the old app's package name `ares.controller.android`, so it installs as an update of the old Java app; its version comes from `Directory.Build.props` (versionCode = major × 10000 + minor × 100 + patch).
@@ -92,6 +103,7 @@ The tags service (`Ares.TagsService`) hosts the online tags database for the Edi
 dotnet msbuild Setup/Release.proj -t:Linux      # .deb, .rpm, portable .tar.gz for linux-x64, linux-arm64, linux-arm
 dotnet msbuild Setup/Release.proj -t:Windows    # setup and portable .zip for win-x64
 dotnet msbuild Setup/Release.proj -t:Android    # signed .aab (see Controller for Android)
+dotnet msbuild Setup/Release.proj -t:Foundry    # Foundry VTT module: module.json and ares-foundry-module.zip
 dotnet msbuild Setup/Release.proj -t:Publish -p:Rids=linux-x64   # only the publish folder, e.g. for a quick test
 dotnet msbuild Setup/Release.proj -t:Clean
 ```
@@ -104,6 +116,7 @@ dotnet msbuild Setup/Release.proj -t:Clean
 | `ares_<version>_<arch>.deb`, `ares-<version>-1.<arch>.rpm` | Linux packages ([nfpm](https://nfpm.goreleaser.com/), `Setup/linux`): everything in `/opt/ares`, commands `ares-editor`, `ares-player`, `ares-cmdlineplayer`, menu entries, file types, and a systemd user service for the command line player (`systemctl --user enable --now ares-player`; with `loginctl enable-linger` it starts at boot, e.g. on a Raspberry Pi). They need ICU and OpenSSL from the distribution. |
 | `Ares-<version>-<runtime>-portable.zip` / `.tar.gz` | Ares Portable: `Ares/` with the settings next to the programs (template `Ares_Portable/Ares`), plus `Music/` and `Sounds/` |
 | `Ares-Controller-<version>.aab` | Android app for Google Play |
+| `module.json`, `ares-foundry-module.zip` | Foundry VTT module. Foundry installs it from the manifest URL `https://github.com/JoergRue/Ares/releases/latest/download/module.json`, whose `download` names the zip of the same release |
 
 Tools:
 

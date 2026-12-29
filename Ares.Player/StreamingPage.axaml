@@ -7,7 +7,10 @@
       <TextBlock Text="{x:Static p:UIStrings.StreamingPage_label9}" VerticalAlignment="Center" />
       <ComboBox x:Name="outputDeviceCombo" Grid.Column="1" HorizontalAlignment="Stretch" />
     </Grid>
+    <CheckBox x:Name="webAudioBox" Content="{x:Static p:UIStrings.StreamingPage_webAudioBox}" />
+    <TextBlock Text="{x:Static p:UIStrings.StreamingPage_webAudioHint}" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" FontStyle="Italic" Margin="24,0,0,0" />
     <CheckBox x:Name="streamingBox" Content="{x:Static p:UIStrings.StreamingPage_streamingBox}" />
+
     <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="8" Margin="24,0,0,0">
       <TextBlock Text="{x:Static p:UIStrings.StreamingPage_label1}" VerticalAlignment="Center" />
       <TextBox x:Name="serverAddressBox" Grid.Column="1" Grid.ColumnSpan="3" TextChanged="UrlPart_Changed" />

@@ -151,6 +151,25 @@ namespace Ares.CmdLinePlayer {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Other web pages that may use the web API, e.g. a Foundry VTT server (origins separated by commas; * = all).
+        /// </summary>
+        internal static string CmdLineOptionWebOrigins {
+            get {
+                return ResourceManager.GetString("CmdLineOptionWebOrigins", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Audio stream of the output in the web API, for the Foundry VTT module (true or false).
+        /// </summary>
+        internal static string CmdLineOptionWebAudio {
+            get {
+                return ResourceManager.GetString("CmdLineOptionWebAudio", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
         ///   Looks up a localized string similar to Output device (-1: default; 0: last used device; 1: first device; 2: second device; etc.).
         /// </summary>
         internal static string CmdLineOutputDevice {

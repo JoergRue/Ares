@@ -41,6 +41,10 @@ namespace Ares.CmdLinePlayer
         public bool NonInteractive { get; set; }
         public bool Daemon { get; set; }
         public int OutputDevice { get; set; }
+        /// <summary>null: as in the settings</summary>
+        public String WebOrigins { get; set; }
+        /// <summary>null: as in the settings</summary>
+        public bool? WebAudio { get; set; }
 
         public PlayerOptions()
         {
@@ -67,6 +71,8 @@ namespace Ares.CmdLinePlayer
                 // the legacy controller protocol is gone; existing scripts may still pass the option
                 { "TcpPort=", StringResources.CmdLineOptionTcpPort, (int var) => { } },
                 { "WebTcpPort=", StringResources.CmdLineOptionWebTcpPort, (int var) => WebTcpPort = var },
+                { "WebOrigins=", StringResources.CmdLineOptionWebOrigins, var => WebOrigins = var ?? String.Empty },
+                { "WebAudio=", StringResources.CmdLineOptionWebAudio, (bool var) => WebAudio = var },
                 { "OutputDevice=", StringResources.CmdLineOutputDevice, (int var) => OutputDevice = var },
                 { "Language=", StringResources.CmdLineOptionLanguage, var => Language = var },
                 { "NonInteractive", StringResources.CmdLineOptionNonInteractive, var => NonInteractive = var != null },
@@ -235,6 +241,15 @@ namespace Ares.CmdLinePlayer
             {
                 Settings.Settings.Instance.UseWebNetwork = false;
             }
+            if (options.WebOrigins != null)
+            {
+                Settings.Settings.Instance.WebAllowedOrigins = options.WebOrigins;
+            }
+            if (options.WebAudio.HasValue)
+            {
+                Settings.Settings.Instance.WebAudioStream = options.WebAudio.Value;
+            }
+
             if (options.OutputDevice == 0)
             {
                 int outputDevice = Settings.Settings.Instance.OutputDeviceIndex;

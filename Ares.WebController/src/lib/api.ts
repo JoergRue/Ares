@@ -57,6 +57,7 @@ export const api = {
   setMusicOnAllSpeakers: (value: boolean) => send('PUT', 'musicOnAllSpeakers', { value }),
   setPreviousNextFading: (mode: FadingMode, time: number) => send('PUT', 'previousNextFading', { mode, time }),
   openProject: (fileName: string) => send('PUT', 'project', { value: fileName }),
+  setAudioStream: (value: boolean) => send('PUT', 'audioStream', { value }),
 
   async getProjects(): Promise<string[]> {
     try {

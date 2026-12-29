@@ -221,4 +221,10 @@
   <data name="WebControllerAddress" xml:space="preserve">
     <value>Web-Controller: {0}</value>
   </data>
+  <data name="CmdLineOptionWebOrigins" xml:space="preserve">
+    <value>Andere Webseiten, die die Web-API nutzen dürfen, z.B. ein Foundry-VTT-Server (Origins durch Kommas getrennt; * = alle)</value>
+  </data>
+  <data name="CmdLineOptionWebAudio" xml:space="preserve">
+    <value>Audio-Stream der Ausgabe in der Web-API, für das Foundry-VTT-Modul (true oder false)</value>
+  </data>
 </root>

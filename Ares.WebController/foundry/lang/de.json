@@ -1,0 +1,62 @@
+{
+  "ARES": {
+    "TabTooltip": "Ares",
+    "Title": "Ares",
+    "Settings": {
+      "PlayerUrl": {
+        "Name": "Adresse des Ares-Players",
+        "Hint": "Die Webadresse des Ares-Players, den dieser Browser steuert, z.B. http://localhost:11113/, wenn er auf diesem Computer läuft. Nur für Spielleiter."
+      },
+      "Pinned": {
+        "Name": "Ares-Reiter immer anzeigen",
+        "Hint": "Zeigt die Ares-Steuerung auch unter den anderen Reitern der Seitenleiste, nicht nur wenn der Ares-Reiter gewählt ist."
+      },
+      "ShowKeys": {
+        "Name": "Tastenbelegung anzeigen",
+        "Hint": "Zeigt die Tasten von Modi und Elementen auf der Seite Modi. Sie wirken nur im Ares-Player (bzw. überall mit seinen globalen Tasten), nicht in Foundry."
+      },
+      "Relay": {
+        "Name": "Ton des Players weitergeben",
+        "Hint": "Schickt Musik und Geräusche des Ares-Players an die Browser der anderen Benutzer, solange der Player seinen Audio-Stream anbietet. Das sollte nur ein Spielleiter tun."
+      },
+      "Receive": {
+        "Name": "Ton von Ares abspielen",
+        "Hint": "Spielt Musik und Geräusche von Ares ab, die ein Spielleiter weitergibt. Es gilt die Lautstärke für Playlisten."
+      },
+      "IceServers": {
+        "Name": "STUN-Server",
+        "Hint": "STUN-Server für die Verbindungen, die den Ton übertragen (Adressen durch Leerzeichen getrennt; wie bei Foundrys eigenem Audio/Video). Ohne sie werden nur Benutzer im selben Netzwerk erreicht. Ein in den Audio/Video-Einstellungen eingetragener TURN-Relay-Server wird auch genutzt."
+      }
+    },
+    "Tab": {
+      "Audio": "Ton"
+    },
+    "Audio": {
+      "Heading": "Ton für die Spieler",
+      "Offer": "Player bietet seinen Audio-Stream an",
+      "OfferHint": "Der Ares-Player schickt seine Ausgabe an diesen Browser, der sie an die anderen Benutzer weitergibt. Der Player spielt alles auch selbst ab.",
+      "Relay": "Weitergabe",
+      "RelayOff": "Die Weitergabe ist in den Moduleinstellungen ausgeschaltet.",
+      "StreamState": "Stream vom Player",
+      "Listeners": "Benutzer",
+      "NoListeners": "Kein anderer Benutzer ist verbunden.",
+      "Waiting": "wartet auf den ersten Klick in Foundry",
+      "Connecting": "verbindet",
+      "Playing": "empfängt",
+      "Stalled": "unterbrochen, verbindet neu",
+      "Off": "aus",
+      "PeerState": {
+        "new": "neu",
+        "connecting": "verbindet",
+        "connected": "verbunden",
+        "disconnected": "unterbrochen",
+        "failed": "fehlgeschlagen",
+        "closed": "geschlossen"
+      }
+    },
+    "NotReachable": "Der Ares-Player unter {url} antwortet nicht. Bitte den Player mit eingeschaltetem Webserver starten und in seinen Netzwerk-Einstellungen diese Seite erlauben: {origin}",
+    "OpenSettings": "Moduleinstellungen",
+    "CommandFailed": "Der Ares-Player hat den Befehl abgelehnt (HTTP {status}).",
+    "PlayerUnreachable": "Der Ares-Player ist nicht erreichbar."
+  }
+}

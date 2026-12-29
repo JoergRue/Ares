@@ -1,13 +1,14 @@
 {
   "name": "ares-web-controller",
   "private": true,
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Web controller for the Ares player",
   "license": "GPL-2.0-or-later",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "foundry:build": "vite build --config foundry/vite.config.ts",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "android:sync": "npm run build && cap sync android",

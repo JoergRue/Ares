@@ -21,6 +21,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Channels;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -154,6 +156,25 @@ namespace Ares.Players.Web
                 return Results.NoContent();
             }).WithName("SetPreviousNextFading");
 
+            api.MapGet("/audio", async (HttpContext context) =>
+            {
+                await StreamAudio(context, serverStopping);
+                return Results.Empty;
+            })
+
+                .Produces(StatusCodes.Status200OK, contentType: "audio/ogg")
+                .Produces(StatusCodes.Status409Conflict)
+                .WithName("GetAudio");
+
+            api.MapPut("/audioStream", (ValueRequest<bool> request) =>
+            {
+                Settings.Settings.Instance.WebAudioStream = request.Value;
+                // the Editor gets the setting too, or it would send its old value back
+                Settings.Settings.Instance.Commit();
+                PlayingControl.WebAudioStreamChanged();
+                return Results.NoContent();
+            }).WithName("SetAudioStream");
+
             api.MapGet("/projects", () => TypedResults.Ok(new ProjectList { Files = GetProjectFiles(client) }))
                 .WithName("GetProjects");
 
@@ -167,7 +188,77 @@ namespace Ares.Players.Web
             }).WithName("OpenProject");
         }
 
+        /// <summary>
+        /// The player's output as an endless Ogg Opus stream (header pages first), while the setting
+        /// WebAudioStream is on. The stream ends when streaming stops or the client falls behind.
+        /// </summary>
+        private static async Task StreamAudio(HttpContext context, CancellationToken serverStopping)
+        {
+            if (!Settings.Settings.Instance.WebAudioStream)
+            {
+                context.Response.StatusCode = StatusCodes.Status409Conflict;
+                await context.Response.WriteAsync("The audio stream is off (setting WebAudioStream).");
+                return;
+            }
+            PlayingControl.EnsureStreaming();
+            var listener = new AudioStreamClient();
+            if (!Ares.Playing.PlayingModule.Streamer.AddAudioListener(listener))
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return;
+            }
+            try
+            {
+                using var cancel = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, serverStopping);
+                context.Response.ContentType = "audio/ogg; codecs=opus";
+                context.Response.Headers.CacheControl = "no-cache, no-store";
+                context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpResponseBodyFeature>()?.DisableBuffering();
+                await context.Response.StartAsync(cancel.Token);
+                ChannelReader<byte[]> pages = listener.Pages;
+                while (await pages.WaitToReadAsync(cancel.Token))
+                {
+                    while (pages.TryRead(out byte[] page))
+                        await context.Response.Body.WriteAsync(page, cancel.Token);
+                    await context.Response.Body.FlushAsync(cancel.Token);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // the client went away or the server stops
+            }
+            catch (System.IO.IOException)
+            {
+                // the connection broke
+            }
+            finally
+            {
+                Ares.Playing.PlayingModule.Streamer.RemoveAudioListener(listener);
+            }
+        }
+
+        /// <summary>One client of the audio stream: the encoder's pages, at most some seconds ahead.</summary>
+        private sealed class AudioStreamClient : Ares.Playing.IAudioStreamListener
+        {
+            // Opus pages hold up to about a second; a client that falls this far behind is dropped
+            private readonly Channel<byte[]> m_Pages = Channel.CreateBounded<byte[]>(
+                new BoundedChannelOptions(200) { SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait });
+
+            public ChannelReader<byte[]> Pages { get { return m_Pages.Reader; } }
+
+            public void PageReceived(byte[] page)
+            {
+                if (!m_Pages.Writer.TryWrite(page))
+                    m_Pages.Writer.TryComplete();
+            }
+
+            public void StreamEnded()
+            {
+                m_Pages.Writer.TryComplete();
+            }
+        }
+
         private static IResult PressKey(INetworkClient client, Ares.Data.Keys key)
+
         {
             client.KeyReceived((int)key);
             return Results.NoContent();

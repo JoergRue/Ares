@@ -69,6 +69,19 @@ namespace Ares.Players.Web
         {
             m_Client = client;
             m_State.Player = new PlayerInfo { Name = Dns.GetHostName(), Version = Version };
+            m_State.AudioStream = Settings.Settings.Instance.WebAudioStream;
+        }
+
+        private void OnWebAudioStreamToggled()
+        {
+            bool value = Settings.Settings.Instance.WebAudioStream;
+            lock (m_Sync)
+            {
+                if (m_State.AudioStream == value)
+                    return;
+                m_State.AudioStream = value;
+            }
+            Send("audioStream", value);
         }
 
         public static String Version
@@ -153,6 +166,7 @@ namespace Ares.Players.Web
             if (!m_CallbacksAdded)
             {
                 Ares.Playing.PlayingModule.AddCallbacks(this);
+                PlayingControl.WebAudioStreamToggled += OnWebAudioStreamToggled;
                 m_CallbacksAdded = true;
             }
             StartServer();
@@ -182,7 +196,9 @@ namespace Ares.Players.Web
             if (m_CallbacksAdded)
             {
                 Ares.Playing.PlayingModule.RemoveCallbacks(this);
+                PlayingControl.WebAudioStreamToggled -= OnWebAudioStreamToggled;
                 m_CallbacksAdded = false;
+
             }
         }
 
@@ -634,6 +650,28 @@ namespace Ares.Players.Web
         /// <summary>Origins of the Android app's web view (Capacitor), which may use the API.</summary>
         private static readonly String[] AppOrigins = { "http://localhost", "https://localhost", "capacitor://localhost" };
 
+        /// <summary>
+        /// Whether a web page of another origin may use the API: the Android app, and the origins
+        /// in the setting WebAllowedOrigins (e.g. a Foundry VTT server; "*" = any). Read for each
+        /// request, so a changed setting applies at once.
+        /// </summary>
+        internal static bool IsOriginAllowed(String origin)
+        {
+            if (String.IsNullOrEmpty(origin))
+                return false;
+            if (AppOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase))
+                return true;
+            String allowed = Settings.Settings.Instance.WebAllowedOrigins;
+            if (String.IsNullOrWhiteSpace(allowed))
+                return false;
+            foreach (String entry in allowed.Split(new[] { ' ', ',', ';', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (entry == "*" || String.Equals(entry.TrimEnd('/'), origin, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
         private void StartServer()
         {
             int port = Settings.Settings.Instance.WebTcpPort;
@@ -656,9 +694,10 @@ namespace Ares.Players.Web
                 {
                     json.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
                 });
-                // the Android app bundles the web controller and calls the API from its own origin
+                // the Android app bundles the web controller and calls the API from its own origin;
+                // other pages (Foundry VTT) need their origin in the settings
                 builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
-                    policy.WithOrigins(AppOrigins).AllowAnyHeader().AllowAnyMethod()));
+                    policy.SetIsOriginAllowed(IsOriginAllowed).AllowAnyHeader().AllowAnyMethod()));
                 builder.Services.AddOpenApi(openApi => openApi.AddDocumentTransformer((document, context, cancellationToken) =>
                 {
                     document.Info.Title = "Ares Player Web API";
@@ -680,7 +719,19 @@ namespace Ares.Players.Web
                         throw;
                     }
                 });
+                // Chrome's Private Network Access asked public pages' preflights for this header
+                app.Use(async (context, next) =>
+                {
+                    var request = context.Request;
+                    if (HttpMethods.IsOptions(request.Method) && request.Headers.ContainsKey("Access-Control-Request-Private-Network")
+                        && IsOriginAllowed(request.Headers.Origin))
+                    {
+                        context.Response.Headers["Access-Control-Allow-Private-Network"] = "true";
+                    }
+                    await next(context);
+                });
                 app.UseCors();
+
                 if (hasWebRoot)
                 {
                     app.UseDefaultFiles();

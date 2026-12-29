@@ -1,0 +1,216 @@
+/* The Ares tab in Foundry's sidebar (and its pop-out). The web controller's views use the
+   class names of its app.css; here they get Foundry's colours. */
+
+/* Foundry hides inactive tabs (in a CSS layer, which unlayered rules like these would beat):
+   display only the active tab, the pop-out and, with the setting "pinned", the tab below the others */
+.ares-sidebar-tab {
+  flex-direction: column;
+  overflow: hidden;
+}
+.ares-sidebar-tab:is(.active, .sidebar-popout) {
+  display: flex;
+}
+#sidebar-content .ares-sidebar-tab.ares-pinned:not(.active) {
+  display: flex;
+  order: 1;
+  flex: 0 1 auto;
+  max-height: 50%;
+  border-top: 1px solid var(--color-border);
+}
+
+/* the tab button: Ares's helmet instead of a Font Awesome icon */
+#sidebar-tabs button.ares-helmet-icon {
+  background-image: url('./assets/ares-helmet.png');
+  background-position: center;
+  background-size: 24px 24px;
+  background-repeat: no-repeat;
+}
+
+.ares-app {
+  --ares-text: var(--color-text-primary);
+  --ares-muted: var(--color-text-subtle);
+  --ares-border: var(--color-border);
+  --ares-primary: var(--color-warm-2);
+  --ares-primary-text: var(--color-dark-1);
+  --ares-primary-soft: color-mix(in srgb, var(--color-warm-2) 20%, transparent);
+  --ares-surface: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+  --ares-danger: var(--color-level-error, #d83931);
+  --ares-ok: var(--color-level-success, #2ea043);
+  --ares-radius: 6px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--ares-text);
+  font-size: var(--font-size-14, 14px);
+}
+
+.ares-app header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ares-border);
+}
+.ares-app header .title { flex: 1; min-width: 0; }
+.ares-app header h2 {
+  margin: 0;
+  border: none;
+  font-size: var(--font-size-16, 16px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ares-app header .player-name { font-size: var(--font-size-12, 12px); color: var(--ares-muted); }
+.ares-app .status { width: 10px; height: 10px; border-radius: 50%; background: var(--ares-danger); flex: none; }
+.ares-app .status.online { background: var(--ares-ok); }
+.ares-app .relay-on { display: flex; color: var(--ares-primary); }
+
+.ares-app .ares-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border-bottom: 1px solid var(--ares-border);
+}
+.ares-app .ares-tabs button {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  min-height: 34px;
+  padding: 4px;
+  color: var(--ares-muted);
+  border-bottom: 2px solid transparent;
+}
+.ares-app .ares-tabs button.active { color: var(--ares-primary); border-bottom-color: var(--ares-primary); }
+.ares-app .ares-tabs button:hover { color: var(--ares-text); }
+
+.ares-app .page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ares-app button {
+  font: inherit;
+  color: inherit;
+  background: var(--ares-surface);
+  border: 1px solid var(--ares-border);
+  border-radius: var(--ares-radius);
+  padding: 4px 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  line-height: normal;
+  box-shadow: none;
+}
+.ares-app button:hover:not(:disabled) { border-color: var(--ares-primary); }
+.ares-app button:disabled { opacity: 0.5; cursor: default; }
+.ares-app button.on { background: var(--ares-primary); border-color: var(--ares-primary); color: var(--ares-primary-text); }
+.ares-app button.danger { color: var(--ares-danger); }
+.ares-app button.icon { border: none; background: transparent; min-height: 24px; padding: 2px; }
+.ares-app button.wide { width: 100%; }
+
+.ares-app .card {
+  background: var(--ares-surface);
+  border: 1px solid var(--ares-border);
+  border-radius: var(--ares-radius);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ares-app .card h2 {
+  margin: 0;
+  border: none;
+  font-size: var(--font-size-12, 12px);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ares-muted);
+}
+.ares-app .heading { display: flex; align-items: center; justify-content: space-between; }
+.ares-app .hint { color: var(--ares-muted); margin: 4px 2px; }
+.ares-app .hint.small { font-size: var(--font-size-12, 12px); margin: 0 2px; }
+.ares-app .footer { text-align: center; color: var(--ares-muted); font-size: var(--font-size-12, 12px); margin: 0; }
+
+.ares-app kbd {
+  font: inherit;
+  font-size: var(--font-size-11, 11px);
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+  background: none;
+  box-shadow: none;
+}
+
+.ares-app .music-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ares-app .transport { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ares-app .transport button { min-height: 40px; }
+
+.ares-app .volume { display: grid; grid-template-columns: 5.5em 1fr 2.2em; align-items: center; gap: 6px; }
+.ares-app .volume .value { text-align: right; color: var(--ares-muted); font-variant-numeric: tabular-nums; }
+.ares-app input[type='range'] { width: 100%; accent-color: var(--ares-primary); }
+
+.ares-app dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+/* Foundry gives dt a dark text shadow (made for its dark theme) */
+.ares-app dt { display: block; margin: 0; color: var(--ares-muted); font-weight: normal; text-shadow: none; }
+.ares-app dd { margin: 0; overflow-wrap: anywhere; }
+
+.ares-app .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ares-app .chip { border-radius: 999px; padding: 2px 10px; min-height: 28px; }
+.ares-app .chip.shown:not(.on) { border-color: var(--ares-primary); background: var(--ares-primary-soft); }
+
+.ares-app .elements { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+.ares-app .element { min-height: 52px; flex-direction: column; text-align: center; overflow-wrap: anywhere; }
+
+.ares-app .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ares-app .list button { width: 100%; justify-content: flex-start; text-align: left; }
+.ares-app .list button span { overflow-wrap: anywhere; }
+
+.ares-app .field { display: flex; flex-direction: column; gap: 2px; }
+.ares-app .field span { font-size: var(--font-size-12, 12px); color: var(--ares-muted); }
+.ares-app .check { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.ares-app .check input { margin: 0; flex: none; }
+
+.ares-app .import { display: flex; flex-direction: column; gap: 2px; padding: 4px 8px; background: var(--ares-primary-soft); font-size: var(--font-size-12, 12px); }
+.ares-app .import progress { width: 100%; }
+
+.ares-app .offline {
+  padding: 4px 8px;
+  background: var(--ares-danger);
+  color: #fff;
+  text-align: center;
+  font-size: var(--font-size-12, 12px);
+}
+
+.ares-app .toasts {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 5;
+}
+.ares-app .toast {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border-radius: var(--ares-radius);
+  background: var(--color-cool-5, #222);
+  color: var(--color-light-1, #eee);
+  border-left: 4px solid var(--ares-primary);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
+}
+.ares-app .toast span { flex: 1; overflow-wrap: anywhere; }
+.ares-app .toast.error { border-left-color: var(--ares-danger); }

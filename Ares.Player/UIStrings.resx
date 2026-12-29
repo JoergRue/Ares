@@ -301,4 +301,16 @@
   <data name="Player_qrCodeHint" xml:space="preserve">
     <value>Scan the code with a phone or tablet to open the web controller.</value>
   </data>
+  <data name="NetworkPage_originsLabel" xml:space="preserve">
+    <value>Other web pages that may use the player:</value>
+  </data>
+  <data name="NetworkPage_originsHint" xml:space="preserve">
+    <value>Addresses (origins) such as http://localhost:30000, separated by spaces; * allows every page. Needed for the Foundry VTT module.</value>
+  </data>
+  <data name="StreamingPage_webAudioBox" xml:space="preserve">
+    <value>Audio stream for the web API (Foundry VTT module)</value>
+  </data>
+  <data name="StreamingPage_webAudioHint" xml:space="preserve">
+    <value>The output is offered as an Opus stream at /api/audio of the web server; the Foundry VTT module passes it on to the players.</value>
+  </data>
 </root>

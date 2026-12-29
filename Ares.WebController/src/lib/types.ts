@@ -31,6 +31,8 @@ export interface PlayerState {
   musicOnAllSpeakers: boolean;
   previousNextFading: FadingState;
   importProgress: ImportProgressState | null;
+  /** Whether GET /api/audio streams the player's output (for the Foundry VTT module). */
+  audioStream: boolean;
 }
 
 export type VolumeTarget = keyof VolumeState;
