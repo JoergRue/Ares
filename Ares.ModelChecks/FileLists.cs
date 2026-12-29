@@ -82,6 +82,14 @@ namespace Ares.ModelInfo
                 {
                     element.Visit(this);
                 }
+                IMode mode = writable as IMode;
+                if (mode != null)
+                {
+                    foreach (IModeElement modeElement in mode.GetElements())
+                    {
+                        modeElement.Visit(this);
+                    }
+                }
             }
             return new List<IFileElement>(m_Files.Values);
         }
