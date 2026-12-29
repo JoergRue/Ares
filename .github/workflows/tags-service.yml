@@ -1,6 +1,6 @@
 # Deploys the tags service (Ares.TagsService) to Azure App Service.
 #
-# - A push to AresNext that changes the service deploys it to the test service.
+# - A push to master that changes the service deploys it to the test service.
 # - A tag "tags-service-v<anything>" (e.g. tags-service-v1) deploys to the production service.
 # - "Run workflow" (manual) deploys to the test or the production service. GitHub offers it
 #   only when this file is on the repository's default branch.
@@ -17,7 +17,7 @@ name: Tags service
 
 on:
   push:
-    branches: [AresNext]
+    branches: [master]
     paths:
       - 'Ares.TagsService/**'
       - 'Ares.Tags/**'

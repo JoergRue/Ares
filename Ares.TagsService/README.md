@@ -105,7 +105,7 @@ In the test database the user is `[ares-tags-test]` instead. Without a working q
 ### 4. Deployment from GitHub
 
 The workflow `.github/workflows/tags-service.yml` deploys:
-- a push to `AresNext` that changes the service goes to test;
+- a push to `master` that changes the service goes to test;
 - a tag `tags-service-v<anything>` (e.g. `git tag tags-service-v1 && git push origin tags-service-v1`) goes to production;
 - "Run workflow" goes to test or production. GitHub only offers it while the workflow is on the repository's default branch.
 
