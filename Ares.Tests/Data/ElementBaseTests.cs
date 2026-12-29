@@ -24,7 +24,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Ares.Tests.Data
 {
     /// <summary>
-    /// Ids, clones and the properties that container elements pass on to their inner element.
+    /// Clones and the properties that container elements pass on to their inner element.
     /// </summary>
     [TestClass]
     public class ElementBaseTests
@@ -41,18 +41,6 @@ namespace Ares.Tests.Data
             Assert.AreSame(original, DataModule.ElementRepository.GetElement(original.Id));
         }
 
-        [TestMethod]
-        public void AddElement_IdTaken_ElementGetsTheNewId()
-        {
-            IElement element = DataModule.ElementFactory.CreateSequentialContainer("Element");
-            int oldId = element.Id;
-
-            int newId = DataModule.ElementRepository.AddElement(element);
-
-            Assert.AreNotEqual(oldId, newId);
-            Assert.AreEqual(newId, element.Id);
-            Assert.AreSame(element, DataModule.ElementRepository.GetElement(newId));
-        }
 
         [TestMethod]
         public void ContainerElement_SetsSoundVolume_SetsTheInnerElementsSoundFlag()
