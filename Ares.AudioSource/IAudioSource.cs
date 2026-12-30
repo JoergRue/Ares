@@ -94,7 +94,6 @@ namespace Ares.AudioSource
         );
     }
 
-    [Serializable]
     public class AudioSourceException : Exception
     {
         public AudioSourceException(String message)
@@ -104,11 +103,6 @@ namespace Ares.AudioSource
 
         public AudioSourceException(Exception inner)
             : base(inner.Message, inner)
-        {
-        }
-
-        private AudioSourceException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
-            : base(info, context)
         {
         }
     }
