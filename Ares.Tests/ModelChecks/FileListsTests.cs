@@ -56,5 +56,30 @@ namespace Ares.Tests.ModelChecks
             Assert.AreEqual(1, files.Count);
             Assert.AreEqual("door.wav", files[0].FilePath);
         }
+
+        [TestMethod]
+        public void GetAllFiles_CaseSensitivePaths_KeepsFilesThatDifferOnlyInCase()
+        {
+            // on Linux, Rock/a.mp3 and Rock/A.mp3 are two files
+            IList<IFileElement> files = new FileLists(DuplicateRemoval.PathBased, true).GetAllFiles(new List<IXmlWritable> { ContainerWithFilesDifferingInCase() });
+
+            Assert.AreEqual(2, files.Count);
+        }
+
+        [TestMethod]
+        public void GetAllFiles_CaseInsensitivePaths_RemovesFilesThatDifferOnlyInCase()
+        {
+            IList<IFileElement> files = new FileLists(DuplicateRemoval.PathBased, false).GetAllFiles(new List<IXmlWritable> { ContainerWithFilesDifferingInCase() });
+
+            Assert.AreEqual(1, files.Count);
+        }
+
+        private static ISequentialContainer ContainerWithFilesDifferingInCase()
+        {
+            ISequentialContainer container = DataModule.ElementFactory.CreateSequentialContainer("Scene");
+            container.AddElement(DataModule.ElementFactory.CreateFileElement(System.IO.Path.Combine("Rock", "a.mp3"), SoundFileType.Music));
+            container.AddElement(DataModule.ElementFactory.CreateFileElement(System.IO.Path.Combine("Rock", "A.mp3"), SoundFileType.Music));
+            return container;
+        }
     }
 }
