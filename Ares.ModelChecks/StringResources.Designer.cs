@@ -106,6 +106,15 @@ namespace Ares.ModelInfo {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The file {0} doesn&apos;t exist. No package was written..
+        /// </summary>
+        internal static string ExportFileMissing {
+            get {
+                return ResourceManager.GetString("ExportFileMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to File {0} not found.
         /// </summary>
         internal static string FileNotFound {

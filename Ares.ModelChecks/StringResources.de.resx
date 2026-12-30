@@ -120,6 +120,9 @@
   <data name="Ares" xml:space="preserve">
     <value>Ares</value>
   </data>
+  <data name="ExportFileMissing" xml:space="preserve">
+    <value>Die Datei {0} existiert nicht. Es wurde kein Paket geschrieben.</value>
+  </data>
   <data name="FileNotFound" xml:space="preserve">
     <value>Datei {0} nicht gefunden</value>
   </data>

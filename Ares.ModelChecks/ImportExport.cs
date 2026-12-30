@@ -405,6 +405,10 @@ namespace Ares.ModelInfo
 
         private static void SetZipEntryAttributes(ZipEntry entry, String file, out long size)
         {
+            if (!System.IO.File.Exists(file))
+            {
+                throw new System.IO.FileNotFoundException(String.Format(StringResources.ExportFileMissing, file), file);
+            }
             entry.CompressionMethod = CompressionMethod.Deflated;
             entry.DateTime = System.IO.File.GetLastWriteTime(file);
             size = (new System.IO.FileInfo(file)).Length;
