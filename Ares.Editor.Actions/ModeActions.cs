@@ -131,12 +131,27 @@ namespace Ares.Editor.Actions
             (m_ProjectNode.Tag as IProject).InsertMode(m_Index, m_ModeNode.Tag as IMode);
             m_ProjectNode.Nodes.Insert(m_Index, m_ModeNode);
             m_ProjectNode.Expand();
+            // an imported mode's elements are registered when imported; after an undo, register them again
+            foreach (IModeElement modeElement in (m_ModeNode.Tag as IMode).GetElements())
+            {
+                if (Ares.Data.DataModule.ElementRepository.GetElement(modeElement.Id) == null)
+                {
+                    Ares.Data.DataModule.ElementRepository.AddElement(modeElement);
+                    ElementRemoval.NotifyUndo(modeElement);
+                }
+            }
         }
 
         public override void Undo(Ares.Data.IProject project)
         {
             (m_ProjectNode.Tag as IProject).RemoveMode(m_ModeNode.Tag as IMode);
             m_ProjectNode.Nodes.Remove(m_ModeNode);
+            // a later paste may reuse the ids
+            foreach (IModeElement modeElement in (m_ModeNode.Tag as IMode).GetElements())
+            {
+                Ares.Data.DataModule.ElementRepository.DeleteElement(modeElement.Id);
+                ElementRemoval.NotifyRemoval(modeElement);
+            }
         }
 
         private TreeNode m_ProjectNode;

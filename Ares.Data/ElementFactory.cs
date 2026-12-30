@@ -376,7 +376,7 @@ namespace Ares.Data
         {
             ElementBase clone = (ElementBase)this.MemberwiseClone();
             clone.m_ID = DataModule.TheElementFactory.GetNextID();
-            DataModule.TheElementRepository.AddElement(ref clone.m_ID, this);
+            DataModule.TheElementRepository.AddElement(ref clone.m_ID, clone);
             return clone;
         }
 

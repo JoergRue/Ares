@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Ares.ModelInfo;
-using System.Net;
 using System.Threading;
 
 namespace Ares.AudioSource
@@ -180,7 +179,8 @@ namespace Ares.AudioSource
     /// </summary>
     public class UrlFileSearchResult : BaseSearchResult, IFileSearchResult, IDownloadableAudioFile
     {
-        static WebClient client = new WebClient();
+        // Freesound is slow at times; replaceable by tests
+        internal static System.Net.Http.HttpClient HttpClient { get; set; } = new System.Net.Http.HttpClient() { Timeout = TimeSpan.FromSeconds(180) };
 
         public UrlFileSearchResult(IAudioSource audioSource, SoundFileType fileType, string url, string filename): 
             base(audioSource, fileType == SoundFileType.Music ? AudioSearchResultType.MusicFile : AudioSearchResultType.SoundFile)
@@ -216,13 +216,67 @@ namespace Ares.AudioSource
             if (!System.IO.File.Exists(downloadTargetPath) || new System.IO.FileInfo(downloadTargetPath).Length == 0)
             {
                 // Download the file (synchronously)
-                client.DownloadFile(new Uri(SourceUrl), downloadTargetPath);
+                // into a temporary file first: a partial file would count as downloaded
+                string partFilePath = downloadTargetPath + ".part";
+                try
+                {
+                    DownloadTo(new Uri(SourceUrl), partFilePath);
+                    System.IO.File.Move(partFilePath, downloadTargetPath, true);
+                }
+                catch
+                {
+                    try
+                    {
+                        System.IO.File.Delete(partFilePath);
+                    }
+                    catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+                    {
+                        // the error of the download matters
+                    }
+                    throw;
+                }
 
                 // TODO: set additional ID3 information regarding source, author, license, tags etc. on the file
             }
             monitor.IncreaseProgress(DownloadSize.GetValueOrDefault(1));
 
             return AudioDeploymentResult.SUCCESS;
+        }
+
+        /// <summary>
+        /// Downloads into the file. The client's time limit applies to the answer and to each
+        /// stretch without data: a slow download goes on as long as data arrives.
+        /// </summary>
+        private static void DownloadTo(Uri uri, string path)
+        {
+            TimeSpan timeout = HttpClient.Timeout;
+            using (var noData = new CancellationTokenSource(timeout))
+            {
+                try
+                {
+                    using (var response = HttpClient.GetAsync(uri, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, noData.Token).GetAwaiter().GetResult())
+                    {
+                        response.EnsureSuccessStatusCode();
+                        using (var source = response.Content.ReadAsStream(noData.Token))
+                        using (var target = System.IO.File.Create(path))
+                        {
+                            byte[] buffer = new byte[81920];
+                            noData.CancelAfter(timeout);
+                            int read;
+                            while ((read = source.ReadAsync(buffer, 0, buffer.Length, noData.Token).GetAwaiter().GetResult()) > 0)
+                            {
+                                target.Write(buffer, 0, read);
+                                noData.CancelAfter(timeout);
+                            }
+                        }
+                    }
+                }
+                catch (OperationCanceledException ex)
+                {
+                    // nothing else cancels the download; the Editor shows no message for a cancellation
+                    throw new TimeoutException(new TimeoutException().Message, ex);
+                }
+            }
         }
     }
 

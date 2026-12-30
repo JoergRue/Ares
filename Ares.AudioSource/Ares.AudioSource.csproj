@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ares.Tests" />
+  </ItemGroup>
+
 </Project>

@@ -26,14 +26,10 @@ namespace Ares.Tags
     /// <summary>
     /// Exception thrown by all Tag Db methods if something goes wrong.
     /// </summary>
-    [Serializable]
     public class TagsDbException : Exception
     {
         public TagsDbException(String message) : base(message) { }
         public TagsDbException(String message, Exception innerException) : base(message, innerException) { }
-
-        protected TagsDbException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
-            : base(info, context) { }
     }
 
     /// <summary>

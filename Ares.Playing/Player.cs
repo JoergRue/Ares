@@ -781,7 +781,92 @@ namespace Ares.Playing
             return false;
         }
 
+        /// <summary>
+        /// True if playing the content of the element takes no time (empty containers,
+        /// links that the player skips, possibly in containers without delays), so it
+        /// finishes synchronously.
+        /// </summary>
+        private static bool HasOnlyInstantContent(IElement repeatedElement)
+        {
+            IContainerElement containerElement = repeatedElement as IContainerElement;
+            IElement content = containerElement != null ? containerElement.InnerElement : repeatedElement;
+            return IsInstant(new HashSet<IElement>(), content);
+        }
+
+        private static bool IsInstant(HashSet<IElement> visiting, IElement element)
+        {
+            if (!visiting.Add(element))
+                return false;
+            bool result = IsInstantComposite(visiting, element);
+            visiting.Remove(element);
+            return result;
+        }
+
+        private static bool IsInstantComposite(HashSet<IElement> visiting, IElement element)
+        {
+            if (element is IGeneralElementContainer)
+            {
+                foreach (IContainerElement inner in (element as IGeneralElementContainer).GetGeneralElements())
+                {
+                    if (!IsInstant(visiting, inner))
+                        return false;
+                }
+                return true;
+            }
+            if (element is IContainerElement)
+            {
+                return !TakesDelayTime(element) && IsInstant(visiting, (element as IContainerElement).InnerElement);
+            }
+            if (element is IReferenceElement)
+            {
+                // VisitReference skips missing links and links in a cycle at once
+                IReferenceElement reference = (IReferenceElement)element;
+                IElement referencedElement = Data.DataModule.ElementRepository.GetElement(reference.ReferencedId);
+                if (referencedElement == null || ReferenceCycles.IsInCycle(reference))
+                    return true;
+                return IsInstant(visiting, referencedElement);
+            }
+            return false;
+        }
+
+        private static bool TakesDelayTime(IElement element)
+        {
+            IDelayableElement delayable = element as IDelayableElement;
+            if (delayable != null && (delayable.FixedStartDelay.Ticks > 0 || delayable.MaximumRandomStartDelay.Ticks > 0))
+                return true;
+            IRepeatableElement repeatable = element as IRepeatableElement;
+            return repeatable != null && repeatable.RepeatCount != 1
+                && (repeatable.FixedIntermediateDelay.Ticks > 0 || repeatable.MaximumRandomIntermediateDelay.Ticks > 0);
+        }
+
+        // How deeply Next() is nested on this thread, and since when: content that ends
+        // calls it again on the same stack (also a macro, whose waits block the thread).
+        [ThreadStatic]
+        private static int s_NextDepth;
+        [ThreadStatic]
+        private static long s_OutermostNextStart;
+
+        private const int MaxNestedNext = 50;
+        // nested passes that took less than this together (5 ms each) ended at once; a
+        // macro's wait takes at least a timer tick (10-15 ms)
+        private static readonly TimeSpan MinTimeOfNestedPasses = TimeSpan.FromMilliseconds(MaxNestedNext * 5);
+
         private void Next()
+        {
+            if (s_NextDepth == 0)
+                s_OutermostNextStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            ++s_NextDepth;
+            try
+            {
+                DoNext();
+            }
+            finally
+            {
+                --s_NextDepth;
+            }
+        }
+
+        private void DoNext()
         {
             if (Client.Stopped)
             {
@@ -812,6 +897,34 @@ namespace Ares.Playing
                 {
                     m_ElementQueue.RemoveAt(0);
                     m_LoopElement = true;
+                }
+                else if (repeatable.MaximumRandomIntermediateDelay.Ticks == 0 && repeatable.FixedIntermediateDelay.Ticks == 0
+                    && HasOnlyInstantContent(element.Element))
+                {
+                    // repeating it would change nothing and recurse on this stack
+                    m_ElementQueue.RemoveAt(0);
+                }
+                else if (!firstPlay && s_NextDepth > MaxNestedNext
+                    && repeatable.MaximumRandomIntermediateDelay.Ticks == 0 && repeatable.FixedIntermediateDelay.Ticks == 0)
+                {
+                    // repeating it on this stack again could overflow it
+                    if (System.Diagnostics.Stopwatch.GetElapsedTime(s_OutermostNextStart) < MinTimeOfNestedPasses)
+                    {
+                        // the content ended at once again and again while playing (missing files,
+                        // a failing web radio, a macro without waits): stop repeating it
+                        m_ElementQueue.RemoveAt(0);
+                        Monitor.Exit(syncObject);
+                        DoNext();
+                        return;
+                    }
+                    // the content takes time (e.g. a macro with waits): repeat it on a new stack
+                    Monitor.Exit(syncObject);
+                    ThreadPool.QueueUserWorkItem(state =>
+                    {
+                        if (!Client.Stopped)
+                            Repeat(repeatable, element.Element);
+                    });
+                    return;
                 }
                 Monitor.Exit(syncObject);
                 if (firstPlay)
@@ -988,13 +1101,26 @@ namespace Ares.Playing
             }
         }
 
-        public void StopAll()
+        /// <summary>
+        /// Copies the running players. Players end on other threads and remove
+        /// themselves, so the dictionary is only read under the lock.
+        /// </summary>
+        private List<StartElementPlayer> GetAllPlayers()
         {
             List<StartElementPlayer> copy = new List<StartElementPlayer>();
-            foreach (IElement key in m_Players.Keys)
+            lock (syncObject)
             {
-                copy.AddRange(m_Players[key]);
+                foreach (List<StartElementPlayer> players in m_Players.Values)
+                {
+                    copy.AddRange(players);
+                }
             }
+            return copy;
+        }
+
+        public void StopAll()
+        {
+            List<StartElementPlayer> copy = GetAllPlayers();
             copy.ForEach(player => player.Stop());
             RemoveAllMusicTags();
             if (nrOfActivePlayers > 0)
@@ -1178,11 +1304,7 @@ namespace Ares.Playing
 
         private ManualResetEvent StopMusic(int crossFadeMusicTime)
         {
-            List<StartElementPlayer> copy = new List<StartElementPlayer>();
-            foreach (IElement key in m_Players.Keys)
-            {
-                copy.AddRange(m_Players[key]);
-            }
+            List<StartElementPlayer> copy = GetAllPlayers();
             ManualResetEvent mre = null;
             foreach (StartElementPlayer player in copy)
             {
@@ -1193,11 +1315,7 @@ namespace Ares.Playing
 
         private List<ManualResetEvent> StopSounds(int fadeTime)
         {
-            List<StartElementPlayer> copy = new List<StartElementPlayer>();
-            foreach (IElement key in m_Players.Keys)
-            {
-                copy.AddRange(m_Players[key]);
-            }
+            List<StartElementPlayer> copy = GetAllPlayers();
             List<ManualResetEvent> events = new List<ManualResetEvent>();
             foreach (StartElementPlayer player in copy)
             {
@@ -1223,11 +1341,7 @@ namespace Ares.Playing
             else if (target == VolumeTarget.Sounds)
             {
                 SoundVolume = value;
-                List<StartElementPlayer> copy = new List<StartElementPlayer>();
-                foreach (IElement key in m_Players.Keys)
-                {
-                    copy.AddRange(m_Players[key]);
-                }
+                List<StartElementPlayer> copy = GetAllPlayers();
                 copy.ForEach(player => player.SetSoundVolume(value));
             }
             else

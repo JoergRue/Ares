@@ -180,10 +180,24 @@ namespace Ares.Playing
 
         public void Start(int musicFadeInTime)
         {
+            bool stoppedBeforeStart;
+            lock (syncObject)
+            {
+                // Stop() reports the end only of a playing player: check and set together
+                stoppedBeforeStart = m_Stopped;
+                if (!stoppedBeforeStart)
+                    Playing = true;
+            }
+            if (stoppedBeforeStart)
+            {
+                // stopped after it was registered but before it started: it never plays,
+                // but its owner counts it, so it must still report its end
+                m_FinishedAction(this);
+                return;
+            }
             PlayerStarted();
             if (m_Element != null)
             {
-                Playing = true;
                 ElementPlayer subPlayer = new ElementPlayer(this, m_StoppedEvent, m_Element);
                 lock (syncObject)
                 {
@@ -335,7 +349,6 @@ namespace Ares.Playing
             {
                 m_Callbacks.ModeElementStarted(m_Mode);
             }
-            Playing = true;
         }
 
         protected override void PlayerFinished()

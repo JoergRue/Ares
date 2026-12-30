@@ -195,6 +195,9 @@ namespace Ares.ModelInfo
                 String lastFile = String.Empty;
                 while ((entry = stream.GetNextEntry()) != null)
                 {
+                    // zip tools write entries for folders too; the folders are created with their files
+                    if (entry.IsDirectory)
+                        continue;
                     bool isTagsDBFile;
                     String fileName = GetFileName(entry, out isTagsDBFile);
                     if (fileName == String.Empty)
@@ -323,11 +326,19 @@ namespace Ares.ModelInfo
             }
         }
 
-        // refuses entries that would be written outside the library ("Music/../../x", absolute paths), 
-        // so a shared package can't overwrite other files
+        // refuses entries that would be written outside the library ("Music/../../x", absolute paths),
+        // so a shared package can't overwrite other files, and names the file system doesn't allow
+        // (on Windows "a.mp3:x" would write an alternate data stream of a.mp3)
         private static String GetPathInside(String directory, String relativePath)
         {
             relativePath = relativePath.Replace('\\', '/');
+            foreach (String part in relativePath.Split('/'))
+            {
+                if (part.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
+                {
+                    throw new ArgumentException(StringResources.InvalidImportFile);
+                }
+            }
             String root = System.IO.Path.GetFullPath(directory);
             String path = System.IO.Path.GetFullPath(FileHelpers.AppendFileName(root, relativePath));
             String rootWithSeparator = System.IO.Path.EndsInDirectorySeparator(root) ? root : root + System.IO.Path.DirectorySeparatorChar;
@@ -394,6 +405,10 @@ namespace Ares.ModelInfo
 
         private static void SetZipEntryAttributes(ZipEntry entry, String file, out long size)
         {
+            if (!System.IO.File.Exists(file))
+            {
+                throw new System.IO.FileNotFoundException(String.Format(StringResources.ExportFileMissing, file), file);
+            }
             entry.CompressionMethod = CompressionMethod.Deflated;
             entry.DateTime = System.IO.File.GetLastWriteTime(file);
             size = (new System.IO.FileInfo(file)).Length;

@@ -67,7 +67,7 @@ namespace Ares.Data
         public bool SetsSoundVolume
         {
             get { return m_Element.SetsSoundVolume; }
-            set { m_Element.SetsMusicVolume = value; }
+            set { m_Element.SetsSoundVolume = value; }
         }
 
         public int MusicVolume

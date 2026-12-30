@@ -37,12 +37,21 @@ namespace Ares.Editor.Actions
         {
             m_Parent.Nodes.Add(m_Node);
             (m_Parent.Tag as IMode).AddElement(m_Element);
+            // registered when created; after an undo, register it again
+            if (Data.DataModule.ElementRepository.GetElement(m_Element.Id) == null)
+            {
+                Data.DataModule.ElementRepository.AddElement(m_Element);
+                ElementRemoval.NotifyUndo(m_Element);
+            }
         }
 
         public override void Undo(Ares.Data.IProject project)
         {
             (m_Parent.Tag as IMode).RemoveElement(m_Element);
             m_Parent.Nodes.Remove(m_Node);
+            // a later paste may reuse the ids
+            Data.DataModule.ElementRepository.DeleteElement(m_Element.Id);
+            ElementRemoval.NotifyRemoval(m_Element);
         }
 
         private TreeNode m_Parent;
@@ -258,6 +267,12 @@ namespace Ares.Editor.Actions
         {
             m_Parent.Nodes.Add(m_Node);
             m_Container.InsertGeneralElement(m_ElementIndex, m_Element);
+            // registered when created; after an undo, register it again
+            if (Data.DataModule.ElementRepository.GetElement(m_Element.Id) == null)
+            {
+                ContainerElements.AddToRepository(m_Element);
+                ElementRemoval.NotifyUndo(m_Element.InnerElement);
+            }
             ElementChanges.Instance.ElementChanged(m_Container.Id);
         }
 
@@ -265,6 +280,9 @@ namespace Ares.Editor.Actions
         {
             m_Parent.Nodes.Remove(m_Node);
             m_Container.RemoveElement(m_Element.Id);
+            // a later paste may reuse the ids
+            Data.DataModule.ElementRepository.DeleteElement(m_Element.Id);
+            ElementRemoval.NotifyRemoval(m_Element.InnerElement);
             ElementChanges.Instance.ElementChanged(m_Container.Id);
         }
 
@@ -306,6 +324,12 @@ namespace Ares.Editor.Actions
         {
             m_Parent.Nodes.Add(m_Node);
             m_BGSounds.InsertElement(m_Index, m_Element);
+            // registered when created; after an undo, register it again
+            if (Data.DataModule.ElementRepository.GetElement(m_Element.Id) == null)
+            {
+                Data.DataModule.ElementRepository.AddElement(m_Element);
+                ElementRemoval.NotifyUndo(m_Element);
+            }
             ElementChanges.Instance.ElementChanged(m_BGSounds.Id);
         }
 
@@ -313,6 +337,9 @@ namespace Ares.Editor.Actions
         {
             m_Parent.Nodes.Remove(m_Node);
             m_BGSounds.RemoveElement(m_Element.Id);
+            // a later paste may reuse the ids
+            Data.DataModule.ElementRepository.DeleteElement(m_Element.Id);
+            ElementRemoval.NotifyRemoval(m_Element);
             ElementChanges.Instance.ElementChanged(m_BGSounds.Id);
         }
 
