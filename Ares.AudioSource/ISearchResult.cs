@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Ares.ModelInfo;
-using System.Net;
 using System.Threading;
 
 namespace Ares.AudioSource
@@ -180,7 +179,8 @@ namespace Ares.AudioSource
     /// </summary>
     public class UrlFileSearchResult : BaseSearchResult, IFileSearchResult, IDownloadableAudioFile
     {
-        static WebClient client = new WebClient();
+        // Freesound is slow at times; replaceable by tests
+        internal static System.Net.Http.HttpClient HttpClient { get; set; } = new System.Net.Http.HttpClient() { Timeout = TimeSpan.FromSeconds(180) };
 
         public UrlFileSearchResult(IAudioSource audioSource, SoundFileType fileType, string url, string filename): 
             base(audioSource, fileType == SoundFileType.Music ? AudioSearchResultType.MusicFile : AudioSearchResultType.SoundFile)
@@ -216,7 +216,26 @@ namespace Ares.AudioSource
             if (!System.IO.File.Exists(downloadTargetPath) || new System.IO.FileInfo(downloadTargetPath).Length == 0)
             {
                 // Download the file (synchronously)
-                client.DownloadFile(new Uri(SourceUrl), downloadTargetPath);
+                // into a temporary file first: a partial file would count as downloaded
+                string partFilePath = downloadTargetPath + ".part";
+                try
+                {
+                    using (var response = HttpClient.GetAsync(new Uri(SourceUrl), System.Net.Http.HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult())
+                    {
+                        response.EnsureSuccessStatusCode();
+                        using (var source = response.Content.ReadAsStream())
+                        using (var target = System.IO.File.Create(partFilePath))
+                        {
+                            source.CopyTo(target);
+                        }
+                    }
+                    System.IO.File.Move(partFilePath, downloadTargetPath, true);
+                }
+                catch
+                {
+                    System.IO.File.Delete(partFilePath);
+                    throw;
+                }
 
                 // TODO: set additional ID3 information regarding source, author, license, tags etc. on the file
             }

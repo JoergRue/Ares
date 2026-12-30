@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Ares.AudioSource\Ares.AudioSource.csproj" />
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />
     <ProjectReference Include="..\Ares.Editor.Actions\Ares.Editor.Actions.csproj" />
     <ProjectReference Include="..\Ares.Editor.Controls\Ares.Editor.Controls.csproj" />
