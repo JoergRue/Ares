@@ -40,7 +40,12 @@ namespace Ares.Tests
             Ares.Tests.Settings.SettingsSyncTests syncTests = new Ares.Tests.Settings.SettingsSyncTests();
             syncTests.SetUp();
             syncTests.TearDown();
+            Folders_AreTheTemporaryFoldersOfTheTestRun();
 
+            Ares.Tests.Settings.SettingsDirectoryTests directoryTests = new Ares.Tests.Settings.SettingsDirectoryTests();
+            directoryTests.SetUp();
+            directoryTests.RelativeFolders_AreResolvedAgainstSettingsFolder_AndStayRelativeWhenSaved();
+            directoryTests.TearDown();
             Folders_AreTheTemporaryFoldersOfTheTestRun();
         }
     }
