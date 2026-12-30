@@ -220,20 +220,19 @@ namespace Ares.AudioSource
                 string partFilePath = downloadTargetPath + ".part";
                 try
                 {
-                    using (var response = HttpClient.GetAsync(new Uri(SourceUrl), System.Net.Http.HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult())
-                    {
-                        response.EnsureSuccessStatusCode();
-                        using (var source = response.Content.ReadAsStream())
-                        using (var target = System.IO.File.Create(partFilePath))
-                        {
-                            source.CopyTo(target);
-                        }
-                    }
+                    DownloadTo(new Uri(SourceUrl), partFilePath);
                     System.IO.File.Move(partFilePath, downloadTargetPath, true);
                 }
                 catch
                 {
-                    System.IO.File.Delete(partFilePath);
+                    try
+                    {
+                        System.IO.File.Delete(partFilePath);
+                    }
+                    catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+                    {
+                        // the error of the download matters
+                    }
                     throw;
                 }
 
@@ -242,6 +241,42 @@ namespace Ares.AudioSource
             monitor.IncreaseProgress(DownloadSize.GetValueOrDefault(1));
 
             return AudioDeploymentResult.SUCCESS;
+        }
+
+        /// <summary>
+        /// Downloads into the file. The client's time limit applies to the answer and to each
+        /// stretch without data: a slow download goes on as long as data arrives.
+        /// </summary>
+        private static void DownloadTo(Uri uri, string path)
+        {
+            TimeSpan timeout = HttpClient.Timeout;
+            using (var noData = new CancellationTokenSource(timeout))
+            {
+                try
+                {
+                    using (var response = HttpClient.GetAsync(uri, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, noData.Token).GetAwaiter().GetResult())
+                    {
+                        response.EnsureSuccessStatusCode();
+                        using (var source = response.Content.ReadAsStream(noData.Token))
+                        using (var target = System.IO.File.Create(path))
+                        {
+                            byte[] buffer = new byte[81920];
+                            noData.CancelAfter(timeout);
+                            int read;
+                            while ((read = source.ReadAsync(buffer, 0, buffer.Length, noData.Token).GetAwaiter().GetResult()) > 0)
+                            {
+                                target.Write(buffer, 0, read);
+                                noData.CancelAfter(timeout);
+                            }
+                        }
+                    }
+                }
+                catch (OperationCanceledException ex)
+                {
+                    // nothing else cancels the download; the Editor shows no message for a cancellation
+                    throw new TimeoutException(new TimeoutException().Message, ex);
+                }
+            }
         }
     }
 
