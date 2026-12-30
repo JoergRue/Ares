@@ -55,6 +55,7 @@ namespace Ares.Tests.Settings
         [TestCleanup]
         public void TearDown()
         {
+            TestSettings.Load();
             if (Directory.Exists(m_Root))
                 Directory.Delete(m_Root, true);
         }
